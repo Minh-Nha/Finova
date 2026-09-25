@@ -33,34 +33,11 @@ namespace GUI.Views
 
         private void BtnDangNhap_Click(object sender, RoutedEventArgs e)
         {
-            string email = txtEmail.Text.Trim();
-            string matKhau = pbMatKhau.Password;
-
-            // Validate input
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                ShowError("Vui lòng nhập địa chỉ email.");
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(matKhau))
-            {
-                ShowError("Vui lòng nhập mật khẩu.");
-                return;
-            }
-
-            if (!IsValidEmail(email))
-            {
-                ShowError("Địa chỉ email không hợp lệ.");
-                return;
-            }
-
+            // Demo: bỏ qua validation, mở thẳng Dashboard
             HideError();
-
-            // TODO: Call BUS layer for authentication
-            // Example: BUS.NguoiDungBUS.DangNhap(email, matKhau)
-            MessageBox.Show($"Đăng nhập thành công!\nEmail: {email}", "Finova",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            var dashboard = new MainWindow();
+            dashboard.Show();
+            this.Close();
         }
 
         private void BtnQuenMatKhau_Click(object sender, RoutedEventArgs e)

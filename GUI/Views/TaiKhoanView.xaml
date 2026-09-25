@@ -1,0 +1,390 @@
+﻿<UserControl x:Class="GUI.Views.TaiKhoanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="800" d:DesignWidth="1080">
+    <UserControl.Resources>
+        <Style x:Key="FilterTabStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#8A827F"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="FilterTabActiveStyle" TargetType="Button" BasedOn="{StaticResource FilterTabStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#1C1B1B"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="6" ShadowDepth="1" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CardActionBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F2EFEA"/>
+            <Setter Property="Foreground" Value="#1C1B1B"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#E5E1DC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CardActionRedBtnStyle" TargetType="Button" BasedOn="{StaticResource CardActionBtnStyle}">
+            <Setter Property="Background" Value="#FFF0ED"/>
+            <Setter Property="Foreground" Value="#E8472A"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FAD3CB"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#F5EFE9">
+        <Grid Margin="30,24,30,40">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="24"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="24"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ROW 0: OVERVIEW CARDS -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="65*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="35*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 1. Total Balance Card (Dark) -->
+                <Border Grid.Column="0" Background="#242120" CornerRadius="24" Padding="28">
+                    <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.1" BlurRadius="12" ShadowDepth="4" Direction="270"/></Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Top Part -->
+                        <Grid Grid.Row="0">
+                            <StackPanel>
+                                <TextBlock Text="Tổng số dư — 3 tài khoản" Foreground="#A49D9A" FontSize="14" FontWeight="SemiBold"/>
+                                <TextBlock Text="42.870.000 đ" Foreground="White" FontSize="44" FontWeight="Bold" Margin="0,16,0,0"/>
+                                <TextBlock Text="▲ 8.2% so với tháng trước" Foreground="#E65C47" FontSize="13" FontWeight="Bold" Margin="0,8,0,0"/>
+                            </StackPanel>
+                            
+                            <Border Width="34" Height="34" CornerRadius="17" Background="#1C1A19" HorizontalAlignment="Right" VerticalAlignment="Top" BorderBrush="#363231" BorderThickness="1">
+                                <TextBlock Text="👁" Foreground="#6B6464" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Bottom 3 small dark cards -->
+                        <Grid Grid.Row="1" Margin="0,32,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Tiền mặt -->
+                            <Border Grid.Column="0" Background="#1C1A19" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="Tiền mặt" Foreground="#A49D9A" FontSize="12.5"/>
+                                    <TextBlock Text="2.50MM" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="6%" Foreground="#4DAF7C" FontSize="11" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Ngân hàng -->
+                            <Border Grid.Column="2" Background="#1C1A19" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="Ngân hàng" Foreground="#A49D9A" FontSize="12.5"/>
+                                    <TextBlock Text="40.97MM" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="96%" Foreground="#E65C47" FontSize="11" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Ví điện tử -->
+                            <Border Grid.Column="4" Background="#1C1A19" CornerRadius="12" Padding="16,14">
+                                <StackPanel>
+                                    <TextBlock Text="Ví điện tử" Foreground="#A49D9A" FontSize="12.5"/>
+                                    <TextBlock Text="1.85MM" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="#FF4B6E" Foreground="#FF4B6E" FontSize="11" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 2. Asset Allocation Card (White) -->
+                <Border Grid.Column="2" Background="White" CornerRadius="24" Padding="24">
+                    <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="12" ShadowDepth="2" Direction="270"/></Border.Effect>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Phân bổ tài sản" Foreground="#1C1B1B" FontSize="15" FontWeight="Bold"/>
+
+                        <!-- Donut Chart -->
+                        <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,16">
+                            <Viewbox Width="130" Height="130">
+                                <Canvas Width="100" Height="100">
+                                    <Path Data="M 53.5,10.2 A 40,40 0 1,1 24.3,19.4" Stroke="#E65C47" StrokeThickness="14" Fill="Transparent"/>
+                                    <Path Data="M 26.5,17.6 A 40,40 0 0,1 33.1,13.8" Stroke="#FF4B6E" StrokeThickness="14" Fill="Transparent"/>
+                                    <Path Data="M 35.7,12.7 A 40,40 0 0,1 50.7,10.0" Stroke="#4DAF7C" StrokeThickness="14" Fill="Transparent"/>
+                                </Canvas>
+                            </Viewbox>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Tổng" Foreground="#8A827F" FontSize="11" HorizontalAlignment="Center"/>
+                                <TextBlock Text="42.87MM" Foreground="#1C1B1B" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Legend -->
+                        <StackPanel Grid.Row="2">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#4DAF7C" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="Tiền mặt" Foreground="#1C1B1B" FontSize="12.5"/>
+                                <TextBlock Grid.Column="2" Text="2.50MM" Foreground="#4DAF7C" FontSize="12.5" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#E65C47" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="Ngân hàng" Foreground="#1C1B1B" FontSize="12.5"/>
+                                <TextBlock Grid.Column="2" Text="40.97MM" Foreground="#E65C47" FontSize="12.5" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#FF4B6E" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="Ví điện tử" Foreground="#1C1B1B" FontSize="12.5"/>
+                                <TextBlock Grid.Column="2" Text="1.85MM" Foreground="#FF4B6E" FontSize="12.5" FontWeight="SemiBold"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ROW 2: SEARCH & TABS & BUTTON -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Search -->
+                <Border Grid.Column="0" Background="White" CornerRadius="20" Width="380" Height="44" Padding="14,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="🔍" Foreground="#8A827F" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#1C1B1B" FontSize="13.5" VerticalContentAlignment="Center" Text="Tìm tài khoản..."/>
+                    </Grid>
+                </Border>
+
+                <!-- Tabs -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,16,0" VerticalAlignment="Center">
+                    <Button Style="{StaticResource FilterTabActiveStyle}" Content="Tất cả"/>
+                    <Button Style="{StaticResource FilterTabStyle}" Content="Tiền mặt"/>
+                    <Button Style="{StaticResource FilterTabStyle}" Content="Ngân hàng"/>
+                    <Button Style="{StaticResource FilterTabStyle}" Content="Ví điện tử"/>
+                </StackPanel>
+
+                <!-- Add Button -->
+                <Button Grid.Column="2" Background="#E65C47" Foreground="White" FontSize="13.5" FontWeight="Bold" Padding="20,0" Height="44" BorderThickness="0" Cursor="Hand" Click="btnAdd_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="22" Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="+" FontSize="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Thêm tài khoản" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Opacity" Value="0.9"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- ROW 4: ACCOUNTS LIST -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- CASH ACCOUNT CARD -->
+                <Grid Grid.Column="0">
+                    <Border Background="White" CornerRadius="24" Padding="0" ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Top Green Section -->
+                            <Border Grid.Row="0" Background="#4DAF7C" Padding="24,24,24,32" CornerRadius="24">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <!-- Circles background decoration -->
+                                    <Ellipse Width="150" Height="150" Fill="#1AFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-40,-80" IsHitTestVisible="False"/>
+
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="32" Height="32" CornerRadius="10" Background="#33FFFFFF">
+                                                <TextBlock Text="💵" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="Tiền mặt" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <Border HorizontalAlignment="Right" Background="#33FFFFFF" CornerRadius="14" Padding="12,6" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="6" Height="6" Fill="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Hoạt động" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <StackPanel Grid.Row="1" Margin="0,36,0,0">
+                                        <TextBlock Text="Tiền mặt" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                                        <TextBlock Text="2.500.000 đ" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
+                                        <TextBlock Text="▲ +12% tháng trước" Foreground="White" FontSize="12.5" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            
+                            <!-- Bottom Action Section -->
+                            <Border Grid.Row="1" Background="White" CornerRadius="0,0,24,24" Padding="24,16">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource CardActionRedBtnStyle}" Click="btnDetail_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="👁" Margin="0,0,6,0"/><TextBlock Text="Chi tiết"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionBtnStyle}" Click="btnNapTien_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="↘" Margin="0,0,6,0"/><TextBlock Text="Nạp tiền"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="↙" Margin="0,0,6,0"/><TextBlock Text="Rút tiền"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionBtnStyle}" Click="btnEdit_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="✎" Margin="0,0,6,0"/><TextBlock Text="Sửa"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionRedBtnStyle}" Click="btnDelete_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="🗑" Margin="0,0,6,0"/><TextBlock Text="Xóa"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- BANK ACCOUNT CARD -->
+                <Grid Grid.Column="2">
+                    <Border Background="White" CornerRadius="24" Padding="0" ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Top Red/Orange Section -->
+                            <Border Grid.Row="0" Background="#E65C47" Padding="24,24,24,32" CornerRadius="24">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <!-- Circles background decoration -->
+                                    <Ellipse Width="200" Height="200" Fill="#1AFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-60,-100" IsHitTestVisible="False"/>
+
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="32" Height="32" CornerRadius="10" Background="#33FFFFFF">
+                                                <TextBlock Text="💳" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="Ngân hàng" Foreground="White" FontSize="14" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <Border HorizontalAlignment="Right" Background="#33FFFFFF" CornerRadius="14" Padding="12,6" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="6" Height="6" Fill="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock Text="Hoạt động" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <StackPanel Grid.Row="1" Margin="0,36,0,0">
+                                        <TextBlock Text="Vietcombank" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                                        <TextBlock Text="Vietcombank" Foreground="#FFD8D0" FontSize="12.5" Margin="0,2,0,0"/>
+                                        <TextBlock Text="38.520.000 đ" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
+                                        <TextBlock Text="****3421" Foreground="#FFD8D0" FontSize="12.5" Margin="0,2,0,0"/>
+                                        <TextBlock Text="▼ 8% tháng trước" Foreground="#FFD8D0" FontSize="12.5" FontWeight="SemiBold" Margin="0,12,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            
+                            <!-- Bottom Action Section -->
+                            <Border Grid.Row="1" Background="White" CornerRadius="0,0,24,24" Padding="24,16">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource CardActionRedBtnStyle}" Click="btnDetail_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="👁" Margin="0,0,6,0"/><TextBlock Text="Chi tiết"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionBtnStyle}" Click="btnNapTien_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="↘" Margin="0,0,6,0"/><TextBlock Text="Nạp tiền"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="↙" Margin="0,0,6,0"/><TextBlock Text="Rút tiền"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionBtnStyle}" Click="btnEdit_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="✎" Margin="0,0,6,0"/><TextBlock Text="Sửa"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CardActionRedBtnStyle}" Click="btnDelete_Click">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="🗑" Margin="0,0,6,0"/><TextBlock Text="Xóa"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,192 @@
+<Window x:Class="GUI.Views.TaiKhoanDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Chi tiết tài khoản" Height="620" Width="440"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#8A92A6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="ValueTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#232D42"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        
+        <!-- Button Style -->
+        <Style x:Key="CloseButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F4F5F7"/>
+            <Setter Property="Foreground" Value="#8A92A6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="16">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E9ECEF"/>
+                                <Setter Property="Foreground" Value="#FF4D4F"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#E8472A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,12"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#D33A1E"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="White" CornerRadius="24" BorderBrush="#E9ECEF" BorderThickness="1" Margin="15">
+        <Border.Effect>
+            <DropShadowEffect Color="#8A92A6" Opacity="0.2" BlurRadius="30" ShadowDepth="10" Direction="270"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="24,24,24,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
+                    <Border Width="46" Height="46" Background="#FFEBE5" CornerRadius="14" Margin="0,0,16,0">
+                        <TextBlock Text="🏦" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Chi tiết tài khoản" FontSize="20" FontWeight="Bold" Foreground="#232D42"/>
+                        <TextBlock Text="Thông tin chi tiết của tài khoản" FontSize="13" Foreground="#8A92A6" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource CloseButtonStyle}" Click="btnClose_Click" VerticalAlignment="Top">
+                    <TextBlock Text="✕" FontSize="14" FontWeight="Bold"/>
+                </Button>
+            </Grid>
+
+            <!-- Divider -->
+            <Rectangle Grid.Row="0" Height="1" Fill="#F4F5F7" VerticalAlignment="Bottom" Margin="0,0,0,0"/>
+
+            <!-- Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" PanningMode="Both">
+                <StackPanel Margin="24,24,24,10">
+                    
+                    <!-- Balance Card -->
+                    <Border CornerRadius="18" Padding="24" Margin="0,0,0,28">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#E8472A" Offset="0"/>
+                                <GradientStop Color="#FF7A4D" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#E8472A" Opacity="0.35" BlurRadius="20" ShadowDepth="8" Direction="270"/>
+                        </Border.Effect>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBlock Text="Số dư hiện tại" Foreground="#FFD3C9" FontSize="14" FontWeight="SemiBold" Grid.Row="0" Grid.Column="0"/>
+                            <TextBlock Text="38.520.000 đ" Foreground="White" FontSize="32" FontWeight="Bold" Grid.Row="1" Grid.Column="0" Margin="0,6,0,0"/>
+                            
+                            <Border Grid.RowSpan="2" Grid.Column="1" Background="#FFFFFF" Opacity="0.2" CornerRadius="10" Padding="10,6" VerticalAlignment="Top">
+                                <TextBlock Text="VND" Foreground="White" FontSize="13" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Grid Margin="4,0,4,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- Left Column -->
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Tên tài khoản" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="Vietcombank" Style="{StaticResource ValueTextStyle}"/>
+
+                            <TextBlock Text="Loại tài khoản" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="Ngân hàng" Style="{StaticResource ValueTextStyle}"/>
+
+                            <TextBlock Text="Ngày tạo" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="25/09/2026" Style="{StaticResource ValueTextStyle}"/>
+                        </StackPanel>
+
+                        <!-- Right Column -->
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Số tài khoản" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="****3421" Style="{StaticResource ValueTextStyle}"/>
+
+                            <TextBlock Text="Tên NH / Ví" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="Vietcombank" Style="{StaticResource ValueTextStyle}"/>
+
+                            <TextBlock Text="Trạng thái" Style="{StaticResource LabelStyle}"/>
+                            <Border HorizontalAlignment="Left" Background="#DCFCE7" CornerRadius="8" Padding="12,6" Margin="0,0,0,20">
+                                <TextBlock Text="● Đang hoạt động" Foreground="#16A34A" FontSize="13" FontWeight="Bold"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="#F4F5F7" BorderThickness="0,1,0,0" Padding="24,20" CornerRadius="0,0,24,24">
+                <Button Style="{StaticResource PrimaryButtonStyle}" Click="btnClose_Click" Height="48">
+                    <TextBlock Text="Đóng"/>
+                </Button>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
