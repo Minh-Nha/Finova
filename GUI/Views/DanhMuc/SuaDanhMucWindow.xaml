@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.SuaDanhMucWindow"
+﻿<Window x:Class="GUI.Views.SuaDanhMucWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Chỉnh sửa danh mục" Height="632" Width="380"
@@ -239,3 +239,4 @@
         </Grid>
     </Border>
 </Window>
+

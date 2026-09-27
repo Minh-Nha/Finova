@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.TaiKhoanEditWindow"
+﻿<Window x:Class="GUI.Views.TaiKhoanEditWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Sửa tài khoản" Height="650" Width="420"
@@ -169,7 +169,7 @@
                             <!-- Green -->
                             <Border Width="24" Height="24" CornerRadius="12" Background="#39B575" Margin="0,0,10,0" Cursor="Hand"/>
                             <!-- Orange -->
-                            <Border Width="24" Height="24" CornerRadius="12" Background="#E8472A" Margin="0,0,10,0" Cursor="Hand"/>
+                            <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0" Cursor="Hand"/>
                             <!-- Pink (Selected) -->
                             <Border Width="30" Height="30" CornerRadius="15" BorderBrush="#E54C8C" BorderThickness="2" Margin="0,0,10,0" Cursor="Hand" Background="White">
                                 <Border Width="22" Height="22" CornerRadius="11" Background="#E54C8C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -226,3 +226,4 @@
         </Grid>
     </Border>
 </Window>
+

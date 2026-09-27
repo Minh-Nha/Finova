@@ -77,25 +77,25 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="Finova" FontSize="32" FontWeight="Bold"
-                                       Foreground="#111111" VerticalAlignment="Center"/>
+                                       Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
 
                         <TextBlock Text="Bắt đầu hành trình&#x0a;tài chính của bạn"
                                    FontSize="28" FontWeight="Bold"
-                                   Foreground="#111111"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
                                    TextWrapping="Wrap"
                                    LineHeight="38"
                                    Margin="0,0,0,16"/>
                         <TextBlock Text="Tạo tài khoản miễn phí và kiểm soát tài chính&#x0a;thông minh hơn với sự hỗ trợ của AI."
                                    FontSize="14"
-                                   Foreground="#71717A"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
                                    TextWrapping="Wrap"
                                    LineHeight="22"
                                    Margin="0,0,0,40"/>
 
                         <!-- Steps indicator -->
                         <StackPanel>
-                            <TextBlock Text="Chỉ 3 bước đơn giản:" Foreground="#71717A" FontSize="12" Margin="0,0,0,16"/>
+                            <TextBlock Text="Chỉ 3 bước đơn giản:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,16"/>
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                     <Border Width="28" Height="28" CornerRadius="14" Margin="0,0,12,0">
@@ -105,24 +105,24 @@
                                                 <GradientStop Color="#FF7A4D" Offset="1"/>
                                             </LinearGradientBrush>
                                         </Border.Background>
-                                        <TextBlock Text="1" FontSize="13" FontWeight="Bold" Foreground="#111111"
+                                        <TextBlock Text="1" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="Điền thông tin cá nhân" Foreground="#71717A" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Điền thông tin cá nhân" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                    <Border Width="28" Height="28" CornerRadius="14" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" Margin="0,0,12,0">
-                                        <TextBlock Text="2" FontSize="13" FontWeight="Bold" Foreground="#71717A"
+                                    <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" Margin="0,0,12,0">
+                                        <TextBlock Text="2" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="Xác thực email" Foreground="#71717A" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Xác thực email" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="14" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" Margin="0,0,12,0">
-                                        <TextBlock Text="3" FontSize="13" FontWeight="Bold" Foreground="#71717A"
+                                    <Border Width="28" Height="28" CornerRadius="14" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" Margin="0,0,12,0">
+                                        <TextBlock Text="3" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <TextBlock Text="Thiết lập tài chính ban đầu" Foreground="#71717A" FontSize="14" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Thiết lập tài chính ban đầu" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
@@ -135,8 +135,8 @@
                             Effect="{StaticResource CardShadow}"
                             VerticalAlignment="Center">
                         <Border CornerRadius="24"
-                                Background="#B3FFFFFF"
-                                BorderBrush="#80FFFFFF"
+                                Background="{StaticResource GlassBgBrush}"
+                                BorderBrush="{StaticResource GlassBorderBrush}"
                                 BorderThickness="1"
                                 Padding="36,30">
                             <StackPanel>
@@ -151,11 +151,11 @@
                                 <!-- Header -->
                                 <TextBlock Text="Tạo tài khoản mới"
                                            FontSize="22" FontWeight="Bold"
-                                           Foreground="#111111"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
                                            Margin="0,0,0,4"/>
                                 <TextBlock Text="Miễn phí · Bảo mật · Thông minh"
                                            FontSize="13"
-                                           Foreground="#71717A"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
                                            Margin="0,0,0,20"/>
 
                                 <!-- Accent line -->
@@ -175,7 +175,7 @@
                                              Style="{StaticResource ModernTextBoxStyle}"
                                              Padding="20,0,14,0"/>
                                     <TextBlock Text="👤" FontSize="14"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
                                                Margin="14,0,0,0"
                                                IsHitTestVisible="False"/>
@@ -188,7 +188,7 @@
                                              Style="{StaticResource ModernTextBoxStyle}"
                                              Padding="20,0,14,0"/>
                                     <TextBlock Text="✉" FontSize="16"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
                                                Margin="14,0,0,0"
                                                IsHitTestVisible="False"/>
@@ -201,7 +201,7 @@
                                              Style="{StaticResource ModernTextBoxStyle}"
                                              Padding="20,0,14,0"/>
                                     <TextBlock Text="📱" FontSize="14"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
                                                Margin="14,0,0,0"
                                                IsHitTestVisible="False"/>
@@ -214,7 +214,7 @@
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
                                                  Padding="20,0,14,0"/>
                                     <TextBlock Text="🔒" FontSize="14"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
                                                Margin="14,0,0,0"
                                                IsHitTestVisible="False"/>
@@ -227,7 +227,7 @@
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
                                                  Padding="20,0,14,0"/>
                                     <TextBlock Text="✅" FontSize="12"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
                                                Margin="14,0,0,0"
                                                IsHitTestVisible="False"/>
@@ -244,10 +244,10 @@
                                         <ColumnDefinition Width="6"/>
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
-                                    <Border x:Name="strengthBar1" Grid.Column="0" Height="4" CornerRadius="2" Background="#80FFFFFF"/>
-                                    <Border x:Name="strengthBar2" Grid.Column="2" Height="4" CornerRadius="2" Background="#80FFFFFF"/>
-                                    <Border x:Name="strengthBar3" Grid.Column="4" Height="4" CornerRadius="2" Background="#80FFFFFF"/>
-                                    <Border x:Name="strengthBar4" Grid.Column="6" Height="4" CornerRadius="2" Background="#80FFFFFF"/>
+                                    <Border x:Name="strengthBar1" Grid.Column="0" Height="4" CornerRadius="2" Background="{StaticResource GlassBorderBrush}"/>
+                                    <Border x:Name="strengthBar2" Grid.Column="2" Height="4" CornerRadius="2" Background="{StaticResource GlassBorderBrush}"/>
+                                    <Border x:Name="strengthBar3" Grid.Column="4" Height="4" CornerRadius="2" Background="{StaticResource GlassBorderBrush}"/>
+                                    <Border x:Name="strengthBar4" Grid.Column="6" Height="4" CornerRadius="2" Background="{StaticResource GlassBorderBrush}"/>
                                 </Grid>
 
                                 <!-- Error -->
@@ -267,7 +267,7 @@
                                 <!-- Back to login -->
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <TextBlock Text="Đã có tài khoản? "
-                                               Foreground="#71717A" FontSize="13"
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"
                                                VerticalAlignment="Center"/>
                                     <Button Content="Đăng nhập"
                                             Style="{StaticResource LinkButtonStyle}"
@@ -287,4 +287,5 @@
         </Grid>
     </Border>
 </Window>
+
 

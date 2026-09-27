@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.XacNhanChuyenTienWindow"
+﻿<Window x:Class="GUI.Views.XacNhanChuyenTienWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Xác nhận giao dịch" Height="699" Width="420"
@@ -170,3 +170,4 @@
         </Grid>
     </Border>
 </Window>
+

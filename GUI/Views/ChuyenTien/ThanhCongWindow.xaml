@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.ThanhCongWindow"
+﻿<Window x:Class="GUI.Views.ThanhCongWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Chuyển tiền thành công" Height="600" Width="420"
@@ -176,3 +176,4 @@
         </Grid>
     </Border>
 </Window>
+

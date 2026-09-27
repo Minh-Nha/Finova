@@ -57,10 +57,22 @@
             <GradientStop Color="#FF7A4D" Offset="1"/>
         </LinearGradientBrush>
 
-        <LinearGradientBrush x:Key="BackgroundGradient" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#0F0E0E" Offset="0"/>
-            <GradientStop Color="#1A1515" Offset="0.5"/>
-            <GradientStop Color="#130F0F" Offset="1"/>
+        <!-- ===================== GLASSMORPHISM THEME ===================== -->
+        <Color x:Key="GlassBgColor">#B3FFFFFF</Color>
+        <Color x:Key="GlassBorderColor">#80FFFFFF</Color>
+        <Color x:Key="GlassLightBgColor">#4DFFFFFF</Color>
+        <Color x:Key="GlassHoverBgColor">#E6FFFFFF</Color>
+        
+        <SolidColorBrush x:Key="GlassBgBrush" Color="{StaticResource GlassBgColor}"/>
+        <SolidColorBrush x:Key="GlassBorderBrush" Color="{StaticResource GlassBorderColor}"/>
+        <SolidColorBrush x:Key="GlassLightBgBrush" Color="{StaticResource GlassLightBgColor}"/>
+        <SolidColorBrush x:Key="GlassHoverBgBrush" Color="{StaticResource GlassHoverBgColor}"/>
+        <SolidColorBrush x:Key="PrimaryAccentBrush" Color="{StaticResource PrimaryPurple}"/>
+
+        <LinearGradientBrush x:Key="BackgroundGradient" StartPoint="0,1" EndPoint="1,0">
+            <GradientStop Color="#EDF4FF" Offset="0"/>
+            <GradientStop Color="#FAEDFE" Offset="0.5"/>
+            <GradientStop Color="#FFE9E0" Offset="1"/>
         </LinearGradientBrush>
 
         <LinearGradientBrush x:Key="AccentGlow" StartPoint="0,0" EndPoint="1,0">
@@ -387,12 +399,16 @@
             </Setter>
         </Style>
 
-        <!-- STAT CARD STYLE -->
-        <Style x:Key="StatCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="#B3FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
+        <!-- GLASS CARD STYLE -->
+        <Style x:Key="GlassCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+
+        <!-- STAT CARD STYLE -->
+        <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource GlassCardStyle}">
             <Setter Property="Padding" Value="16,14"/>
             <Setter Property="Effect">
                 <Setter.Value>
@@ -462,5 +478,6 @@
     
     </Application.Resources>
 </Application>
+
 
 

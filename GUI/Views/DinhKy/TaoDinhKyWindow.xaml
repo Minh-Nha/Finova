@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.TaoDinhKyWindow"
+﻿<Window x:Class="GUI.Views.TaoDinhKyWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Thêm giao dịch định kỳ" Height="680" Width="440"
@@ -242,3 +242,4 @@
         </Grid>
     </Border>
 </Window>
+

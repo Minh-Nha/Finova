@@ -45,11 +45,11 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="border" Background="#80FFFFFF" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="16" Padding="14,16" Margin="0,0,12,0" Cursor="Hand" Width="115">
+                        <Border x:Name="border" Background="{StaticResource GlassBorderBrush}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="16" Padding="14,16" Margin="0,0,12,0" Cursor="Hand" Width="115">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock x:Name="icon" Text="{TemplateBinding Tag}" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10" />
                                 <TextBlock x:Name="txtContent" Text="{TemplateBinding Content}" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{TemplateBinding Foreground}" Margin="0,0,0,6" />
-                                <TextBlock x:Name="txtBalance" Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ToolTip}" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#71717A" />
+                                <TextBlock x:Name="txtBalance" Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ToolTip}" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -72,11 +72,11 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="border" Background="#80FFFFFF" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="16" Padding="14,16" Margin="0,0,12,0" Cursor="Hand" Width="115">
+                        <Border x:Name="border" Background="{StaticResource GlassBorderBrush}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="16" Padding="14,16" Margin="0,0,12,0" Cursor="Hand" Width="115">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock x:Name="icon" Text="{TemplateBinding Tag}" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10" />
                                 <TextBlock x:Name="txtContent" Text="{TemplateBinding Content}" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{TemplateBinding Foreground}" Margin="0,0,0,6" />
-                                <TextBlock x:Name="txtBalance" Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ToolTip}" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#71717A" />
+                                <TextBlock x:Name="txtBalance" Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ToolTip}" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -210,7 +210,7 @@
                         <Border Width="36" Height="36" Background="#FFEAEA" CornerRadius="18" Margin="0,0,12,0">
                             <TextBlock Text="🚀" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#E6513A" FontSize="16" />
                         </Border>
-                        <TextBlock Text="Chuyển tiền nội bộ" FontSize="18" FontWeight="Bold" Foreground="#111111" VerticalAlignment="Center" />
+                        <TextBlock Text="Chuyển tiền nội bộ" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <!-- Từ tài khoản (Now MoMo is selected) -->
                     <TextBlock Text="TỪ TÀI KHOẢN" Style="{StaticResource LabelStyle}" Margin="0,0,0,12" />
@@ -239,8 +239,8 @@
                     <!-- Số tiền -->
                     <TextBlock Text="SỐ TIỀN" Style="{StaticResource LabelStyle}" />
                     <Grid>
-                        <TextBox Style="{StaticResource InputStyle}" Text="0" Foreground="#71717A" FontSize="20" />
-                        <TextBlock Text="đ" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="#71717A" FontSize="18" FontWeight="Bold" />
+                        <TextBox Style="{StaticResource InputStyle}" Text="0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="20" />
+                        <TextBlock Text="đ" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="{StaticResource TextSecondaryBrush}" FontSize="18" FontWeight="Bold" />
                     </Grid>
                     <Grid Margin="0,16,0,0">
                         <Grid.ColumnDefinitions>
@@ -260,7 +260,7 @@
                     <TextBlock Text="Chuyển toàn bộ số dư →" Foreground="#E6513A" FontSize="12.5" FontWeight="Bold" Margin="0,10,0,0" Cursor="Hand" />
                     <!-- Nội dung -->
                     <TextBlock Text="NỘI DUNG CHUYỂN TIỀN" Style="{StaticResource LabelStyle}" />
-                    <TextBox Style="{StaticResource InputStyle}" Text="Mô tả giao dịch..." Foreground="#71717A" FontWeight="Medium" />
+                    <TextBox Style="{StaticResource InputStyle}" Text="Mô tả giao dịch..." Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Medium" />
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden" Margin="0,16,0,0">
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Nạp ví" Style="{StaticResource ContentChipStyle}" />
@@ -272,20 +272,20 @@
                     </ScrollViewer>
                     <!-- Ngày chuyển -->
                     <TextBlock Text="NGÀY CHUYỂN" Style="{StaticResource LabelStyle}" />
-                    <Border Background="#80FFFFFF" CornerRadius="14" Padding="16,16">
+                    <Border Background="{StaticResource GlassBorderBrush}" CornerRadius="14" Padding="16,16">
                         <Grid>
-                            <TextBlock Text="15/09/2026" Foreground="#111111" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <TextBlock Text="📅" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#71717A" FontSize="16" />
+                            <TextBlock Text="15/09/2026" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text="📅" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" FontSize="16" />
                         </Grid>
                     </Border>
                     <!-- Định kỳ -->
-                    <Border Background="#80FFFFFF" CornerRadius="14" Padding="18,16" Margin="0,20,0,0">
+                    <Border Background="{StaticResource GlassBorderBrush}" CornerRadius="14" Padding="18,16" Margin="0,20,0,0">
                         <Grid>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🔄" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="#E6513A" FontSize="16" />
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Chuyển tiền định kỳ" FontWeight="Bold" Foreground="#111111" FontSize="14" />
-                                    <TextBlock Text="Tự động lặp lại theo chu kỳ" Foreground="#71717A" FontSize="11.5" Margin="0,2,0,0" />
+                                    <TextBlock Text="Chuyển tiền định kỳ" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" />
+                                    <TextBlock Text="Tự động lặp lại theo chu kỳ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,2,0,0" />
                                 </StackPanel>
                             </StackPanel>
                             <!-- Toggle switch -->
@@ -303,7 +303,7 @@
                                 <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" Content="Hàng ngày" Background="#80FFFFFF" Foreground="#777" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
+                            <Button Grid.Column="0" Content="Hàng ngày" Background="{StaticResource GlassBorderBrush}" Foreground="#777" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="{TemplateBinding Background}" CornerRadius="21">
@@ -312,7 +312,7 @@
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
-                            <Button Grid.Column="2" Content="Hàng tuần" Background="#80FFFFFF" Foreground="#777" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
+                            <Button Grid.Column="2" Content="Hàng tuần" Background="{StaticResource GlassBorderBrush}" Foreground="#777" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="{TemplateBinding Background}" CornerRadius="21">
@@ -351,23 +351,23 @@
                             <Border Grid.Column="0" Background="#E6F5FF" CornerRadius="16" Padding="12,20">
                                 <StackPanel>
                                     <TextBlock Text="💜" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10" />
-                                    <TextBlock Text="MoMo" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#111111" Margin="0,0,0,6" />
+                                    <TextBlock Text="MoMo" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
                                     <TextBlock Text="1.85M" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#8E44AD" />
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="1" Width="28" Height="28" Background="#80FFFFFF" CornerRadius="14" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="→" Foreground="#71717A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" />
+                            <Border Grid.Column="1" Width="28" Height="28" Background="{StaticResource GlassBorderBrush}" CornerRadius="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="→" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" />
                             </Border>
                             <Border Grid.Column="2" Background="#FFEAEA" CornerRadius="16" Padding="12,20">
                                 <StackPanel>
                                     <TextBlock Text="🏦" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10" />
-                                    <TextBlock Text="Vietcombank" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#111111" Margin="0,0,0,6" />
+                                    <TextBlock Text="Vietcombank" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
                                     <TextBlock Text="38.52M" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#E6513A" />
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        <Border Background="#80FFFFFF" CornerRadius="14" Padding="0,16">
-                            <TextBlock Text="Nhập số tiền để xem trước" Foreground="#71717A" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold" />
+                        <Border Background="{StaticResource GlassBorderBrush}" CornerRadius="14" Padding="0,16">
+                            <TextBlock Text="Nhập số tiền để xem trước" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold" />
                         </Border>
                     </StackPanel>
                 </Border>
@@ -384,16 +384,16 @@
                             <Grid Grid.Row="0" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="🏦" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Vietcombank" FontWeight="Bold" FontSize="13.5" Foreground="#111111" VerticalAlignment="Center" />
+                                    <TextBlock Text="Vietcombank" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <TextBlock Text="38.52M" Foreground="#E6513A" FontWeight="Heavy" FontSize="12.5" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <Border Background="#80FFFFFF" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                                    <Border Background="{StaticResource GlassBorderBrush}" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
                                         <TextBlock Text="Đến" Foreground="#3498DB" FontSize="10" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
                             </Grid>
-                            <ProgressBar Grid.Row="1" Value="100" Height="5" Foreground="#E6513A" Background="#80FFFFFF" BorderThickness="0">
+                            <ProgressBar Grid.Row="1" Value="100" Height="5" Foreground="#E6513A" Background="{StaticResource GlassBorderBrush}" BorderThickness="0">
                                 <ProgressBar.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="2.5" />
@@ -410,7 +410,7 @@
                             <Grid Grid.Row="0" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="💜" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="MoMo" FontWeight="Bold" FontSize="13.5" Foreground="#111111" VerticalAlignment="Center" />
+                                    <TextBlock Text="MoMo" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <TextBlock Text="1.85M" Foreground="#8E44AD" FontWeight="Heavy" FontSize="12.5" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -419,7 +419,7 @@
                                     </Border>
                                 </StackPanel>
                             </Grid>
-                            <ProgressBar Grid.Row="1" Value="10" Height="5" Foreground="#8E44AD" Background="#80FFFFFF" BorderThickness="0">
+                            <ProgressBar Grid.Row="1" Value="10" Height="5" Foreground="#8E44AD" Background="{StaticResource GlassBorderBrush}" BorderThickness="0">
                                 <ProgressBar.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="2.5" />
@@ -436,11 +436,11 @@
                             <Grid Grid.Row="0" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="💵" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Tiền mặt" FontWeight="Bold" FontSize="13.5" Foreground="#111111" VerticalAlignment="Center" />
+                                    <TextBlock Text="Tiền mặt" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <TextBlock Text="2.50M" Foreground="#2ECC71" FontWeight="Heavy" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
-                            <ProgressBar Grid.Row="1" Value="20" Height="5" Foreground="#2ECC71" Background="#80FFFFFF" BorderThickness="0">
+                            <ProgressBar Grid.Row="1" Value="20" Height="5" Foreground="#2ECC71" Background="{StaticResource GlassBorderBrush}" BorderThickness="0">
                                 <ProgressBar.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="2.5" />
@@ -457,11 +457,11 @@
                             <Grid Grid.Row="0" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="🏧" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="TPBank" FontWeight="Bold" FontSize="13.5" Foreground="#111111" VerticalAlignment="Center" />
+                                    <TextBlock Text="TPBank" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
                                 <TextBlock Text="2.45M" Foreground="#3498DB" FontWeight="Heavy" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
-                            <ProgressBar Grid.Row="1" Value="15" Height="5" Foreground="#3498DB" Background="#80FFFFFF" BorderThickness="0">
+                            <ProgressBar Grid.Row="1" Value="15" Height="5" Foreground="#3498DB" Background="{StaticResource GlassBorderBrush}" BorderThickness="0">
                                 <ProgressBar.Resources>
                                     <Style TargetType="Border">
                                         <Setter Property="CornerRadius" Value="2.5" />
@@ -487,9 +487,9 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🏦 → 💜 MoMo" FontWeight="Bold" Foreground="#111111" FontSize="13.5" />
+                                    <TextBlock Text="🏦 → 💜 MoMo" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5" />
                                 </StackPanel>
-                                <TextBlock Text="10/09/2026 - Nạp ví MoMo" Foreground="#71717A" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
+                                <TextBlock Text="10/09/2026 - Nạp ví MoMo" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="1.00M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0" />
@@ -508,9 +508,9 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="💵 → 🏦 Vietcombank" FontWeight="Bold" Foreground="#111111" FontSize="13.5" />
+                                    <TextBlock Text="💵 → 🏦 Vietcombank" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5" />
                                 </StackPanel>
-                                <TextBlock Text="01/09/2026 - Gửi tiết kiệm" Foreground="#71717A" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
+                                <TextBlock Text="01/09/2026 - Gửi tiết kiệm" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="5.00M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0" />
@@ -529,9 +529,9 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🏦 → 🏧 TPBank" FontWeight="Bold" Foreground="#111111" FontSize="13.5" />
+                                    <TextBlock Text="🏦 → 🏧 TPBank" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5" />
                                 </StackPanel>
-                                <TextBlock Text="20/08/2026 - Chuyển dự phòng" Foreground="#71717A" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
+                                <TextBlock Text="20/08/2026 - Chuyển dự phòng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="2.00M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0" />
@@ -550,9 +550,9 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="💜 → 🏦 Vietcombank" FontWeight="Bold" Foreground="#111111" FontSize="13.5" />
+                                    <TextBlock Text="💜 → 🏦 Vietcombank" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5" />
                                 </StackPanel>
-                                <TextBlock Text="15/08/2026 - Hoàn tiền" Foreground="#71717A" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
+                                <TextBlock Text="15/08/2026 - Hoàn tiền" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold" />
                             </StackPanel>
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="0.50M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0" />
@@ -565,3 +565,4 @@
         </Grid>
     </ScrollViewer>
 </UserControl>
+

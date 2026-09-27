@@ -47,8 +47,8 @@
                     Effect="{StaticResource CardShadow}"
                     Margin="30">
                 <Border CornerRadius="24"
-                        Background="#B3FFFFFF"
-                        BorderBrush="#80FFFFFF"
+                        Background="{StaticResource GlassBgBrush}"
+                        BorderBrush="{StaticResource GlassBorderBrush}"
                         BorderThickness="1"
                         Padding="40,36">
                     <Grid>
@@ -62,7 +62,7 @@
                             <Grid Margin="0,0,0,20">
                                 <TextBlock Text="🔑 Quên mật khẩu"
                                            FontSize="22" FontWeight="Bold"
-                                           Foreground="#111111"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
                                            VerticalAlignment="Center"/>
                                 <Button Content="✕"
                                         HorizontalAlignment="Right"
@@ -91,22 +91,22 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <TextBlock Text="1" FontSize="14" FontWeight="Bold"
-                                               Foreground="#111111"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <!-- Line -->
-                                <Border Grid.Column="1" Height="2" Background="#80FFFFFF" VerticalAlignment="Center" Margin="6,0"/>
+                                <Border Grid.Column="1" Height="2" Background="{StaticResource GlassBorderBrush}" VerticalAlignment="Center" Margin="6,0"/>
                                 <!-- Step 2 -->
-                                <Border Grid.Column="2" Width="32" Height="32" CornerRadius="16" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5">
+                                <Border Grid.Column="2" Width="32" Height="32" CornerRadius="16" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
                                     <TextBlock Text="2" FontSize="14" FontWeight="Bold"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <Border Grid.Column="3" Height="2" Background="#80FFFFFF" VerticalAlignment="Center" Margin="6,0"/>
+                                <Border Grid.Column="3" Height="2" Background="{StaticResource GlassBorderBrush}" VerticalAlignment="Center" Margin="6,0"/>
                                 <!-- Step 3 -->
-                                <Border Grid.Column="4" Width="32" Height="32" CornerRadius="16" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5">
+                                <Border Grid.Column="4" Width="32" Height="32" CornerRadius="16" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
                                     <TextBlock Text="3" FontSize="14" FontWeight="Bold"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
@@ -123,9 +123,9 @@
 
                             <TextBlock Text="Nhập email đã đăng ký"
                                        FontSize="16" FontWeight="SemiBold"
-                                       Foreground="#111111" Margin="0,0,0,6"/>
+                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6"/>
                             <TextBlock Text="Chúng tôi sẽ gửi mã OTP xác nhận đến email của bạn."
-                                       FontSize="13" Foreground="#71717A"
+                                       FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
                                        TextWrapping="Wrap" Margin="0,0,0,24"/>
 
                             <TextBlock Text="Địa chỉ Email" Style="{StaticResource FieldLabelStyle}"/>
@@ -134,7 +134,7 @@
                                          Style="{StaticResource ModernTextBoxStyle}"
                                          Padding="20,0,14,0"/>
                                 <TextBlock Text="✉" FontSize="16"
-                                           Foreground="#71717A"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
                                            Margin="14,0,0,0"
                                            IsHitTestVisible="False"/>
@@ -152,7 +152,7 @@
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <TextBlock Text="Nhớ mật khẩu rồi? "
-                                           Foreground="#71717A" FontSize="13"
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"
                                            VerticalAlignment="Center"/>
                                 <Button Content="Đăng nhập"
                                         Style="{StaticResource LinkButtonStyle}"
@@ -168,7 +168,7 @@
                             <Grid Margin="0,0,0,20">
                                 <TextBlock Text="📩 Nhập mã OTP"
                                            FontSize="22" FontWeight="Bold"
-                                           Foreground="#111111"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
                                            VerticalAlignment="Center"/>
                                 <Button Content="✕"
                                         HorizontalAlignment="Right"
@@ -208,13 +208,13 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <TextBlock Text="2" FontSize="14" FontWeight="Bold"
-                                               Foreground="#111111"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <Border Grid.Column="3" Height="2" Background="#80FFFFFF" VerticalAlignment="Center" Margin="6,0"/>
-                                <Border Grid.Column="4" Width="32" Height="32" CornerRadius="16" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5">
+                                <Border Grid.Column="3" Height="2" Background="{StaticResource GlassBorderBrush}" VerticalAlignment="Center" Margin="6,0"/>
+                                <Border Grid.Column="4" Width="32" Height="32" CornerRadius="16" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
                                     <TextBlock Text="3" FontSize="14" FontWeight="Bold"
-                                               Foreground="#71717A"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
@@ -229,7 +229,7 @@
                             </Border>
 
                             <TextBlock x:Name="tbOTPSentTo"
-                                       FontSize="13" Foreground="#71717A"
+                                       FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
                                        TextWrapping="Wrap" Margin="0,0,0,24"/>
 
                             <!-- OTP input (4 boxes) -->
@@ -246,7 +246,7 @@
                                          Margin="0,0,0,0"/>
                             </Grid>
                             <TextBlock x:Name="tbCountdown"
-                                       FontSize="12" Foreground="#71717A"
+                                       FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
                                        Margin="0,0,0,20"/>
 
                             <TextBlock x:Name="tbErrorStep2"
@@ -261,7 +261,7 @@
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <TextBlock Text="Không nhận được mã? "
-                                           Foreground="#71717A" FontSize="13"
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"
                                            VerticalAlignment="Center"/>
                                 <Button Content="Gửi lại"
                                         Style="{StaticResource LinkButtonStyle}"
@@ -277,7 +277,7 @@
                             <Grid Margin="0,0,0,20">
                                 <TextBlock Text="🔐 Đặt mật khẩu mới"
                                            FontSize="22" FontWeight="Bold"
-                                           Foreground="#111111"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
                                            VerticalAlignment="Center"/>
                                 <Button Content="✕"
                                         HorizontalAlignment="Right"
@@ -320,7 +320,7 @@
                                             <GradientStop Color="#FF7A4D" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <TextBlock Text="3" FontSize="14" FontWeight="Bold" Foreground="#111111"
+                                    <TextBlock Text="3" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
@@ -335,7 +335,7 @@
                             </Border>
 
                             <TextBlock Text="Mật khẩu mới phải có ít nhất 6 ký tự."
-                                       FontSize="13" Foreground="#71717A"
+                                       FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
                                        Margin="0,0,0,20"/>
 
                             <TextBlock Text="Mật khẩu mới" Style="{StaticResource FieldLabelStyle}"/>
@@ -344,7 +344,7 @@
                                              Style="{StaticResource ModernPasswordBoxStyle}"
                                              Padding="20,0,14,0"/>
                                 <TextBlock Text="🔒" FontSize="14"
-                                           Foreground="#71717A"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
                                            Margin="14,0,0,0"
                                            IsHitTestVisible="False"/>
@@ -356,7 +356,7 @@
                                              Style="{StaticResource ModernPasswordBoxStyle}"
                                              Padding="20,0,14,0"/>
                                 <TextBlock Text="✅" FontSize="12"
-                                           Foreground="#71717A"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
                                            Margin="14,0,0,0"
                                            IsHitTestVisible="False"/>
@@ -386,16 +386,16 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                     <TextBlock Text="✓" FontSize="36" FontWeight="Bold"
-                                               Foreground="#111111"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock Text="Đặt lại mật khẩu thành công!"
                                            FontSize="20" FontWeight="Bold"
-                                           Foreground="#111111"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center"
                                            Margin="0,0,0,12"/>
                                 <TextBlock Text="Mật khẩu của bạn đã được cập nhật.&#x0a;Vui lòng đăng nhập lại."
-                                           FontSize="13" Foreground="#71717A"
+                                           FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center"
                                            TextAlignment="Center"
                                            TextWrapping="Wrap"
@@ -418,4 +418,5 @@
         </Grid>
     </Border>
 </Window>
+
 

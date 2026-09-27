@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.XoaNganSachWindow"
+﻿<Window x:Class="GUI.Views.XoaNganSachWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Xác nhận xóa" Height="300" Width="380"
@@ -105,3 +105,4 @@
         </Grid>
     </Border>
 </Window>
+

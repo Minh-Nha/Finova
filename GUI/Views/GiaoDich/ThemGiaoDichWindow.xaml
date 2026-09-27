@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.ThemGiaoDichWindow"
+﻿<Window x:Class="GUI.Views.ThemGiaoDichWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Thêm giao dịch" Height="719" Width="460"
@@ -263,3 +263,4 @@
         </Grid>
     </Border>
 </Window>
+

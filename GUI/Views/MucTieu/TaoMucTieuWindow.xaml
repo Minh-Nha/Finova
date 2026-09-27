@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.TaoMucTieuWindow"
+﻿<Window x:Class="GUI.Views.TaoMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Tạo mục tiêu mới" Height="740" Width="440"
@@ -278,3 +278,4 @@
         </Grid>
     </Border>
 </Window>
+

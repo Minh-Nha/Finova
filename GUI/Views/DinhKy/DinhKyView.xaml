@@ -100,8 +100,8 @@
                             <TextBlock Text="📉" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Chi định kỳ / tháng" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
-                            <TextBlock Text="4.470.000 đ" Foreground="#E8472A" FontSize="20" FontWeight="Heavy" Margin="0,2,0,0" />
+                            <TextBlock Text="Chi định kỳ / tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="4.470.000 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="20" FontWeight="Heavy" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -111,7 +111,7 @@
                             <TextBlock Text="📈" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Thu định kỳ / tháng" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="Thu định kỳ / tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             <TextBlock Text="16.500.000 đ" Foreground="#2ECC71" FontSize="20" FontWeight="Heavy" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -122,7 +122,7 @@
                             <TextBlock Text="🔄" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Đang hoạt động" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="Đang hoạt động" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             <TextBlock Text="5" Foreground="#3B82F6" FontSize="20" FontWeight="Heavy" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -130,7 +130,7 @@
             </Grid>
             <!-- Khoản sắp phát sinh -->
             <Grid Margin="0,0,0,16">
-                <TextBlock Text="Khoản sắp phát sinh — Tháng 10" FontWeight="Heavy" FontSize="15" Foreground="#111111" VerticalAlignment="Center" />
+                <TextBlock Text="Khoản sắp phát sinh — Tháng 10" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                 <Button Content="+ Thêm" Style="{StaticResource PrimaryBtnStyle}" HorizontalAlignment="Right" Click="BtnAdd_Click" />
             </Grid>
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,32">
@@ -141,14 +141,14 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <TextBlock Text="💡" FontSize="18" Margin="0,0,8,0" />
                                 <Border Style="{StaticResource TagStyle}" Background="#FFEAEA" Margin="0">
-                                    <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                    <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Tiền nhà" Foreground="#111111" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
-                            <TextBlock Text="-3.5M" Foreground="#E8472A" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
+                            <TextBlock Text="Tiền nhà" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
+                            <TextBlock Text="-3.5M" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🕒" Foreground="#71717A" FontSize="10" Margin="0,0,4,0" />
-                                <TextBlock Text="01/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="🕒" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,0,4,0" />
+                                <TextBlock Text="01/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -158,14 +158,14 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <TextBlock Text="🌐" FontSize="18" Margin="0,0,8,0" />
                                 <Border Style="{StaticResource TagStyle}" Background="#FFEAEA" Margin="0">
-                                    <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                    <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Internet VNPT" Foreground="#111111" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
-                            <TextBlock Text="-0.2M" Foreground="#E8472A" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
+                            <TextBlock Text="Internet VNPT" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
+                            <TextBlock Text="-0.2M" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🕒" Foreground="#71717A" FontSize="10" Margin="0,0,4,0" />
-                                <TextBlock Text="05/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="🕒" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,0,4,0" />
+                                <TextBlock Text="05/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -175,14 +175,14 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <TextBlock Text="⚡" FontSize="18" Margin="0,0,8,0" />
                                 <Border Style="{StaticResource TagStyle}" Background="#FFEAEA" Margin="0">
-                                    <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                    <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Tiền điện" Foreground="#111111" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
-                            <TextBlock Text="-0.4M" Foreground="#E8472A" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
+                            <TextBlock Text="Tiền điện" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
+                            <TextBlock Text="-0.4M" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🕒" Foreground="#71717A" FontSize="10" Margin="0,0,4,0" />
-                                <TextBlock Text="08/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="🕒" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,0,4,0" />
+                                <TextBlock Text="08/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -192,21 +192,21 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <TextBlock Text="🏋️" FontSize="18" Margin="0,0,8,0" />
                                 <Border Style="{StaticResource TagStyle}" Background="#FFEAEA" Margin="0">
-                                    <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                    <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Gym" Foreground="#111111" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
-                            <TextBlock Text="-0.3M" Foreground="#E8472A" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
+                            <TextBlock Text="Gym" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="13" Margin="0,0,0,4" />
+                            <TextBlock Text="-0.3M" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Heavy" FontSize="16" Margin="0,0,0,8" />
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🕒" Foreground="#71717A" FontSize="10" Margin="0,0,4,0" />
-                                <TextBlock Text="01/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="🕒" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" Margin="0,0,4,0" />
+                                <TextBlock Text="01/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
             <!-- Tất cả giao dịch định kỳ -->
-            <TextBlock Text="Tất cả giao dịch định kỳ" FontWeight="Heavy" FontSize="15" Foreground="#111111" Margin="0,0,0,16" />
+            <TextBlock Text="Tất cả giao dịch định kỳ" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16" />
             <StackPanel>
                 <!-- Row 1 -->
                 <Border Style="{StaticResource RowCardStyle}">
@@ -217,21 +217,21 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Tiền nhà" FontWeight="Bold" FontSize="14" Foreground="#111111" />
+                                    <TextBlock Text="Tiền nhà" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <Border Style="{StaticResource TagStyle}" Background="#FFEAEA">
-                                        <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                     <Border Style="{StaticResource TagStyle}" Background="Transparent">
-                                        <TextBlock Text="Hàng tháng" Foreground="#71717A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Hàng tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Vietcombank - Hóa đơn · Tiếp theo: 01/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="Vietcombank - Hóa đơn · Tiếp theo: 01/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="-3.500.000 đ" Foreground="#E8472A" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Text="-3.500.000 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Click="BtnEdit_Click" />
-                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="#71717A" Click="BtnDelete_Click" />
+                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="{StaticResource TextSecondaryBrush}" Click="BtnDelete_Click" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -244,21 +244,21 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Internet VNPT" FontWeight="Bold" FontSize="14" Foreground="#111111" />
+                                    <TextBlock Text="Internet VNPT" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <Border Style="{StaticResource TagStyle}" Background="#FFEAEA">
-                                        <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                     <Border Style="{StaticResource TagStyle}" Background="Transparent">
-                                        <TextBlock Text="Hàng tháng" Foreground="#71717A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Hàng tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="MoMo - Hóa đơn · Tiếp theo: 05/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="MoMo - Hóa đơn · Tiếp theo: 05/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="-200.000 đ" Foreground="#E8472A" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Text="-200.000 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Click="BtnEdit_Click" />
-                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="#71717A" Click="BtnDelete_Click" />
+                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="{StaticResource TextSecondaryBrush}" Click="BtnDelete_Click" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -271,21 +271,21 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Tiền điện" FontWeight="Bold" FontSize="14" Foreground="#111111" />
+                                    <TextBlock Text="Tiền điện" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <Border Style="{StaticResource TagStyle}" Background="#FFEAEA">
-                                        <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                     <Border Style="{StaticResource TagStyle}" Background="Transparent">
-                                        <TextBlock Text="Hàng tháng" Foreground="#71717A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Hàng tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="MoMo - Hóa đơn · Tiếp theo: 08/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="MoMo - Hóa đơn · Tiếp theo: 08/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="-420.000 đ" Foreground="#E8472A" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Text="-420.000 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Click="BtnEdit_Click" />
-                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="#71717A" Click="BtnDelete_Click" />
+                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="{StaticResource TextSecondaryBrush}" Click="BtnDelete_Click" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -298,21 +298,21 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Gym" FontWeight="Bold" FontSize="14" Foreground="#111111" />
+                                    <TextBlock Text="Gym" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <Border Style="{StaticResource TagStyle}" Background="#FFEAEA">
-                                        <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                     <Border Style="{StaticResource TagStyle}" Background="Transparent">
-                                        <TextBlock Text="Hàng tháng" Foreground="#71717A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Hàng tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Vietcombank - Sức khỏe · Tiếp theo: 01/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="Vietcombank - Sức khỏe · Tiếp theo: 01/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="-350.000 đ" Foreground="#E8472A" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Text="-350.000 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Click="BtnEdit_Click" />
-                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="#71717A" Click="BtnDelete_Click" />
+                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="{StaticResource TextSecondaryBrush}" Click="BtnDelete_Click" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -325,21 +325,21 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Lương tháng" FontWeight="Bold" FontSize="14" Foreground="#111111" />
+                                    <TextBlock Text="Lương tháng" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <Border Style="{StaticResource TagStyle}" Background="#E2F2E9" BorderThickness="0">
                                         <TextBlock Text="Thu" Foreground="#2ECC71" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                     <Border Style="{StaticResource TagStyle}" Background="Transparent">
-                                        <TextBlock Text="Hàng tháng" Foreground="#71717A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Hàng tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Vietcombank - Lương · Tiếp theo: 10/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="Vietcombank - Lương · Tiếp theo: 10/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <TextBlock Text="+16.500.000 đ" Foreground="#2ECC71" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Click="BtnEdit_Click" />
-                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="#71717A" Click="BtnDelete_Click" />
+                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="{StaticResource TextSecondaryBrush}" Click="BtnDelete_Click" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -352,21 +352,21 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                    <TextBlock Text="Netflix" FontWeight="Bold" FontSize="14" Foreground="#111111" />
+                                    <TextBlock Text="Netflix" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                     <Border Style="{StaticResource TagStyle}" Background="#FFEAEA">
-                                        <TextBlock Text="Chi" Foreground="#E8472A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Chi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                     <Border Style="{StaticResource TagStyle}" Background="Transparent">
-                                        <TextBlock Text="Hàng tháng" Foreground="#71717A" FontSize="9" FontWeight="Bold" />
+                                        <TextBlock Text="Hàng tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="9" FontWeight="Bold" />
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="MoMo - Giải trí · Tiếp theo: 15/10/2026" Foreground="#71717A" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="MoMo - Giải trí · Tiếp theo: 15/10/2026" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                            <TextBlock Text="-260.000 đ" Foreground="#E8472A" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Text="-260.000 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="15" FontWeight="Heavy" VerticalAlignment="Center" Margin="0,0,16,0" />
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Click="BtnEdit_Click" />
-                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="#71717A" Click="BtnDelete_Click" />
+                            <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#4DFFFFFF" Foreground="{StaticResource TextSecondaryBrush}" Click="BtnDelete_Click" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -374,3 +374,4 @@
         </StackPanel>
     </ScrollViewer>
 </UserControl>
+

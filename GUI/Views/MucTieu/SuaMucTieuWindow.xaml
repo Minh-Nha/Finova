@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.SuaMucTieuWindow"
+﻿<Window x:Class="GUI.Views.SuaMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Chỉnh sửa mục tiêu" Height="780" Width="440"
@@ -330,3 +330,4 @@
         </Grid>
     </Border>
 </Window>
+

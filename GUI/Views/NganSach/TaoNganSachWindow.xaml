@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.TaoNganSachWindow"
+﻿<Window x:Class="GUI.Views.TaoNganSachWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Tạo ngân sách mới" Height="680" Width="440"
@@ -301,3 +301,4 @@
         </Grid>
     </Border>
 </Window>
+
