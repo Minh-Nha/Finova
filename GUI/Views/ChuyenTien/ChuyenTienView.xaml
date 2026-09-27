@@ -1,0 +1,610 @@
+<UserControl x:Class="GUI.Views.ChuyenTienView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" d:DesignWidth="1100"
+             Background="#F3EFE9" Height="1236">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="ToggleSwitchStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#DFDBD6"/>
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="13">
+                            <Border x:Name="thumb" Width="22" Height="22" Background="White" CornerRadius="11" HorizontalAlignment="Left" Margin="2,0,0,0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#000" Opacity="0.15" BlurRadius="4" ShadowDepth="1"/>
+                                </Border.Effect>
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#E6513A"/>
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,2,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Padding" Value="28"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.02" BlurRadius="15" ShadowDepth="4" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Unselected Account Card Style -->
+        <Style x:Key="AccountCardStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#333"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="#EAE5DE" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="16" Padding="14,16" Margin="0,0,12,0" Cursor="Hand" Width="115">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="icon" Text="{TemplateBinding Tag}" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtContent" Text="{TemplateBinding Content}" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{TemplateBinding Foreground}" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="txtBalance" Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ToolTip}" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#999"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FFF0F0"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E6513A"/>
+                                <Setter TargetName="txtContent" Property="Foreground" Value="#333"/>
+                                <Setter TargetName="txtBalance" Property="Foreground" Value="#E6513A"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Purple (MoMo) Selection Style -->
+        <Style x:Key="AccountCardPurpleStyle" TargetType="RadioButton" BasedOn="{StaticResource AccountCardStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="#EAE5DE" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="16" Padding="14,16" Margin="0,0,12,0" Cursor="Hand" Width="115">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="icon" Text="{TemplateBinding Tag}" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtContent" Text="{TemplateBinding Content}" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="{TemplateBinding Foreground}" Margin="0,0,0,6"/>
+                                <TextBlock x:Name="txtBalance" Text="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=ToolTip}" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#999"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F5F0FF"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#8E44AD"/>
+                                <Setter TargetName="txtContent" Property="Foreground" Value="#333"/>
+                                <Setter TargetName="txtBalance" Property="Foreground" Value="#8E44AD"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Input TextBox Style -->
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#EBE7DF"/>
+            <Setter Property="Foreground" Value="#333"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,16"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="14">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Quick Amount Chips -->
+        <Style x:Key="AmountChipStyle" TargetType="Button">
+            <Setter Property="Background" Value="#EBE7DF"/>
+            <Setter Property="Foreground" Value="#666"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#E1DDD5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="0,12" Margin="0,0,0,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#DFDBD6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Content Chips -->
+        <Style x:Key="ContentChipStyle" TargetType="Button">
+            <Setter Property="Background" Value="#EBE7DF"/>
+            <Setter Property="Foreground" Value="#777"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="16,8" Margin="0,0,10,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#DFDBD6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Submit Button -->
+        <Style x:Key="SubmitButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F4F1ED"/>
+            <Setter Property="Foreground" Value="#B0A8A8"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="0,18">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="🚀" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="#B0A8A8"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Labels -->
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#888"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Heavy"/>
+            <Setter Property="Margin" Value="0,24,0,12"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="65*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="35*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT COLUMN: Main Form -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                        <Border Width="36" Height="36" Background="#FFF0F0" CornerRadius="18" Margin="0,0,12,0">
+                            <TextBlock Text="🚀" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#E6513A" FontSize="16"/>
+                        </Border>
+                        <TextBlock Text="Chuyển tiền nội bộ" FontSize="18" FontWeight="Bold" Foreground="#222" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Từ tài khoản (Now MoMo is selected) -->
+                    <TextBlock Text="TỪ TÀI KHOẢN" Style="{StaticResource LabelStyle}" Margin="0,0,0,12"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Vietcombank" Tag="🏦" ToolTip="38.52M" GroupName="FromAcc" Style="{StaticResource AccountCardStyle}"/>
+                            <RadioButton Content="MoMo" Tag="💜" ToolTip="1.85M" GroupName="FromAcc" Style="{StaticResource AccountCardPurpleStyle}" IsChecked="True"/>
+                            <RadioButton Content="Tiền mặt" Tag="💵" ToolTip="2.50M" GroupName="FromAcc" Style="{StaticResource AccountCardStyle}"/>
+                            <RadioButton Content="TPBank" Tag="🏧" ToolTip="2.45M" GroupName="FromAcc" Style="{StaticResource AccountCardStyle}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <TextBlock Text="Số dư khả dụng: 1.850.000 đ" Foreground="#8E44AD" FontSize="12" FontWeight="Bold" Margin="0,10,0,0"/>
+
+                    <!-- Swap button -->
+                    <Border Width="36" Height="36" Background="#E6513A" CornerRadius="18" HorizontalAlignment="Center" Margin="0,16">
+                        <TextBlock Text="↕" Foreground="White" FontWeight="Bold" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Đến tài khoản (Now Vietcombank is selected) -->
+                    <TextBlock Text="ĐẾN TÀI KHOẢN" Style="{StaticResource LabelStyle}" Margin="0,0,0,12"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Vietcombank" Tag="🏦" ToolTip="38.52M" GroupName="ToAcc" Style="{StaticResource AccountCardStyle}" IsChecked="True"/>
+                            <RadioButton Content="Tiền mặt" Tag="💵" ToolTip="2.50M" GroupName="ToAcc" Style="{StaticResource AccountCardStyle}"/>
+                            <RadioButton Content="TPBank" Tag="🏧" ToolTip="2.45M" GroupName="ToAcc" Style="{StaticResource AccountCardStyle}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Số tiền -->
+                    <TextBlock Text="SỐ TIỀN" Style="{StaticResource LabelStyle}"/>
+                    <Grid>
+                        <TextBox Style="{StaticResource InputStyle}" Text="0" Foreground="#888" FontSize="20"/>
+                        <TextBlock Text="đ" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0" Foreground="#888" FontSize="18" FontWeight="Bold"/>
+                    </Grid>
+
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="0.50M" Style="{StaticResource AmountChipStyle}"/>
+                        <Button Grid.Column="2" Content="1.00M" Style="{StaticResource AmountChipStyle}"/>
+                        <Button Grid.Column="4" Content="2.00M" Style="{StaticResource AmountChipStyle}"/>
+                        <Button Grid.Column="6" Content="5.00M" Style="{StaticResource AmountChipStyle}"/>
+                    </Grid>
+                    <TextBlock Text="Chuyển toàn bộ số dư →" Foreground="#E6513A" FontSize="12.5" FontWeight="Bold" Margin="0,10,0,0" Cursor="Hand"/>
+
+                    <!-- Nội dung -->
+                    <TextBlock Text="NỘI DUNG CHUYỂN TIỀN" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Style="{StaticResource InputStyle}" Text="Mô tả giao dịch..." Foreground="#999" FontWeight="Medium"/>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden" Margin="0,16,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Nạp ví" Style="{StaticResource ContentChipStyle}"/>
+                            <Button Content="Tiết kiệm" Style="{StaticResource ContentChipStyle}"/>
+                            <Button Content="Chi tiêu" Style="{StaticResource ContentChipStyle}"/>
+                            <Button Content="Hoàn tiền" Style="{StaticResource ContentChipStyle}"/>
+                            <Button Content="Chuyển khoản" Style="{StaticResource ContentChipStyle}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Ngày chuyển -->
+                    <TextBlock Text="NGÀY CHUYỂN" Style="{StaticResource LabelStyle}"/>
+                    <Border Background="#EBE7DF" CornerRadius="14" Padding="16,16">
+                        <Grid>
+                            <TextBlock Text="15/09/2026" Foreground="#333" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Text="📅" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#555" FontSize="16"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Định kỳ -->
+                    <Border Background="#EBE7DF" CornerRadius="14" Padding="18,16" Margin="0,20,0,0">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🔄" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="#E6513A" FontSize="16"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Chuyển tiền định kỳ" FontWeight="Bold" Foreground="#333" FontSize="14"/>
+                                    <TextBlock Text="Tự động lặp lại theo chu kỳ" Foreground="#888" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Toggle switch -->
+                            <ToggleButton x:Name="tglDinhKy" Style="{StaticResource ToggleSwitchStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" IsChecked="False"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tần suất lặp lại (Hidden by default) -->
+                    <StackPanel Visibility="{Binding ElementName=tglDinhKy, Path=IsChecked, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="TẦN SUẤT LẶP LẠI" Style="{StaticResource LabelStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Hàng ngày" Background="#EBE7DF" Foreground="#777" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="21">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button Grid.Column="2" Content="Hàng tuần" Background="#EBE7DF" Foreground="#777" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="21">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <Button Grid.Column="4" Content="Hàng tháng" Background="#E6513A" Foreground="White" FontSize="13" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Height="42">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="21">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Submit -->
+                    <Button Content="Tiếp tục xác nhận" Style="{StaticResource SubmitButtonStyle}" Margin="0,32,0,0" Click="BtnXacNhan_Click"/>
+
+                </StackPanel>
+            </Border>
+
+            <!-- RIGHT COLUMN: Preview & Info -->
+            <StackPanel Grid.Column="2">
+                <!-- Preview -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="XEM TRƯỚC GIAO DỊCH" Style="{StaticResource LabelStyle}" Margin="0,0,0,16"/>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="45*"/>
+                                <ColumnDefinition Width="10*"/>
+                                <ColumnDefinition Width="45*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#F5F0FF" CornerRadius="16" Padding="12,20">
+                                <StackPanel>
+                                    <TextBlock Text="💜" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10"/>
+                                    <TextBlock Text="MoMo" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#333" Margin="0,0,0,6"/>
+                                    <TextBlock Text="1.85M" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#8E44AD"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Width="28" Height="28" Background="#EBE7DF" CornerRadius="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="→" Foreground="#888" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="14" FontWeight="Bold"/>
+                            </Border>
+
+                            <Border Grid.Column="2" Background="#FFF0F0" CornerRadius="16" Padding="12,20">
+                                <StackPanel>
+                                    <TextBlock Text="🏦" HorizontalAlignment="Center" FontSize="22" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Vietcombank" HorizontalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#333" Margin="0,0,0,6"/>
+                                    <TextBlock Text="38.52M" HorizontalAlignment="Center" FontSize="11" FontWeight="Bold" Foreground="#E6513A"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="#EBE7DF" CornerRadius="14" Padding="0,16">
+                            <TextBlock Text="Nhập số tiền để xem trước" Foreground="#888" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Balances -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="SỐ DƯ TÀI KHOẢN" Style="{StaticResource LabelStyle}" Margin="0,0,0,16"/>
+
+                        <!-- Account 1 (Vietcombank) -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🏦" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Vietcombank" FontWeight="Bold" FontSize="13.5" Foreground="#333" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="38.52M" Foreground="#E6513A" FontWeight="Heavy" FontSize="12.5" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <Border Background="#EBF5FA" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                                        <TextBlock Text="Đến" Foreground="#3498DB" FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <ProgressBar Grid.Row="1" Value="100" Height="5" Foreground="#E6513A" Background="#F0EBE6" BorderThickness="0">
+                                <ProgressBar.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="2.5"/>
+                                    </Style>
+                                </ProgressBar.Resources>
+                            </ProgressBar>
+                        </Grid>
+
+                        <!-- Account 2 (MoMo) -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="💜" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="MoMo" FontWeight="Bold" FontSize="13.5" Foreground="#333" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="1.85M" Foreground="#8E44AD" FontWeight="Heavy" FontSize="12.5" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <Border Background="#FFF0F0" CornerRadius="8" Padding="8,4" VerticalAlignment="Center">
+                                        <TextBlock Text="Từ" Foreground="#E6513A" FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <ProgressBar Grid.Row="1" Value="10" Height="5" Foreground="#8E44AD" Background="#F0EBE6" BorderThickness="0">
+                                <ProgressBar.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="2.5"/>
+                                    </Style>
+                                </ProgressBar.Resources>
+                            </ProgressBar>
+                        </Grid>
+
+                        <!-- Account 3 -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="💵" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Tiền mặt" FontWeight="Bold" FontSize="13.5" Foreground="#333" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="2.50M" Foreground="#2ECC71" FontWeight="Heavy" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ProgressBar Grid.Row="1" Value="20" Height="5" Foreground="#2ECC71" Background="#F0EBE6" BorderThickness="0">
+                                <ProgressBar.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="2.5"/>
+                                    </Style>
+                                </ProgressBar.Resources>
+                            </ProgressBar>
+                        </Grid>
+
+                        <!-- Account 4 -->
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🏧" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="TPBank" FontWeight="Bold" FontSize="13.5" Foreground="#333" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Text="2.45M" Foreground="#3498DB" FontWeight="Heavy" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ProgressBar Grid.Row="1" Value="15" Height="5" Foreground="#3498DB" Background="#F0EBE6" BorderThickness="0">
+                                <ProgressBar.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="2.5"/>
+                                    </Style>
+                                </ProgressBar.Resources>
+                            </ProgressBar>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- History -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="🕒 LỊCH SỬ CHUYỂN TIỀN" Style="{StaticResource LabelStyle}" Margin="0,0,0,20"/>
+
+                        <!-- Item 1 -->
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF0F0" CornerRadius="20" Margin="0,0,12,0">
+                                <TextBlock Text="🔄" Foreground="#E6513A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🏦 → 💜 MoMo" FontWeight="Bold" Foreground="#333" FontSize="13.5"/>
+                                </StackPanel>
+                                <TextBlock Text="10/09/2026 - Nạp ví MoMo" Foreground="#999" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="1.00M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0"/>
+                                <TextBlock Text="›" Foreground="#CCC" FontSize="20" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Item 2 -->
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF0F0" CornerRadius="20" Margin="0,0,12,0">
+                                <TextBlock Text="🔄" Foreground="#E6513A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="💵 → 🏦 Vietcombank" FontWeight="Bold" Foreground="#333" FontSize="13.5"/>
+                                </StackPanel>
+                                <TextBlock Text="01/09/2026 - Gửi tiết kiệm" Foreground="#999" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="5.00M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0"/>
+                                <TextBlock Text="›" Foreground="#CCC" FontSize="20" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Item 3 -->
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF0F0" CornerRadius="20" Margin="0,0,12,0">
+                                <TextBlock Text="🔄" Foreground="#E6513A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🏦 → 🏧 TPBank" FontWeight="Bold" Foreground="#333" FontSize="13.5"/>
+                                </StackPanel>
+                                <TextBlock Text="20/08/2026 - Chuyển dự phòng" Foreground="#999" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="2.00M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0"/>
+                                <TextBlock Text="›" Foreground="#CCC" FontSize="20" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Item 4 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF0F0" CornerRadius="20" Margin="0,0,12,0">
+                                <TextBlock Text="🔄" Foreground="#E6513A" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="💜 → 🏦 Vietcombank" FontWeight="Bold" Foreground="#333" FontSize="13.5"/>
+                                </StackPanel>
+                                <TextBlock Text="15/08/2026 - Hoàn tiền" Foreground="#999" FontSize="11" Margin="0,4,0,0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="0.50M" Foreground="#E6513A" FontWeight="Heavy" FontSize="13.5" Margin="0,0,8,0"/>
+                                <TextBlock Text="›" Foreground="#CCC" FontSize="20" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

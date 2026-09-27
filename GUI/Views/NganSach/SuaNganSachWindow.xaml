@@ -1,0 +1,305 @@
+<Window x:Class="GUI.Views.SuaNganSachWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Chỉnh sửa ngân sách" Height="680" Width="440"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    
+    <Window.Resources>
+        <!-- Re-use the same styles from TaoNganSachWindow -->
+        <Style x:Key="ModalContainerStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.15" BlurRadius="30" ShadowDepth="10" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#888"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Heavy"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="InputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#F3EFE9"/>
+            <Setter Property="Foreground" Value="#333"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CategoryBtnStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="#F3EFE9"/>
+            <Setter Property="Foreground" Value="#777"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Height" Value="80"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" BorderBrush="Transparent" BorderThickness="1.5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FFF0F0"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E6513A"/>
+                                <Setter Property="Foreground" Value="#E6513A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentBtnStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="#F3EFE9"/>
+            <Setter Property="Foreground" Value="#555"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="0,12" Margin="0,0,8,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#E6513A"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F3EFE9"/>
+            <Setter Property="Foreground" Value="#333"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="0,14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#EAE5DE"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#E6513A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="0,14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Style="{StaticResource ModalContainerStyle}" Margin="20" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Grid Margin="28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="Chỉnh sửa ngân sách" FontWeight="Heavy" FontSize="16" Foreground="#333" VerticalAlignment="Center"/>
+                <Button Content="✕" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="14">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Content Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-12,0" Padding="12,0">
+                <StackPanel>
+                    <!-- Name -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="TÊN NGÂN SÁCH *" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="Ăn uống tháng 9" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                    </StackPanel>
+
+                    <!-- Category List -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="DANH MỤC" Style="{StaticResource LabelStyle}"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat" IsChecked="True">
+                                <StackPanel>
+                                    <TextBlock Text="🍜" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Ăn uống" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🛒" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Mua sắm" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🚌" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Đi lại" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🎬" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Giải trí" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="💡" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Hóa đơn" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🏥" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Sức khỏe" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="📚" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Giáo dục" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="📦" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Khác" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Cycle -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="CHU KỲ" Style="{StaticResource LabelStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <RadioButton Grid.Column="0" Content="Tháng" GroupName="Cycle" Style="{StaticResource SegmentBtnStyle}" IsChecked="True"/>
+                            <RadioButton Grid.Column="1" Content="Quý" GroupName="Cycle" Style="{StaticResource SegmentBtnStyle}"/>
+                            <RadioButton Grid.Column="2" Content="Năm" GroupName="Cycle" Style="{StaticResource SegmentBtnStyle}" Margin="0"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Dates -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="TỪ NGÀY" Style="{StaticResource LabelStyle}"/>
+                            <Border Background="#F3EFE9" CornerRadius="12" Padding="16,14">
+                                <Grid>
+                                    <TextBlock Text="01/09/2026" Foreground="#333" FontWeight="SemiBold"/>
+                                    <TextBlock Text="📅" HorizontalAlignment="Right" Foreground="#888"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="ĐẾN NGÀY" Style="{StaticResource LabelStyle}"/>
+                            <Border Background="#F3EFE9" CornerRadius="12" Padding="16,14">
+                                <Grid>
+                                    <TextBlock Text="30/09/2026" Foreground="#333" FontWeight="SemiBold"/>
+                                    <TextBlock Text="📅" HorizontalAlignment="Right" Foreground="#888"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Limit -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="HẠN MỨC (đ) *" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="1500000" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                        <TextBlock Text="= 1.500.000 đ" Foreground="#888" FontSize="11" FontWeight="SemiBold" Margin="4,4,0,0"/>
+                    </StackPanel>
+                    
+                    <!-- Spent -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="ĐÃ CHI TIÊU (đ) — TÙY CHỌN" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="1200000" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                    </StackPanel>
+
+                    <!-- Notes -->
+                    <StackPanel Margin="0,0,0,8">
+                        <TextBlock Text="GHI CHÚ" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="Ghi chú thêm..." Foreground="#999" Style="{StaticResource InputStyle}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Bottom Buttons -->
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="2" Content="Cập nhật" Style="{StaticResource PrimaryBtnStyle}" Click="BtnClose_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

@@ -168,7 +168,7 @@
                             <TextBlock Text="F" Foreground="White" FontSize="15" FontWeight="Bold"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <TextBlock Text="Finance AI" Foreground="White"
+                        <TextBlock Text="Finova AI" Foreground="White"
                                    FontSize="13.5" FontWeight="Bold"
                                    VerticalAlignment="Center" Margin="8,0,0,0"/>
                     </StackPanel>
@@ -208,7 +208,7 @@
                         </Button>
 
                         <!-- Giao dịch -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="GiaoDich_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -222,7 +222,7 @@
                         </Button>
 
                         <!-- Chuyển tiền -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="ChuyenTien_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -234,7 +234,7 @@
                         </Button>
 
                         <!-- Danh mục -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="DanhMuc_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -251,7 +251,7 @@
                         </Button>
 
                         <!-- Ngân sách -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="NganSach_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -263,7 +263,7 @@
                         </Button>
 
                         <!-- Mục tiêu -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="MucTieu_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -277,7 +277,7 @@
                         </Button>
 
                         <!-- Định kỳ -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="DinhKy_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -293,7 +293,7 @@
                         <Rectangle Height="1" Fill="#2E2A2A" Margin="4,8"/>
 
                         <!-- Báo cáo -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="BaoCao_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -309,7 +309,7 @@
                         </Button>
 
                         <!-- AI Chat -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="AIChat_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -324,7 +324,7 @@
                         </Button>
 
                         <!-- Thông báo -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="ThongBao_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
@@ -341,7 +341,7 @@
                         </Button>
 
                         <!-- Cài đặt -->
-                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2">
+                        <Button Style="{StaticResource NavItemStyle}" Margin="0,2" Click="CaiDat_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="15" Height="15" Margin="0,0,8,0">
                                     <Canvas Width="24" Height="24">
