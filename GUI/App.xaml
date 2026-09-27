@@ -1,4 +1,4 @@
-﻿<Application x:Class="GUI.App"
+<Application x:Class="GUI.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:GUI"
@@ -7,23 +7,42 @@
 
         <!-- ===================== GLOBAL STYLES ===================== -->
         <Style TargetType="{x:Type Window}">
-            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
-            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
             <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
         </Style>
 
         <Style TargetType="{x:Type UserControl}">
-            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
-            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
             <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
         </Style>
 
         <Style TargetType="{x:Type TextBlock}">
-            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
         </Style>
 
         <Style TargetType="{x:Type Control}">
-            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
+            <Setter Property="FontFamily" Value="Inter, Segoe UI, sans-serif"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+            <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+        </Style>
+
+        
+        <Style TargetType="{x:Type Image}">
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
         </Style>
 
         <!-- ===================== COLORS ===================== -->
@@ -478,6 +497,8 @@
     
     </Application.Resources>
 </Application>
+
+
 
 
 

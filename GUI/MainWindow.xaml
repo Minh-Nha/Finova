@@ -107,23 +107,8 @@
                 </Grid.RowDefinitions>
 
                 <!-- Logo -->
-                <Border Grid.Row="0" Padding="24,32,24,24">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="36" Height="36" CornerRadius="12">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FF7A4D" Offset="0"/>
-                                    <GradientStop Color="#E8472A" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock Text="F" Foreground="White" FontSize="22" FontWeight="Black"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="FINOVA" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Black"/>
-                            <TextBlock Text="AI STUDIO" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold"/>
-                        </StackPanel>
-                    </StackPanel>
+                <Border Grid.Row="0" Padding="0,32,0,16">
+                    <Image Source="/Assets/FinovaLogo.png" Width="120" Height="120" HorizontalAlignment="Center"/>
                 </Border>
 
                 <!-- Nav Items -->
@@ -400,14 +385,12 @@
 
                     <!-- User Profile -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="40" Height="40" CornerRadius="20" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" Margin="0,0,12,0">
-                            <!-- A placeholder image or initials -->
-                            <Image Source="https://ui-avatars.com/api/?name=NV&amp;background=E8472A&amp;color=fff" Stretch="UniformToFill">
-                                <Image.Clip>
-                                    <EllipseGeometry RadiusX="20" RadiusY="20" Center="20,20"/>
-                                </Image.Clip>
-                            </Image>
-                        </Border>
+                        <Border Width="40" Height="40" CornerRadius="20" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" Margin="0,0,12,0">
+                              <!-- A placeholder image or initials -->
+                              <Border.Background>
+                                  <ImageBrush ImageSource="https://ui-avatars.com/api/?name=NV&amp;background=E8472A&amp;color=fff" Stretch="UniformToFill"/>
+                              </Border.Background>
+                          </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Nguyễn Văn A" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold"/>
                             <TextBlock Text="nva@finova.com" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
@@ -425,4 +408,9 @@
         <Border x:Name="DialogOverlay" Grid.ColumnSpan="2" Background="Black" Opacity="0.3" Visibility="Collapsed" Panel.ZIndex="999"/>
     </Grid>
 </Window>
+
+
+
+
+
 
