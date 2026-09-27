@@ -219,14 +219,13 @@
                 <RowDefinition Height="40"/>
             </Grid.RowDefinitions>
 
-            <!-- ROW 0: Title and Tabs -->
-            <Grid Grid.Row="0">
+            <!-- ROW 4: Tabs -->
+            <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Giao dịch" FontSize="26" FontWeight="Bold" Foreground="#111111" VerticalAlignment="Center"/>
-                
+                <!-- Tiêu đề Giao dịch đã được xóa theo yêu cầu -->
                 <Border Grid.Column="1" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" Padding="4" CornerRadius="20" VerticalAlignment="Center">
                     <Border.Effect>
                         <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="6" ShadowDepth="1" Direction="270"/>
@@ -239,8 +238,8 @@
                 </Border>
             </Grid>
 
-            <!-- ROW 2: Filters & Actions -->
-            <Grid Grid.Row="2">
+            <!-- ROW 6: Filters & Actions -->
+            <Grid Grid.Row="6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="16"/>
@@ -276,8 +275,8 @@
                 </Button>
             </Grid>
 
-            <!-- ROW 4: TRANSACTION LIST -->
-            <Border Grid.Row="4" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="20" Padding="24,16,24,24">
+            <!-- ROW 8: TRANSACTION LIST -->
+            <Border Grid.Row="8" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="20" Padding="24,16,24,24">
                 <!-- <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.02" BlurRadius="20" ShadowDepth="4" Direction="270"/></Border.Effect> -->
                 <DataGrid x:Name="dgTransactions">
                     <DataGrid.Columns>
@@ -345,8 +344,8 @@
                 </DataGrid>
             </Border>
 
-            <!-- ROW 6: Recommended for you / Tổng quan -->
-            <Grid Grid.Row="6">
+            <!-- ROW 0: Recommended for you / Tổng quan -->
+            <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -355,8 +354,8 @@
                 <Button Grid.Column="1" Content="Xem báo cáo" Style="{StaticResource PillTabStyle}" BorderThickness="0" Foreground="#E8472A" Background="Transparent" Padding="0"/>
             </Grid>
 
-            <!-- ROW 8: The 3 Cards -->
-            <Grid Grid.Row="8">
+            <!-- ROW 2: The 3 Cards -->
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="20"/>

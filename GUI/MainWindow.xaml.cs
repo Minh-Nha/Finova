@@ -37,7 +37,10 @@ namespace GUI
             BtnDanhMuc.Style = defaultStyle;
             BtnNganSach.Style = defaultStyle;
             BtnMucTieu.Style = defaultStyle;
-            BtnDinhKy.Style = defaultStyle;
+                        BtnDinhKy.Style = defaultStyle;
+            BtnBaoCao.Style = defaultStyle;
+            BtnAIChat.Style = defaultStyle;
+            BtnThongBao.Style = defaultStyle;
             BtnCaiDat.Style = defaultStyle;
 
             // Set active style for clicked button
@@ -139,3 +142,4 @@ namespace GUI
         }
     }
 }
+

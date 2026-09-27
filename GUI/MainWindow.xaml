@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GUI"
         mc:Ignorable="d"
-        Title="Finova – Quản lý tài chính AI"
+        Title="Finova - Quản lý tài chính AI"
         Height="800" Width="1200"
         WindowStartupLocation="CenterScreen"
         TextOptions.TextFormattingMode="Display"
@@ -131,7 +131,7 @@
                     <StackPanel Margin="16,0,16,16">
 
                         <!-- Dashboard (active) -->
-                        <Button x:Name="BtnDashboard" Style="{StaticResource NavItemActiveStyle}" Click="Dashboard_Click">
+                        <Button x:Name="BtnDashboard" Style="{StaticResource NavItemStyle}" Click="Dashboard_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
@@ -141,35 +141,7 @@
                                         <Rectangle Canvas.Left="13" Canvas.Top="13" Width="8" Height="8" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" RadiusX="2" RadiusY="2"/>
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock Text="Home" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Giao dịch -->
-                        <Button x:Name="BtnGiaoDich" Style="{StaticResource NavItemStyle}" Click="GiaoDich_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Rectangle Canvas.Left="3" Canvas.Top="4" Width="18" Height="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" RadiusX="3" RadiusY="3"/>
-                                        <Line X1="3" Y1="10" X2="21" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <TextBlock Text="Giao dịch" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Báo cáo -->
-                        <Button x:Name="BtnBaoCao" Style="{StaticResource NavItemStyle}" Click="BaoCao_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Line X1="4" Y1="20" X2="4" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <Line X1="10" Y1="20" X2="10" Y2="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <Line X1="16" Y1="20" X2="16" Y2="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                        <Line X1="22" Y1="20" X2="22" Y2="4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <TextBlock Text="Báo cáo" VerticalAlignment="Center"/>
+                                <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         
@@ -184,6 +156,19 @@
                                     </Canvas>
                                 </Viewbox>
                                 <TextBlock Text="Tài khoản" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Giao dịch -->
+                        <Button x:Name="BtnGiaoDich" Style="{StaticResource NavItemStyle}" Click="GiaoDich_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Rectangle Canvas.Left="3" Canvas.Top="4" Width="18" Height="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" RadiusX="3" RadiusY="3"/>
+                                        <Line X1="3" Y1="10" X2="21" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Giao dịch" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
@@ -253,6 +238,61 @@
                                 </Viewbox>
                                 <TextBlock Text="Định kỳ" VerticalAlignment="Center"/>
                             </StackPanel>
+                        </Button>
+
+                        <!-- Báo cáo -->
+                        <Button x:Name="BtnBaoCao" Style="{StaticResource NavItemStyle}" Click="BaoCao_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Line X1="4" Y1="20" X2="4" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="10" Y1="20" X2="10" Y2="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="16" Y1="20" X2="16" Y2="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="22" Y1="20" X2="22" Y2="4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Báo cáo" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- AI Chat -->
+                        <Button x:Name="BtnAIChat" Style="{StaticResource NavItemStyle}" Click="AIChat_Click">
+                            <Grid Width="210" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Viewbox Grid.Column="0" Width="16" Height="16" Margin="0,0,16,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="M 12 2 V 6 M 6 10 H 18 A 2 2 0 0 1 20 12 V 20 A 2 2 0 0 1 18 22 H 6 A 2 2 0 0 1 4 20 V 12 A 2 2 0 0 1 6 10 Z M 9 14 V 16 M 15 14 V 16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Grid.Column="1" Text="AI Chat" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#E6513A" CornerRadius="8" Padding="6,2" HorizontalAlignment="Right">
+                                    <TextBlock Text="AI" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </Border>
+                            </Grid>
+                        </Button>
+
+                        <!-- Thông báo -->
+                        <Button x:Name="BtnThongBao" Style="{StaticResource NavItemStyle}" Click="ThongBao_Click">
+                            <Grid Width="210" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Viewbox Grid.Column="0" Width="16" Height="16" Margin="0,0,16,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Data="M 18 8 A 6 6 0 0 0 6 8 C 6 15 3 17 3 17 H 21 C 21 17 18 15 18 8 Z M 13.73 21 C 13.55 21.3 13.3 21.56 13 21.74 A 2 2 0 0 1 11 21.74 C 10.7 21.56 10.45 21.3 10.27 21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" StrokeLineJoin="Round" StrokeEndLineCap="Round"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Grid.Column="1" Text="Thông báo" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#E6513A" CornerRadius="8" Padding="4,2" MinWidth="16" HorizontalAlignment="Right">
+                                    <TextBlock Text="4" Foreground="White" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </Border>
+                            </Grid>
                         </Button>
 
                         <Border Height="1" Background="#F4F4F5" Margin="16,16"/>
