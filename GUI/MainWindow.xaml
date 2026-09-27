@@ -6,20 +6,29 @@
         xmlns:local="clr-namespace:GUI"
         mc:Ignorable="d"
         Title="Finova – Quản lý tài chính AI"
-        Height="700" Width="1200"
+        Height="800" Width="1200"
         WindowStartupLocation="CenterScreen"
-        Background="#F0EFF4"
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
+
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+            <GradientStop Color="#EDF4FF" Offset="0"/>
+            <GradientStop Color="#FAEDFE" Offset="0.5"/>
+            <GradientStop Color="#FFE9E0" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
 
     <Window.Resources>
         <!-- NAV ITEM STYLE -->
         <Style x:Key="NavItemStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#B0A8A8"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="42"/>
+            <Setter Property="Foreground" Value="#71717A"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Margin" Value="0,4"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -28,16 +37,16 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bg" Background="{TemplateBinding Background}"
-                                CornerRadius="10" Padding="12,0">
+                                CornerRadius="16" Padding="16,0">
                             <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#2A2626"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter TargetName="bg" Property="Background" Value="#F4F4F5"/>
+                                <Setter Property="Foreground" Value="#111111"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#332E2E"/>
+                                <Setter TargetName="bg" Property="Background" Value="#E4E4E7"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -49,9 +58,10 @@
         <Style x:Key="NavItemActiveStyle" TargetType="Button">
             <Setter Property="Background" Value="#E8472A"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="42"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Margin" Value="0,4"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -60,7 +70,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bg" Background="{TemplateBinding Background}"
-                                CornerRadius="10" Padding="12,0">
+                                CornerRadius="16" Padding="16,0">
                             <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -72,188 +82,101 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- STAT CARD STYLE -->
-        <Style x:Key="StatCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="16,14"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#000000" Opacity="0.06" BlurRadius="12" ShadowDepth="2" Direction="270"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- PERIOD FILTER BUTTON -->
-        <Style x:Key="PeriodBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#6B6464"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Width" Value="30"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#EDECF2"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="PeriodBtnActiveStyle" TargetType="Button" BasedOn="{StaticResource PeriodBtnStyle}">
-            <Setter Property="Background" Value="#E8472A"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-
-        <!-- QUICK ACTION BUTTON -->
-        <Style x:Key="QuickActionStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <StackPanel HorizontalAlignment="Center">
-                            <Border x:Name="iconBg" Width="50" Height="50"
-                                    Background="#F5F4F9" CornerRadius="14"
-                                    HorizontalAlignment="Center">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Text="{TemplateBinding Tag}" FontSize="11.5"
-                                       Foreground="#333" HorizontalAlignment="Center"
-                                       Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="iconBg" Property="Background" Value="#EDE9FF"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Window.Resources>
 
-    <!-- ROOT GRID: sidebar + main -->
+    <!-- ROOT GRID -->
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- ==================== SIDEBAR ==================== -->
-        <Border Grid.Column="0" Background="{StaticResource BackgroundGradient}" ClipToBounds="True">
-            <Grid>
-                <!-- Decorative glowing blobs matching DangNhapWindow -->
-                <Ellipse Width="250" Height="250"
-                         HorizontalAlignment="Left" VerticalAlignment="Top"
-                         Margin="-100,-120,0,0" Opacity="0.12" IsHitTestVisible="False">
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#E8472A" Offset="0"/>
-                            <GradientStop Color="Transparent" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
-                <Ellipse Width="200" Height="200"
-                         HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                         Margin="0,0,-80,-80" Opacity="0.10" IsHitTestVisible="False">
-                    <Ellipse.Fill>
-                        <RadialGradientBrush>
-                            <GradientStop Color="#FF7A4D" Offset="0"/>
-                            <GradientStop Color="Transparent" Offset="1"/>
-                        </RadialGradientBrush>
-                    </Ellipse.Fill>
-                </Ellipse>
+        <!-- Frosted floating sidebar -->
+        <Border Grid.Column="0" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="24" Margin="24,24,0,24">
+            <!-- Optional subtle shadow -->
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
+            </Border.Effect>
 
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
                 <!-- Logo -->
-                <Border Grid.Row="0" Padding="20,24,20,24" BorderThickness="0,0,0,1" BorderBrush="#11FFFFFF">
+                <Border Grid.Row="0" Padding="24,32,24,24">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="34" Height="34" CornerRadius="10">
+                        <Border Width="36" Height="36" CornerRadius="12">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                     <GradientStop Color="#FF7A4D" Offset="0"/>
                                     <GradientStop Color="#E8472A" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
-                            <Border.Effect>
-                                <DropShadowEffect Color="#E8472A" BlurRadius="12" Opacity="0.4" ShadowDepth="2"/>
-                            </Border.Effect>
-                            <TextBlock Text="F" Foreground="White" FontSize="20" FontWeight="Black"
+                            <TextBlock Text="F" Foreground="White" FontSize="22" FontWeight="Black"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="FINOVA" Foreground="White" FontSize="15" FontWeight="Black"/>
-                            <TextBlock Text="AI STUDIO" Foreground="#8F8B8B" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock Text="FINOVA" Foreground="#111111" FontSize="16" FontWeight="Black"/>
+                            <TextBlock Text="AI STUDIO" Foreground="#71717A" FontSize="10" FontWeight="Bold"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Nav Items -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
-                    <StackPanel Margin="12,16,12,16">
-
-                        <!-- SECTION: TỔNG QUAN -->
-                        <TextBlock Text="TỔNG QUAN" Foreground="#555" FontSize="10" FontWeight="Bold" Margin="12,0,0,8"/>
+                    <StackPanel Margin="16,0,16,16">
 
                         <!-- Dashboard (active) -->
                         <Button x:Name="BtnDashboard" Style="{StaticResource NavItemActiveStyle}" Click="Dashboard_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
-                                        <Rectangle Canvas.Left="3" Canvas.Top="3" Width="8" Height="8" Fill="White" RadiusX="1" RadiusY="1"/>
-                                        <Rectangle Canvas.Left="13" Canvas.Top="3" Width="8" Height="8" Fill="White" RadiusX="1" RadiusY="1"/>
-                                        <Rectangle Canvas.Left="3" Canvas.Top="13" Width="8" Height="8" Fill="White" RadiusX="1" RadiusY="1"/>
-                                        <Rectangle Canvas.Left="13" Canvas.Top="13" Width="8" Height="8" Fill="White" RadiusX="1" RadiusY="1"/>
+                                        <Rectangle Canvas.Left="3" Canvas.Top="3" Width="8" Height="8" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" RadiusX="2" RadiusY="2"/>
+                                        <Rectangle Canvas.Left="13" Canvas.Top="3" Width="8" Height="8" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" RadiusX="2" RadiusY="2"/>
+                                        <Rectangle Canvas.Left="3" Canvas.Top="13" Width="8" Height="8" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" RadiusX="2" RadiusY="2"/>
+                                        <Rectangle Canvas.Left="13" Canvas.Top="13" Width="8" Height="8" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" RadiusX="2" RadiusY="2"/>
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
+                                <TextBlock Text="Home" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Giao dịch -->
+                        <Button x:Name="BtnGiaoDich" Style="{StaticResource NavItemStyle}" Click="GiaoDich_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
+                                    <Canvas Width="24" Height="24">
+                                        <Rectangle Canvas.Left="3" Canvas.Top="4" Width="18" Height="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" RadiusX="3" RadiusY="3"/>
+                                        <Line X1="3" Y1="10" X2="21" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock Text="Giao dịch" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Báo cáo -->
                         <Button x:Name="BtnBaoCao" Style="{StaticResource NavItemStyle}" Click="BaoCao_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
-                                        <Line X1="4" Y1="20" X2="4" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="9" Y1="20" X2="9" Y2="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="14" Y1="20" X2="14" Y2="13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="19" Y1="20" X2="19" Y2="4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="2" Y1="20" X2="22" Y2="20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
+                                        <Line X1="4" Y1="20" X2="4" Y2="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="10" Y1="20" X2="10" Y2="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="16" Y1="20" X2="16" Y2="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="22" Y1="20" X2="22" Y2="4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
                                 <TextBlock Text="Báo cáo" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         
-                        <Border Height="1" Background="#252222" Margin="12,16"/>
-
-                        <!-- SECTION: QUẢN LÝ TÀI CHÍNH -->
-                        <TextBlock Text="QUẢN LÝ TÀI CHÍNH" Foreground="#555" FontSize="10" FontWeight="Bold" Margin="12,0,0,8"/>
-
                         <!-- Tài khoản -->
                         <Button x:Name="BtnTaiKhoan" Style="{StaticResource NavItemStyle}" Click="TaiKhoan_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
                                         <Ellipse Canvas.Left="4" Canvas.Top="4" Width="16" Height="16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
                                         <Ellipse Canvas.Left="9" Canvas.Top="7" Width="6" Height="6" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
@@ -264,24 +187,10 @@
                             </StackPanel>
                         </Button>
 
-                        <!-- Giao dịch -->
-                        <Button x:Name="BtnGiaoDich" Style="{StaticResource NavItemStyle}" Click="GiaoDich_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Rectangle Canvas.Left="3" Canvas.Top="5" Width="18" Height="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" RadiusX="2" RadiusY="2"/>
-                                        <Line X1="3" Y1="9" X2="21" Y2="9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="7" Y1="13" X2="9" Y2="13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <TextBlock Text="Giao dịch" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-
                         <!-- Chuyển tiền -->
                         <Button x:Name="BtnChuyenTien" Style="{StaticResource NavItemStyle}" Click="ChuyenTien_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
                                         <Path Data="M 5 12 L 19 12 M 14 7 L 19 12 L 14 17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
@@ -293,11 +202,11 @@
                         <!-- Danh mục -->
                         <Button x:Name="BtnDanhMuc" Style="{StaticResource NavItemStyle}" Click="DanhMuc_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
-                                        <Line X1="8" Y1="6" X2="21" Y2="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="8" Y1="12" X2="21" Y2="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                        <Line X1="8" Y1="18" X2="21" Y2="18" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
+                                        <Line X1="8" Y1="6" X2="21" Y2="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="8" Y1="12" X2="21" Y2="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                        <Line X1="8" Y1="18" X2="21" Y2="18" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                         <Ellipse Canvas.Left="3" Canvas.Top="4" Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                         <Ellipse Canvas.Left="3" Canvas.Top="10" Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                                         <Ellipse Canvas.Left="3" Canvas.Top="16" Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
@@ -310,9 +219,9 @@
                         <!-- Ngân sách -->
                         <Button x:Name="BtnNganSach" Style="{StaticResource NavItemStyle}" Click="NganSach_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
-                                        <Path Data="M 12 2 L 15.5 8.5 L 22 9.3 L 17 14.1 L 18.2 20.6 L 12 17.3 L 5.8 20.6 L 7 14.1 L 2 9.3 L 8.5 8.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" Fill="Transparent"/>
+                                        <Path Data="M 12 2 L 15.5 8.5 L 22 9.3 L 17 14.1 L 18.2 20.6 L 12 17.3 L 5.8 20.6 L 7 14.1 L 2 9.3 L 8.5 8.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" StrokeLineJoin="Round"/>
                                     </Canvas>
                                 </Viewbox>
                                 <TextBlock Text="Ngân sách" VerticalAlignment="Center"/>
@@ -322,7 +231,7 @@
                         <!-- Mục tiêu -->
                         <Button x:Name="BtnMucTieu" Style="{StaticResource NavItemStyle}" Click="MucTieu_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
                                         <Ellipse Canvas.Left="2" Canvas.Top="2" Width="20" Height="20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
                                         <Ellipse Canvas.Left="8" Canvas.Top="8" Width="8" Height="8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
@@ -336,7 +245,7 @@
                         <!-- Định kỳ -->
                         <Button x:Name="BtnDinhKy" Style="{StaticResource NavItemStyle}" Click="DinhKy_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
                                         <Path Data="M 12 2 A 10 10 0 1 1 2 12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
                                         <Path Data="M 12 6 L 12 12 L 16 14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -346,47 +255,12 @@
                             </StackPanel>
                         </Button>
 
-                        <Border Height="1" Background="#252222" Margin="12,16"/>
-
-                        <!-- SECTION: HỆ THỐNG -->
-                        <TextBlock Text="HỆ THỐNG" Foreground="#555" FontSize="10" FontWeight="Bold" Margin="12,0,0,8"/>
-
-                        <!-- AI Chat -->
-                        <Button x:Name="BtnAIChat" Style="{StaticResource NavItemStyle}" Click="AIChat_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Data="M 4 4 Q 4 2 6 2 L 18 2 Q 20 2 20 4 L 20 14 Q 20 16 18 16 L 8 16 L 4 20 L 4 4 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <TextBlock Text="AI Chat" VerticalAlignment="Center"/>
-                                <Border Background="#E8472A" CornerRadius="4" Padding="4,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="NEW" Foreground="White" FontSize="9" FontWeight="Black"/>
-                                </Border>
-                            </StackPanel>
-                        </Button>
-
-                        <!-- Thông báo -->
-                        <Button x:Name="BtnThongBao" Style="{StaticResource NavItemStyle}" Click="ThongBao_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Data="M 5 10 A 7 7 0 0 1 19 10 L 20 17 L 4 17 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
-                                        <Line X1="12" Y1="17" X2="12" Y2="21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <TextBlock Text="Thông báo" VerticalAlignment="Center"/>
-                                <Border Background="#E8472A" CornerRadius="8" Width="18" Height="18" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="4" Foreground="White" FontSize="10" FontWeight="Bold"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </StackPanel>
-                        </Button>
+                        <Border Height="1" Background="#F4F4F5" Margin="16,16"/>
 
                         <!-- Cài đặt -->
                         <Button x:Name="BtnCaiDat" Style="{StaticResource NavItemStyle}" Click="CaiDat_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Viewbox Width="15" Height="15" Margin="0,0,12,0">
+                                <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                                     <Canvas Width="24" Height="24">
                                         <Ellipse Canvas.Left="9" Canvas.Top="9" Width="6" Height="6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
                                         <Path Data="M 12 2 L 12 5 M 12 19 L 12 22 M 2 12 L 5 12 M 19 12 L 22 12 M 4.2 4.2 L 6.3 6.3 M 17.7 17.7 L 19.8 19.8 M 4.2 19.8 L 6.3 17.7 M 17.7 6.3 L 19.8 4.2"
@@ -400,136 +274,114 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- User profile at bottom -->
-                <Border Grid.Row="2" Padding="10,12" BorderThickness="0,1,0,0" BorderBrush="#2E2A2A">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="17" Background="#E8472A">
-                            <TextBlock Text="NV" Foreground="White" FontSize="11" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                            <TextBlock Text="Nguyễn Văn A" Foreground="White" FontSize="11.5" FontWeight="SemiBold"/>
-                            <TextBlock Text="Premium" Foreground="#E8472A" FontSize="10"/>
-                        </StackPanel>
-                        <!-- Logout -->
-                        <Button Grid.Column="2" Background="Transparent" BorderThickness="0"
-                                Cursor="Hand" FocusVisualStyle="{x:Null}" ToolTip="Đăng xuất" VerticalAlignment="Center">
-                            <Viewbox Width="15" Height="15">
-                                <Canvas Width="24" Height="24">
-                                    <Path Data="M 9 21 H 5 Q 3 21 3 19 L 3 5 Q 3 3 5 3 L 9 3" Stroke="#B0A8A8" StrokeThickness="2" Fill="Transparent"/>
-                                    <Path Data="M 16 17 L 21 12 L 16 7" Stroke="#B0A8A8" StrokeThickness="2" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                                    <Line X1="21" Y1="12" X2="9" Y2="12" Stroke="#B0A8A8" StrokeThickness="2"/>
-                                </Canvas>
-                            </Viewbox>
-                        </Button>
-                    </Grid>
-                </Border>
-            </Grid>
+                <!-- Logout -->
+                <Button Grid.Row="2" Style="{StaticResource NavItemStyle}" Margin="16,0,16,24">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Viewbox Width="16" Height="16" Margin="0,0,16,0">
+                            <Canvas Width="24" Height="24">
+                                <Path Data="M 9 21 H 5 Q 3 21 3 19 L 3 5 Q 3 3 5 3 L 9 3" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent"/>
+                                <Path Data="M 16 17 L 21 12 L 16 7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Line X1="21" Y1="12" X2="9" Y2="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Text="Đăng xuất" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
             </Grid>
         </Border>
 
         <!-- ==================== MAIN AREA ==================== -->
-                <Grid Grid.Column="1">
+        <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="56"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <!-- TOP HEADER -->
-            <Border Grid.Row="0" Background="White" BorderThickness="0,0,0,1" BorderBrush="#E8E5EE">
-                <Grid Margin="18,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+            
+            <!-- TOP HEADER (Transparent, Floating elements) -->
+            <Grid Grid.Row="0" Margin="24,32,32,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                    <!-- Title -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <!-- Hamburger -->
-                        <Button Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                FocusVisualStyle="{x:Null}" Margin="0,0,10,0" VerticalAlignment="Center">
-                            <Viewbox Width="17" Height="17">
-                                <Canvas Width="24" Height="24">
-                                    <Line X1="3" Y1="6" X2="21" Y2="6" Stroke="#1C1B1B" StrokeThickness="2"/>
-                                    <Line X1="3" Y1="12" X2="21" Y2="12" Stroke="#1C1B1B" StrokeThickness="2"/>
-                                    <Line X1="3" Y1="18" X2="21" Y2="18" Stroke="#1C1B1B" StrokeThickness="2"/>
-                                </Canvas>
-                            </Viewbox>
-                        </Button>
-                        <StackPanel>
-                            <TextBlock x:Name="txtPageTitle" Text="Tổng quan" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold"/>
-                            <TextBlock x:Name="txtPageDate" Text="Thứ Sáu, 26 tháng 9, 2026" Foreground="#6B6464" FontSize="11"/>
+                <!-- Search bar -->
+                <Border Grid.Column="0" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="20" Width="300" Height="44" VerticalAlignment="Center">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="12" ShadowDepth="2" Direction="270"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="🔍" Foreground="#71717A" FontSize="14" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                        <TextBox Grid.Column="1" Background="Transparent" BorderThickness="0"
+                                 Foreground="#111111" FontSize="14" VerticalContentAlignment="Center" Text="Tìm kiếm..." Margin="0,0,16,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- Right items: Notifications & Profile -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    
+                    <!-- Chat / Notifications -->
+                    <Button Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" Cursor="Hand" Width="44" Height="44" Margin="0,0,12,0" FocusVisualStyle="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="22">
+                                    <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="12" ShadowDepth="2" Direction="270"/></Border.Effect>
+                                    <Grid>
+                                        <TextBlock Text="💬" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="#71717A"/>
+                                        <Border Width="16" Height="16" CornerRadius="8" Background="#E8472A" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-2,-2">
+                                            <TextBlock Text="2" Foreground="White" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" Cursor="Hand" Width="44" Height="44" Margin="0,0,24,0" FocusVisualStyle="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="22">
+                                    <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="12" ShadowDepth="2" Direction="270"/></Border.Effect>
+                                    <Grid>
+                                        <TextBlock Text="🔔" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Foreground="#71717A"/>
+                                        <Border Width="16" Height="16" CornerRadius="8" Background="#E8472A" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-2,-2">
+                                            <TextBlock Text="6" Foreground="White" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- User Profile -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="40" Height="40" CornerRadius="20" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" Margin="0,0,12,0">
+                            <!-- A placeholder image or initials -->
+                            <Image Source="https://ui-avatars.com/api/?name=NV&amp;background=E8472A&amp;color=fff" Stretch="UniformToFill">
+                                <Image.Clip>
+                                    <EllipseGeometry RadiusX="20" RadiusY="20" Center="20,20"/>
+                                </Image.Clip>
+                            </Image>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Nguyễn Văn A" Foreground="#111111" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock Text="nva@finova.com" Foreground="#71717A" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
+                </StackPanel>
+            </Grid>
 
-                    <!-- Search bar -->
-                    <Border Grid.Column="1" HorizontalAlignment="Center"
-                            Background="#F5F4F9" CornerRadius="10"
-                            Width="270" Height="34"
-                            BorderBrush="#E0DCF0" BorderThickness="1">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Viewbox Grid.Column="0" Width="13" Height="13" Margin="10,0,0,0">
-                                <Canvas Width="24" Height="24">
-                                    <Ellipse Canvas.Left="3" Canvas.Top="3" Width="14" Height="14" Stroke="#6B6464" StrokeThickness="2" Fill="Transparent"/>
-                                    <Line X1="15" Y1="15" X2="21" Y2="21" Stroke="#6B6464" StrokeThickness="2"/>
-                                </Canvas>
-                            </Viewbox>
-                            <TextBox Grid.Column="1" Background="Transparent" BorderThickness="0"
-                                     Foreground="#6B6464" FontSize="12.5" Padding="7,0"
-                                     VerticalContentAlignment="Center" Text="Tìm kiếm..."/>
-                        </Grid>
-                    </Border>
-
-                    <!-- Notification + User pill -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                FocusVisualStyle="{x:Null}" Margin="0,0,14,0">
-                            <Grid>
-                                <Viewbox Width="21" Height="21">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Data="M 5 10 A 7 7 0 0 1 19 10 L 20 17 L 4 17 Z" Stroke="#6B6464" StrokeThickness="1.8" Fill="Transparent"/>
-                                        <Path Data="M 10 17 Q 10 20 12 20 Q 14 20 14 17" Stroke="#6B6464" StrokeThickness="1.8" Fill="Transparent"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <Border Width="13" Height="13" CornerRadius="6.5"
-                                        Background="#E8472A"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                                        Margin="0,0,-2,-2">
-                                    <TextBlock Text="4" Foreground="White" FontSize="7.5" FontWeight="Bold"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </Button>
-                        <Border Background="#F5F4F9" CornerRadius="20" Padding="5,3"
-                                BorderBrush="#E0DCF0" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="28" Height="28" CornerRadius="14" Background="#E8472A">
-                                    <TextBlock Text="NV" Foreground="White" FontSize="10" FontWeight="Bold"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel VerticalAlignment="Center" Margin="7,0,5,0">
-                                    <TextBlock Text="Nguyễn Văn A" Foreground="#1C1B1B" FontSize="11.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Premium" Foreground="#E8472A" FontSize="10"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <ContentControl x:Name="MainContent" Grid.Row="1"/>
+            <!-- MAIN CONTENT AREA -->
+            <!-- The ContentControl will hold views like GiaoDichView -->
+            <ContentControl x:Name="MainContent" Grid.Row="1" Margin="0,8,0,0"/>
         </Grid>
 
         <!-- Dialog Overlay -->
-        <Border x:Name="DialogOverlay" Grid.ColumnSpan="2" Background="Black" Opacity="0.45" Visibility="Collapsed" Panel.ZIndex="999"/>
+        <Border x:Name="DialogOverlay" Grid.ColumnSpan="2" Background="Black" Opacity="0.3" Visibility="Collapsed" Panel.ZIndex="999"/>
     </Grid>
 </Window>

@@ -20,7 +20,6 @@ namespace GUI
         {
             InitializeComponent();
             MainContent.Content = new GUI.Views.DashboardView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Tổng quan";
             SetActiveMenu(BtnDashboard);
         }
 
@@ -39,8 +38,6 @@ namespace GUI
             BtnNganSach.Style = defaultStyle;
             BtnMucTieu.Style = defaultStyle;
             BtnDinhKy.Style = defaultStyle;
-            BtnAIChat.Style = defaultStyle;
-            BtnThongBao.Style = defaultStyle;
             BtnCaiDat.Style = defaultStyle;
 
             // Set active style for clicked button
@@ -50,84 +47,84 @@ namespace GUI
         private void Dashboard_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.DashboardView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Tổng quan";
+
             SetActiveMenu(sender as Button);
         }
 
         private void TaiKhoan_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.TaiKhoanView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Tài khoản";
+
             SetActiveMenu(sender as Button);
         }
 
         private void GiaoDich_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.GiaoDichView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Giao dịch";
+
             SetActiveMenu(sender as Button);
         }
 
         private void ChuyenTien_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.ChuyenTienView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Chuyển tiền";
+
             SetActiveMenu(sender as Button);
         }
 
         private void DanhMuc_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.DanhMucView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Danh mục";
+
             SetActiveMenu(sender as Button);
         }
 
         private void NganSach_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.NganSachView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Ngân sách";
+
             SetActiveMenu(sender as Button);
         }
 
         private void MucTieu_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.MucTieuView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Mục tiêu";
+
             SetActiveMenu(sender as Button);
         }
 
         private void DinhKy_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.DinhKyView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Giao dịch định kỳ";
+
             SetActiveMenu(sender as Button);
         }
 
         private void BaoCao_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.BaoCaoView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Báo cáo";
+
             SetActiveMenu(sender as Button);
         }
 
         private void AIChat_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.AIChatView();
-            if (txtPageTitle != null) txtPageTitle.Text = "AI Assistant";
+
             SetActiveMenu(sender as Button);
         }
 
         private void ThongBao_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.ThongBaoView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Thông báo";
+
             SetActiveMenu(sender as Button);
         }
 
         private void CaiDat_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.CaiDatView();
-            if (txtPageTitle != null) txtPageTitle.Text = "Cài đặt";
+
             SetActiveMenu(sender as Button);
         }
 

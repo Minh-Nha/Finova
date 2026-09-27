@@ -1,7 +1,7 @@
 <UserControl x:Class="GUI.Views.MucTieuView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#F3EFE9" Padding="24">
+             Background="Transparent" Padding="24">
     
     <UserControl.Resources>
         <Style x:Key="StatCardStyle" TargetType="Border">
@@ -146,7 +146,7 @@
             </Grid>
 
             <!-- Overall Progress Box -->
-            <Border Background="White" CornerRadius="16" Padding="24" Margin="0,0,0,24">
+            <Border Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="16" Padding="24" Margin="0,0,0,24">
                 <Border.Effect>
                     <DropShadowEffect Color="#000" Opacity="0.03" BlurRadius="10" ShadowDepth="3" Direction="270"/>
                 </Border.Effect>
@@ -161,7 +161,7 @@
                         <TextBlock Text="66 Tr / 575 Tr đ — 11% các mục tiêu đang thực hiện" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,16"/>
                         
                         <!-- Multi-color progress -->
-                        <Border Height="12" CornerRadius="6" Background="#F3EFE9" Margin="0,0,0,16">
+                        <Border Height="12" CornerRadius="6" Background="Transparent" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="40*"/>
@@ -382,7 +382,7 @@
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" Background="#FDF0F4" Foreground="#FF4785" Click="BtnEdit_Click"/>
                                 <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" Background="#FFF8E1" Foreground="#F59E0B" Click="BtnDelete_Click"/>
-                                <Button Style="{StaticResource ActionBtnStyle}" Background="#F3EFE9" Foreground="#333" BorderThickness="1" BorderBrush="#DDD" Click="BtnToggleHistory_Click">
+                                <Button Style="{StaticResource ActionBtnStyle}" Background="Transparent" Foreground="#333" BorderThickness="1" BorderBrush="#DDD" Click="BtnToggleHistory_Click">
                                     <TextBlock x:Name="ToggleIcon" Text="∨" FontWeight="Bold" Margin="0,-2,0,0"/>
                                 </Button>
                             </StackPanel>

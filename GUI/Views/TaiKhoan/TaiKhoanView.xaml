@@ -68,7 +68,7 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="#FAFAFA">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
         <Grid Margin="32,24,32,40">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -175,7 +175,7 @@
                 </Border>
 
                 <!-- 2. Asset Allocation Card (White) -->
-                <Border Grid.Column="2" Background="White" CornerRadius="24" Padding="28">
+                <Border Grid.Column="2" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="24" Padding="28">
                     <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="16" ShadowDepth="4" Direction="270"/></Border.Effect>
                     <Grid>
                         <Grid.RowDefinitions>
@@ -235,7 +235,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Search -->
-                <Border Grid.Column="0" Background="White" CornerRadius="22" Width="360" Height="44" Padding="16,0">
+                <Border Grid.Column="0" Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="22" Width="360" Height="44" Padding="16,0">
                     <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.03" BlurRadius="8" ShadowDepth="1" Direction="270"/></Border.Effect>
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -296,7 +296,7 @@
                                 <!-- Top: Bank Name & Icon -->
                                 <Grid Grid.Row="0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Background="White" CornerRadius="12" Width="36" Height="36">
+                                        <Border Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="12" Width="36" Height="36">
                                             <TextBlock Text="🏦" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
@@ -329,7 +329,7 @@
                     </Border>
                     
                     <!-- Action Bar -->
-                    <Border Background="White" CornerRadius="16" Padding="12" Margin="0,12,0,0">
+                    <Border Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="16" Padding="12" Margin="0,12,0,0">
                         <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="10" ShadowDepth="2" Direction="270"/></Border.Effect>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Button Style="{StaticResource CardActionBtnStyle}" Click="btnDetail_Click">
@@ -379,7 +379,7 @@
                                 <!-- Top: Name & Icon -->
                                 <Grid Grid.Row="0">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Border Background="White" CornerRadius="12" Width="36" Height="36">
+                                        <Border Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="12" Width="36" Height="36">
                                             <TextBlock Text="💵" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
@@ -410,7 +410,7 @@
                     </Border>
                     
                     <!-- Action Bar -->
-                    <Border Background="White" CornerRadius="16" Padding="12" Margin="0,12,0,0">
+                    <Border Background="#B3FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1.5" CornerRadius="16" Padding="12" Margin="0,12,0,0">
                         <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="10" ShadowDepth="2" Direction="270"/></Border.Effect>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Button Style="{StaticResource CardActionBtnStyle}" Click="btnDetail_Click">

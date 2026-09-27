@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -7,6 +7,8 @@ namespace GUI.Views
 {
     public partial class GiaoDichView : UserControl
     {
+        private ObservableCollection<TransactionItem> _transactions;
+
         public GiaoDichView()
         {
             InitializeComponent();
@@ -15,7 +17,7 @@ namespace GUI.Views
 
         private void LoadMockData()
         {
-            var data = new List<TransactionItem>
+            _transactions = new ObservableCollection<TransactionItem>
             {
                 new TransactionItem { Ngay = "14/09/2026", Icon = "🍜", NoiDung = "Ăn trưa văn phòng", GhiChu = "", DanhMuc = "Ăn uống", DanhMucBg = "#FDEAEA", DanhMucFg = "#E6513A", TaiKhoan = "MoMo", Loai = "CHI", LoaiBg = "#FDEAEA", LoaiFg = "#E6513A", SoTien = "-85.000 đ", SoTienColor = "#E6513A", TrangThaiIcon = "✔", TrangThai = "Hoàn thành", TrangThaiColor = "#2ECC71" },
                 new TransactionItem { Ngay = "10/09/2026", Icon = "💼", NoiDung = "Lương tháng 9", GhiChu = "Lương net tháng 9", DanhMuc = "Lương", DanhMucBg = "#E8F6ED", DanhMucFg = "#2ECC71", TaiKhoan = "Vietcombank", Loai = "THU", LoaiBg = "#E8F6ED", LoaiFg = "#2ECC71", SoTien = "+16.500.000 đ", SoTienColor = "#2ECC71", TrangThaiIcon = "✔", TrangThai = "Hoàn thành", TrangThaiColor = "#2ECC71" },
@@ -29,7 +31,7 @@ namespace GUI.Views
                 new TransactionItem { Ngay = "02/09/2026", Icon = "💡", NoiDung = "Internet VNPT", GhiChu = "", DanhMuc = "Hóa đơn", DanhMucBg = "#E8F6ED", DanhMucFg = "#2ECC71", TaiKhoan = "MoMo", Loai = "CHI", LoaiBg = "#FDEAEA", LoaiFg = "#E6513A", SoTien = "-250.000 đ", SoTienColor = "#E6513A", TrangThaiIcon = "✔", TrangThai = "Hoàn thành", TrangThaiColor = "#2ECC71" }
             };
             
-            dgTransactions.ItemsSource = data;
+            dgTransactions.ItemsSource = _transactions;
         }
 
         private void BtnThemGiaoDich_Click(object sender, RoutedEventArgs e)
@@ -37,6 +39,31 @@ namespace GUI.Views
             var wd = new ThemGiaoDichWindow();
             wd.Owner = Window.GetWindow(this);
             wd.ShowDialog();
+        }
+
+        private void BtnSuaGiaoDich_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            var item = button?.DataContext as TransactionItem;
+            if (item != null)
+            {
+                // Mở cửa sổ sửa giao dịch, ở đây demo bằng MessageBox hoặc tái sử dụng ThemGiaoDichWindow
+                MessageBox.Show($"Sửa giao dịch: {item.NoiDung}", "Chức năng Sửa", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private void BtnXoaGiaoDich_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            var item = button?.DataContext as TransactionItem;
+            if (item != null)
+            {
+                var result = MessageBox.Show($"Bạn có chắc chắn muốn xóa giao dịch:\n{item.NoiDung} ({item.SoTien})?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (result == MessageBoxResult.Yes)
+                {
+                    _transactions.Remove(item);
+                }
+            }
         }
     }
 
