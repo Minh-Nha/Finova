@@ -159,7 +159,7 @@
 
             <!-- Header -->
             <Grid Grid.Row="0" Margin="0,0,0,24">
-                <TextBlock Text="✦ Thêm giao dịch" FontWeight="Bold" FontSize="18" Foreground="#333" VerticalAlignment="Center"/>
+                <TextBlock x:Name="txtHeader" Text="✦ Thêm giao dịch" FontWeight="Bold" FontSize="18" Foreground="#333" VerticalAlignment="Center"/>
                 <Button Content="✕" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#F2EFEA" Foreground="#777" BorderThickness="0" Width="28" Height="28" Cursor="Hand" Click="BtnClose_Click">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
@@ -185,10 +185,10 @@
             <!-- Form -->
             <StackPanel Grid.Row="2">
                 <TextBlock Text="NỘI DUNG" Style="{StaticResource LabelStyle}" Margin="4,0,0,6"/>
-                <TextBox Style="{StaticResource InputTextBoxStyle}"/>
+                <TextBox x:Name="txtNoiDung" Style="{StaticResource InputTextBoxStyle}"/>
 
                 <TextBlock Text="SỐ TIỀN (đ)" Style="{StaticResource LabelStyle}"/>
-                <TextBox Text="0" Style="{StaticResource InputTextBoxStyle}"/>
+                <TextBox x:Name="txtSoTien" Text="0" Style="{StaticResource InputTextBoxStyle}"/>
 
                 <TextBlock Text="NGÀY" Style="{StaticResource LabelStyle}"/>
                 <Border Background="#F5EFE9" CornerRadius="14" Padding="14,14">
@@ -199,7 +199,7 @@
                 </Border>
 
                 <TextBlock Text="GHI CHÚ" Style="{StaticResource LabelStyle}"/>
-                <TextBox Style="{StaticResource InputTextBoxStyle}" Text="Tùy chọn..."/>
+                <TextBox x:Name="txtGhiChu" Style="{StaticResource InputTextBoxStyle}" Text="Tùy chọn..."/>
 
                 <!-- Quick amount buttons -->
                 <Grid Margin="0,12,0,0">

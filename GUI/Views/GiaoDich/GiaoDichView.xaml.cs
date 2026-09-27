@@ -47,8 +47,12 @@ namespace GUI.Views
             var item = button?.DataContext as TransactionItem;
             if (item != null)
             {
-                // Mở cửa sổ sửa giao dịch, ở đây demo bằng MessageBox hoặc tái sử dụng ThemGiaoDichWindow
-                MessageBox.Show($"Sửa giao dịch: {item.NoiDung}", "Chức năng Sửa", MessageBoxButton.OK, MessageBoxImage.Information);
+                var wd = new ThemGiaoDichWindow(item);
+                wd.Owner = Window.GetWindow(this);
+                if (wd.ShowDialog() == true)
+                {
+                    dgTransactions.Items.Refresh();
+                }
             }
         }
 
