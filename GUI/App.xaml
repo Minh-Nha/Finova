@@ -5,6 +5,27 @@
              StartupUri="Views/Auth/DangNhapWindow.xaml">
     <Application.Resources>
 
+        <!-- ===================== GLOBAL STYLES ===================== -->
+        <Style TargetType="{x:Type Window}">
+            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+        </Style>
+
+        <Style TargetType="{x:Type UserControl}">
+            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
+            <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+            <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+        </Style>
+
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
+        </Style>
+
+        <Style TargetType="{x:Type Control}">
+            <Setter Property="FontFamily" Value="Montserrat, Inter, Roboto, Segoe UI Variable Display, Segoe UI, sans-serif"/>
+        </Style>
+
         <!-- ===================== COLORS ===================== -->
         <Color x:Key="PrimaryPurple">#E8472A</Color>
         <Color x:Key="PrimaryBlue">#FF7A4D</Color>
@@ -273,9 +294,10 @@
         <!-- NAV ITEM STYLE -->
         <Style x:Key="NavItemStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#B0A8A8"/>
+            <Setter Property="Foreground" Value="#8F8B8B"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="42"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="0,2"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -283,17 +305,40 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bg" Background="{TemplateBinding Background}"
-                                CornerRadius="10" Padding="12,0">
-                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="12"/>
+                            
+                            <ContentPresenter x:Name="content" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0">
+                                <ContentPresenter.RenderTransform>
+                                    <TranslateTransform X="0" Y="0"/>
+                                </ContentPresenter.RenderTransform>
+                            </ContentPresenter>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#2A2626"/>
-                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter TargetName="bg" Property="Background" Value="#1A1818"/>
+                                <Setter Property="Foreground" Value="#E5DFDF"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="content" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="4" Duration="0:0:0.15">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <QuadraticEase EasingMode="EaseOut"/>
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="content" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#332E2E"/>
+                                <Setter TargetName="bg" Property="Background" Value="#252222"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -303,11 +348,12 @@
 
         <!-- ACTIVE NAV ITEM -->
         <Style x:Key="NavItemActiveStyle" TargetType="Button">
-            <Setter Property="Background" Value="#E8472A"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#1AE8472A"/> <!-- Subtle primary tinted background -->
+            <Setter Property="Foreground" Value="#E8472A"/> <!-- Primary color text -->
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="42"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="0,2"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -315,13 +361,25 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bg" Background="{TemplateBinding Background}"
-                                CornerRadius="10" Padding="12,0">
-                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="12"/>
+                            
+                            <!-- Left Indicator Pill -->
+                            <Border Width="4" Height="24" CornerRadius="2" Background="#E8472A" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#E8472A" BlurRadius="6" ShadowDepth="0" Opacity="0.5"/>
+                                </Border.Effect>
+                            </Border>
+
+                            <ContentPresenter x:Name="content" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <ContentPresenter.RenderTransform>
+                                    <TranslateTransform X="2" Y="0"/>
+                                </ContentPresenter.RenderTransform>
+                            </ContentPresenter>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Opacity" Value="0.9"/>
+                                <Setter TargetName="bg" Property="Opacity" Value="0.8"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
