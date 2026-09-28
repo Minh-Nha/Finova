@@ -789,81 +789,8 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Sức khỏe tài chính -->
-                        <Border Grid.Column="2" Style="{StaticResource StatCardStyle}" Padding="18,16">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                    <TextBlock Text="🛡" FontSize="15.5" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Sức khỏe tài chính" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                                </StackPanel>
-
-                                <!-- Score circle -->
-                                <Grid Width="120" Height="120" HorizontalAlignment="Center" Margin="0,10,0,10">
-                                    <Canvas Width="120" Height="120">
-                                        <!-- Background arc -->
-                                        <Path Stroke="#F0EFF4" StrokeThickness="12" Fill="Transparent">
-                                            <Path.Data><PathGeometry><PathFigure StartPoint="10,60" IsClosed="False"><ArcSegment Point="110,60" Size="50,50" IsLargeArc="True" SweepDirection="Clockwise"/></PathFigure></PathGeometry></Path.Data>
-                                        </Path>
-                                        <!-- Score arc 78% -->
-                                        <Path Stroke="#00C48C" StrokeThickness="12" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
-                                            <Path.Data><PathGeometry><PathFigure StartPoint="10,60" IsClosed="False"><ArcSegment Point="104,28" Size="50,50" IsLargeArc="True" SweepDirection="Clockwise"/></PathFigure></PathGeometry></Path.Data>
-                                        </Path>
-                                    </Canvas>
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <TextBlock Text="78" Foreground="#1C1B1B" FontSize="29.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="/100" Foreground="#B0A8A8" FontSize="12.5" HorizontalAlignment="Center"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Sub scores -->
-                                <StackPanel>
-                                    <!-- Tiết kiệm -->
-                                    <Grid Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Tiết kiệm" Foreground="#6B6464" FontSize="13" VerticalAlignment="Center"/>
-                                        <Border Grid.Column="1" CornerRadius="3" Height="6" Background="#F0EFF4" Margin="6,0">
-                                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="85*"/><ColumnDefinition Width="15*"/></Grid.ColumnDefinitions><Border Grid.Column="0" CornerRadius="3" Background="#00C48C"/></Grid>
-                                        </Border>
-                                        <TextBlock Grid.Column="2" Text="85" Foreground="#1C1B1B" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                    </Grid>
-                                    <!-- Chi tiêu -->
-                                    <Grid Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Chi tiêu" Foreground="#6B6464" FontSize="13" VerticalAlignment="Center"/>
-                                        <Border Grid.Column="1" CornerRadius="3" Height="6" Background="#F0EFF4" Margin="6,0">
-                                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="72*"/><ColumnDefinition Width="28*"/></Grid.ColumnDefinitions><Border Grid.Column="0" CornerRadius="3" Background="{StaticResource PrimaryAccentBrush}"/></Grid>
-                                        </Border>
-                                        <TextBlock Grid.Column="2" Text="72" Foreground="#1C1B1B" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                    </Grid>
-                                    <!-- Đầu tư -->
-                                    <Grid Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Đầu tư" Foreground="#6B6464" FontSize="13" VerticalAlignment="Center"/>
-                                        <Border Grid.Column="1" CornerRadius="3" Height="6" Background="#F0EFF4" Margin="6,0">
-                                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="68*"/><ColumnDefinition Width="32*"/></Grid.ColumnDefinitions><Border Grid.Column="0" CornerRadius="3" Background="#7C6AF7"/></Grid>
-                                        </Border>
-                                        <TextBlock Grid.Column="2" Text="68" Foreground="#1C1B1B" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                    </Grid>
-                                    <!-- Ngân sách -->
-                                    <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Ngân sách" Foreground="#6B6464" FontSize="13" VerticalAlignment="Center"/>
-                                        <Border Grid.Column="1" CornerRadius="3" Height="6" Background="#F0EFF4" Margin="6,0">
-                                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="90*"/><ColumnDefinition Width="10*"/></Grid.ColumnDefinitions><Border Grid.Column="0" CornerRadius="3" Background="#FFB347"/></Grid>
-                                        </Border>
-                                        <TextBlock Grid.Column="2" Text="90" Foreground="#1C1B1B" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                    </Grid>
-                                </StackPanel>
-
-                                <!-- Verdict -->
-                                <Border Background="#E8F9F3" CornerRadius="8" Padding="10,7" Margin="0,14,0,0">
-                                    <TextBlock Text="✓ Tốt — Tài chính ổn định, tiếp tục duy trì!" Foreground="#00C48C" FontSize="13" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
-                                </Border>
-                            </StackPanel>
-                        </Border>
-
                         <!-- AI Advisor -->
-                        <Border Grid.Column="4" Style="{StaticResource StatCardStyle}" Padding="18,16">
+                        <Border Grid.Column="2" Style="{StaticResource StatCardStyle}" Padding="18,16">
                             <StackPanel>
                                 <!-- Header -->
                                 <Grid Margin="0,0,0,14">

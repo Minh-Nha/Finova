@@ -142,7 +142,7 @@
                     </ComboBox>
                 </StackPanel>
 
-                <Button Grid.Column="1" Content="📥 Xuất báo cáo" Style="{StaticResource ExportBtnStyle}"/>
+                <Button Grid.Column="1" Content="📥 Xuất báo cáo" Style="{StaticResource ExportBtnStyle}" Click="BtnXuatBaoCao_Click"/>
             </Grid>
 
             <!-- Stat Cards -->

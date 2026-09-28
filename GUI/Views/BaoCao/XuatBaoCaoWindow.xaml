@@ -1,0 +1,210 @@
+<Window x:Class="GUI.Views.XuatBaoCaoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Xuất báo cáo" Height="500" Width="440"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    
+    <Window.Resources>
+        <Style x:Key="ModalContainerStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.15" BlurRadius="30" ShadowDepth="10" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="LabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#888"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="Heavy"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="OptionBtnStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="#F9F8F6"/>
+            <Setter Property="Foreground" Value="#888"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="#EAE5DE"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="16,12" Margin="0,0,0,8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FFF0F0"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E6513A"/>
+                                <Setter Property="Foreground" Value="#E6513A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#E6513A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="0,14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="#F3EFE9"/>
+            <Setter Property="Foreground" Value="#333"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="0,14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#EAE5DE"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Style="{StaticResource ModalContainerStyle}" Margin="20" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Grid Margin="28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Xuất báo cáo" FontWeight="Heavy" FontSize="20" Foreground="#333"/>
+                    <TextBlock Text="Tải xuống dữ liệu thu chi của bạn" Foreground="#888" FontSize="13" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Button Content="✕" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="14">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <!-- Content Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-12,0" Padding="12,0">
+                <StackPanel>
+                    <!-- Định dạng File -->
+                    <StackPanel Margin="0,0,0,24">
+                        <TextBlock Text="ĐỊNH DẠNG TỆP" Style="{StaticResource LabelStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <RadioButton Grid.Column="0" GroupName="Format" Style="{StaticResource OptionBtnStyle}" IsChecked="True">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="📊" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Excel (.xlsx)" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            
+                            <RadioButton Grid.Column="2" GroupName="Format" Style="{StaticResource OptionBtnStyle}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="📄" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="PDF (.pdf)" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Thời gian -->
+                    <StackPanel Margin="0,0,0,24">
+                        <TextBlock Text="KHOẢNG THỜI GIAN" Style="{StaticResource LabelStyle}"/>
+                        
+                        <RadioButton GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" IsChecked="True">
+                            <Grid>
+                                <TextBlock Text="Tháng này (Tháng 9, 2026)" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                        </RadioButton>
+                        
+                        <RadioButton GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}">
+                            <Grid>
+                                <TextBlock Text="Tháng trước (Tháng 8, 2026)" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                        </RadioButton>
+                        
+                        <RadioButton GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}">
+                            <Grid>
+                                <TextBlock Text="Năm nay (2026)" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                        </RadioButton>
+                        
+                        <RadioButton GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}">
+                            <Grid>
+                                <TextBlock Text="Tùy chọn..." HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <!-- Nội dung -->
+                    <StackPanel Margin="0,0,0,16">
+                        <TextBlock Text="DỮ LIỆU BAO GỒM" Style="{StaticResource LabelStyle}"/>
+                        
+                        <Border Background="#F9F8F6" CornerRadius="12" Padding="16,16" BorderThickness="1.5" BorderBrush="#EAE5DE">
+                            <StackPanel>
+                                <CheckBox Content="Lịch sử giao dịch" IsChecked="True" Foreground="#333" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <CheckBox Content="Thống kê chi tiêu theo danh mục" IsChecked="True" Foreground="#333" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <CheckBox Content="Tình trạng mục tiêu tiết kiệm" IsChecked="True" Foreground="#333" FontSize="13" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Bottom Buttons -->
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="2" Content="Xuất dữ liệu" Style="{StaticResource PrimaryBtnStyle}" Click="BtnClose_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

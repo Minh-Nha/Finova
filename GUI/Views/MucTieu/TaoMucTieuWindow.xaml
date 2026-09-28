@@ -1,7 +1,7 @@
 ﻿<Window x:Class="GUI.Views.TaoMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="T?o m?c ti�u m?i" Height="740" Width="440"
+        Title="Tạo mục tiêu mới" Height="740" Width="440"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
     
@@ -147,8 +147,8 @@
 
             <!-- Header -->
             <Grid Grid.Row="0" Margin="0,0,0,16">
-                <TextBlock Text="T?o m?c ti�u m?i" FontWeight="Heavy" FontSize="18" Foreground="#333" VerticalAlignment="Center"/>
-                <Button Content="?" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
+                <TextBlock Text="Tạo mục tiêu mới" FontWeight="Heavy" FontSize="18" Foreground="#333" VerticalAlignment="Center"/>
+                <Button Content="✕" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Background="{TemplateBinding Background}" CornerRadius="14">
@@ -164,28 +164,28 @@
                 <StackPanel>
                     <!-- Icon & Name -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="BI?U TU?NG &amp; T�N *" Style="{StaticResource LabelStyle}"/>
+                        <TextBlock Text="BIỂU TƯỢNG &amp; TÊN *" Style="{StaticResource LabelStyle}"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Width="44" Height="44" Background="#FFF0F0" CornerRadius="12" Margin="0,0,12,0" BorderThickness="1.5" BorderBrush="#FFCACA">
-                                <TextBlock Text="??" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock Text="🎯" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <TextBox Grid.Column="1" Text="VD: Mua laptop, Du l?ch Nh?t..." Foreground="#999" Style="{StaticResource InputStyle}"/>
+                            <TextBox Grid.Column="1" Text="VD: Mua laptop, Du lịch Nhật..." Foreground="#999" Style="{StaticResource InputStyle}"/>
                         </Grid>
                     </StackPanel>
 
                     <!-- Description -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="M� T?" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="M� t? ng?n v? m?c ti�u..." Foreground="#999" Style="{StaticResource InputStyle}"/>
+                        <TextBlock Text="MÔ TẢ" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="Mô tả ngắn về mục tiêu..." Foreground="#999" Style="{StaticResource InputStyle}"/>
                     </StackPanel>
 
                     <!-- Color -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="M�U S?C" Style="{StaticResource LabelStyle}"/>
+                        <TextBlock Text="MÀU SẮC" Style="{StaticResource LabelStyle}"/>
                         <WrapPanel>
                             <RadioButton Background="#E6513A" Style="{StaticResource ColorBtnStyle}" GroupName="ColorGroup" IsChecked="True"/>
                             <RadioButton Background="#2ECC71" Style="{StaticResource ColorBtnStyle}" GroupName="ColorGroup"/>
@@ -200,7 +200,7 @@
 
                     <!-- Priority -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="UU TI�N" Style="{StaticResource LabelStyle}"/>
+                        <TextBlock Text="ƯU TIÊN" Style="{StaticResource LabelStyle}"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -208,8 +208,8 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <RadioButton Grid.Column="0" Content="Cao" GroupName="Priority" Style="{StaticResource SegmentBtnStyle}"/>
-                            <RadioButton Grid.Column="1" Content="Trung b�nh" GroupName="Priority" Style="{StaticResource SegmentBtnStyle}" IsChecked="True"/>
-                            <RadioButton Grid.Column="2" Content="Th?p" GroupName="Priority" Style="{StaticResource SegmentBtnStyle}" Margin="0"/>
+                            <RadioButton Grid.Column="1" Content="Trung bình" GroupName="Priority" Style="{StaticResource SegmentBtnStyle}" IsChecked="True"/>
+                            <RadioButton Grid.Column="2" Content="Thấp" GroupName="Priority" Style="{StaticResource SegmentBtnStyle}" Margin="0"/>
                         </Grid>
                     </StackPanel>
 
@@ -221,20 +221,20 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="NG�Y B?T �?U" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="NGÀY BẮT ĐẦU" Style="{StaticResource LabelStyle}"/>
                             <Border Background="#F3EFE9" CornerRadius="12" Padding="16,14">
                                 <Grid>
                                     <TextBlock Text="15/09/2026" Foreground="#333" FontWeight="SemiBold"/>
-                                    <TextBlock Text="??" HorizontalAlignment="Right" Foreground="#888"/>
+                                    <TextBlock Text="📅" HorizontalAlignment="Right" Foreground="#888"/>
                                 </Grid>
                             </Border>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="H?N HO�N TH�NH" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="HẠN HOÀN THÀNH" Style="{StaticResource LabelStyle}"/>
                             <Border Background="#F3EFE9" CornerRadius="12" Padding="16,14">
                                 <Grid>
                                     <TextBlock Text="31/12/2026" Foreground="#333" FontWeight="SemiBold"/>
-                                    <TextBlock Text="??" HorizontalAlignment="Right" Foreground="#888"/>
+                                    <TextBlock Text="📅" HorizontalAlignment="Right" Foreground="#888"/>
                                 </Grid>
                             </Border>
                         </StackPanel>
@@ -248,18 +248,18 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="S? TI?N M?C TI�U *" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="SỐ TIỀN MỤC TIÊU *" Style="{StaticResource LabelStyle}"/>
                             <TextBox Text="30000000" Foreground="#999" Style="{StaticResource InputStyle}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="�� TI?T KI?M" Style="{StaticResource LabelStyle}"/>
+                            <TextBlock Text="ĐÃ TIẾT KIỆM" Style="{StaticResource LabelStyle}"/>
                             <TextBox Text="0" Foreground="#333" Style="{StaticResource InputStyle}"/>
                         </StackPanel>
                     </Grid>
                     
                     <!-- Monthly -->
                     <StackPanel Margin="0,0,0,8">
-                        <TextBlock Text="D? KI?N N?P M?I TH�NG (d)" Style="{StaticResource LabelStyle}"/>
+                        <TextBlock Text="DỰ KIẾN NẠP MỖI THÁNG (đ)" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="VD: 2000000" Foreground="#999" Style="{StaticResource InputStyle}"/>
                     </StackPanel>
                 </StackPanel>
@@ -272,8 +272,8 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="H?y" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
-                <Button Grid.Column="2" Content="T?o m?c ti�u" Style="{StaticResource PrimaryBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="2" Content="Tạo mục tiêu" Style="{StaticResource PrimaryBtnStyle}" Click="BtnClose_Click"/>
             </Grid>
         </Grid>
     </Border>
