@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.NapTienMucTieuWindow"
+﻿<Window x:Class="GUI.Views.NapTienMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Nạp tiền mục tiêu" Height="420" Width="400"
@@ -99,7 +99,7 @@
 
             <!-- Header -->
             <Grid Grid.Row="0" Margin="0,0,0,24">
-                <TextBlock Text="Nạp tiền mục tiêu" FontWeight="Heavy" FontSize="16" Foreground="#333" VerticalAlignment="Center"/>
+                <TextBlock Text="Nạp tiền mục tiêu" FontWeight="Heavy" FontSize="18" Foreground="#333" VerticalAlignment="Center"/>
                 <Button Content="✕" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">

@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.Views.TaoNganSachWindow"
+<Window x:Class="GUI.Views.TaoNganSachWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Tạo ngân sách mới" Height="680" Width="440"
@@ -172,8 +172,8 @@
 
                     <!-- Category List -->
                     <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="DANH MỤC" Style="{StaticResource LabelStyle}"/>
-                        <WrapPanel>
+                        <TextBlock Text="DANH MỤC CỐ ĐỊNH" Style="{StaticResource LabelStyle}"/>
+                        <WrapPanel Margin="0,0,0,8">
                             <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat" IsChecked="True">
                                 <StackPanel>
                                     <TextBlock Text="🍜" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
@@ -182,44 +182,47 @@
                             </RadioButton>
                             <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
                                 <StackPanel>
-                                    <TextBlock Text="🛒" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="⚡" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Tiền điện" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="💧" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Tiền nước" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🏠" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Tiền nhà" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🌐" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Tiền mạng" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                        </WrapPanel>
+
+                        <TextBlock Text="DANH MỤC KHÁC" Style="{StaticResource LabelStyle}" Margin="0,8,0,8"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
+                                <StackPanel>
+                                    <TextBlock Text="🛍️" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                     <TextBlock Text="Mua sắm" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
                                 <StackPanel>
-                                    <TextBlock Text="🚌" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                    <TextBlock Text="Đi lại" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
-                                <StackPanel>
-                                    <TextBlock Text="🎬" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="🎮" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                     <TextBlock Text="Giải trí" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
-                            
                             <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
                                 <StackPanel>
-                                    <TextBlock Text="💡" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                    <TextBlock Text="Hóa đơn" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
-                                <StackPanel>
-                                    <TextBlock Text="🏥" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                    <TextBlock Text="Sức khỏe" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
-                                <StackPanel>
-                                    <TextBlock Text="📚" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                    <TextBlock Text="Giáo dục" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource CategoryBtnStyle}" GroupName="Cat">
-                                <StackPanel>
-                                    <TextBlock Text="📦" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                    <TextBlock Text="📝" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                     <TextBlock Text="Khác" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>

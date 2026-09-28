@@ -1,7 +1,7 @@
 ﻿<Window x:Class="GUI.Views.XoaMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Xác nhận xóa" Height="300" Width="380"
+        Title="X�c nh?n x�a" Height="300" Width="380"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
     
@@ -73,8 +73,8 @@
 
             <!-- Header -->
             <Grid Grid.Row="0" Margin="0,0,0,16">
-                <TextBlock Text="Xác nhận xóa" FontWeight="Heavy" FontSize="15" Foreground="#333" VerticalAlignment="Center"/>
-                <Button Content="✕" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
+                <TextBlock Text="X�c nh?n x�a" FontWeight="Heavy" FontSize="18" Foreground="#333" VerticalAlignment="Center"/>
+                <Button Content="?" Background="#F3EFE9" Foreground="#888" Width="28" Height="28" HorizontalAlignment="Right" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Background="{TemplateBinding Background}" CornerRadius="14">
@@ -87,9 +87,9 @@
 
             <!-- Content Body -->
             <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                <TextBlock Text="✈️" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-                <TextBlock Text="Xóa &quot;Du lịch Nhật Bản&quot;?" FontWeight="Heavy" FontSize="16" Foreground="#333" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                <TextBlock Text="Toàn bộ lịch sử nạp tiền cũng sẽ bị xóa. Không thể hoàn tác." Foreground="#888" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock Text="??" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                <TextBlock Text="X�a &quot;Du l?ch Nh?t B?n&quot;?" FontWeight="Heavy" FontSize="18" Foreground="#333" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock Text="To�n b? l?ch s? n?p ti?n cung s? b? x�a. Kh�ng th? ho�n t�c." Foreground="#888" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,8"/>
             </StackPanel>
 
             <!-- Bottom Buttons -->
@@ -99,8 +99,8 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="Hủy bỏ" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
-                <Button Grid.Column="2" Content="Xóa vĩnh viễn" Style="{StaticResource DangerBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="0" Content="H?y b?" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="2" Content="X�a vinh vi?n" Style="{StaticResource DangerBtnStyle}" Click="BtnClose_Click"/>
             </Grid>
         </Grid>
     </Border>

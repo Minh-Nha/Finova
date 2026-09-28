@@ -135,7 +135,7 @@
                             <TextBlock Text="↗️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Danh mục thu" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock Text="Danh mục cố định" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                             <TextBlock Text="4" Foreground="#2ECC71" FontSize="24" FontWeight="Heavy" Margin="0,4,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -146,7 +146,7 @@
                             <TextBlock Text="↘️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Danh mục chi" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                            <TextBlock Text="Danh mục khác" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
                             <TextBlock Text="8" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="24" FontWeight="Heavy" Margin="0,4,0,0" />
                         </StackPanel>
                     </StackPanel>
@@ -166,8 +166,8 @@
                     <Border Grid.Column="0" Background="{StaticResource GlassBorderBrush}" CornerRadius="18" Padding="4">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Tất cả" Style="{StaticResource SegmentBtnStyle}" IsChecked="True" />
-                            <RadioButton Content="Thu nhập" Style="{StaticResource SegmentBtnStyle}" />
-                            <RadioButton Content="Chi tiêu" Style="{StaticResource SegmentBtnStyle}" />
+                            <RadioButton Content="Cố định" Style="{StaticResource SegmentBtnStyle}" />
+                            <RadioButton Content="Khác" Style="{StaticResource SegmentBtnStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="1" Background="{StaticResource GlassBorderBrush}" CornerRadius="18" Padding="16,0" Margin="16,0">
@@ -221,8 +221,9 @@
                 </Grid>
             </Border>
             <!-- Categories Grid -->
+            <TextBlock Text="DANH MỤC CỐ ĐỊNH" FontWeight="Heavy" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,16"/>
             <WrapPanel>
-                <!-- Item 1 (Chi) -->
+                <!-- Item: Ăn uống -->
                 <Border Style="{StaticResource CategoryCardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,16">
@@ -254,27 +255,27 @@
                         </Grid>
                     </StackPanel>
                 </Border>
-                <!-- Item 2 (Thu) -->
+                <!-- Item: Tiền điện -->
                 <Border Style="{StaticResource CategoryCardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,16">
-                            <Border Width="40" Height="40" Background="#F5F0FF" CornerRadius="20" HorizontalAlignment="Left">
-                                <TextBlock Text="💰" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="40" Height="40" Background="#FFF9E6" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="⚡" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <Border Background="#E2F2E9" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                <TextBlock Text="THU" Foreground="#2ECC71" FontSize="10" FontWeight="Bold" />
+                            <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
                             </Border>
                         </Grid>
-                        <TextBlock Text="Thu nhập khác" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <TextBlock Text="Tiền điện" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
                         <Grid Margin="0,0,0,8">
-                            <TextBlock Text="4 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            <TextBlock Text="1,5 Trđ" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                            <TextBlock Text="12 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="1,5 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
                         </Grid>
-                        <ProgressBar Value="30" Height="4" Foreground="#2ECC71" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <ProgressBar Value="50" Height="4" Foreground="#F1C40F" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="10" Height="10" Fill="#F97316" Margin="0,0,6,0" />
-                                <TextBlock Text="#F97316" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <Ellipse Width="10" Height="10" Fill="#F1C40F" Margin="0,0,6,0" />
+                                <TextBlock Text="#F1C40F" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />
@@ -286,27 +287,191 @@
                         </Grid>
                     </StackPanel>
                 </Border>
-                <!-- Item 3 (Chi) -->
+                <!-- Item: Tiền nước -->
                 <Border Style="{StaticResource CategoryCardStyle}">
                     <StackPanel>
                         <Grid Margin="0,0,0,16">
-                            <Border Width="40" Height="40" Background="#FFF5E6" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
-                                <TextBlock Text="🚌" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="40" Height="40" Background="#E6F2FF" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="💧" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
                                 <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
                             </Border>
                         </Grid>
-                        <TextBlock Text="Đi lại" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <TextBlock Text="Tiền nước" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
                         <Grid Margin="0,0,0,8">
-                            <TextBlock Text="28 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            <TextBlock Text="1,9 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                            <TextBlock Text="12 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="0,3 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
                         </Grid>
-                        <ProgressBar Value="50" Height="4" Foreground="#F59E0B" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <ProgressBar Value="20" Height="4" Foreground="#3498DB" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
                         <Grid>
                             <StackPanel Orientation="Horizontal">
-                                <Ellipse Width="10" Height="10" Fill="#F59E0B" Margin="0,0,6,0" />
-                                <TextBlock Text="#F59E0B" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <Ellipse Width="10" Height="10" Fill="#3498DB" Margin="0,0,6,0" />
+                                <TextBlock Text="#3498DB" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" FontSize="12" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                                <Border Background="#E2F2E9" BorderThickness="0" CornerRadius="10" Padding="8,4" Margin="4,0,0,0">
+                                    <TextBlock Text="✓ Bật" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <!-- Item: Tiền nhà -->
+                <Border Style="{StaticResource CategoryCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Border Width="40" Height="40" Background="#F4E6FF" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="🏠" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="Tiền nhà" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="12 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="5,0 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="80" Height="4" Foreground="#9B59B6" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#9B59B6" Margin="0,0,6,0" />
+                                <TextBlock Text="#9B59B6" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" FontSize="12" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                                <Border Background="#E2F2E9" BorderThickness="0" CornerRadius="10" Padding="8,4" Margin="4,0,0,0">
+                                    <TextBlock Text="✓ Bật" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <!-- Item: Tiền mạng -->
+                <Border Style="{StaticResource CategoryCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Border Width="40" Height="40" Background="#E6FFFA" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="🌐" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="Tiền mạng" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="12 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="0,2 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="15" Height="4" Foreground="#1ABC9C" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#1ABC9C" Margin="0,0,6,0" />
+                                <TextBlock Text="#1ABC9C" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" FontSize="12" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                                <Border Background="#E2F2E9" BorderThickness="0" CornerRadius="10" Padding="8,4" Margin="4,0,0,0">
+                                    <TextBlock Text="✓ Bật" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <TextBlock Text="DANH MỤC KHÁC" FontWeight="Heavy" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,16"/>
+            <WrapPanel>
+                <!-- Item: Mua sắm -->
+                <Border Style="{StaticResource CategoryCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Border Width="40" Height="40" Background="#FFF0F5" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="🛍️" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="Mua sắm" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="8 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="2,1 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="40" Height="4" Foreground="#E056FD" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#E056FD" Margin="0,0,6,0" />
+                                <TextBlock Text="#E056FD" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" FontSize="12" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                                <Border Background="#E2F2E9" BorderThickness="0" CornerRadius="10" Padding="8,4" Margin="4,0,0,0">
+                                    <TextBlock Text="✓ Bật" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <!-- Item: Giải trí -->
+                <Border Style="{StaticResource CategoryCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Border Width="40" Height="40" Background="#E6E6FA" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="🎮" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="Giải trí" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="14 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="1,8 Trđ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="30" Height="4" Foreground="#8A2BE2" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#8A2BE2" Margin="0,0,6,0" />
+                                <TextBlock Text="#8A2BE2" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />
+                                <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" FontSize="12" Margin="0,0,8,0" Click="BtnDelete_Click" />
+                                <Border Background="#E2F2E9" BorderThickness="0" CornerRadius="10" Padding="8,4" Margin="4,0,0,0">
+                                    <TextBlock Text="✓ Bật" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <!-- Item: Khác -->
+                <Border Style="{StaticResource CategoryCardStyle}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <Border Width="40" Height="40" Background="#F2F3F4" BorderThickness="0" CornerRadius="20" HorizontalAlignment="Left">
+                                <TextBlock Text="📝" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="CHI" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="Khác" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="0 giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="0 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Value="0" Height="4" Foreground="#95A5A6" Background="{StaticResource GlassBorderBrush}" BorderThickness="0" Margin="0,0,0,16" />
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#95A5A6" Margin="0,0,6,0" />
+                                <TextBlock Text="#95A5A6" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                 <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Margin="0,0,8,0" Click="BtnEdit_Click" />

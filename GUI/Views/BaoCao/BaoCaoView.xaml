@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="GUI.Views.BaoCaoView"
+<UserControl x:Class="GUI.Views.BaoCaoView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent" Padding="24">
@@ -183,7 +183,7 @@
                 <Border Grid.Column="2" Style="{StaticResource CardStyle}">
                     <Grid>
                         <StackPanel>
-                            <TextBlock Text="Chênh lệch" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <TextBlock Text="Số tiền tiết kiệm" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
                             <TextBlock Text="6.300.000 đ" Foreground="#F59E0B" FontSize="20" FontWeight="Heavy" Margin="0,0,0,4"/>
                             <TextBlock Text="▲ +15% so với tháng trước" Foreground="#2ECC71" FontSize="10" FontWeight="Bold"/>
                         </StackPanel>

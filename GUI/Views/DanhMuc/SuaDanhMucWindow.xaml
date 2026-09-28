@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.Views.SuaDanhMucWindow"
+<Window x:Class="GUI.Views.SuaDanhMucWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Chỉnh sửa danh mục" Height="632" Width="380"
@@ -170,8 +170,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <RadioButton Grid.Column="0" Content="📈 Thu nhập" GroupName="Type" Style="{StaticResource TypeBtnStyle}"/>
-                    <RadioButton Grid.Column="1" Content="📉 Chi tiêu" GroupName="Type" Style="{StaticResource TypeBtnStyle}" IsChecked="True" Margin="6,0,0,0"/>
+                    <RadioButton Grid.Column="0" Content="📌 Cố định" GroupName="Type" Style="{StaticResource TypeBtnStyle}" IsChecked="True"/>
+                    <RadioButton Grid.Column="1" Content="📝 Khác" GroupName="Type" Style="{StaticResource TypeBtnStyle}" Margin="6,0,0,0"/>
                 </Grid>
             </StackPanel>
 
