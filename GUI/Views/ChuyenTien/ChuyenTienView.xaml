@@ -218,7 +218,6 @@
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Vietcombank" Tag="🏦" ToolTip="38.52M" GroupName="FromAcc" Style="{StaticResource AccountCardStyle}" />
                             <RadioButton Content="MoMo" Tag="💜" ToolTip="1.85M" GroupName="FromAcc" Style="{StaticResource AccountCardPurpleStyle}" IsChecked="True" />
-                            <RadioButton Content="Tiền mặt" Tag="💵" ToolTip="2.50M" GroupName="FromAcc" Style="{StaticResource AccountCardStyle}" />
                             <RadioButton Content="TPBank" Tag="🏧" ToolTip="2.45M" GroupName="FromAcc" Style="{StaticResource AccountCardStyle}" />
                         </StackPanel>
                     </ScrollViewer>
@@ -232,7 +231,6 @@
                     <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Vietcombank" Tag="🏦" ToolTip="38.52M" GroupName="ToAcc" Style="{StaticResource AccountCardStyle}" IsChecked="True" />
-                            <RadioButton Content="Tiền mặt" Tag="💵" ToolTip="2.50M" GroupName="ToAcc" Style="{StaticResource AccountCardStyle}" />
                             <RadioButton Content="TPBank" Tag="🏧" ToolTip="2.45M" GroupName="ToAcc" Style="{StaticResource AccountCardStyle}" />
                         </StackPanel>
                     </ScrollViewer>
@@ -427,27 +425,7 @@
                                 </ProgressBar.Resources>
                             </ProgressBar>
                         </Grid>
-                        <!-- Account 3 -->
-                        <Grid Margin="0,0,0,16">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="0,0,0,8">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="💵" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Tiền mặt" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="2.50M" Foreground="#2ECC71" FontWeight="Heavy" FontSize="12.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                            <ProgressBar Grid.Row="1" Value="20" Height="5" Foreground="#2ECC71" Background="{StaticResource GlassBorderBrush}" BorderThickness="0">
-                                <ProgressBar.Resources>
-                                    <Style TargetType="Border">
-                                        <Setter Property="CornerRadius" Value="2.5" />
-                                    </Style>
-                                </ProgressBar.Resources>
-                            </ProgressBar>
-                        </Grid>
+
                         <!-- Account 4 -->
                         <Grid>
                             <Grid.RowDefinitions>
