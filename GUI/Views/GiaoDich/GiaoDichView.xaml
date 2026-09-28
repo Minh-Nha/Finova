@@ -278,7 +278,8 @@
             <!-- ROW 8: TRANSACTION LIST -->
             <Border Grid.Row="8" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" Padding="24,16,24,24">
                 <!-- <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.02" BlurRadius="20" ShadowDepth="4" Direction="270"/></Border.Effect> -->
-                <DataGrid x:Name="dgTransactions">
+                <StackPanel>
+                    <DataGrid x:Name="dgTransactions">
                     <DataGrid.Columns>
                         
                         <DataGridTemplateColumn Header="Giao dịch" Width="3*">
@@ -342,6 +343,18 @@
 
                     </DataGrid.Columns>
                 </DataGrid>
+
+                <!-- Phân trang -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                    <Button Content="Trước" Style="{StaticResource OutlineBtnStyle}" Margin="0,0,8,0" Padding="12,6"/>
+                    <Button Content="1" Style="{StaticResource PillTabActiveStyle}" Margin="0,0,8,0" Width="36" Height="36" Padding="0"/>
+                    <Button Content="2" Style="{StaticResource OutlineBtnStyle}" Margin="0,0,8,0" Width="36" Height="36" Padding="0"/>
+                    <Button Content="3" Style="{StaticResource OutlineBtnStyle}" Margin="0,0,8,0" Width="36" Height="36" Padding="0"/>
+                    <TextBlock Text="..." VerticalAlignment="Bottom" Foreground="{StaticResource TextSecondaryBrush}" Margin="4,0,12,6" FontWeight="Bold"/>
+                    <Button Content="10" Style="{StaticResource OutlineBtnStyle}" Margin="0,0,8,0" Width="36" Height="36" Padding="0"/>
+                    <Button Content="Sau" Style="{StaticResource OutlineBtnStyle}" Padding="12,6"/>
+                </StackPanel>
+            </StackPanel>
             </Border>
 
             <!-- ROW 0: Recommended for you / Tổng quan -->

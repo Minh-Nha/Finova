@@ -46,6 +46,18 @@ namespace GUI.Views
             mainWindow.HideOverlay();
         }
 
+        private void BtnNapTien_Click(object sender, RoutedEventArgs e)
+        {
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow.ShowOverlay();
+
+            var napTienWindow = new NapTienMucTieuWindow();
+            napTienWindow.Owner = mainWindow;
+            napTienWindow.ShowDialog();
+
+            mainWindow.HideOverlay();
+        }
+
         private void BtnToggleHistory_Click(object sender, RoutedEventArgs e)
         {
             if (HistoryPanel.Visibility == Visibility.Visible)
