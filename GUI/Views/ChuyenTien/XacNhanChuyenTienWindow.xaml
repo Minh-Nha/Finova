@@ -74,7 +74,7 @@
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Text="Số tiền chuyển" Foreground="#FFD0CA" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="500.000" Foreground="White" FontSize="34" FontWeight="Bold" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="txtConfirmAmount" Text="500.000" Foreground="White" FontSize="34" FontWeight="Bold" Margin="0,0,6,0"/>
                                 <TextBlock Text="đ" Foreground="White" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
                             </StackPanel>
                         </StackPanel>
@@ -91,9 +91,9 @@
                         <!-- From -->
                         <Border Grid.Column="0" Background="#FFF5F3" BorderBrush="#FFDDD8" BorderThickness="1" CornerRadius="16" Padding="10,14">
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="🏦" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                <TextBlock Text="Vietcombank" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                <TextBlock Text="Số dư: 38.020.000 đ" FontSize="10.5" FontWeight="SemiBold" Foreground="#E8472A" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="txtConfirmFromIcon" Text="🏦" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="txtConfirmFromName" Text="Vietcombank" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="txtConfirmFromBal" Text="Số dư: 38.020.000 đ" FontSize="10.5" FontWeight="SemiBold" Foreground="#E8472A" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Border>
 
@@ -105,9 +105,9 @@
                         <!-- To -->
                         <Border Grid.Column="2" Background="#F4F8FE" BorderBrush="#D7E5FA" BorderThickness="1" CornerRadius="16" Padding="10,14">
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="💜" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                <TextBlock Text="MoMo" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                                <TextBlock Text="Sau: 2.350.000 đ" FontSize="10.5" FontWeight="SemiBold" Foreground="#00C48C" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="txtConfirmToIcon" Text="💜" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="txtConfirmToName" Text="MoMo" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="txtConfirmToBal" Text="Sau: 2.350.000 đ" FontSize="10.5" FontWeight="SemiBold" Foreground="#00C48C" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -117,25 +117,25 @@
                         <StackPanel>
                             <Grid Margin="0,4">
                                 <TextBlock Text="Nội dung" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                <TextBlock Text="Chuyển khoản cá nhân" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="txtConfirmNote" Text="Chuyển khoản cá nhân" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Border Height="1" Background="{StaticResource InputBorderBrush}" Margin="0,6"/>
 
                             <Grid Margin="0,4">
                                 <TextBlock Text="Ngày chuyển" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                <TextBlock Text="Hôm nay" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="txtConfirmDate" Text="Hôm nay" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Border Height="1" Background="{StaticResource InputBorderBrush}" Margin="0,6"/>
 
                             <Grid Margin="0,4">
                                 <TextBlock Text="Phí giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                <TextBlock Text="Miễn phí" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="txtConfirmFee" Text="Miễn phí" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Border Height="1" Background="{StaticResource InputBorderBrush}" Margin="0,6"/>
 
                             <Grid Margin="0,4">
                                 <TextBlock Text="Tự động lặp" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                <TextBlock Text="Không" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="txtConfirmRecurring" Text="Không" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                             </Grid>
                         </StackPanel>
                     </Border>

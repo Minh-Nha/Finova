@@ -69,7 +69,7 @@
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Text="Số tiền đã chuyển" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="500.000" Foreground="#E8472A" FontSize="32" FontWeight="Bold" Margin="0,0,6,0"/>
+                                <TextBlock x:Name="txtSuccessAmount" Text="500.000" Foreground="#E8472A" FontSize="32" FontWeight="Bold" Margin="0,0,6,0"/>
                                 <TextBlock Text="đ" Foreground="#E8472A" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
                             </StackPanel>
                         </StackPanel>
@@ -85,8 +85,8 @@
 
                         <Border Grid.Column="0" Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="10,12">
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="🏦" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,2"/>
-                                <TextBlock Text="Vietcombank" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="txtSuccessFromIcon" Text="🏦" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,2"/>
+                                <TextBlock x:Name="txtSuccessFromName" Text="Vietcombank" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Border>
 
@@ -94,8 +94,8 @@
 
                         <Border Grid.Column="2" Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="10,12">
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="💜" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,2"/>
-                                <TextBlock Text="MoMo" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="txtSuccessToIcon" Text="💜" FontSize="18" HorizontalAlignment="Center" Margin="0,0,0,2"/>
+                                <TextBlock x:Name="txtSuccessToName" Text="MoMo" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -105,9 +105,9 @@
                         <Grid>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Mã giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold"/>
-                                <TextBlock Text="TX39395583" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="Bold" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="txtSuccessTransId" Text="TX39395583" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="Bold" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <Button Content="Sao chép" Style="{StaticResource CopyBtnStyle}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Content="Sao chép" Style="{StaticResource CopyBtnStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnCopy_Click"/>
                         </Grid>
                     </Border>
                 </StackPanel>
