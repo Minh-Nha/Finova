@@ -740,29 +740,191 @@
         </Setter>
     </Style>
 
-    <!-- ComboBox Style -->
-    <Style x:Key="FinovaComboBoxStyle" TargetType="ComboBox">
-        <Setter Property="Background" Value="#F5F3F1"/>
-        <Setter Property="Foreground" Value="{StaticResource FinovaTextPrimaryBrush}"/>
-        <Setter Property="BorderThickness" Value="1.5"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
+    <!-- ========================================================================= -->
+    <!-- 6.4 COMBOBOX TEMPLATES & STYLES (FULL NATIVE FUNCTIONALITY & BEAUTIFUL UI) -->
+    <!-- ========================================================================= -->
+
+    <!-- ComboBox ToggleButton Template -->
+    <ControlTemplate x:Key="FinovaComboBoxToggleButtonTemplate" TargetType="ToggleButton">
+        <Border x:Name="templateBorder"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{StaticResource FinovaRadiusMedium}"
+                SnapsToDevicePixels="True">
+            <Border x:Name="splitBorder"
+                    Width="36"
+                    HorizontalAlignment="Right"
+                    Background="Transparent"
+                    SnapsToDevicePixels="True">
+                <!-- Dropdown Arrow Icon -->
+                <Path x:Name="arrow"
+                      Data="M 1 1 L 5 5 L 9 1"
+                      Stroke="{StaticResource FinovaTextSecondaryBrush}"
+                      StrokeThickness="1.8"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Width="10" Height="6"
+                      Stretch="Uniform"
+                      Margin="0,0,6,0"/>
+            </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBorderTintBrush}"/>
+                <Setter TargetName="templateBorder" Property="Background" Value="#F8F6F4"/>
+                <Setter TargetName="arrow" Property="Stroke" Value="{StaticResource FinovaPrimaryBrush}"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/>
+                <Setter TargetName="templateBorder" Property="Background" Value="White"/>
+                <Setter TargetName="arrow" Property="Stroke" Value="{StaticResource FinovaPrimaryBrush}"/>
+                <Setter TargetName="arrow" Property="RenderTransform">
+                    <Setter.Value>
+                        <RotateTransform Angle="180" CenterX="5" CenterY="3"/>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="templateBorder" Property="Opacity" Value="0.5"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- ComboBoxItem Style -->
+    <Style x:Key="FinovaComboBoxItemStyle" TargetType="ComboBoxItem">
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Padding" Value="14,10"/>
         <Setter Property="FontSize" Value="13.5"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Height" Value="44"/>
-        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
+        <Setter Property="Foreground" Value="{StaticResource FinovaTextPrimaryBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="ComboBox">
-                    <Grid>
-                        <Border Background="{TemplateBinding Background}" CornerRadius="{StaticResource FinovaRadiusMedium}"/>
-                        <ContentPresenter Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                        <TextBlock Text="▼" Foreground="{StaticResource FinovaTextSecondaryBrush}" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                    </Grid>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="itemBorder"
+                            Background="Transparent"
+                            CornerRadius="8"
+                            Margin="2,1"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="itemBorder" Property="Background" Value="{StaticResource FinovaPrimaryTintBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource FinovaPrimaryBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="itemBorder" Property="Background" Value="#FFE2DC"/>
+                            <Setter Property="Foreground" Value="{StaticResource FinovaPrimaryBrush}"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style TargetType="ComboBoxItem" BasedOn="{StaticResource FinovaComboBoxItemStyle}"/>
+
+    <!-- Full Working Native ComboBox Style -->
+    <Style x:Key="FinovaComboBoxStyle" TargetType="ComboBox">
+        <Setter Property="Background" Value="#F5F3F1"/>
+        <Setter Property="Foreground" Value="{StaticResource FinovaTextPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+        <Setter Property="BorderBrush" Value="#EAE5DE"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Padding" Value="14,0,36,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+        <Setter Property="MaxDropDownHeight" Value="240"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource FinovaComboBoxItemStyle}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid x:Name="MainGrid" SnapsToDevicePixels="True">
+                        <!-- ToggleButton catches clicks anywhere on ComboBox and toggles IsDropDownOpen -->
+                        <ToggleButton x:Name="toggleButton"
+                                      Background="{TemplateBinding Background}"
+                                      BorderBrush="{TemplateBinding BorderBrush}"
+                                      BorderThickness="{TemplateBinding BorderThickness}"
+                                      Template="{StaticResource FinovaComboBoxToggleButtonTemplate}"
+                                      Focusable="False"
+                                      ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+
+                        <!-- Display currently selected item -->
+                        <ContentPresenter x:Name="contentPresenter"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Margin="{TemplateBinding Padding}"
+                                          IsHitTestVisible="False"/>
+
+                        <!-- Popup for dropdown items -->
+                        <Popup x:Name="PART_Popup"
+                               AllowsTransparency="True"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                               Placement="Bottom"
+                               PopupAnimation="Slide"
+                               Focusable="False">
+                            <Grid x:Name="DropDown"
+                                  SnapsToDevicePixels="True"
+                                  MinWidth="{Binding ActualWidth, ElementName=MainGrid}"
+                                  MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                <Border x:Name="DropDownBorder"
+                                        Background="White"
+                                        BorderBrush="#EAE5DE"
+                                        BorderThickness="1.5"
+                                        CornerRadius="{StaticResource FinovaRadiusMedium}"
+                                        Padding="4"
+                                        Margin="4,4,4,12">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#000000" Opacity="0.12" BlurRadius="14" ShadowDepth="4" Direction="270"/>
+                                    </Border.Effect>
+                                    <ScrollViewer x:Name="DropDownScrollViewer" CanContentScroll="True">
+                                        <ItemsPresenter x:Name="ItemsPresenter"
+                                                        KeyboardNavigation.DirectionalNavigation="Contained"
+                                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="DropDownBorder" Property="Height" Value="60"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                        <Trigger Property="IsGrouping" Value="True">
+                            <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ComboBox" BasedOn="{StaticResource FinovaComboBoxStyle}"/>
 
     <!-- CheckBox Style -->
     <Style x:Key="ModernCheckBoxStyle" TargetType="CheckBox">
