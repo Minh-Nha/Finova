@@ -148,8 +148,8 @@
                         <ColumnDefinition Width="14"/>
                         <ColumnDefinition Width="1.5*"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="Quay lại" Style="{StaticResource SecondaryButtonStyle}" Click="BtnBack_Click"/>
-                    <Button Grid.Column="2" Content="Xác nhận chuyển →" Style="{StaticResource PrimaryButtonStyle}" Click="BtnConfirm_Click"/>
+                    <Button x:Name="btnBack" Grid.Column="0" Content="Quay lại" Style="{StaticResource SecondaryButtonStyle}" Click="BtnBack_Click"/>
+                    <Button x:Name="btnConfirm" Grid.Column="2" Content="Xác nhận chuyển →" Style="{StaticResource PrimaryButtonStyle}" Click="BtnConfirm_Click"/>
                 </Grid>
             </Grid>
         </Border>

@@ -1,59 +1,243 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using BUS;
+using DTO;
 
 namespace GUI.Views
 {
     public partial class DanhMucView : UserControl
     {
+        private readonly DanhMucBUS _danhMucBUS;
+        private string _currentSortBy = "NHIEU_DUNG_NHAT";
+
         public DanhMucView()
         {
             InitializeComponent();
+            _danhMucBUS = new DanhMucBUS();
+
+            Loaded += DanhMucView_Loaded;
         }
 
-        private void BtnAdd_Click(object sender, RoutedEventArgs e)
+        private void DanhMucView_Loaded(object sender, RoutedEventArgs e)
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
-            mainWindow.ShowOverlay();
-
-            var addWindow = new ThemDanhMucWindow();
-            addWindow.Owner = mainWindow;
-            addWindow.ShowDialog();
-
-            mainWindow.HideOverlay();
+            LoadData();
         }
 
-        private void BtnEdit_Click(object sender, RoutedEventArgs e)
+        public void LoadData()
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
-            mainWindow.ShowOverlay();
-
-            var editWindow = new SuaDanhMucWindow();
-            editWindow.Owner = mainWindow;
-            editWindow.ShowDialog();
-
-            mainWindow.HideOverlay();
-        }
-
-        private void BtnDelete_Click(object sender, RoutedEventArgs e)
-        {
-            var mainWindow = Window.GetWindow(this) as MainWindow;
-            bool confirmed = Controls.CustomMessageBox.ShowConfirm(
-                "Bạn có chắc chắn muốn xóa danh mục này?",
-                "Xác nhận xóa",
-                "Xóa danh mục",
-                mainWindow);
-
-            if (confirmed)
+            try
             {
-                Controls.CustomMessageBox.ShowSuccess("Đã xóa danh mục thành công!", "Thông báo", mainWindow);
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0)
+                {
+                    userId = 1; // Fallback an toàn cho môi trường test/dev nếu chưa qua form login
+                }
+
+                // 1. Xác định nhóm cần lọc: Tất cả | Cố định | Khác
+                string? nhom = null;
+                if (rbFilterCoDinh.IsChecked == true)
+                {
+                    nhom = "CO_DINH";
+                }
+                else if (rbFilterKhac.IsChecked == true)
+                {
+                    nhom = "KHAC";
+                }
+
+                // 2. Từ khóa tìm kiếm
+                string? keyword = txtSearch?.Text?.Trim();
+                if (string.IsNullOrWhiteSpace(keyword))
+                {
+                    keyword = null;
+                }
+
+                // 3. Tải danh sách danh mục từ BUS
+                var list = _danhMucBUS.GetList(userId, nhom, null, null, keyword, _currentSortBy);
+
+                // 4. Cập nhật Thống kê thẻ (Stat Cards)
+                var stats = _danhMucBUS.GetStatistics(userId);
+                tbTongDanhMuc.Text = stats.TongDanhMuc.ToString();
+                tbDangHoatDong.Text = stats.DangHoatDong.ToString();
+                tbDanhMucCoDinh.Text = stats.DanhMucCoDinh.ToString();
+                tbDanhMucKhac.Text = stats.DanhMucKhac.ToString();
+
+                // 5. Phân tách danh mục theo Nhóm
+                var coDinhList = list.Where(c => c.IsCoDinh).ToList();
+                var khacList = list.Where(c => !c.IsCoDinh).ToList();
+
+                icDanhMucCoDinh.ItemsSource = coDinhList;
+                icDanhMucKhac.ItemsSource = khacList;
+
+                tbBadgeCoDinh.Text = coDinhList.Count.ToString();
+                tbBadgeKhac.Text = khacList.Count.ToString();
+
+                // 6. Quản lý hiển thị các vùng và Empty State
+                if (nhom == "CO_DINH")
+                {
+                    secCoDinh.Visibility = Visibility.Visible;
+                    secKhac.Visibility = Visibility.Collapsed;
+                    pnlEmptyState.Visibility = coDinhList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                }
+                else if (nhom == "KHAC")
+                {
+                    secCoDinh.Visibility = Visibility.Collapsed;
+                    secKhac.Visibility = Visibility.Visible;
+                    pnlEmptyState.Visibility = khacList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                }
+                else
+                {
+                    secCoDinh.Visibility = coDinhList.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                    secKhac.Visibility = khacList.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+                    pnlEmptyState.Visibility = (coDinhList.Count == 0 && khacList.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
+                }
+            }
+            catch (Exception ex)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                Controls.CustomMessageBox.ShowError("Lỗi khi tải dữ liệu danh mục: " + ex.Message, "Lỗi", mainWindow);
+            }
+        }
+
+        private void Filter_Checked(object sender, RoutedEventArgs e)
+        {
+            if (IsLoaded)
+            {
+                LoadData();
+            }
+        }
+
+        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (tbSearchPlaceholder != null)
+            {
+                tbSearchPlaceholder.Visibility = string.IsNullOrEmpty(txtSearch.Text) ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            if (IsLoaded)
+            {
+                LoadData();
             }
         }
 
         private void BtnSortItem_Click(object sender, RoutedEventArgs e)
         {
-            if (btnSort != null)
+            if (sender is Button btn)
             {
-                btnSort.IsChecked = false;
+                _currentSortBy = btn.Tag?.ToString() ?? "NHIEU_DUNG_NHAT";
+
+                if (btnSort != null)
+                {
+                    btnSort.IsChecked = false;
+                }
+
+                LoadData();
+            }
+        }
+
+        private void BtnAdd_Click(object sender, RoutedEventArgs e)
+        {
+            var mainWindow = (MainWindow)Window.GetWindow(this);
+            mainWindow?.ShowOverlay();
+
+            var addWindow = new ThemDanhMucWindow();
+            if (mainWindow != null)
+            {
+                addWindow.Owner = mainWindow;
+            }
+
+            bool? result = addWindow.ShowDialog();
+            mainWindow?.HideOverlay();
+
+            if (result == true || addWindow.IsAdded)
+            {
+                LoadData();
+            }
+        }
+
+        private void BtnEdit_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement element && element.Tag is DanhMucDTO dto)
+            {
+                var mainWindow = (MainWindow)Window.GetWindow(this);
+                mainWindow?.ShowOverlay();
+
+                var editWindow = new SuaDanhMucWindow(dto);
+                if (mainWindow != null)
+                {
+                    editWindow.Owner = mainWindow;
+                }
+
+                bool? result = editWindow.ShowDialog();
+                mainWindow?.HideOverlay();
+
+                if (result == true || editWindow.IsUpdated)
+                {
+                    LoadData();
+                }
+            }
+        }
+
+        private void BtnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement element && element.Tag is DanhMucDTO dto)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+
+                if (dto.IsSystem)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Không thể xóa danh mục mặc định của hệ thống.", "Cảnh báo", mainWindow);
+                    return;
+                }
+
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0) userId = 1;
+
+                bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                    $"Bạn có chắc chắn muốn xóa danh mục \"{dto.TenDanhMuc}\"?",
+                    "Xác nhận xóa",
+                    "Xóa danh mục",
+                    mainWindow);
+
+                if (confirmed)
+                {
+                    bool success = _danhMucBUS.Delete(dto.MaDanhMuc, userId, out string err);
+                    if (success)
+                    {
+                        Controls.CustomMessageBox.ShowSuccess("Đã xóa danh mục thành công!", "Thông báo", mainWindow);
+                        LoadData();
+                    }
+                    else
+                    {
+                        Controls.CustomMessageBox.ShowWarning(err, "Không thể xóa", mainWindow);
+                    }
+                }
+            }
+        }
+
+        private void BtnToggleStatus_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement element && element.Tag is DanhMucDTO dto)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0) userId = 1;
+
+                bool newStatus = !dto.TrangThai;
+                bool success = _danhMucBUS.ToggleStatus(dto.MaDanhMuc, userId, newStatus, out string err);
+
+                if (success)
+                {
+                    string statusMsg = newStatus ? "Đã bật hoạt động danh mục!" : "Đã tắt hoạt động danh mục!";
+                    Controls.CustomMessageBox.ShowSuccess(statusMsg, "Thông báo", mainWindow);
+                    LoadData();
+                }
+                else
+                {
+                    Controls.CustomMessageBox.ShowWarning(err, "Cảnh báo", mainWindow);
+                }
             }
         }
     }
