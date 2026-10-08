@@ -137,6 +137,61 @@ namespace GUI
             SetActiveMenu(sender as Button);
         }
 
+        public void NavigateTo(string viewName)
+        {
+            switch (viewName)
+            {
+                case "Dashboard":
+                    MainContent.Content = new GUI.Views.DashboardView();
+                    SetActiveMenu(BtnDashboard);
+                    break;
+                case "TaiKhoan":
+                    MainContent.Content = new GUI.Views.TaiKhoanView();
+                    SetActiveMenu(BtnTaiKhoan);
+                    break;
+                case "GiaoDich":
+                    MainContent.Content = new GUI.Views.GiaoDichView();
+                    SetActiveMenu(BtnGiaoDich);
+                    break;
+                case "ChuyenTien":
+                    MainContent.Content = new GUI.Views.ChuyenTienView();
+                    SetActiveMenu(BtnChuyenTien);
+                    break;
+                case "DanhMuc":
+                    MainContent.Content = new GUI.Views.DanhMucView();
+                    SetActiveMenu(BtnDanhMuc);
+                    break;
+                case "NganSach":
+                    MainContent.Content = new GUI.Views.NganSachView();
+                    SetActiveMenu(BtnNganSach);
+                    break;
+                case "MucTieu":
+                    MainContent.Content = new GUI.Views.MucTieuView();
+                    SetActiveMenu(BtnMucTieu);
+                    break;
+                case "DinhKy":
+                    MainContent.Content = new GUI.Views.DinhKyView();
+                    SetActiveMenu(BtnDinhKy);
+                    break;
+                case "BaoCao":
+                    MainContent.Content = new GUI.Views.BaoCaoView();
+                    SetActiveMenu(BtnBaoCao);
+                    break;
+                case "AIChat":
+                    MainContent.Content = new GUI.Views.AIChatView();
+                    SetActiveMenu(BtnAIChat);
+                    break;
+                case "ThongBao":
+                    MainContent.Content = new GUI.Views.ThongBaoView();
+                    SetActiveMenu(BtnThongBao);
+                    break;
+                case "CaiDat":
+                    MainContent.Content = new GUI.Views.CaiDatView();
+                    SetActiveMenu(BtnCaiDat);
+                    break;
+            }
+        }
+
         public void ShowOverlay()
         {
             DialogOverlay.Visibility = Visibility.Visible;
