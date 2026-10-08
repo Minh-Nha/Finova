@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.Views.QuenMatKhauWindow"
+<Window x:Class="GUI.Views.QuenMatKhauWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Finova – Quên mật khẩu"
@@ -20,15 +20,7 @@
     <Border CornerRadius="20" ClipToBounds="True">
         <Grid>
             <!-- Background -->
-            <Border>
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
-                        <GradientStop Color="#EDF4FF" Offset="0"/>
-                        <GradientStop Color="#FAEDFE" Offset="0.5"/>
-                        <GradientStop Color="#FFE9E0" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
-            </Border>
+            <Border Background="{StaticResource FinovaBackgroundGradient}"/>
 
             <!-- Blobs -->
             <Ellipse Width="300" Height="300"
@@ -68,6 +60,7 @@
                                         HorizontalAlignment="Right"
                                         Width="32" Height="32"
                                         FontSize="14"
+                                        Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
                                         Click="BtnClose_Click"/>
                             </Grid>
@@ -132,11 +125,11 @@
                             <Grid Margin="0,0,0,24">
                                 <TextBox x:Name="txtEmailStep1"
                                          Style="{StaticResource ModernTextBoxStyle}"
-                                         Padding="20,0,14,0"/>
-                                <TextBlock Text="✉" FontSize="16"
+                                         Padding="26,0,14,0"/>
+                                <TextBlock Text="✉" FontSize="14"
                                            Foreground="{StaticResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
-                                           Margin="14,0,0,0"
+                                           Margin="8,0,0,0"
                                            IsHitTestVisible="False"/>
                             </Grid>
 
@@ -174,6 +167,7 @@
                                         HorizontalAlignment="Right"
                                         Width="32" Height="32"
                                         FontSize="14"
+                                        Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
                                         Click="BtnClose_Click"/>
                             </Grid>
@@ -283,6 +277,7 @@
                                         HorizontalAlignment="Right"
                                         Width="32" Height="32"
                                         FontSize="14"
+                                        Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
                                         Click="BtnClose_Click"/>
                             </Grid>
@@ -342,11 +337,11 @@
                             <Grid Margin="0,0,0,14">
                                 <PasswordBox x:Name="pbMatKhauMoi"
                                              Style="{StaticResource ModernPasswordBoxStyle}"
-                                             Padding="20,0,14,0"/>
-                                <TextBlock Text="🔒" FontSize="14"
+                                             Padding="26,0,14,0"/>
+                                <TextBlock Text="🔒" FontSize="13"
                                            Foreground="{StaticResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
-                                           Margin="14,0,0,0"
+                                           Margin="8,0,0,0"
                                            IsHitTestVisible="False"/>
                             </Grid>
 
@@ -354,11 +349,11 @@
                             <Grid Margin="0,0,0,24">
                                 <PasswordBox x:Name="pbXacNhanMoi"
                                              Style="{StaticResource ModernPasswordBoxStyle}"
-                                             Padding="20,0,14,0"/>
+                                             Padding="26,0,14,0"/>
                                 <TextBlock Text="✅" FontSize="12"
                                            Foreground="{StaticResource TextSecondaryBrush}"
                                            VerticalAlignment="Center"
-                                           Margin="14,0,0,0"
+                                           Margin="8,0,0,0"
                                            IsHitTestVisible="False"/>
                             </Grid>
 

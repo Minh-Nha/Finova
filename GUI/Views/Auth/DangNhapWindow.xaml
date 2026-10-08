@@ -27,15 +27,7 @@
     <Border CornerRadius="20" ClipToBounds="True">
         <Grid>
             <!-- Background gradient -->
-            <Border>
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
-                        <GradientStop Color="#EDF4FF" Offset="0"/>
-                        <GradientStop Color="#FAEDFE" Offset="0.5"/>
-                        <GradientStop Color="#FFE9E0" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
-            </Border>
+            <Border Background="{StaticResource FinovaBackgroundGradient}"/>
 
             <!-- Decorative blobs -->
             <Ellipse Width="400" Height="400"
@@ -127,6 +119,7 @@
                                         HorizontalAlignment="Right"
                                         Width="32" Height="32"
                                         FontSize="14"
+                                        Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
                                         Click="BtnClose_Click"
                                         ToolTip="Đóng"/>
@@ -156,11 +149,11 @@
                                 <Grid Margin="0,0,0,16">
                                     <TextBox x:Name="txtEmail"
                                              Style="{StaticResource ModernTextBoxStyle}"
-                                             Padding="20,0,14,0"/>
-                                    <TextBlock Text="✉" FontSize="16"
+                                             Padding="26,0,14,0"/>
+                                    <TextBlock Text="✉" FontSize="14"
                                                Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
-                                               Margin="14,0,0,0"
+                                               Margin="8,0,0,0"
                                                IsHitTestVisible="False"/>
                                 </Grid>
 
@@ -169,27 +162,28 @@
                                 <Grid Margin="0,0,0,6">
                                     <PasswordBox x:Name="pbMatKhau"
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
-                                                 Padding="20,0,44,0"/>
+                                                 Padding="26,0,44,0"/>
                                     <TextBox x:Name="txtMatKhau"
                                              Style="{StaticResource ModernTextBoxStyle}"
-                                             Padding="20,0,44,0"
+                                             Padding="26,0,44,0"
                                              Visibility="Collapsed"/>
-                                    <TextBlock Text="🔒" FontSize="14"
+                                    <TextBlock Text="🔒" FontSize="13"
                                                Foreground="{StaticResource TextSecondaryBrush}"
                                                VerticalAlignment="Center"
-                                               Margin="14,0,0,0"
+                                               Margin="8,0,0,0"
                                                IsHitTestVisible="False"/>
                                     <Button x:Name="btnShowPassword"
-                                            Content="👁"
-                                            FontSize="14"
-                                            HorizontalAlignment="Right"
-                                            Width="40" Height="40"
-                                            VerticalAlignment="Center"
-                                            Margin="0,0,4,0"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            BorderThickness="0"
-                                            Click="BtnShowPassword_Click"
-                                            ToolTip="Hiện mật khẩu"/>
+                                             Content="👁"
+                                             FontSize="14"
+                                             HorizontalAlignment="Right"
+                                             Width="40" Height="40"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,4,0"
+                                             Padding="0"
+                                             Style="{StaticResource GhostButtonStyle}"
+                                             BorderThickness="0"
+                                             Click="BtnShowPassword_Click"
+                                             ToolTip="Hiện mật khẩu"/>
                                 </Grid>
 
                                 <!-- Remember me + Forgot -->

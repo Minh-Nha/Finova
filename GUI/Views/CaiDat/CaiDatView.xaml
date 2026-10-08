@@ -121,28 +121,9 @@
             </Setter>
         </Style>
         <!-- Primary Button -->
-        <Style x:Key="PrimaryBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="#E8472A" />
-            <Setter Property="Foreground" Value="White" />
+        <Style x:Key="PrimaryBtnStyle" TargetType="Button" BasedOn="{StaticResource FinovaPrimaryButton}">
+            <Setter Property="Height" Value="44" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Padding" Value="0,14" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.9" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
         <!-- Secondary Button (Outline/Light) -->
         <Style x:Key="SecondaryBtnStyle" TargetType="Button">
