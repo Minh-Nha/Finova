@@ -136,6 +136,17 @@
             </Setter>
         </Style>
 
+        <!-- ===================== POPUP DESIGN SYSTEM (NEAR-OPAQUE 97%) ===================== -->
+        <Color x:Key="PopupBgColor">#F8FCFBF9</Color>
+        <Color x:Key="PopupBorderColor">#C0FFFFFF</Color>
+        <SolidColorBrush x:Key="PopupBgBrush" Color="{StaticResource PopupBgColor}"/>
+        <SolidColorBrush x:Key="PopupBorderBrush" Color="{StaticResource PopupBorderColor}"/>
+        <DropShadowEffect x:Key="PopupCardShadow"
+                          Color="#E8472A"
+                          BlurRadius="50"
+                          ShadowDepth="0"
+                          Opacity="0.20"/>
+
         <!-- Standard Finova Card Shadow -->
         <DropShadowEffect x:Key="CardShadow"
                           Color="#E8472A"
@@ -200,6 +211,40 @@
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#33000000"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Danger / Red Button (Matching Primary button form) -->
+        <Style x:Key="DangerButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#EF4444"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12"
+                                Padding="16,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#DC2626"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#B91C1C"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="border" Property="Opacity" Value="0.4"/>

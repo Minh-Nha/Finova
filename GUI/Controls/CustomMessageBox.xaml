@@ -11,79 +11,16 @@
         KeyDown="Window_KeyDown">
 
     <Window.Resources>
-        <!-- Card Drop Shadow from Login Reference -->
-        <DropShadowEffect x:Key="LoginCardShadow"
-                          Color="#E8472A"
-                          BlurRadius="50"
-                          ShadowDepth="0"
-                          Opacity="0.22"/>
-
-        <!-- Secondary Cancel Button -->
-        <Style x:Key="MsgBoxSecondaryBtn" TargetType="Button">
-            <Setter Property="Background" Value="#F3EFE9"/>
-            <Setter Property="Foreground" Value="#333333"/>
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="16,0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#EAE5DE"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#E0DBD3"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Primary OK Button with Finova Gradient -->
-        <Style x:Key="MsgBoxPrimaryBtn" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource PrimaryGradient}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="13.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="20,0">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.9"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.75"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Danger Confirm Button -->
-        <Style x:Key="MsgBoxDangerBtn" TargetType="Button" BasedOn="{StaticResource MsgBoxPrimaryBtn}">
-            <Setter Property="Background" Value="#EF4444"/>
+        <Style x:Key="MsgBoxDangerBtn" TargetType="Button" BasedOn="{StaticResource DangerButtonStyle}">
+            <Setter Property="Height" Value="46"/>
         </Style>
     </Window.Resources>
 
-    <!-- Outer shadow and Glass Card matching Login -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource LoginCardShadow}">
-        <Border Background="{StaticResource GlassBgBrush}"
-                BorderBrush="{StaticResource GlassBorderBrush}"
+    <!-- Outer shadow and Near-Opaque Card matching Login Reference -->
+    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}">
+        <Border Background="{StaticResource PopupBgBrush}"
+                BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="24"
                 MouseLeftButtonDown="Border_MouseLeftButtonDown">
@@ -95,19 +32,18 @@
                 </Grid.RowDefinitions>
 
                 <!-- Top Header & Close Button -->
-                <Grid Grid.Row="0" Margin="0,0,0,12">
+                <Grid Grid.Row="0" Margin="0,0,0,14">
                     <TextBlock x:Name="txtHeaderTitle" Text="Thông báo" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                    <Button Content="✕" Width="28" Height="28"
-                            FontSize="12"
+                    <Button Content="✕" Width="30" Height="30"
+                            FontSize="13"
                             Style="{StaticResource GhostButtonStyle}"
                             HorizontalAlignment="Right" VerticalAlignment="Center"
-                            BorderThickness="0"
                             Click="BtnClose_Click"
                             ToolTip="Đóng"/>
                 </Grid>
 
                 <!-- Main Body -->
-                <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,24">
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,4,0,24">
                     <!-- Icon Badge -->
                     <Border x:Name="borderIconBadge" Width="64" Height="64" CornerRadius="32"
                             Background="#EEF5FF" BorderBrush="#BFDBFE" BorderThickness="1.5"
@@ -117,7 +53,7 @@
                     </Border>
 
                     <!-- Title -->
-                    <TextBlock x:Name="txtTitle" Text="Tiêu đề" FontWeight="Bold" FontSize="18"
+                    <TextBlock x:Name="txtTitle" Text="Tiêu đề" FontWeight="Bold" FontSize="19"
                                Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" TextAlignment="Center"
                                TextWrapping="Wrap" Margin="0,0,0,8"/>
 
@@ -131,7 +67,7 @@
                 <!-- Bottom Action Buttons -->
                 <Grid Grid.Row="2" Margin="0,4,0,0">
                     <!-- Single OK Button Panel -->
-                    <Button x:Name="btnOk" Content="Đồng ý" Width="140" Style="{StaticResource MsgBoxPrimaryBtn}"
+                    <Button x:Name="btnOk" Content="Đồng ý" Width="140" Height="46" Style="{StaticResource PrimaryButtonStyle}"
                             Click="BtnOk_Click" IsDefault="True" HorizontalAlignment="Center" Visibility="Visible"/>
 
                     <!-- Confirm (Cancel + Confirm) Panel -->
@@ -142,9 +78,9 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="0" x:Name="btnCancel" Content="Hủy" Style="{StaticResource MsgBoxSecondaryBtn}"
+                        <Button Grid.Column="0" x:Name="btnCancel" Content="Hủy" Height="46" Style="{StaticResource SecondaryButtonStyle}"
                                 Click="BtnCancel_Click" IsCancel="True"/>
-                        <Button Grid.Column="2" x:Name="btnConfirm" Content="Xác nhận" Style="{StaticResource MsgBoxPrimaryBtn}"
+                        <Button Grid.Column="2" x:Name="btnConfirm" Content="Xác nhận" Height="46" Style="{StaticResource PrimaryButtonStyle}"
                                 Click="BtnConfirm_Click" IsDefault="True"/>
                     </Grid>
                 </Grid>

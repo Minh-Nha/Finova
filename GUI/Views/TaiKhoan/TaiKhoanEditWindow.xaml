@@ -12,13 +12,13 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
-    <!-- Card Container with Finova Glassmorphism -->
+    <!-- Card Container with Finova Near-Opaque Popup Style (97%) -->
     <Border Margin="24"
             CornerRadius="24"
             Effect="{StaticResource CardShadow}">
         <Border CornerRadius="24"
-                Background="{StaticResource GlassBgBrush}"
-                BorderBrush="{StaticResource GlassBorderBrush}"
+                Background="{StaticResource PopupBgBrush}"
+                BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
                 Padding="32,28">
             <Grid>
