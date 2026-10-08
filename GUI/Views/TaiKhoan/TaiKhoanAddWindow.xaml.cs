@@ -1,13 +1,20 @@
+using System;
 using System.Windows;
+using System.Windows.Controls;
+using BUS;
+using DTO;
 using GUI.Helpers;
 
 namespace GUI.Views
 {
     public partial class TaiKhoanAddWindow : Window
     {
+        private readonly TaiKhoanBUS _taiKhoanBUS;
+
         public TaiKhoanAddWindow()
         {
             InitializeComponent();
+            _taiKhoanBUS = new TaiKhoanBUS();
 
             // Gắn realtime validation & paste handling
             InputValidationHelper.AttachNumericOnly(txtSoTaiKhoan, 20);
@@ -16,11 +23,19 @@ namespace GUI.Views
 
         private void btnClose_Click(object sender, RoutedEventArgs e)
         {
+            this.DialogResult = false;
             this.Close();
         }
         
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                Controls.CustomMessageBox.ShowError("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại!", "Lỗi xác thực", this);
+                return;
+            }
+
             // Kiểm tra tên tài khoản
             if (!InputValidationHelper.ValidateRequiredText(txtTenTaiKhoan.Text, "Tên tài khoản", out string errTen))
             {
@@ -30,16 +45,50 @@ namespace GUI.Views
             }
 
             // Kiểm tra số dư (nếu có nhập thì phải >= 0)
-            if (!string.IsNullOrWhiteSpace(txtSoDu.Text) &&
-                !InputValidationHelper.ValidateNonNegativeNumber(txtSoDu.Text, "Số dư", out _, out string errSoDu))
+            decimal soDu = 0;
+            if (!string.IsNullOrWhiteSpace(txtSoDu.Text))
             {
-                Controls.CustomMessageBox.ShowWarning(errSoDu, "Cảnh báo", this);
-                txtSoDu.Focus();
-                return;
+                if (!InputValidationHelper.ValidateNonNegativeNumber(txtSoDu.Text, "Số dư", out soDu, out string errSoDu))
+                {
+                    Controls.CustomMessageBox.ShowWarning(errSoDu, "Cảnh báo", this);
+                    txtSoDu.Focus();
+                    return;
+                }
             }
 
-            Controls.CustomMessageBox.ShowSuccess("Thêm tài khoản thành công!", "Thông báo", this);
-            this.Close();
+            // Lấy loại tài khoản
+            string loaiTaiKhoan = "Ngan hang";
+            if (cboLoaiTaiKhoan.SelectedItem is ComboBoxItem itemLoai)
+            {
+                loaiTaiKhoan = itemLoai.Content?.ToString() ?? "Ngan hang";
+            }
+
+            // Lấy trạng thái
+            bool trangThai = cboTrangThai.SelectedIndex == 0;
+
+            var newAccount = new TaiKhoanDTO
+            {
+                MaNguoiDung = userId,
+                TenTaiKhoan = txtTenTaiKhoan.Text.Trim(),
+                LoaiTaiKhoan = loaiTaiKhoan,
+                TenNganHang = string.IsNullOrWhiteSpace(txtTenNganHang.Text) ? null : txtTenNganHang.Text.Trim(),
+                SoTaiKhoan = string.IsNullOrWhiteSpace(txtSoTaiKhoan.Text) ? null : txtSoTaiKhoan.Text.Trim(),
+                SoDu = soDu,
+                LoaiTien = "VND",
+                TrangThai = trangThai
+            };
+
+            try
+            {
+                _taiKhoanBUS.Insert(newAccount);
+                Controls.CustomMessageBox.ShowSuccess("Thêm tài khoản thành công!", "Thông báo", this);
+                this.DialogResult = true;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                Controls.CustomMessageBox.ShowError(ex.Message, "Không thể thêm tài khoản", this);
+            }
         }
     }
 }
