@@ -1,0 +1,337 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Tài liệu Đặc tả Yêu cầu Phần mềm (SRS)</title>
+<style>
+    body { font-family: "Times New Roman", serif; font-size: 13pt; line-height: 1.5; margin: 1in; }
+    h1 { font-size: 18pt; font-weight: bold; text-align: center; text-transform: uppercase; margin-bottom: 20px; }
+    h2 { font-size: 16pt; font-weight: bold; text-transform: uppercase; margin-top: 30px; }
+    h3 { font-size: 14pt; font-weight: bold; margin-top: 20px; }
+    h4 { font-size: 13pt; font-weight: bold; font-style: italic; margin-top: 15px; }
+    p { margin: 5px 0; }
+    ul { margin: 5px 0; padding-left: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
+    th, td { border: 1px solid #000; padding: 8px; text-align: left; vertical-align: top; }
+    th { background-color: #d9d9d9; font-weight: bold; text-align: center; }
+    .center { text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>TÀI LIỆU ĐẶC TẢ YÊU CẦU PHẦN MỀM (SRS)</h1>
+<h1 style="font-size: 16pt; margin-top: -10px;">ỨNG DỤNG QUẢN LÝ TÀI CHÍNH CÓ HỖ TRỢ AI</h1>
+
+<h2>I. GIỚI THIỆU</h2>
+<h3>1. Mục đích</h3>
+<p>Xây dựng một ứng dụng PC hỗ trợ người dùng theo dõi, kiểm soát và phân tích tình hình tài chính của bản thân một cách thuận tiện, trực quan và hiệu quả. Ứng dụng cho phép người dùng quản lý các nguồn tiền, ghi nhận các khoản thu nhập và chi tiêu, phân loại giao dịch, thiết lập ngân sách, theo dõi mục tiêu tài chính và xem các báo cáo thống kê về tình hình tài chính cá nhân.</p>
+<p>Bên cạnh các chức năng cơ bản, ứng dụng tích hợp công nghệ AI nhằm phân tích dữ liệu, nhận diện các xu hướng chi tiêu bất thường, đưa ra cảnh báo, đề xuất phương án kiểm soát, dự đoán xu hướng tương lai và cung cấp trợ lý ảo (AI Chat) để trao đổi, tư vấn tài chính trực tiếp.</p>
+
+<h3>2. Phạm vi</h3>
+<ul>
+    <li><strong>Đối tượng áp dụng:</strong> Người dùng cá nhân trên nền tảng PC/Desktop.</li>
+    <li><strong>Phạm vi quản lý:</strong> Quản lý người dùng, tài khoản tài chính, thu nhập, chi tiêu, chuyển tiền, ngân sách, mục tiêu tài chính, giao dịch định kỳ, thống kê báo cáo và các tính năng AI.</li>
+    <li><strong>Phạm vi không thực hiện:</strong> Không kết nối trực tiếp với API ngân hàng/ví điện tử, không thực hiện chuyển tiền thực tế, không cung cấp các dịch vụ đầu tư (chứng khoán, crypto), không thay thế hoàn toàn dịch vụ tư vấn tài chính chuyên nghiệp.</li>
+</ul>
+
+<h2>II. PHÂN TÍCH HỆ THỐNG PHẦN MỀM</h2>
+
+<!-- Module 1 -->
+<h3>1. Chức năng Quản lý người dùng</h3>
+<h4>1.1 Công dụng</h4>
+<ul>
+    <li>Đăng ký, đăng nhập và đăng xuất tài khoản.</li>
+    <li>Quản lý thông tin cá nhân của người dùng.</li>
+    <li>Đảm bảo dữ liệu tài chính của mỗi người dùng được tách biệt và bảo mật.</li>
+</ul>
+<h4>1.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân sử dụng ứng dụng.</p>
+<h4>1.3 Mối liên hệ với các chức năng khác</h4>
+<p>Là chức năng nền tảng. Tất cả các chức năng khác (tài khoản, thu chi, ngân sách, AI) đều phải gắn với một người dùng cụ thể.</p>
+<h4>1.4 Usecase Quản lý người dùng</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính:</em> Người dùng mở ứng dụng &rarr; Chọn Đăng nhập/Đăng ký &rarr; Nhập thông tin &rarr; Hệ thống xác thực &rarr; Đăng nhập thành công và chuyển đến Trang chủ.</p>
+<p><em>Luồng thay thế:</em> Nếu tài khoản không tồn tại hoặc sai mật khẩu, hệ thống hiển thị thông báo lỗi.</p>
+<p><strong>1.4.2 Yêu cầu đặc biệt:</strong> Mật khẩu phải được mã hóa; email phải đúng định dạng.</p>
+<p><strong>1.4.3 Điều kiện tiên quyết:</strong> Đã cài đặt ứng dụng trên PC.</p>
+<p><strong>1.4.4 Điều kiện sau:</strong> Trạng thái đăng nhập được lưu trữ, người dùng có thể thao tác với dữ liệu của mình.</p>
+<p><strong>1.4.5 Điểm mở rộng:</strong> Cho phép đổi mật khẩu, lấy lại mật khẩu khi quên.</p>
+<h4>1.5 Màn hình</h4>
+<p><em>(Mockup màn hình Đăng nhập / Đăng ký)</em></p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td rowspan="3">Quản lý người dùng</td>
+        <td>1.1 Mở ứng dụng</td>
+        <td>1.2 Hiển thị màn hình đăng nhập</td>
+    </tr>
+    <tr>
+        <td>1.3 Nhập thông tin (Email, Mật khẩu) và nhấn Đăng nhập</td>
+        <td>1.4 Đăng nhập thành công</td>
+    </tr>
+    <tr>
+        <td></td>
+        <td>1.5 Hiển thị màn hình Trang chủ</td>
+    </tr>
+</table>
+<h4>1.7 Mô tả màn hình</h4>
+<table>
+    <tr><th>No</th><th>Field</th><th>Control type</th><th>Required</th><th>Data type</th><th>Default value</th><th>Description</th></tr>
+    <tr><td>1</td><td>Email</td><td>Textbox</td><td>Yes</td><td>String</td><td>Empty</td><td>Nhập email người dùng</td></tr>
+    <tr><td>2</td><td>Mật khẩu</td><td>Password</td><td>Yes</td><td>String</td><td>Empty</td><td>Nhập mật khẩu (ẩn ký tự)</td></tr>
+    <tr><td>3</td><td>Đăng nhập</td><td>Button</td><td>No</td><td>Action</td><td>N/A</td><td>Nút xác nhận đăng nhập</td></tr>
+</table>
+
+<!-- Module 2 -->
+<h3>2. Chức năng Quản lý tài khoản tài chính</h3>
+<h4>2.1 Công dụng</h4>
+<ul>
+    <li>Cho phép tạo và quản lý nhiều tài khoản khác nhau (Tiền mặt, Ngân hàng, Ví điện tử).</li>
+    <li>Thêm, sửa, xóa, cập nhật thông tin tài khoản.</li>
+    <li>Theo dõi số dư hiện tại của từng tài khoản và tổng số tiền sở hữu.</li>
+</ul>
+<h4>2.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân đã đăng nhập.</p>
+<h4>2.3 Mối liên hệ với các chức năng khác</h4>
+<p>Nguồn cấp số liệu cho các chức năng Thu chi, Chuyển tiền, Ngân sách và Thống kê.</p>
+<h4>2.4 Usecase Quản lý tài khoản</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính:</em> Chọn mục Quản lý tài khoản &rarr; Hệ thống hiển thị danh sách &rarr; Chọn Thêm mới &rarr; Nhập thông tin (Tên, Loại, Số dư ban đầu) &rarr; Lưu &rarr; Hệ thống cập nhật danh sách.</p>
+<p><em>Luồng thay thế:</em> Bỏ trống tên tài khoản &rarr; Hệ thống cảnh báo.</p>
+<p><strong>1.4.2 Yêu cầu đặc biệt:</strong> Số dư có thể là số âm (đối với thẻ tín dụng hoặc nợ).</p>
+<p><strong>1.4.3 Điều kiện tiên quyết:</strong> Đã đăng nhập vào hệ thống.</p>
+<p><strong>1.4.4 Điều kiện sau:</strong> Số dư được hiển thị trên bảng thống kê tổng tài sản.</p>
+<p><strong>1.4.5 Điểm mở rộng:</strong> Liên kết biểu tượng (icon) tương ứng cho từng loại tài khoản.</p>
+<h4>1.5 Màn hình</h4>
+<p><em>(Mockup màn hình Danh sách tài khoản)</em></p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td rowspan="2">Quản lý tài khoản</td>
+        <td>1.1 Chọn Quản lý tài khoản</td>
+        <td>1.2 Hiển thị danh sách tài khoản hiện có</td>
+    </tr>
+    <tr>
+        <td>1.3 Nhấn Thêm tài khoản và nhập thông tin</td>
+        <td>1.4 Lưu và cập nhật danh sách, hiển thị tổng số dư</td>
+    </tr>
+</table>
+<h4>1.7 Mô tả màn hình</h4>
+<table>
+    <tr><th>No</th><th>Field</th><th>Control type</th><th>Required</th><th>Data type</th><th>Default value</th><th>Description</th></tr>
+    <tr><td>1</td><td>Tên tài khoản</td><td>Textbox</td><td>Yes</td><td>String</td><td>Empty</td><td>Ví dụ: Ví MoMo, Tiền mặt</td></tr>
+    <tr><td>2</td><td>Loại tài khoản</td><td>Dropdown</td><td>Yes</td><td>Enum</td><td>Tiền mặt</td><td>Tiền mặt, Ngân hàng, Ví</td></tr>
+    <tr><td>3</td><td>Số dư ban đầu</td><td>Number</td><td>Yes</td><td>Number</td><td>0</td><td>Số dư khởi tạo</td></tr>
+</table>
+
+<!-- Module 3 -->
+<h3>3. Chức năng Quản lý thu nhập và chi tiêu</h3>
+<h4>3.1 Công dụng</h4>
+<ul>
+    <li>Ghi nhận các khoản thu nhập và chi tiêu.</li>
+    <li>Phân loại giao dịch theo nhóm (Ăn uống, Mua sắm, Lương, Thưởng...).</li>
+    <li>Lưu lại thời gian, số tiền, nội dung chi tiết.</li>
+</ul>
+<h4>3.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân.</p>
+<h4>3.3 Mối liên hệ với các chức năng khác</h4>
+<p>Thay đổi trực tiếp số dư trong <strong>Tài khoản tài chính</strong>. Là đầu vào dữ liệu cho <strong>Ngân sách</strong>, <strong>Thống kê</strong> và <strong>Tích hợp AI</strong>.</p>
+<h4>3.4 Usecase Thu Chi</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính:</em> Chọn mục Giao dịch &rarr; Chọn nút Thêm giao dịch &rarr; Chọn loại (Thu/Chi) &rarr; Nhập Số tiền, Danh mục, Tài khoản, Ngày, Ghi chú &rarr; Lưu &rarr; Hệ thống trừ/cộng tiền vào tài khoản tương ứng.</p>
+<p><strong>1.4.2 Yêu cầu đặc biệt:</strong> Phải chọn ít nhất 1 tài khoản nguồn/đích và 1 danh mục.</p>
+<p><strong>1.4.3 Điều kiện tiên quyết:</strong> Đã tạo ít nhất 1 tài khoản và danh mục có sẵn.</p>
+<p><strong>1.4.4 Điều kiện sau:</strong> Giao dịch xuất hiện trong lịch sử, số dư tài khoản thay đổi.</p>
+<p><strong>1.4.5 Điểm mở rộng:</strong> Cho phép thêm hình ảnh hóa đơn.</p>
+<h4>1.5 Màn hình</h4>
+<p><em>(Mockup màn hình Thêm giao dịch)</em></p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td rowspan="2">Ghi nhận Thu/Chi</td>
+        <td>1.1 Nhấn nút Thêm giao dịch</td>
+        <td>1.2 Hiển thị form nhập liệu giao dịch</td>
+    </tr>
+    <tr>
+        <td>1.3 Nhập các thông tin và nhấn Lưu</td>
+        <td>1.4 Lưu giao dịch, tính toán lại số dư và hiển thị thông báo thành công</td>
+    </tr>
+</table>
+<h4>1.7 Mô tả màn hình</h4>
+<table>
+    <tr><th>No</th><th>Field</th><th>Control type</th><th>Required</th><th>Data type</th><th>Default value</th><th>Description</th></tr>
+    <tr><td>1</td><td>Loại giao dịch</td><td>Toggle</td><td>Yes</td><td>Enum</td><td>Chi tiêu</td><td>Chọn Thu nhập hoặc Chi tiêu</td></tr>
+    <tr><td>2</td><td>Số tiền</td><td>Number</td><td>Yes</td><td>Decimal</td><td>0</td><td>Nhập số tiền phát sinh</td></tr>
+    <tr><td>3</td><td>Danh mục</td><td>Dropdown</td><td>Yes</td><td>String</td><td>Empty</td><td>Chọn từ danh sách có sẵn</td></tr>
+    <tr><td>4</td><td>Ghi chú</td><td>Textarea</td><td>No</td><td>String</td><td>Empty</td><td>Diễn giải thêm</td></tr>
+</table>
+
+<!-- Module 4 -->
+<h3>4. Chức năng Quản lý chuyển tiền</h3>
+<h4>4.1 Công dụng</h4>
+<ul>
+    <li>Thực hiện thao tác chuyển tiền giữa các tài khoản được quản lý trong ứng dụng.</li>
+    <li>Đảm bảo giao dịch nội bộ không bị tính nhầm vào chi tiêu hay thu nhập.</li>
+</ul>
+<h4>4.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân.</p>
+<h4>4.3 Mối liên hệ với các chức năng khác</h4>
+<p>Chỉ thay đổi số dư giữa hai <strong>Tài khoản tài chính</strong> nội bộ. Không làm thay đổi tổng tài sản.</p>
+<h4>4.4 Usecase Chuyển tiền</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính:</em> Chọn mục Chuyển tiền &rarr; Chọn Tài khoản nguồn và Tài khoản đích &rarr; Nhập số tiền &rarr; Lưu &rarr; Hệ thống trừ tiền tài khoản nguồn, cộng tiền tài khoản đích.</p>
+<p><strong>1.4.2 Yêu cầu đặc biệt:</strong> Tài khoản nguồn và đích không được trùng nhau.</p>
+<p><strong>1.4.3 Điều kiện tiên quyết:</strong> Có ít nhất 2 tài khoản tài chính.</p>
+<p><strong>1.4.4 Điều kiện sau:</strong> Số dư của cả 2 tài khoản được cập nhật. Tổng tài sản không đổi.</p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td>Chuyển tiền nội bộ</td>
+        <td>1.1 Chọn chức năng Chuyển tiền<br>1.3 Nhập tài khoản nguồn, đích, số tiền &amp; Lưu</td>
+        <td>1.2 Hiển thị form chuyển tiền<br>1.4 Cập nhật số dư 2 tài khoản, lưu lịch sử</td>
+    </tr>
+</table>
+<h4>1.7 Mô tả màn hình</h4>
+<table>
+    <tr><th>No</th><th>Field</th><th>Control type</th><th>Required</th><th>Data type</th><th>Default value</th><th>Description</th></tr>
+    <tr><td>1</td><td>Từ tài khoản</td><td>Dropdown</td><td>Yes</td><td>String</td><td>Empty</td><td>Tài khoản bị trừ tiền</td></tr>
+    <tr><td>2</td><td>Đến tài khoản</td><td>Dropdown</td><td>Yes</td><td>String</td><td>Empty</td><td>Tài khoản được cộng tiền</td></tr>
+    <tr><td>3</td><td>Số tiền</td><td>Number</td><td>Yes</td><td>Decimal</td><td>0</td><td>Số tiền chuyển khoản</td></tr>
+</table>
+
+<!-- Module 5 -->
+<h3>5. Chức năng Quản lý ngân sách</h3>
+<h4>5.1 Công dụng</h4>
+<ul>
+    <li>Thiết lập hạn mức chi tiêu tổng thể hoặc theo từng danh mục trong tháng/kỳ.</li>
+    <li>Theo dõi số tiền đã sử dụng, hiển thị tỷ lệ % đã dùng.</li>
+    <li>Cảnh báo khi mức chi tiêu tiến gần hoặc vượt quá ngân sách.</li>
+</ul>
+<h4>5.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân.</p>
+<h4>5.3 Mối liên hệ với các chức năng khác</h4>
+<p>Cập nhật tự động số liệu từ <strong>Quản lý thu nhập và chi tiêu</strong>. Được <strong>AI</strong> sử dụng để phân tích và cảnh báo.</p>
+<h4>5.4 Usecase Ngân sách</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính:</em> Chọn Ngân sách &rarr; Thêm ngân sách &rarr; Chọn Danh mục và Số tiền hạn mức &rarr; Hệ thống lưu và tự động đối chiếu với các khoản chi tiêu thuộc danh mục đó trong tháng hiện tại.</p>
+<p><strong>1.4.2 Yêu cầu đặc biệt:</strong> Thanh tiến trình (progress bar) đổi màu (xanh, vàng, đỏ) tùy theo tỷ lệ % đã sử dụng.</p>
+<p><strong>1.4.3 Điều kiện tiên quyết:</strong> Đã có danh mục chi tiêu.</p>
+<p><strong>1.4.4 Điều kiện sau:</strong> Tiến độ ngân sách được cập nhật realtime mỗi khi có giao dịch mới.</p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td>Thiết lập ngân sách</td>
+        <td>1.1 Nhấn Thêm ngân sách<br>1.3 Nhập thông tin &amp; Lưu</td>
+        <td>1.2 Hiển thị form nhập ngân sách<br>1.4 Lưu ngân sách, tính toán mức đã chi</td>
+    </tr>
+</table>
+
+<!-- Module 6 -->
+<h3>6. Chức năng Quản lý mục tiêu tài chính</h3>
+<h4>6.1 Công dụng</h4>
+<ul>
+    <li>Cho phép tạo các mục tiêu tài chính (Mua xe, Mua nhà, Du lịch...).</li>
+    <li>Thiết lập số tiền cần đạt và thời hạn. Theo dõi số tiền đã tích lũy.</li>
+</ul>
+<h4>6.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân.</p>
+<h4>6.3 Mối liên hệ với các chức năng khác</h4>
+<p>Người dùng có thể trích tiền từ <strong>Tài khoản</strong> vào Mục tiêu.</p>
+<h4>5.4 Usecase Mục tiêu</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính:</em> Vào Mục tiêu &rarr; Thêm mới &rarr; Điền Tên, Số tiền mục tiêu, Ngày kết thúc &rarr; Lưu &rarr; Người dùng có thể thao tác "Nạp tiền" vào mục tiêu này dần dần.</p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td>Quản lý Mục tiêu</td>
+        <td>1.1 Tạo mục tiêu mới<br>1.3 Nạp tiền vào mục tiêu</td>
+        <td>1.2 Hiển thị danh sách mục tiêu<br>1.4 Tăng số dư mục tiêu và hiển thị % hoàn thành</td>
+    </tr>
+</table>
+
+<!-- Module 7 -->
+<h3>7. Chức năng Quản lý giao dịch định kỳ</h3>
+<h4>7.1 Công dụng</h4>
+<ul>
+    <li>Khai báo các khoản thu/chi xảy ra thường xuyên (Tiền nhà, Internet).</li>
+    <li>Hệ thống tự động nhắc nhở khi sắp đến hạn.</li>
+</ul>
+<h4>7.3 Mối liên hệ với các chức năng khác</h4>
+<p>Khi đến hạn, cho phép tự động hoặc xác nhận ghi nhận vào <strong>Thu chi</strong>.</p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td>Giao dịch định kỳ</td>
+        <td>1.1 Thiết lập giao dịch định kỳ</td>
+        <td>1.2 Lưu vào CSDL, tự động nhắc nhở khi đến ngày</td>
+    </tr>
+</table>
+
+<!-- Module 8 -->
+<h3>8. Chức năng Thống kê và báo cáo tài chính</h3>
+<h4>8.1 Công dụng</h4>
+<ul>
+    <li>Tổng hợp thu nhập, chi tiêu, số dư trong khoảng thời gian.</li>
+    <li>Hiển thị biểu đồ (Tròn, Cột) để trực quan hóa dữ liệu theo danh mục, thời gian.</li>
+</ul>
+<h4>8.3 Mối liên hệ với các chức năng khác</h4>
+<p>Tổng hợp toàn bộ dữ liệu từ các chức năng trước đó.</p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td>Xem Báo cáo</td>
+        <td>1.1 Chọn tab Báo cáo, chọn khoảng thời gian</td>
+        <td>1.2 Xử lý dữ liệu và vẽ biểu đồ tương ứng</td>
+    </tr>
+</table>
+
+<!-- Module 9 -->
+<h3>9. Chức năng Tích hợp AI</h3>
+<h4>9.1 Công dụng</h4>
+<ul>
+    <li><strong>Phân tích dữ liệu:</strong> AI đọc thói quen chi tiêu, xác định nhóm chi tiêu tỷ trọng lớn.</li>
+    <li><strong>Cảnh báo & Đề xuất:</strong> Báo động khi có xu hướng vượt ngân sách, đề xuất mức tiết kiệm.</li>
+    <li><strong>Dự đoán:</strong> Dự báo chi tiêu tháng tới dựa trên lịch sử.</li>
+    <li><strong>AI Chat:</strong> Chatbot giao tiếp ngôn ngữ tự nhiên để trả lời các câu hỏi về tài chính cá nhân của người dùng.</li>
+</ul>
+<h4>9.2 Nhóm người dùng</h4>
+<p>Người dùng cá nhân cần tư vấn và có dữ liệu lịch sử.</p>
+<h4>9.3 Mối liên hệ với các chức năng khác</h4>
+<p>AI đóng vai trò như một "Bộ não" tổng hợp, đọc dữ liệu từ Thu chi, Ngân sách, Mục tiêu để phản hồi người dùng.</p>
+<h4>9.4 Usecase Tích hợp AI</h4>
+<p><strong>1.4.1 Dòng sự kiện</strong></p>
+<p><em>Luồng chính (AI Chat):</em> Người dùng chọn khung AI Chat &rarr; Gõ câu hỏi (VD: "Tháng này tôi đã chi bao nhiêu cho ăn uống?") &rarr; AI truy xuất CSDL của người dùng &rarr; Xử lý ngôn ngữ và trả về kết quả &rarr; Hiển thị lên màn hình.</p>
+<p><em>Luồng chính (Phân tích):</em> Hệ thống tự động chạy background job &rarr; Nhận diện xu hướng xấu &rarr; Bật Popup cảnh báo ("Bạn đang chi tiêu quá mức vào Mua sắm!").</p>
+<p><strong>1.4.2 Yêu cầu đặc biệt:</strong> Dữ liệu người dùng truyền vào mô hình AI phải được ẩn danh/bảo mật. Phản hồi AI chỉ mang tính chất tham khảo.</p>
+<p><strong>1.4.3 Điều kiện tiên quyết:</strong> Máy tính kết nối Internet để sử dụng API LLM (OpenAI/Gemini...).</p>
+<p><strong>1.4.4 Điều kiện sau:</strong> Người dùng nhận được tư vấn hợp lý để điều chỉnh tài chính.</p>
+<h4>1.6 Luồng làm việc</h4>
+<table>
+    <tr><th>Scenario</th><th>Actor</th><th>System</th></tr>
+    <tr>
+        <td rowspan="2">Hỏi đáp AI Chat</td>
+        <td>1.1 Mở khung chat, gửi tin nhắn</td>
+        <td>1.2 Phân tích ngữ nghĩa, truy xuất dữ liệu lịch sử</td>
+    </tr>
+    <tr>
+        <td></td>
+        <td>1.3 Tổng hợp kết quả và trả lời tin nhắn người dùng</td>
+    </tr>
+</table>
+<h4>1.7 Mô tả màn hình</h4>
+<table>
+    <tr><th>No</th><th>Field</th><th>Control type</th><th>Required</th><th>Data type</th><th>Default value</th><th>Description</th></tr>
+    <tr><td>1</td><td>Khung Chat</td><td>Textarea</td><td>Yes</td><td>String</td><td>Empty</td><td>Nơi người dùng gõ câu hỏi</td></tr>
+    <tr><td>2</td><td>Gửi</td><td>Button</td><td>No</td><td>Action</td><td>N/A</td><td>Nút gửi tin nhắn cho AI</td></tr>
+    <tr><td>3</td><td>Khung hiển thị</td><td>Display area</td><td>No</td><td>HTML</td><td>Empty</td><td>Hiển thị lịch sử chat giữa User và AI</td></tr>
+</table>
+
+</body>
+</html>
