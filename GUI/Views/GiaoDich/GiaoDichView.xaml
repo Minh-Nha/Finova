@@ -13,12 +13,12 @@
         
         <!-- Filter Tabs -->
         <Style x:Key="PillTabStyle" TargetType="Button">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Foreground" Value="#71717A"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#E4E4E7"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Padding" Value="16,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -29,7 +29,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#F4F4F5"/>
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFCEC6"/>
+                                <Setter Property="Foreground" Value="#E8472A"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -54,12 +56,12 @@
 
         <!-- Outline Button (Filter) -->
         <Style x:Key="OutlineBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
             <Setter Property="Foreground" Value="#111111"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#E4E4E7"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -70,7 +72,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#F4F4F5"/>
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFCEC6"/>
+                                <Setter Property="Foreground" Value="#E8472A"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -277,7 +281,7 @@
 
             <!-- ROW 8: TRANSACTION LIST -->
             <Border Grid.Row="8" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" Padding="24,16,24,24">
-                <!-- <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.02" BlurRadius="20" ShadowDepth="4" Direction="270"/></Border.Effect> -->
+                <Border.Effect><DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/></Border.Effect>
                 <StackPanel>
                     <DataGrid x:Name="dgTransactions">
                     <DataGrid.Columns>

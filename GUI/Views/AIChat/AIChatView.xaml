@@ -32,18 +32,20 @@
         <Style x:Key="HistoryItemStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#111111"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="16,12">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="16,12">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#80FFFFFF"/>
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFD9D2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -53,13 +55,14 @@
         
         <Style x:Key="HistoryItemActiveStyle" TargetType="Button" BasedOn="{StaticResource HistoryItemStyle}">
             <Setter Property="Background" Value="#FFEAEA"/>
+            <Setter Property="BorderBrush" Value="#FFCEC6"/>
         </Style>
 
         <!-- Suggestion Pill Style -->
         <Style x:Key="SuggestionPillStyle" TargetType="Button">
-            <Setter Property="Background" Value="#80FFFFFF"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,12,12"/>
             <Setter Property="Template">
@@ -70,7 +73,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.8"/>
+                                <Setter TargetName="border" Property="Background" Value="#FFF5F2"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFCEC6"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -147,9 +151,9 @@
 
         <!-- Main Chat Area -->
         <Grid Grid.Column="1" Background="Transparent" Margin="0,24,24,24">
-            <Border CornerRadius="16" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
+            <Border CornerRadius="20" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
                 <Border.Effect>
-                    <DropShadowEffect Color="#000" Opacity="0.02" BlurRadius="10" ShadowDepth="2" Direction="270"/>
+                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
                 </Border.Effect>
                 <Grid>
                     <Grid.RowDefinitions>

@@ -287,8 +287,8 @@
                                     <Ellipse Canvas.Left="10" Canvas.Top="10" Width="130" Height="130"
                                              Stroke="#F0EFF4" StrokeThickness="26" Fill="Transparent"/>
                                     
-                                    <!-- White center hole -->
-                                    <Ellipse Canvas.Left="23" Canvas.Top="23" Width="104" Height="104" Fill="White"/>
+                                    <!-- Center hole -->
+                                    <Ellipse Canvas.Left="23" Canvas.Top="23" Width="104" Height="104" Fill="{StaticResource GlassBgBrush}"/>
                                     <TextBlock Canvas.Left="38" Canvas.Top="53" Text="Tổng chi" Foreground="#6B6464" FontSize="12.5" Width="74" TextAlignment="Center"/>
                                     <TextBlock x:Name="txtCategoryTotal" Canvas.Left="20" Canvas.Top="68" Text="0 đ" Foreground="#1C1B1B" FontSize="14.5" FontWeight="Bold" Width="110" TextAlignment="Center"/>
                                 </Canvas>
@@ -499,9 +499,9 @@
 
         <!-- LOADING OVERLAY -->
         <Border x:Name="loadingOverlay" Background="#66FFFFFF" Visibility="Collapsed" IsHitTestVisible="True">
-            <Border Background="White" CornerRadius="16" Padding="24,18" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#E0E0E0" BorderThickness="1">
+            <Border Background="{StaticResource GlassBgBrush}" CornerRadius="20" Padding="24,18" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.1" Direction="270"/>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.08" Color="#000000" Direction="270"/>
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="⏳" FontSize="20" VerticalAlignment="Center" Margin="0,0,12,0"/>

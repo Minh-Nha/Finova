@@ -594,22 +594,76 @@
             </Setter>
         </Style>
 
-        <!-- GLASS CARD STYLE -->
-        <Style x:Key="GlassCardStyle" TargetType="Border">
+        <!-- ===================== UNIFIED FINOVA CARD SYSTEM ===================== -->
+        <!-- Inheriting Material from Login and Interaction Language from MainWindow Navigation -->
+        
+        <!-- BASE CARD STYLE (Soft White Translucent + Fine Glass Border) -->
+        <Style x:Key="BaseCardStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="CornerRadius" Value="16"/>
-        </Style>
-
-        <!-- STAT CARD STYLE -->
-        <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource GlassCardStyle}">
-            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="24"/>
             <Setter Property="Effect">
                 <Setter.Value>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="12" ShadowDepth="2" Direction="270"/>
+                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- GLASS CARD STYLE (Alias for BaseCardStyle) -->
+        <Style x:Key="GlassCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}"/>
+
+        <!-- STAT CARD STYLE (For 4 KPI cards & Metric panels) -->
+        <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="20,18"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="16" ShadowDepth="3" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- SUMMARY CARD STYLE (For Large Overview / Total Balance cards) -->
+        <Style x:Key="SummaryCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Padding" Value="28,24"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#E8472A" Opacity="0.10" BlurRadius="25" ShadowDepth="4" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- INFO CARD STYLE (For Secondary insights, detail sections, legends) -->
+        <Style x:Key="InfoCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Padding" Value="18,16"/>
+        </Style>
+
+        <!-- SELECTED CARD STYLE (Soft Coral Border + Gentle Tint) -->
+        <Style x:Key="SelectedCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}"/>
+            <Setter Property="Background" Value="#FFF7F5"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#E8472A" Opacity="0.15" BlurRadius="18" ShadowDepth="2" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ACTION CARD STYLE (For Quick actions, mini cards, item rows) -->
+        <Style x:Key="ActionCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="16,12"/>
+        </Style>
+
+        <!-- EMPTY STATE CARD STYLE (Spacious, centered, soft glass) -->
+        <Style x:Key="EmptyStateCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Padding" Value="48,36"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
         </Style>
 
         <!-- PERIOD FILTER BUTTON -->
@@ -663,7 +717,11 @@
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="iconBg" Property="Background" Value="#EDE9FF"/>
+                                <Setter TargetName="iconBg" Property="Background" Value="#FFF0ED"/>
+                                <Setter TargetName="iconBg" Property="BorderBrush" Value="#E8472A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#FFE2DC"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -708,19 +766,9 @@
             </Setter>
         </Style>
 
-        <!-- Standard Card Style -->
-        <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#E4E4E7"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="20"/>
-            <Setter Property="Padding" Value="24"/>
+        <!-- Standard Card Style (Unified to inherit BaseCardStyle) -->
+        <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
             <Setter Property="Margin" Value="0,0,0,20"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="16" ShadowDepth="4" Direction="270"/>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <!-- Standard Label Style -->

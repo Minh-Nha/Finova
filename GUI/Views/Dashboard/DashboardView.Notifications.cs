@@ -37,8 +37,10 @@ namespace GUI.Views
                 var b = bills[i];
                 var card = new Border
                 {
-                    Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F4F9")),
-                    CornerRadius = new CornerRadius(14),
+                    Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#80FFFFFF")),
+                    BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#70FFFFFF")),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(16),
                     Padding = new Thickness(14, 12, 14, 12)
                 };
 

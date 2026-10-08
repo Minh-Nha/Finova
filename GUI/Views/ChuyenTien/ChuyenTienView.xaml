@@ -27,17 +27,9 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background" Value="#B3FFFFFF" />
-            <Setter Property="BorderBrush" Value="#80FFFFFF" />
-            <Setter Property="BorderThickness" Value="1.5" />
+        <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
             <Setter Property="CornerRadius" Value="24" />
             <Setter Property="Padding" Value="28" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270" />
-                </Setter.Value>
-            </Setter>
         </Style>
         <!-- Unselected Account Card Style -->
         <Style x:Key="AccountCardStyle" TargetType="RadioButton">
@@ -60,7 +52,8 @@
                                 <Setter TargetName="txtBalance" Property="Foreground" Value="#E8472A" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.9" />
+                                <Setter TargetName="border" Property="Background" Value="#FFF5F2" />
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFCEC6" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -87,7 +80,8 @@
                                 <Setter TargetName="txtBalance" Property="Foreground" Value="#8E44AD" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.9" />
+                                <Setter TargetName="border" Property="Background" Value="#FBF5FF" />
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E8D5FF" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

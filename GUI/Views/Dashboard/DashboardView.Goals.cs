@@ -26,8 +26,10 @@ namespace GUI.Views
             {
                 var card = new Border
                 {
-                    Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F5F4F9")),
-                    CornerRadius = new CornerRadius(12),
+                    Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#80FFFFFF")),
+                    BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#70FFFFFF")),
+                    BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(14),
                     Padding = new Thickness(12, 10, 12, 10),
                     Margin = new Thickness(0, 0, 0, 10)
                 };

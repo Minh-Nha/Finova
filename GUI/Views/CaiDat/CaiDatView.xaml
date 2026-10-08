@@ -1,36 +1,33 @@
 <UserControl x:Class="GUI.Views.CaiDatView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="Transparent" Padding="24">
     <UserControl.Resources>
         <!-- Card Style -->
-        <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="CornerRadius" Value="16" />
+        <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="20" />
             <Setter Property="Padding" Value="24" />
             <Setter Property="Margin" Value="0,0,0,24" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#000" Opacity="0.03" BlurRadius="10" ShadowDepth="3" Direction="270" />
-                </Setter.Value>
-            </Setter>
         </Style>
         <!-- Sidebar Item Style -->
         <Style x:Key="SidebarItemStyle" TargetType="Button">
-            <Setter Property="Background" Value="White" />
+            <Setter Property="Background" Value="{StaticResource GlassBgBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1.5" />
             <Setter Property="Foreground" Value="#555" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Height" Value="48" />
-            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="Margin" Value="0,0,0,10" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="20,0">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="18,0">
                             <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#F9F9F9" />
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED" />
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFD9D2" />
+                                <Setter Property="Foreground" Value="#E8472A" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -40,11 +37,17 @@
         <!-- Sidebar Item Active Style -->
         <Style x:Key="SidebarItemActiveStyle" TargetType="Button" BasedOn="{StaticResource SidebarItemStyle}">
             <Setter Property="Background" Value="#E8472A" />
+            <Setter Property="BorderBrush" Value="#E8472A" />
             <Setter Property="Foreground" Value="White" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#E8472A" Opacity="0.25" BlurRadius="10" ShadowDepth="2" Direction="270" />
+                </Setter.Value>
+            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="20,0">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="18,0">
                             <Grid>
                                 <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
                                 <TextBlock Text="›" Foreground="White" FontSize="16" HorizontalAlignment="Right" VerticalAlignment="Center" />
