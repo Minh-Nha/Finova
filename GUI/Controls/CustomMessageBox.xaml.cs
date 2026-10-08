@@ -215,7 +215,27 @@ namespace GUI.Controls
                 box.WindowStartupLocation = WindowStartupLocation.CenterScreen;
             }
 
-            box.ShowDialog();
+            // Tự động kích hoạt Overlay trên MainWindow nếu có
+            MainWindow? mainWindow = targetOwner as MainWindow ?? Application.Current?.MainWindow as MainWindow;
+            bool overlayShown = false;
+            if (mainWindow != null)
+            {
+                mainWindow.ShowOverlay();
+                overlayShown = true;
+            }
+
+            try
+            {
+                box.ShowDialog();
+            }
+            finally
+            {
+                if (overlayShown && mainWindow != null)
+                {
+                    mainWindow.HideOverlay();
+                }
+            }
+
             return box.Result;
         }
 

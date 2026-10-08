@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 
 namespace GUI.Views
@@ -11,9 +12,18 @@ namespace GUI.Views
 
         private void BtnXuatBaoCao_Click(object sender, System.Windows.RoutedEventArgs e)
         {
-            var window = new XuatBaoCaoWindow();
-            window.Owner = System.Windows.Window.GetWindow(this);
-            window.ShowDialog();
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            mainWindow?.ShowOverlay();
+            try
+            {
+                var window = new XuatBaoCaoWindow();
+                window.Owner = mainWindow ?? Window.GetWindow(this);
+                window.ShowDialog();
+            }
+            finally
+            {
+                mainWindow?.HideOverlay();
+            }
         }
     }
 }

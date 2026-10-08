@@ -11,19 +11,26 @@
         KeyDown="Window_KeyDown">
 
     <Window.Resources>
+        <!-- Card Drop Shadow from Login Reference -->
+        <DropShadowEffect x:Key="LoginCardShadow"
+                          Color="#E8472A"
+                          BlurRadius="50"
+                          ShadowDepth="0"
+                          Opacity="0.22"/>
+
         <!-- Secondary Cancel Button -->
         <Style x:Key="MsgBoxSecondaryBtn" TargetType="Button">
             <Setter Property="Background" Value="#F3EFE9"/>
             <Setter Property="Foreground" Value="#333333"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="16,0">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="16,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -39,19 +46,19 @@
             </Setter>
         </Style>
 
-        <!-- Primary OK Button -->
+        <!-- Primary OK Button with Finova Gradient -->
         <Style x:Key="MsgBoxPrimaryBtn" TargetType="Button">
-            <Setter Property="Background" Value="#E8472A"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryGradient}"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Height" Value="44"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="20,0">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="20,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -59,7 +66,7 @@
                                 <Setter TargetName="border" Property="Opacity" Value="0.9"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.8"/>
+                                <Setter TargetName="border" Property="Opacity" Value="0.75"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -73,76 +80,75 @@
         </Style>
     </Window.Resources>
 
-    <!-- Outer drop shadow border -->
-    <Border Background="White" CornerRadius="24" Margin="20" MouseLeftButtonDown="Border_MouseLeftButtonDown">
-        <Border.Effect>
-            <DropShadowEffect Color="#000000" Opacity="0.18" BlurRadius="30" ShadowDepth="8" Direction="270"/>
-        </Border.Effect>
+    <!-- Outer shadow and Glass Card matching Login -->
+    <Border Margin="24" CornerRadius="24" Effect="{StaticResource LoginCardShadow}">
+        <Border Background="{StaticResource GlassBgBrush}"
+                BorderBrush="{StaticResource GlassBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="24"
+                MouseLeftButtonDown="Border_MouseLeftButtonDown">
+            <Grid Margin="28,24,28,28">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-        <Grid Margin="24,20,24,24">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+                <!-- Top Header & Close Button -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <TextBlock x:Name="txtHeaderTitle" Text="Thông báo" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                    <Button Content="✕" Width="28" Height="28"
+                            FontSize="12"
+                            Style="{StaticResource GhostButtonStyle}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center"
+                            BorderThickness="0"
+                            Click="BtnClose_Click"
+                            ToolTip="Đóng"/>
+                </Grid>
 
-            <!-- Top Close Button -->
-            <Grid Grid.Row="0" Margin="0,0,0,10">
-                <TextBlock x:Name="txtHeaderTitle" Text="Thông báo" FontSize="12.5" FontWeight="Bold" Foreground="#888888" VerticalAlignment="Center"/>
-                <Button Content="✕" Background="#F3EFE9" Foreground="#888888" Width="26" Height="26"
-                        HorizontalAlignment="Right" VerticalAlignment="Center" BorderThickness="0" Cursor="Hand" Click="BtnClose_Click">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}" CornerRadius="13">
-                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
-            </Grid>
+                <!-- Main Body -->
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,24">
+                    <!-- Icon Badge -->
+                    <Border x:Name="borderIconBadge" Width="64" Height="64" CornerRadius="32"
+                            Background="#EEF5FF" BorderBrush="#BFDBFE" BorderThickness="1.5"
+                            HorizontalAlignment="Center" Margin="0,0,0,16">
+                        <TextBlock x:Name="txtIcon" Text="ℹ️" FontSize="26"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
 
-            <!-- Main Body -->
-            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,4,0,20">
-                <!-- Icon Badge -->
-                <Border x:Name="borderIconBadge" Width="60" Height="60" CornerRadius="30"
-                        Background="#EEF5FF" BorderBrush="#BFDBFE" BorderThickness="1.5"
-                        HorizontalAlignment="Center" Margin="0,0,0,14">
-                    <TextBlock x:Name="txtIcon" Text="ℹ️" FontSize="26"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                    <!-- Title -->
+                    <TextBlock x:Name="txtTitle" Text="Tiêu đề" FontWeight="Bold" FontSize="18"
+                               Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" TextAlignment="Center"
+                               TextWrapping="Wrap" Margin="0,0,0,8"/>
 
-                <!-- Title -->
-                <TextBlock x:Name="txtTitle" Text="Tiêu đề" FontWeight="Heavy" FontSize="16.5"
-                           Foreground="#111111" HorizontalAlignment="Center" TextAlignment="Center"
-                           TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <!-- Message -->
+                    <TextBlock x:Name="txtMessage" Text="Nội dung thông báo ở đây..."
+                               FontSize="13.5" FontWeight="Normal" Foreground="{StaticResource TextSecondaryBrush}"
+                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                               MaxWidth="340" LineHeight="20"/>
+                </StackPanel>
 
-                <!-- Message -->
-                <TextBlock x:Name="txtMessage" Text="Nội dung thông báo ở đây..."
-                           FontSize="13.5" FontWeight="Medium" Foreground="#555555"
-                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                           MaxWidth="340" LineHeight="20"/>
-            </StackPanel>
+                <!-- Bottom Action Buttons -->
+                <Grid Grid.Row="2" Margin="0,4,0,0">
+                    <!-- Single OK Button Panel -->
+                    <Button x:Name="btnOk" Content="Đồng ý" Width="140" Style="{StaticResource MsgBoxPrimaryBtn}"
+                            Click="BtnOk_Click" IsDefault="True" HorizontalAlignment="Center" Visibility="Visible"/>
 
-            <!-- Bottom Action Buttons -->
-            <Grid Grid.Row="2" Margin="0,4,0,0">
-                <!-- Single OK Button Panel -->
-                <Button x:Name="btnOk" Content="Đồng ý" Width="140" Style="{StaticResource MsgBoxPrimaryBtn}"
-                        Click="BtnOk_Click" IsDefault="True" HorizontalAlignment="Center" Visibility="Visible"/>
+                    <!-- Confirm (Cancel + Confirm) Panel -->
+                    <Grid x:Name="gridConfirmActions" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                <!-- Confirm (Cancel + Confirm) Panel -->
-                <Grid x:Name="gridConfirmActions" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Button Grid.Column="0" x:Name="btnCancel" Content="Hủy" Style="{StaticResource MsgBoxSecondaryBtn}"
-                            Click="BtnCancel_Click" IsCancel="True"/>
-                    <Button Grid.Column="2" x:Name="btnConfirm" Content="Xác nhận" Style="{StaticResource MsgBoxPrimaryBtn}"
-                            Click="BtnConfirm_Click" IsDefault="True"/>
+                        <Button Grid.Column="0" x:Name="btnCancel" Content="Hủy" Style="{StaticResource MsgBoxSecondaryBtn}"
+                                Click="BtnCancel_Click" IsCancel="True"/>
+                        <Button Grid.Column="2" x:Name="btnConfirm" Content="Xác nhận" Style="{StaticResource MsgBoxPrimaryBtn}"
+                                Click="BtnConfirm_Click" IsDefault="True"/>
+                    </Grid>
                 </Grid>
             </Grid>
-        </Grid>
+        </Border>
     </Border>
 </Window>

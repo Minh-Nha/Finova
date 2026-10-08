@@ -36,9 +36,18 @@ namespace GUI.Views
 
         private void BtnThemGiaoDich_Click(object sender, RoutedEventArgs e)
         {
-            var wd = new ThemGiaoDichWindow();
-            wd.Owner = Window.GetWindow(this);
-            wd.ShowDialog();
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            mainWindow?.ShowOverlay();
+            try
+            {
+                var wd = new ThemGiaoDichWindow();
+                wd.Owner = mainWindow ?? Window.GetWindow(this);
+                wd.ShowDialog();
+            }
+            finally
+            {
+                mainWindow?.HideOverlay();
+            }
         }
 
         private void BtnSuaGiaoDich_Click(object sender, RoutedEventArgs e)
@@ -47,11 +56,20 @@ namespace GUI.Views
             var item = button?.DataContext as TransactionItem;
             if (item != null)
             {
-                var wd = new ThemGiaoDichWindow(item);
-                wd.Owner = Window.GetWindow(this);
-                if (wd.ShowDialog() == true)
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                mainWindow?.ShowOverlay();
+                try
                 {
-                    dgTransactions.Items.Refresh();
+                    var wd = new ThemGiaoDichWindow(item);
+                    wd.Owner = mainWindow ?? Window.GetWindow(this);
+                    if (wd.ShowDialog() == true)
+                    {
+                        dgTransactions.Items.Refresh();
+                    }
+                }
+                finally
+                {
+                    mainWindow?.HideOverlay();
                 }
             }
         }
