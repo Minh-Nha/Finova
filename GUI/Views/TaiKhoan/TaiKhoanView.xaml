@@ -7,25 +7,25 @@
              d:DesignHeight="950" d:DesignWidth="1100">
 
     <UserControl.Resources>
-        <!-- Filter Tab Style -->
+        <!-- Filter Tab Style (Glass Pill Segment) -->
         <Style x:Key="FilterTabStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#71717A"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="Padding" Value="18,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#EAE6DF"/>
-                                <Setter Property="Foreground" Value="#111111"/>
+                                <Setter TargetName="border" Property="Background" Value="#66FFFFFF"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -34,14 +34,14 @@
         </Style>
 
         <Style x:Key="FilterTabActiveStyle" TargetType="Button" BasedOn="{StaticResource FilterTabStyle}">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#E8472A"/>
+            <Setter Property="Background" Value="#F5FFFFFF"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
                             <Border.Effect>
-                                <DropShadowEffect Color="#000000" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270"/>
+                                <DropShadowEffect Color="#1E293B" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270"/>
                             </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -52,26 +52,29 @@
 
         <!-- Card Action Button Style (Glass Pill) -->
         <Style x:Key="CardActionBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="#F4F1EC"/>
-            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="Background" Value="#99FFFFFF"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="12,7"/>
             <Setter Property="Margin" Value="0,0,6,0"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#E8E4DD"/>
+                                <Setter TargetName="border" Property="Background" Value="#E6FFFFFF"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E8472A"/>
+                                <Setter Property="Foreground" Value="#E8472A"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#DDD8D0"/>
+                                <Setter TargetName="border" Property="Background" Value="#D9FFFFFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -81,20 +84,22 @@
 
         <!-- Danger Action Button Style -->
         <Style x:Key="CardActionRedBtnStyle" TargetType="Button" BasedOn="{StaticResource CardActionBtnStyle}">
-            <Setter Property="Background" Value="#FFF0ED"/>
+            <Setter Property="Background" Value="#40FFF0ED"/>
             <Setter Property="Foreground" Value="#E8472A"/>
+            <Setter Property="BorderBrush" Value="#60FFD9D2"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FEE0DB"/>
+                                <Setter TargetName="border" Property="Background" Value="#80FFF0ED"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#E8472A"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FDCBC3"/>
+                                <Setter TargetName="border" Property="Background" Value="#A0FFF0ED"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

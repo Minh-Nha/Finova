@@ -13,25 +13,23 @@
         
         <!-- Filter Tabs -->
         <Style x:Key="PillTabStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource GlassBorderBrush}"/>
-            <Setter Property="Foreground" Value="#71717A"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="16,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#FFCEC6"/>
-                                <Setter Property="Foreground" Value="#E8472A"/>
+                                <Setter TargetName="border" Property="Background" Value="#66FFFFFF"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -40,17 +38,13 @@
         </Style>
 
         <Style x:Key="PillTabActiveStyle" TargetType="Button" BasedOn="{StaticResource PillTabStyle}">
-            <Setter Property="Background" Value="#E8472A"/>
+            <Setter Property="Background" Value="{StaticResource FinovaPrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#E8472A" Opacity="0.3" BlurRadius="8" ShadowDepth="2" Direction="270"/>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Effect" Value="{StaticResource FinovaAccentGlow}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#D8391C"/>
+                    <Setter Property="Background" Value="#FF5A36"/>
                 </Trigger>
             </Style.Triggers>
         </Style>

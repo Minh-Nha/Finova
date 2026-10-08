@@ -40,11 +40,11 @@
                             <!-- LEFT: Content -->
                             <StackPanel Grid.Column="0" Margin="24,24,24,24" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock x:Name="txtWelcomeUser" Text="Chào mừng trở lại, Người dùng " Foreground="#6B6464" FontSize="14.5"/>
+                                    <TextBlock x:Name="txtWelcomeUser" Text="Chào mừng trở lại, Người dùng " Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5"/>
                                     <TextBlock Text="👋" FontSize="14.5"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="Tài chính của bạn " Foreground="#1C1B1B" FontSize="28" FontWeight="Bold"/>
+                                    <TextBlock Text="Tài chính của bạn " Foreground="{StaticResource TextPrimaryBrush}" FontSize="28" FontWeight="Bold"/>
                                     <TextBlock x:Name="txtHealthStatus" Text="đang rất Ổn định!" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="28" FontWeight="Bold"/>
                                 </StackPanel>
 
@@ -80,10 +80,10 @@
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock x:Name="txtBannerGoalTitle" Grid.Column="0" Text="Mục tiêu tiết kiệm" Foreground="#1C1B1B" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="txtBannerGoalTitle" Grid.Column="0" Text="Mục tiêu tiết kiệm" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0">
                                                 <TextBlock x:Name="txtBannerGoalCurrent" Text="0 đ" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="14" FontWeight="Bold"/>
-                                                <TextBlock x:Name="txtBannerGoalTarget" Text=" / 0 đ" Foreground="#6B6464" FontSize="14"/>
+                                                <TextBlock x:Name="txtBannerGoalTarget" Text=" / 0 đ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14"/>
                                             </StackPanel>
                                         </Grid>
                                         <Border CornerRadius="4" Height="8" Background="#F0EFF4" Margin="0,10,0,0">
@@ -102,7 +102,7 @@
                                                 </Border>
                                             </Grid>
                                         </Border>
-                                        <TextBlock x:Name="txtBannerGoalSubtext" Text="Chưa thiết lập mục tiêu · Nhấn để tạo mới" Foreground="#6B6464" FontSize="12.5" Margin="0,8,0,0"/>
+                                        <TextBlock x:Name="txtBannerGoalSubtext" Text="Chưa thiết lập mục tiêu · Nhấn để tạo mới" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Margin="0,8,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -116,17 +116,17 @@
                         <Border Style="{StaticResource StatCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock Text="Tổng số dư" Foreground="#8A92A6" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Tổng số dư" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#FFF1EE" HorizontalAlignment="Right">
                                         <TextBlock Text="🏦" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="#1C1B1B" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeSoDu" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeSoDu" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="#8A92A6" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -135,17 +135,17 @@
                         <Border Style="{StaticResource StatCardStyle}" Margin="5,0,5,0">
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock x:Name="txtTitleThuNhap" Text="Thu nhập tháng" Foreground="#8A92A6" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="txtTitleThuNhap" Text="Thu nhập tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#E8F9F3" HorizontalAlignment="Right">
                                         <TextBlock Text="💵" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="#1C1B1B" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeThu" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeThu" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="#8A92A6" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -154,17 +154,17 @@
                         <Border Style="{StaticResource StatCardStyle}" Margin="5,0,5,0">
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock x:Name="txtTitleChiTieu" Text="Chi tiêu tháng" Foreground="#8A92A6" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="txtTitleChiTieu" Text="Chi tiêu tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#FEE2E2" HorizontalAlignment="Right">
                                         <TextBlock Text="💸" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="#1C1B1B" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeChi" Background="#FEE2E2" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeChi" Text="—" Foreground="#FF4B6E" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="#8A92A6" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -173,17 +173,17 @@
                         <Border Style="{StaticResource StatCardStyle}" Margin="10,0,0,0">
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock x:Name="txtTitleTietKiem" Text="Tiết kiệm tháng" Foreground="#8A92A6" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="txtTitleTietKiem" Text="Tiết kiệm tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#EEF0FF" HorizontalAlignment="Right">
                                         <TextBlock Text="🎯" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="#1C1B1B" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeTietKiem" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeTietKiem" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="#8A92A6" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -214,17 +214,17 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Thu nhập &amp; Chi tiêu" Foreground="#1C1B1B" FontSize="16" FontWeight="Bold"/>
-                                    <TextBlock Text="Dòng tiền theo thời gian" Foreground="#6B6464" FontSize="13"/>
+                                    <TextBlock Text="Thu nhập &amp; Chi tiêu" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold"/>
+                                    <TextBlock Text="Dòng tiền theo thời gian" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button x:Name="btnPeriod3T" Style="{StaticResource PeriodBtnStyle}" Content="3T" Click="btnPeriod_Click"/>
                                     <Button x:Name="btnPeriod6T" Style="{StaticResource PeriodBtnActiveStyle}" Content="6T" Margin="4,0" Click="btnPeriod_Click"/>
                                     <Button x:Name="btnPeriod1N" Style="{StaticResource PeriodBtnStyle}" Content="1N" Margin="0,0,14,0" Click="btnPeriod_Click"/>
                                     <Ellipse Width="8" Height="8" Fill="{StaticResource PrimaryAccentBrush}" Margin="0,0,4,0"/>
-                                    <TextBlock Text="Thu" Foreground="#6B6464" FontSize="12.5" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Thu" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Margin="0,0,10,0"/>
                                     <Ellipse Width="8" Height="8" Fill="#FFAEC7" Margin="0,0,4,0"/>
-                                    <TextBlock Text="Chi" Foreground="#6B6464" FontSize="12.5"/>
+                                    <TextBlock Text="Chi" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5"/>
                                 </StackPanel>
                             </Grid>
 
@@ -276,7 +276,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Chi tiêu theo danh mục" Foreground="#1C1B1B" FontSize="15" FontWeight="Bold"/>
+                                <TextBlock Grid.Column="0" Text="Chi tiêu theo danh mục" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold"/>
                                 <TextBlock Grid.Column="1" Text="Chi tiết →" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="btnCategoryDetail_Click"/>
                             </Grid>
 
@@ -289,8 +289,8 @@
                                     
                                     <!-- Center hole -->
                                     <Ellipse Canvas.Left="23" Canvas.Top="23" Width="104" Height="104" Fill="{StaticResource GlassBgBrush}"/>
-                                    <TextBlock Canvas.Left="38" Canvas.Top="53" Text="Tổng chi" Foreground="#6B6464" FontSize="12.5" Width="74" TextAlignment="Center"/>
-                                    <TextBlock x:Name="txtCategoryTotal" Canvas.Left="20" Canvas.Top="68" Text="0 đ" Foreground="#1C1B1B" FontSize="14.5" FontWeight="Bold" Width="110" TextAlignment="Center"/>
+                                    <TextBlock Canvas.Left="38" Canvas.Top="53" Text="Tổng chi" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Width="74" TextAlignment="Center"/>
+                                    <TextBlock x:Name="txtCategoryTotal" Canvas.Left="20" Canvas.Top="68" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14.5" FontWeight="Bold" Width="110" TextAlignment="Center"/>
                                 </Canvas>
                             </Grid>
 
@@ -319,7 +319,7 @@
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Giao dịch gần đây" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold"/>
+                                    <TextBlock Text="Giao dịch gần đây" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold"/>
                                 </StackPanel>
                                 <TextBlock Grid.Column="1" Text="Tất cả →" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="btnTransactionsAll_Click"/>
                             </Grid>
@@ -352,7 +352,7 @@
                         <StackPanel>
                             <Grid Margin="0,0,0,16">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Ngân sách tháng này" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold"/>
+                                <TextBlock Grid.Column="0" Text="Ngân sách tháng này" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold"/>
                                 <TextBlock Grid.Column="1" Text="Chi tiết →" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="btnBudgetDetail_Click"/>
                             </Grid>
 
@@ -369,7 +369,7 @@
                         <StackPanel>
                             <Grid Margin="0,0,0,16">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Mục tiêu tiết kiệm" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold"/>
+                                <TextBlock Grid.Column="0" Text="Mục tiêu tiết kiệm" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold"/>
                                 <TextBlock Grid.Column="1" Text="Tất cả →" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="btnGoalsAll_Click"/>
                             </Grid>
 
@@ -398,8 +398,8 @@
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Chi tiêu tuần này" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold"/>
-                                    <TextBlock x:Name="txtWeeklyTotal" Text="Tổng: 0 đ" Foreground="#6B6464" FontSize="13"/>
+                                    <TextBlock Text="Chi tiêu tuần này" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold"/>
+                                    <TextBlock x:Name="txtWeeklyTotal" Text="Tổng: 0 đ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                                     <TextBlock x:Name="txtWeeklyComparison" Text="Tuần hiện tại" Foreground="#00C48C" FontSize="13" FontWeight="SemiBold"/>
@@ -433,7 +433,7 @@
                                     <TextBlock Text="🤖" FontSize="19.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="AI Advisor" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold"/>
+                                    <TextBlock Text="AI Advisor" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold"/>
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="6" Height="6" Fill="#00C48C" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                         <TextBlock Text="Phân tích tự động theo dữ liệu thực" Foreground="#00C48C" FontSize="12"/>
@@ -482,7 +482,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <TextBlock Text="📅" FontSize="16.5" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Hóa đơn &amp; Giao dịch định kỳ sắp đến hạn" Foreground="#1C1B1B" FontSize="15.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="Hóa đơn &amp; Giao dịch định kỳ sắp đến hạn" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="Quản lý →" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="btnRecurringAll_Click"/>
                         </Grid>
@@ -505,7 +505,7 @@
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="⏳" FontSize="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <TextBlock Text="Đang cập nhật số liệu Dashboard..." FontSize="14" FontWeight="SemiBold" Foreground="#1C1B1B" VerticalAlignment="Center"/>
+                    <TextBlock Text="Đang cập nhật số liệu Dashboard..." FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Border>
         </Border>
