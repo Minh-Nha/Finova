@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
-             d:DesignHeight="850" d:DesignWidth="1100">
+             d:DesignHeight="950" d:DesignWidth="1100">
 
     <UserControl.Resources>
         <!-- Filter Tab Style -->
@@ -50,20 +50,20 @@
             </Setter>
         </Style>
 
-        <!-- Card Action Button Style -->
+        <!-- Card Action Button Style (Glass Pill) -->
         <Style x:Key="CardActionBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="#F4F1EC"/>
             <Setter Property="Foreground" Value="#333333"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="14,8"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -86,7 +86,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -100,6 +100,106 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Bank Card Style with Realistic Gradients and Hover Lift -->
+        <Style x:Key="RealisticBankCardStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="Height" Value="215"/>
+            <Setter Property="Padding" Value="26,20"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#35FFFFFF"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <TranslateTransform Y="0"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#1E3A8A" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+            <!-- Default gradient (Bank) -->
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0F172A" Offset="0"/>
+                        <GradientStop Color="#1E293B" Offset="0.5"/>
+                        <GradientStop Color="#1E3A8A" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <!-- Tiền mặt (Emerald Green) -->
+                <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Tiền mặt">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#064E3B" Offset="0"/>
+                                <GradientStop Color="#065F46" Offset="0.5"/>
+                                <GradientStop Color="#022C22" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="BorderBrush" Value="#3534D399"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#064E3B" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+
+                <!-- Ví điện tử (Royal Violet / Indigo) -->
+                <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Ví điện tử">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2E1065" Offset="0"/>
+                                <GradientStop Color="#3B0764" Offset="0.5"/>
+                                <GradientStop Color="#4338CA" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="BorderBrush" Value="#35C084FC"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#4338CA" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+
+                <!-- Tiết kiệm (Warm Bronze Amber) -->
+                <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Tiết kiệm">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#451A03" Offset="0"/>
+                                <GradientStop Color="#78350F" Offset="0.5"/>
+                                <GradientStop Color="#92400E" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="BorderBrush" Value="#35FBBF24"/>
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#78350F" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+
+                <!-- Hover State: Lift up smoothly and deepen glow -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#65FFFFFF"/>
+                    <Setter Property="RenderTransform">
+                        <Setter.Value>
+                            <TranslateTransform Y="-4"/>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -177,9 +277,8 @@
                                 <Border Grid.Column="0" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <!-- Banknote vector icon -->
                                             <Path Data="M 1 4 C 1 2.5 2.5 1 4 1 L 16 1 C 17.5 1 19 2.5 19 4 L 19 12 C 19 13.5 17.5 15 16 15 L 4 15 C 2.5 15 1 13.5 1 12 Z M 10 5.5 C 8.6 5.5 7.5 6.6 7.5 8 C 7.5 9.4 8.6 10.5 10 10.5 C 11.4 10.5 12.5 9.4 12.5 8 C 12.5 6.6 11.4 5.5 10 5.5 Z" 
-                                                  Stroke="#FF7A4D" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                  Stroke="#34D399" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Tiền mặt" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
                                         </StackPanel>
                                         <TextBlock x:Name="tbTienMatAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
@@ -191,9 +290,8 @@
                                 <Border Grid.Column="2" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <!-- Bank vector icon -->
                                             <Path Data="M 1 6 L 10 1 L 19 6 Z M 3 7 L 3 14 M 7.5 7 L 7.5 14 M 12.5 7 L 12.5 14 M 17 7 L 17 14 M 1 15 L 19 15" 
-                                                  Stroke="#00C48C" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                  Stroke="#38BDF8" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Ngân hàng" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
                                         </StackPanel>
                                         <TextBlock x:Name="tbNganHangAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
@@ -205,9 +303,8 @@
                                 <Border Grid.Column="4" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <!-- Wallet vector icon -->
                                             <Path Data="M 2 3 C 2 2 3 1 4 1 L 16 1 C 17 1 18 2 18 3 L 18 13 C 18 14 17 15 16 15 L 4 15 C 3 15 2 14 2 13 Z M 14 8 C 14 7.2 14.8 6.5 15.5 6.5 L 18 6.5 L 18 9.5 L 15.5 9.5 C 14.8 9.5 14 8.8 14 8 Z" 
-                                                  Stroke="#7C6AF7" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                  Stroke="#C084FC" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Ví điện tử" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
                                         </StackPanel>
                                         <TextBlock x:Name="tbViDienTuAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
@@ -233,14 +330,14 @@
 
                         <TextBlock Grid.Row="0" Text="Phân bổ tài sản" Foreground="#111111" FontSize="16" FontWeight="Bold"/>
 
-                        <!-- Donut Chart -->
+                        <!-- Dynamic Donut Chart -->
                         <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,16">
                             <Viewbox Width="135" Height="135">
                                 <Canvas Width="100" Height="100">
                                     <Ellipse Width="80" Height="80" Canvas.Left="10" Canvas.Top="10" Stroke="#EAE6DF" StrokeThickness="14" Fill="Transparent"/>
-                                    <Path x:Name="pathDonutNganHang" Data="M 50,10 A 40,40 0 0,1 50,90" Stroke="#00C48C" StrokeThickness="14" Fill="Transparent"/>
-                                    <Path x:Name="pathDonutTienMat" Data="M 50,90 A 40,40 0 0,1 10,50" Stroke="#E8472A" StrokeThickness="14" Fill="Transparent"/>
-                                    <Path x:Name="pathDonutViDienTu" Data="M 10,50 A 40,40 0 0,1 50,10" Stroke="#7C6AF7" StrokeThickness="14" Fill="Transparent"/>
+                                    <Path x:Name="pathDonutNganHang" Stroke="#00C48C" StrokeThickness="14" Fill="Transparent"/>
+                                    <Path x:Name="pathDonutTienMat" Stroke="#E8472A" StrokeThickness="14" Fill="Transparent"/>
+                                    <Path x:Name="pathDonutViDienTu" Stroke="#7C6AF7" StrokeThickness="14" Fill="Transparent"/>
                                 </Canvas>
                             </Viewbox>
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -282,7 +379,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Search Box (Style chuẩn Login) -->
+                <!-- Search Box -->
                 <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="18" Width="360" Height="46" Padding="14,0">
                     <Border.Effect>
                         <DropShadowEffect Color="#000000" Opacity="0.03" BlurRadius="10" ShadowDepth="1" Direction="270"/>
@@ -292,14 +389,13 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <!-- Search vector icon -->
                         <Path Grid.Column="0" Data="M 11 19 C 15.4183 19 19 15.4183 19 11 C 19 6.58172 15.4183 3 11 3 C 6.58172 3 3 6.58172 3 11 C 3 15.4183 6.58172 19 11 19 Z M 21 21 L 16.65 16.65" 
                               Stroke="#71717A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <TextBox x:Name="txtSearch" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#111111" FontSize="13.5" VerticalContentAlignment="Center" TextChanged="txtSearch_TextChanged"/>
                     </Grid>
                 </Border>
 
-                <!-- Tabs (Style chuẩn Login Glassmorphism) -->
+                <!-- Tabs -->
                 <Border Grid.Column="1" HorizontalAlignment="Right" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="4" Margin="0,0,20,0">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="btnTabAll" Style="{StaticResource FilterTabActiveStyle}" Content="Tất cả" Tag="ALL" Click="btnTab_Click"/>
@@ -309,18 +405,25 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Add Button (Primary Gradient) -->
+                <!-- Add Button -->
                 <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="btnAdd_Click" Padding="20,0" Height="46">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <!-- Plus vector icon -->
                         <Path Data="M 6 0 L 6 12 M 0 6 L 12 6" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBlock Text="Thêm tài khoản" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </Grid>
 
-            <!-- ROW 4: ACCOUNTS LIST (Finova Glassmorphism Cards) -->
+            <!-- ROW 4: ACCOUNTS LIST (REALISTIC BANK CARDS) -->
             <Grid Grid.Row="4" Margin="0,8,0,0">
+                <!-- Loading State Overlay -->
+                <Border x:Name="borderLoading" Visibility="Collapsed" Background="#60FFFFFF" CornerRadius="20" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="30" Panel.ZIndex="10">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressBar IsIndeterminate="True" Width="160" Height="5" Background="#20E8472A" Foreground="#E8472A" BorderThickness="0"/>
+                        <TextBlock Text="Đang đồng bộ dữ liệu tài khoản..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- Empty State -->
                 <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" CornerRadius="24" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" Padding="48,40" HorizontalAlignment="Stretch">
                     <Border.Effect>
@@ -328,7 +431,6 @@
                     </Border.Effect>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="64" Height="64" CornerRadius="32" Background="#FFF0ED" HorizontalAlignment="Center" Margin="0,0,0,16">
-                            <!-- Card vector icon -->
                             <Path Data="M 2 4 C 2 2.9 2.9 2 4 2 L 20 2 C 21.1 2 22 2.9 22 4 L 22 18 C 22 19.1 21.1 20 20 20 L 4 20 C 2.9 20 2 19.1 2 18 Z M 2 7 L 22 7 M 5 15 L 9 15" 
                                   Stroke="#E8472A" StrokeThickness="2" Fill="Transparent" Width="26" Height="22" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -343,7 +445,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Dynamic ItemsControl List -->
+                <!-- Dynamic ItemsControl List with REALISTIC BANK CARDS -->
                 <ItemsControl x:Name="icTaiKhoanList">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -353,106 +455,158 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="0,0,16,24">
-                                <!-- The Account Card (Finova Translucent Glass Card matching Login) -->
-                                <Border CornerRadius="24" Height="205" Padding="24,20"
-                                        Background="{StaticResource GlassBgBrush}"
-                                        BorderBrush="{StaticResource GlassBorderBrush}"
-                                        BorderThickness="1.5">
-                                    <Border.Effect>
-                                        <DropShadowEffect Color="#E8472A" Opacity="0.12" BlurRadius="22" ShadowDepth="4" Direction="270"/>
-                                    </Border.Effect>
-
+                                <!-- THE REALISTIC MODERN BANK CARD -->
+                                <Border Style="{StaticResource RealisticBankCardStyle}"
+                                        Tag="{Binding MaTaiKhoan}"
+                                        MouseLeftButtonUp="Card_MouseLeftButtonUp"
+                                        ToolTip="Nhấn để xem chi tiết tài khoản">
                                     <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="*"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
+                                        <!-- Decorative Subtle Card Watermark / Waves -->
+                                        <Canvas HorizontalAlignment="Right" VerticalAlignment="Top" Width="220" Height="215" IsHitTestVisible="False">
+                                            <Ellipse Canvas.Left="20" Canvas.Top="-50" Width="200" Height="200" Fill="#09FFFFFF"/>
+                                            <Ellipse Canvas.Left="70" Canvas.Top="-20" Width="140" Height="140" Fill="#0BFFFFFF"/>
+                                            <Path Data="M -20,180 Q 90,80 220,120" Stroke="#0EFFFFFF" StrokeThickness="1.5"/>
+                                        </Canvas>
 
-                                        <!-- Top: Account Name & Badge -->
-                                        <Grid Grid.Row="0">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border Background="#FFF0ED" CornerRadius="12" Width="40" Height="40">
-                                                    <!-- Card chip icon -->
-                                                    <Border Width="20" Height="14" CornerRadius="3" Background="#15E8472A" BorderBrush="#E8472A" BorderThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding TenTaiKhoan}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold"/>
-                                                    <TextBlock Text="{Binding TenNganHang}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5"/>
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <!-- Row 0: Chip & Contactless & Brand -->
+                                                <RowDefinition Height="Auto"/>
+                                                <!-- Row 1: Balance (Prominent) -->
+                                                <RowDefinition Height="*"/>
+                                                <!-- Row 2: Masked Number & Holder & Status -->
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- TOP BAR: EMV CHIP + CONTACTLESS WAVE + BRAND/TYPE -->
+                                            <Grid Grid.Row="0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Left: Realistic EMV Microchip & Contactless Symbol -->
+                                                <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
+                                                    <!-- EMV Gold Microchip -->
+                                                    <Border Width="40" Height="29" CornerRadius="5" Background="#E5B54F" BorderBrush="#C69226" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                        <Grid>
+                                                            <Border Width="16" Height="14" CornerRadius="2" BorderBrush="#9E7515" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            <Line X1="0" Y1="14" X2="12" Y2="14" Stroke="#9E7515" StrokeThickness="1"/>
+                                                            <Line X1="28" Y1="14" X2="40" Y2="14" Stroke="#9E7515" StrokeThickness="1"/>
+                                                            <Line X1="20" Y1="0" X2="20" Y2="7" Stroke="#9E7515" StrokeThickness="1"/>
+                                                            <Line X1="20" Y1="22" X2="20" Y2="29" Stroke="#9E7515" StrokeThickness="1"/>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <!-- Contactless Payment Wave (Visible on Bank & Wallet) -->
+                                                    <Path Data="M 2 10 A 8 8 0 0 1 2 2 M 5 12 A 12 12 0 0 1 5 0 M 8 14 A 16 16 0 0 1 8 -2"
+                                                          Stroke="#95FFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                          Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
                                                 </StackPanel>
+
+                                                <!-- Right: Bank Name & Card Type Pill -->
+                                                <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding CardBrandDisplay}" Foreground="White" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                    <Border Background="#25FFFFFF" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding CardTypeName}" Foreground="#E2E8F0" FontSize="10.5" FontWeight="Bold"/>
+                                                    </Border>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- MIDDLE: SỐ DƯ KHẢ DỤNG (PROMINENT BALANCE) -->
+                                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,10">
+                                                <TextBlock Text="SỐ DƯ KHẢ DỤNG" Foreground="#A0FFFFFF" FontSize="11" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding SoDuFormatted}" Foreground="White" FontSize="26" FontWeight="Black" Margin="0,3,0,0">
+                                                    <TextBlock.Effect>
+                                                        <DropShadowEffect Color="#000000" Opacity="0.25" BlurRadius="6" ShadowDepth="2" Direction="270"/>
+                                                    </TextBlock.Effect>
+                                                </TextBlock>
                                             </StackPanel>
 
-                                            <!-- Type Pill -->
-                                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#10000000" CornerRadius="8" Padding="10,4">
-                                                <TextBlock Text="{Binding LoaiTaiKhoanFormatted}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                            </Border>
-                                        </Grid>
+                                            <!-- BOTTOM: MASKED NUMBER & ACCOUNT NAME & STATUS BADGE -->
+                                            <Grid Grid.Row="2">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
 
-                                        <!-- Middle: Account Number / Pattern -->
-                                        <TextBlock Grid.Row="1" Text="{Binding SoTaiKhoanMasked}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="18" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                                <!-- Masked Card Number -->
+                                                <TextBlock Grid.Row="0" Text="{Binding CardNumberDisplay}" Foreground="#F1F5F9" FontSize="16.5" FontFamily="Consolas, Segoe UI" FontWeight="Bold" Margin="0,0,0,6"/>
 
-                                        <!-- Bottom: Balance & Status -->
-                                        <Grid Grid.Row="2">
-                                            <StackPanel>
-                                                <TextBlock Text="Số dư khả dụng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
-                                                <TextBlock Text="{Binding SoDuFormatted}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="24" FontWeight="Black" Margin="0,2,0,0"/>
-                                            </StackPanel>
+                                                <!-- Holder Name & Status Badge -->
+                                                <Grid Grid.Row="1">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
 
-                                            <!-- Status Badge -->
-                                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#DCFCE7" CornerRadius="8" Padding="10,4">
-                                                <TextBlock Text="{Binding TrangThaiText}" Foreground="#16A34A" FontSize="12" FontWeight="Bold"/>
-                                            </Border>
+                                                    <TextBlock Grid.Column="0" Text="{Binding TenTaiKhoan}" Foreground="#CBD5E1" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+
+                                                    <!-- Status Badge -->
+                                                    <Border Grid.Column="1" Background="{Binding TrangThaiBg}" CornerRadius="7" Padding="9,3.5" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiColor}" FontSize="11.5" FontWeight="Bold"/>
+                                                    </Border>
+                                                </Grid>
+                                            </Grid>
                                         </Grid>
                                     </Grid>
                                 </Border>
 
-                                <!-- Action Bar (Glass style matching Finova Login) -->
-                                <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Padding="10" Margin="0,10,0,0">
+                                <!-- INTEGRATED ACTION DOCK (Glass Pill Bar matching Finova Design System) -->
+                                <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Padding="10,8" Margin="0,10,0,0">
                                     <Border.Effect>
                                         <DropShadowEffect Color="#000000" Opacity="0.03" BlurRadius="10" ShadowDepth="2" Direction="270"/>
                                     </Border.Effect>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+
                                         <!-- Chi tiết -->
-                                        <Button Style="{StaticResource CardActionBtnStyle}" Click="btnDetail_Click" Tag="{Binding MaTaiKhoan}">
-                                            <StackPanel Orientation="Horizontal">
+                                        <Button Grid.Column="0" Style="{StaticResource CardActionBtnStyle}" Click="btnDetail_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Xem chi tiết tài khoản">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <Path Data="M 1 7 C 3 3 8 0.5 13 0.5 C 18 0.5 23 3 25 7 C 23 11 18 13.5 13 13.5 C 8 13.5 3 11 1 7 Z M 13 4 C 11.3 4 10 5.3 10 7 C 10 8.7 11.3 10 13 10 C 14.7 10 16 8.7 16 7 C 16 5.3 14.7 4 13 4 Z"
-                                                      Stroke="#71717A" StrokeThickness="1.5" Fill="Transparent" Width="14" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="Chi tiết"/>
+                                                      Stroke="#71717A" StrokeThickness="1.5" Fill="Transparent" Width="13" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBlock Text="Chi tiết" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
 
                                         <!-- Nạp -->
-                                        <Button Style="{StaticResource CardActionBtnStyle}" Click="btnNapTien_Click" Tag="{Binding MaTaiKhoan}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Path Data="M 1 1 L 9 9 M 9 3 L 9 9 L 3 9" Stroke="#00C48C" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="9" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="Nạp" Foreground="#00BA76" FontWeight="Bold"/>
+                                        <Button Grid.Column="1" Style="{StaticResource CardActionBtnStyle}" Click="btnNapTien_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Nạp tiền vào tài khoản">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Path Data="M 1 1 L 9 9 M 9 3 L 9 9 L 3 9" Stroke="#00C48C" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="8" Height="8" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBlock Text="Nạp" Foreground="#00BA76" FontWeight="Bold" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
 
                                         <!-- Rút -->
-                                        <Button Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click" Tag="{Binding MaTaiKhoan}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Path Data="M 9 1 L 1 9 M 7 9 L 1 9 L 1 3" Stroke="#E8472A" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="9" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="Rút" Foreground="#E8472A" FontWeight="Bold"/>
+                                        <Button Grid.Column="2" Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Rút tiền từ tài khoản">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Path Data="M 9 1 L 1 9 M 7 9 L 1 9 L 1 3" Stroke="#E8472A" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="8" Height="8" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBlock Text="Rút" Foreground="#E8472A" FontWeight="Bold" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
 
                                         <!-- Sửa -->
-                                        <Button Style="{StaticResource CardActionBtnStyle}" Click="btnEdit_Click" Tag="{Binding MaTaiKhoan}">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Path Data="M 9 1 L 11 3 L 3 11 L 1 11 L 1 9 Z" Stroke="#71717A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="Sửa"/>
+                                        <Button Grid.Column="3" Style="{StaticResource CardActionBtnStyle}" Click="btnEdit_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Chỉnh sửa thông tin tài khoản">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Path Data="M 9 1 L 11 3 L 3 11 L 1 11 L 1 9 Z" Stroke="#71717A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBlock Text="Sửa" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
 
                                         <!-- Xóa -->
-                                        <Button Style="{StaticResource CardActionRedBtnStyle}" Click="btnDelete_Click" Tag="{Binding MaTaiKhoan}" Margin="0">
-                                            <StackPanel Orientation="Horizontal">
-                                                <Path Data="M 1 3 L 11 3 M 4 3 L 4 1 L 8 1 L 8 3 M 2 3 L 2 11 C 2 12 3 13 4 13 L 8 13 C 9 13 10 12 10 11 L 10 3" Stroke="#E8472A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="11" Height="13" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                <TextBlock Text="Xóa"/>
+                                        <Button Grid.Column="4" Style="{StaticResource CardActionRedBtnStyle}" Click="btnDelete_Click" Tag="{Binding MaTaiKhoan}" Margin="0" ToolTip="Xóa tài khoản">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Path Data="M 1 3 L 11 3 M 4 3 L 4 1 L 8 1 L 8 3 M 2 3 L 2 11 C 2 12 3 13 4 13 L 8 13 C 9 13 10 12 10 11 L 10 3" Stroke="#E8472A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <TextBlock Text="Xóa" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
-                                    </StackPanel>
+                                    </Grid>
                                 </Border>
                             </StackPanel>
                         </DataTemplate>

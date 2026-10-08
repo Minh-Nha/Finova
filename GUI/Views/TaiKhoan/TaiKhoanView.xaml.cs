@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using BUS;
 using DTO;
 
@@ -31,18 +33,20 @@ namespace GUI.Views
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
             {
-                // Nếu chưa có session (ví dụ chạy trực tiếp), không crash
                 _allAccounts = new List<TaiKhoanDTO>();
                 UpdateUI(new TaiKhoanOverviewDTO());
                 return;
             }
 
+            if (borderLoading != null)
+                borderLoading.Visibility = Visibility.Visible;
+
             try
             {
-                // 1. Lấy danh sách tài khoản
+                // 1. Lấy danh sách tài khoản của người dùng
                 _allAccounts = _taiKhoanBUS.GetByUser(userId);
 
-                // 2. Lấy số liệu tổng quan
+                // 2. Lấy số liệu tổng quan từ database
                 var overview = _taiKhoanBUS.GetTongSoDu(userId);
 
                 // 3. Cập nhật giao diện
@@ -52,6 +56,11 @@ namespace GUI.Views
             {
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 Controls.CustomMessageBox.ShowError("Lỗi khi tải dữ liệu tài khoản: " + ex.Message, "Lỗi kết nối", mainWindow);
+            }
+            finally
+            {
+                if (borderLoading != null)
+                    borderLoading.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -77,8 +86,70 @@ namespace GUI.Views
             tbLegendTienMat.Text = overview.TienMatFormatted;
             tbLegendViDienTu.Text = overview.ViDienTuFormatted;
 
+            UpdateDonutChart(overview.PhanTramNganHang, overview.PhanTramTienMat, overview.PhanTramViDienTu);
+
             // Lọc và hiển thị danh sách
             ApplyFilterAndSearch();
+        }
+
+        private void UpdateDonutChart(double pctNganHang, double pctTienMat, double pctViDienTu)
+        {
+            double total = pctNganHang + pctTienMat + pctViDienTu;
+            if (total <= 0)
+            {
+                pathDonutNganHang.Data = null;
+                pathDonutTienMat.Data = null;
+                pathDonutViDienTu.Data = null;
+                return;
+            }
+
+            double currentAngle = -90; // Bắt đầu ở vị trí 12 giờ
+
+            // 1. Ngân hàng
+            double sweepNganHang = pctNganHang / 100.0 * 360.0;
+            pathDonutNganHang.Data = CreateArcGeometry(currentAngle, sweepNganHang);
+            currentAngle += sweepNganHang;
+
+            // 2. Tiền mặt
+            double sweepTienMat = pctTienMat / 100.0 * 360.0;
+            pathDonutTienMat.Data = CreateArcGeometry(currentAngle, sweepTienMat);
+            currentAngle += sweepTienMat;
+
+            // 3. Ví điện tử
+            double sweepViDienTu = pctViDienTu / 100.0 * 360.0;
+            pathDonutViDienTu.Data = CreateArcGeometry(currentAngle, sweepViDienTu);
+        }
+
+        private Geometry? CreateArcGeometry(double startAngle, double sweepAngle)
+        {
+            if (sweepAngle <= 0.1) return null;
+            if (sweepAngle >= 359.99)
+            {
+                return new EllipseGeometry(new Point(50, 50), 40, 40);
+            }
+
+            double endAngle = startAngle + sweepAngle;
+            double startRad = startAngle * Math.PI / 180.0;
+            double endRad = endAngle * Math.PI / 180.0;
+
+            Point startPoint = new Point(50 + 40 * Math.Cos(startRad), 50 + 40 * Math.Sin(startRad));
+            Point endPoint = new Point(50 + 40 * Math.Cos(endRad), 50 + 40 * Math.Sin(endRad));
+
+            bool isLargeArc = sweepAngle > 180.0;
+
+            PathFigure figure = new PathFigure
+            {
+                StartPoint = startPoint,
+                IsClosed = false,
+                Segments = new PathSegmentCollection
+                {
+                    new ArcSegment(endPoint, new Size(40, 40), 0, isLargeArc, SweepDirection.Clockwise, true)
+                }
+            };
+
+            PathGeometry geom = new PathGeometry();
+            geom.Figures.Add(figure);
+            return geom;
         }
 
         private void ApplyFilterAndSearch()
@@ -99,14 +170,15 @@ namespace GUI.Views
                 query = query.Where(x => x.LoaiTaiKhoanFormatted == "Ví điện tử");
             }
 
-            // 2. Lọc theo từ khóa tìm kiếm
+            // 2. Lọc theo từ khóa tìm kiếm (Tên, Ngân hàng, Số tài khoản, Loại)
             string keyword = txtSearch.Text?.Trim().ToLowerInvariant() ?? "";
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 query = query.Where(x =>
                     (x.TenTaiKhoan != null && x.TenTaiKhoan.ToLowerInvariant().Contains(keyword)) ||
                     (x.TenNganHang != null && x.TenNganHang.ToLowerInvariant().Contains(keyword)) ||
-                    (x.SoTaiKhoan != null && x.SoTaiKhoan.ToLowerInvariant().Contains(keyword)));
+                    (x.SoTaiKhoan != null && x.SoTaiKhoan.ToLowerInvariant().Contains(keyword)) ||
+                    (x.LoaiTaiKhoan != null && x.LoaiTaiKhoan.ToLowerInvariant().Contains(keyword)));
             }
 
             var filteredList = query.ToList();
@@ -145,6 +217,30 @@ namespace GUI.Views
                 btnTabViDienTu.Style = _currentTab == "VI_DIEN_TU" ? activeStyle : normalStyle;
 
                 ApplyFilterAndSearch();
+            }
+        }
+
+        private void Card_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is FrameworkElement fe && fe.Tag != null && int.TryParse(fe.Tag.ToString(), out int maTaiKhoan))
+            {
+                OpenDetailWindow(maTaiKhoan);
+            }
+        }
+
+        private void OpenDetailWindow(int maTaiKhoan)
+        {
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            mainWindow?.ShowOverlay();
+            try
+            {
+                TaiKhoanDetailWindow detailWin = new TaiKhoanDetailWindow(maTaiKhoan);
+                detailWin.Owner = mainWindow;
+                detailWin.ShowDialog();
+            }
+            finally
+            {
+                mainWindow?.HideOverlay();
             }
         }
 
@@ -193,18 +289,7 @@ namespace GUI.Views
         {
             if (sender is Button btn && btn.Tag != null && int.TryParse(btn.Tag.ToString(), out int maTaiKhoan))
             {
-                var mainWindow = Window.GetWindow(this) as MainWindow;
-                mainWindow?.ShowOverlay();
-                try
-                {
-                    TaiKhoanDetailWindow detailWin = new TaiKhoanDetailWindow(maTaiKhoan);
-                    detailWin.Owner = mainWindow;
-                    detailWin.ShowDialog();
-                }
-                finally
-                {
-                    mainWindow?.HideOverlay();
-                }
+                OpenDetailWindow(maTaiKhoan);
             }
         }
 

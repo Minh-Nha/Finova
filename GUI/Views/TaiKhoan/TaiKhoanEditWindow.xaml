@@ -134,7 +134,8 @@
                             <TextBlock Text="Loại tài khoản" Style="{StaticResource FieldLabelStyle}"/>
                             <ComboBox x:Name="cboLoaiTaiKhoan"
                                       Style="{StaticResource ModernComboBoxStyle}"
-                                      SelectedIndex="0">
+                                      SelectedIndex="0"
+                                      SelectionChanged="cboLoaiTaiKhoan_SelectionChanged">
                                 <ComboBoxItem Content="Ngân hàng"/>
                                 <ComboBoxItem Content="Tiền mặt"/>
                                 <ComboBoxItem Content="Ví điện tử"/>

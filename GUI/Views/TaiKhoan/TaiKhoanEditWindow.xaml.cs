@@ -75,6 +75,31 @@ namespace GUI.Views
             this.DialogResult = false;
             this.Close();
         }
+
+        private void cboLoaiTaiKhoan_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (txtTenNganHang == null || txtSoTaiKhoan == null) return;
+
+            bool isTienMat = cboLoaiTaiKhoan.SelectedIndex == 1; // Tiền mặt
+            if (isTienMat)
+            {
+                txtTenNganHang.Text = "";
+                txtTenNganHang.IsEnabled = false;
+                txtTenNganHang.Opacity = 0.5;
+
+                txtSoTaiKhoan.Text = "";
+                txtSoTaiKhoan.IsEnabled = false;
+                txtSoTaiKhoan.Opacity = 0.5;
+            }
+            else
+            {
+                txtTenNganHang.IsEnabled = true;
+                txtTenNganHang.Opacity = 1.0;
+
+                txtSoTaiKhoan.IsEnabled = true;
+                txtSoTaiKhoan.Opacity = 1.0;
+            }
+        }
         
         private void btnSave_Click(object sender, RoutedEventArgs e)
         {

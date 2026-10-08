@@ -36,7 +36,7 @@ namespace DAL
                 }
             }
             catch (Exception ex)
-            {
+            { 
                 throw new Exception("Database error: " + ex.Message);
             }
             return dt;

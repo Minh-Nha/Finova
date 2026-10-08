@@ -75,6 +75,119 @@ namespace DTO
 
         public double PhanTram { get; set; }
         public double TangTruong { get; set; }
+
+        public string CardTypeName
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "TIỀN MẶT / CASH";
+                if (loai.Contains("vi dien tu") || loai.Contains("ví điện tử"))
+                    return "VÍ ĐIỆN TỬ / WALLET";
+                if (loai.Contains("tiet kiem") || loai.Contains("tiết kiệm"))
+                    return "TIẾT KIỆM / SAVINGS";
+                return "DEBIT CARD";
+            }
+        }
+
+        public string CardNumberDisplay
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "TIỀN MẶT TẠI QUỸ";
+
+                if (string.IsNullOrWhiteSpace(SoTaiKhoan))
+                    return "••••  ••••  ••••  ••••";
+
+                string raw = SoTaiKhoan.Trim();
+                if (raw.Length <= 4)
+                    return "••••  ••••  ••••  " + raw;
+
+                return "••••  ••••  ••••  " + raw.Substring(raw.Length - 4);
+            }
+        }
+
+        public string CardBrandDisplay
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(TenNganHang))
+                    return TenNganHang.ToUpperInvariant();
+                return TenTaiKhoan.ToUpperInvariant();
+            }
+        }
+
+        public string CardGradStart
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "#064E3B";
+                if (loai.Contains("vi dien tu") || loai.Contains("ví điện tử"))
+                    return "#2E1065";
+                if (loai.Contains("tiet kiem") || loai.Contains("tiết kiệm"))
+                    return "#451A03";
+                return "#0F172A";
+            }
+        }
+
+        public string CardGradEnd
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "#022C22";
+                if (loai.Contains("vi dien tu") || loai.Contains("ví điện tử"))
+                    return "#4338CA";
+                if (loai.Contains("tiet kiem") || loai.Contains("tiết kiệm"))
+                    return "#78350F";
+                return "#1E3A8A";
+            }
+        }
+
+        public string CardAccentColor
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "#34D399";
+                if (loai.Contains("vi dien tu") || loai.Contains("ví điện tử"))
+                    return "#C084FC";
+                if (loai.Contains("tiet kiem") || loai.Contains("tiết kiệm"))
+                    return "#FBBF24";
+                return "#38BDF8";
+            }
+        }
+
+        public string CardShadowColor
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "#064E3B";
+                if (loai.Contains("vi dien tu") || loai.Contains("ví điện tử"))
+                    return "#4338CA";
+                if (loai.Contains("tiet kiem") || loai.Contains("tiết kiệm"))
+                    return "#78350F";
+                return "#1E3A8A";
+            }
+        }
+
+        public bool IsCash
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                return loai.Contains("tien mat") || loai.Contains("tiền mặt");
+            }
+        }
     }
 
     public class TaiKhoanOverviewDTO
