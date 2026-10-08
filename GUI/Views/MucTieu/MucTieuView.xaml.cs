@@ -36,14 +36,17 @@ namespace GUI.Views
 
         private void BtnDelete_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
-            mainWindow.ShowOverlay();
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                "Bạn có chắc chắn muốn xóa mục tiêu tài chính này không? Hành động này không thể hoàn tác.",
+                "Xác nhận xóa",
+                "Xóa mục tiêu",
+                mainWindow);
 
-            var xoaWindow = new XoaMucTieuWindow();
-            xoaWindow.Owner = mainWindow;
-            xoaWindow.ShowDialog();
-
-            mainWindow.HideOverlay();
+            if (confirmed)
+            {
+                Controls.CustomMessageBox.ShowSuccess("Đã xóa mục tiêu thành công!", "Thông báo", mainWindow);
+            }
         }
 
         private void BtnNapTien_Click(object sender, RoutedEventArgs e)

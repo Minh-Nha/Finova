@@ -1,15 +1,36 @@
 using System.Windows;
 using System.Windows.Input;
+using BUS;
+using DTO;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
     public partial class DangNhapWindow : Window
     {
+        private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
         private bool _isPasswordVisible = false;
 
         public DangNhapWindow()
         {
             InitializeComponent();
+
+            txtEmail.KeyDown += Input_KeyDown;
+            pbMatKhau.KeyDown += Input_KeyDown;
+            txtMatKhau.KeyDown += Input_KeyDown;
+
+            // Tự động ẩn thông báo lỗi khi người dùng bắt đầu sửa input
+            txtEmail.TextChanged += (s, e) => HideError();
+            pbMatKhau.PasswordChanged += (s, e) => HideError();
+            txtMatKhau.TextChanged += (s, e) => HideError();
+        }
+
+        private void Input_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                BtnDangNhap_Click(sender, new RoutedEventArgs());
+            }
         }
 
         // Drag window
@@ -26,15 +47,58 @@ namespace GUI.Views
 
         private void BtnShowPassword_Click(object sender, RoutedEventArgs e)
         {
-            // Toggle password visibility (basic implementation)
             _isPasswordVisible = !_isPasswordVisible;
-            // Note: Full show/hide requires TextBox swap or custom control
+            if (_isPasswordVisible)
+            {
+                txtMatKhau.Text = pbMatKhau.Password;
+                pbMatKhau.Visibility = Visibility.Collapsed;
+                txtMatKhau.Visibility = Visibility.Visible;
+                txtMatKhau.Focus();
+                txtMatKhau.CaretIndex = txtMatKhau.Text.Length;
+                btnShowPassword.Content = "🙈";
+            }
+            else
+            {
+                pbMatKhau.Password = txtMatKhau.Text;
+                txtMatKhau.Visibility = Visibility.Collapsed;
+                pbMatKhau.Visibility = Visibility.Visible;
+                pbMatKhau.Focus();
+                btnShowPassword.Content = "👁";
+            }
         }
 
         private void BtnDangNhap_Click(object sender, RoutedEventArgs e)
         {
-            // Demo: bỏ qua validation, mở thẳng Dashboard
             HideError();
+
+            string email = txtEmail.Text.Trim();
+            string password = _isPasswordVisible ? txtMatKhau.Text : pbMatKhau.Password;
+
+            // Kiểm tra Email bằng Helper tập trung
+            if (!InputValidationHelper.ValidateEmail(email, out string emailError))
+            {
+                ShowError(emailError);
+                txtEmail.Focus();
+                return;
+            }
+
+            // Kiểm tra Mật khẩu bằng Helper tập trung
+            if (!ValidationRegex.IsPasswordValid(password, out string passError))
+            {
+                ShowError(passError);
+                if (_isPasswordVisible) txtMatKhau.Focus(); else pbMatKhau.Focus();
+                return;
+            }
+
+            // Gọi tầng BUS xử lý đăng nhập
+            NguoiDungDTO? user = _nguoiDungBus.DangNhap(email, password, out string errorMessage);
+            if (user == null)
+            {
+                ShowError(errorMessage);
+                return;
+            }
+
+            // Đăng nhập thành công -> Mở giao diện Dashboard chính
             var dashboard = new MainWindow();
             dashboard.Show();
             this.Close();
@@ -63,19 +127,6 @@ namespace GUI.Views
         private void HideError()
         {
             tbError.Visibility = Visibility.Collapsed;
-        }
-
-        private bool IsValidEmail(string email)
-        {
-            try
-            {
-                var addr = new System.Net.Mail.MailAddress(email);
-                return addr.Address == email;
-            }
-            catch
-            {
-                return false;
-            }
         }
     }
 }

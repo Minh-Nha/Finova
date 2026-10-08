@@ -178,7 +178,7 @@
             <!-- Name -->
             <StackPanel Grid.Row="2" Margin="0,0,0,20">
                 <TextBlock Text="TÊN DANH MỤC *" Style="{StaticResource LabelStyle}"/>
-                <TextBox Text="Giải trí" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                <TextBox x:Name="txtTenDanhMuc" Text="Giải trí" Foreground="#333" Style="{StaticResource InputStyle}"/>
             </StackPanel>
 
             <!-- Icon -->
@@ -234,7 +234,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
-                <Button Grid.Column="2" Content="Cập nhật" Style="{StaticResource PrimaryBtnStyle}" Click="BtnClose_Click"/>
+                <Button Grid.Column="2" Content="Cập nhật" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSave_Click"/>
             </Grid>
         </Grid>
     </Border>

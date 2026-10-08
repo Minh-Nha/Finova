@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.Views.TaiKhoanAddWindow"
+<Window x:Class="GUI.Views.TaiKhoanAddWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Thêm tài khoản" Height="650" Width="420"
@@ -119,22 +119,22 @@
                 <StackPanel>
                     <StackPanel Margin="0,0,0,18">
                         <Label Content="TÊN TÀI KHOẢN"/>
-                        <TextBox Style="{StaticResource InputTextStyle}"/>
+                        <TextBox x:Name="txtTenTaiKhoan" Style="{StaticResource InputTextStyle}"/>
                     </StackPanel>
 
                     <StackPanel Margin="0,0,0,18">
                         <Label Content="TÊN NGÂN HÀNG/VÍ"/>
-                        <TextBox Style="{StaticResource InputTextStyle}"/>
+                        <TextBox x:Name="txtTenNganHang" Style="{StaticResource InputTextStyle}"/>
                     </StackPanel>
 
                     <StackPanel Margin="0,0,0,18">
                         <Label Content="SỐ TÀI KHOẢN"/>
-                        <TextBox Style="{StaticResource InputTextStyle}"/>
+                        <TextBox x:Name="txtSoTaiKhoan" Style="{StaticResource InputTextStyle}"/>
                     </StackPanel>
 
                     <StackPanel Margin="0,0,0,18">
                         <Label Content="SỐ DƯ (đ)"/>
-                        <TextBox Style="{StaticResource InputTextStyle}"/>
+                        <TextBox x:Name="txtSoDu" Style="{StaticResource InputTextStyle}"/>
                     </StackPanel>
 
                     <Grid Margin="0,0,0,18">

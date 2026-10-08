@@ -21,6 +21,12 @@ namespace GUI
             InitializeComponent();
             MainContent.Content = new GUI.Views.DashboardView();
             SetActiveMenu(BtnDashboard);
+
+            if (DTO.UserSession.CurrentUser != null)
+            {
+                tbProfileName.Text = DTO.UserSession.CurrentUser.HoTen;
+                tbProfileEmail.Text = DTO.UserSession.CurrentUser.Email;
+            }
         }
 
         private void SetActiveMenu(Button activeBtn)

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -8,9 +8,9 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
-    internal class DatabaseHelpers
+    public class DatabaseHelpers
     {
-        private static readonly string connectionString =
+        public static string ConnectionString { get; set; } =
             @"Data Source=PCMINHNHA1511\SQLEXPRESS;Initial Catalog=QuanLyTaiChinhAI;Integrated Security=True;Trust Server Certificate=True";
 
         public static DataTable GetData(string storeProcedureName, params SqlParameter[] parameters)
@@ -18,7 +18,7 @@ namespace DAL
             DataTable dt = new DataTable();
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
                 {
                     using (SqlCommand cmd = new SqlCommand(storeProcedureName, conn))
                     {
@@ -46,7 +46,7 @@ namespace DAL
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
                 {
                     using (SqlCommand cmd = new SqlCommand(storeProcedureName, conn))
                     {
@@ -72,7 +72,7 @@ namespace DAL
             DataTable dt = new DataTable();
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
                 {
                     using (SqlCommand cmd = new SqlCommand(sqlQuery, conn))
                     {
@@ -100,7 +100,7 @@ namespace DAL
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
                 {
                     using (SqlCommand cmd = new SqlCommand(sqlQuery, conn))
                     {

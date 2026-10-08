@@ -64,10 +64,15 @@ namespace GUI.Views
         {
             var mainWindow = Window.GetWindow(this) as MainWindow;
             mainWindow?.ShowOverlay();
-            MessageBoxResult result = MessageBox.Show(mainWindow ?? Window.GetWindow(this), "Bạn có chắc chắn muốn xóa tài khoản này không? Toàn bộ giao dịch liên quan sẽ bị xóa theo.", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (result == MessageBoxResult.Yes)
+            bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                "Bạn có chắc chắn muốn xóa tài khoản này không? Toàn bộ giao dịch liên quan sẽ bị xóa theo.",
+                "Xác nhận xóa",
+                "Xóa tài khoản",
+                mainWindow);
+
+            if (confirmed)
             {
-                MessageBox.Show(mainWindow ?? Window.GetWindow(this), "Đã xóa tài khoản thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                Controls.CustomMessageBox.ShowSuccess("Đã xóa tài khoản thành công!", "Thông báo", mainWindow);
             }
             mainWindow?.HideOverlay();
         }

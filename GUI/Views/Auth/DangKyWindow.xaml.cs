@@ -2,15 +2,29 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using BUS;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
     public partial class DangKyWindow : Window
     {
+        private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
+
         public DangKyWindow()
         {
             InitializeComponent();
+
+            // 1. Gắn kiểm soát realtime typing & paste bằng InputValidationHelper
+            InputValidationHelper.AttachVietnameseName(txtHoTen);
+            InputValidationHelper.AttachPhone(txtSoDienThoai); // Chỉ nhận số, tối đa đúng 10 số
+
+            // 2. Theo dõi độ mạnh mật khẩu và tự động ẩn lỗi khi người dùng gõ
             pbMatKhau.PasswordChanged += PbMatKhau_PasswordChanged;
+            txtHoTen.TextChanged += (s, e) => HideError();
+            txtEmail.TextChanged += (s, e) => HideError();
+            txtSoDienThoai.TextChanged += (s, e) => HideError();
+            pbXacNhan.PasswordChanged += (s, e) => HideError();
         }
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -26,6 +40,7 @@ namespace GUI.Views
 
         private void PbMatKhau_PasswordChanged(object sender, RoutedEventArgs e)
         {
+            HideError();
             UpdatePasswordStrength(pbMatKhau.Password);
         }
 
@@ -56,26 +71,62 @@ namespace GUI.Views
             string matKhau = pbMatKhau.Password;
             string xacNhan = pbXacNhan.Password;
 
-            if (string.IsNullOrWhiteSpace(hoTen))
-            { ShowError("Vui lòng nhập họ và tên."); return; }
+            // 1. Kiểm tra Họ và tên (chỉ chữ và khoảng trắng)
+            if (!InputValidationHelper.ValidateVietnameseName(hoTen, out string nameError))
+            {
+                ShowError(nameError);
+                txtHoTen.Focus();
+                return;
+            }
 
-            if (string.IsNullOrWhiteSpace(email) || !IsValidEmail(email))
-            { ShowError("Email không hợp lệ."); return; }
+            // 2. Kiểm tra Email
+            if (!InputValidationHelper.ValidateEmail(email, out string emailError))
+            {
+                ShowError(emailError);
+                txtEmail.Focus();
+                return;
+            }
 
-            if (string.IsNullOrWhiteSpace(matKhau) || matKhau.Length < 6)
-            { ShowError("Mật khẩu phải có ít nhất 6 ký tự."); return; }
+            // 3. Kiểm tra Số điện thoại: nếu có nhập BẮT BUỘC CHÍNH XÁC 10 CHỮ SỐ
+            if (!InputValidationHelper.ValidatePhoneNumber(soDt, out string phoneError, isRequired: false))
+            {
+                ShowError(phoneError);
+                txtSoDienThoai.Focus();
+                return;
+            }
 
-            if (matKhau != xacNhan)
-            { ShowError("Mật khẩu xác nhận không khớp."); return; }
+            // 4. Kiểm tra Mật khẩu (cho phép chữ, số, ký tự đặc biệt, >= 6 ký tự)
+            if (!ValidationRegex.IsPasswordValid(matKhau, out string passError))
+            {
+                ShowError(passError);
+                pbMatKhau.Focus();
+                return;
+            }
+
+            // 5. Kiểm tra Xác nhận mật khẩu khớp nhau
+            if (!ValidationRegex.IsConfirmPasswordMatch(matKhau, xacNhan, out string confirmError))
+            {
+                ShowError(confirmError);
+                pbXacNhan.Focus();
+                return;
+            }
 
             HideError();
 
-            // TODO: Call BUS layer to register
-            // BUS.NguoiDungBUS.DangKy(hoTen, email, matKhau, soDt)
-            MessageBox.Show($"Đăng ký thành công!\nTên: {hoTen}\nEmail: {email}", "Finova",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            // 6. Gọi tầng BUS để đăng ký tài khoản
+            bool success = _nguoiDungBus.DangKy(hoTen, email, matKhau, string.IsNullOrEmpty(soDt) ? null : soDt, out string errorMessage);
+            if (!success)
+            {
+                ShowError(errorMessage);
+                return;
+            }
 
-            // Go back to login
+            // 7. Đăng ký thành công -> Thông báo và chuyển về màn hình đăng nhập
+            Controls.CustomMessageBox.ShowSuccess(
+                $"Chào mừng {hoTen} đến với Finova!\nTài khoản của bạn đã được đăng ký thành công. Vui lòng đăng nhập để bắt đầu.",
+                "Đăng ký thành công",
+                this);
+
             var loginWin = new DangNhapWindow();
             loginWin.Show();
             this.Close();
@@ -88,13 +139,15 @@ namespace GUI.Views
             this.Close();
         }
 
-        private void ShowError(string msg) { tbError.Text = msg; tbError.Visibility = Visibility.Visible; }
-        private void HideError() { tbError.Visibility = Visibility.Collapsed; }
-
-        private bool IsValidEmail(string email)
+        private void ShowError(string msg)
         {
-            try { var a = new System.Net.Mail.MailAddress(email); return a.Address == email; }
-            catch { return false; }
+            tbError.Text = msg;
+            tbError.Visibility = Visibility.Visible;
+        }
+
+        private void HideError()
+        {
+            tbError.Visibility = Visibility.Collapsed;
         }
     }
 }

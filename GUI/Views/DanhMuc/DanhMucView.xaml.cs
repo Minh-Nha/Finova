@@ -36,7 +36,17 @@ namespace GUI.Views
 
         private void BtnDelete_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Bạn có chắc chắn muốn xóa danh mục này?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                "Bạn có chắc chắn muốn xóa danh mục này?",
+                "Xác nhận xóa",
+                "Xóa danh mục",
+                mainWindow);
+
+            if (confirmed)
+            {
+                Controls.CustomMessageBox.ShowSuccess("Đã xóa danh mục thành công!", "Thông báo", mainWindow);
+            }
         }
 
         private void BtnSortItem_Click(object sender, RoutedEventArgs e)

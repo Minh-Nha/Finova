@@ -1,4 +1,5 @@
-﻿using System.Windows;
+using System.Windows;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
@@ -7,6 +8,9 @@ namespace GUI.Views
         public NapTienWindow()
         {
             InitializeComponent();
+
+            // Gắn validation số và clipboard paste
+            InputValidationHelper.AttachNumericOnly(txtSoTien);
         }
 
         private void btnClose_Click(object sender, RoutedEventArgs e)
@@ -16,7 +20,14 @@ namespace GUI.Views
 
         private void btnSubmit_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Nạp tiền thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (!InputValidationHelper.ValidatePositiveNumber(txtSoTien.Text, "Số tiền nạp", out decimal soTien, out string err))
+            {
+                Controls.CustomMessageBox.ShowWarning(err, "Cảnh báo", this);
+                txtSoTien.Focus();
+                return;
+            }
+
+            Controls.CustomMessageBox.ShowSuccess($"Nạp tiền thành công: {soTien:N0} đ!", "Thông báo", this);
             this.Close();
         }
     }

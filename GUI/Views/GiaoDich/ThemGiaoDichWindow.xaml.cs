@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
@@ -11,6 +12,9 @@ namespace GUI.Views
         {
             InitializeComponent();
             _editingItem = item;
+
+            // Gắn realtime validation & paste handling cho ô số tiền
+            InputValidationHelper.AttachNumericOnly(txtSoTien);
 
             if (_editingItem != null)
             {
@@ -30,27 +34,41 @@ namespace GUI.Views
 
         private void BtnSubmit_Click(object sender, RoutedEventArgs e)
         {
+            // Kiểm tra nội dung giao dịch bắt buộc
+            if (!InputValidationHelper.ValidateRequiredText(txtNoiDung.Text, "Nội dung giao dịch", out string errNoiDung))
+            {
+                Controls.CustomMessageBox.ShowWarning(errNoiDung, "Cảnh báo", this);
+                txtNoiDung.Focus();
+                return;
+            }
+
+            // Kiểm tra số tiền phải lớn hơn 0
+            if (!InputValidationHelper.ValidatePositiveNumber(txtSoTien.Text, "Số tiền", out decimal soTien, out string errSoTien))
+            {
+                Controls.CustomMessageBox.ShowWarning(errSoTien, "Cảnh báo", this);
+                txtSoTien.Focus();
+                return;
+            }
+
             if (_editingItem != null)
             {
-                _editingItem.NoiDung = txtNoiDung.Text;
-                _editingItem.GhiChu = txtGhiChu.Text;
-                // For mock, just re-append the format based on type
+                _editingItem.NoiDung = txtNoiDung.Text.Trim();
+                _editingItem.GhiChu = txtGhiChu.Text?.Trim() ?? string.Empty;
                 if (_editingItem.Loai == "CHI")
-                    _editingItem.SoTien = $"-{txtSoTien.Text} đ";
+                    _editingItem.SoTien = $"-{soTien:N0} đ";
                 else
-                    _editingItem.SoTien = $"+{txtSoTien.Text} đ";
+                    _editingItem.SoTien = $"+{soTien:N0} đ";
 
-                MessageBox.Show("Đã lưu thay đổi giao dịch!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                Controls.CustomMessageBox.ShowSuccess("Đã lưu thay đổi giao dịch!", "Thông báo", this);
             }
             else
             {
-                MessageBox.Show("Đã thêm giao dịch thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                Controls.CustomMessageBox.ShowSuccess("Đã thêm giao dịch thành công!", "Thông báo", this);
             }
             this.DialogResult = true;
             this.Close();
         }
 
-        // Allow dragging the window by clicking on the modal container
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
         {
             base.OnMouseLeftButtonDown(e);

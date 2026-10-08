@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.MainWindow"
+<Window x:Class="GUI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -392,8 +392,8 @@
                               </Border.Background>
                           </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Nguyễn Văn A" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold"/>
-                            <TextBlock Text="nva@finova.com" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                            <TextBlock x:Name="tbProfileName" Text="Nguyễn Văn A" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="tbProfileEmail" Text="nva@finova.com" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

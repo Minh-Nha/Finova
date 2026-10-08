@@ -62,10 +62,17 @@ namespace GUI.Views
             var item = button?.DataContext as TransactionItem;
             if (item != null)
             {
-                var result = MessageBox.Show($"Bạn có chắc chắn muốn xóa giao dịch:\n{item.NoiDung} ({item.SoTien})?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-                if (result == MessageBoxResult.Yes)
+                var parentWindow = Window.GetWindow(this);
+                bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                    $"Bạn có chắc chắn muốn xóa giao dịch:\n{item.NoiDung} ({item.SoTien})?",
+                    "Xác nhận xóa",
+                    "Xóa giao dịch",
+                    parentWindow);
+
+                if (confirmed)
                 {
                     _transactions.Remove(item);
+                    Controls.CustomMessageBox.ShowSuccess("Đã xóa giao dịch thành công!", "Thông báo", parentWindow);
                 }
             }
         }

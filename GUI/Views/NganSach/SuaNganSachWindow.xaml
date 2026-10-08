@@ -168,7 +168,7 @@
                     <!-- Name -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="TÊN NGÂN SÁCH *" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="Ăn uống tháng 9" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                        <TextBox x:Name="txtTenNganSach" Text="Ăn uống tháng 9" Foreground="#333" Style="{StaticResource InputStyle}"/>
                     </StackPanel>
 
                     <!-- Category List -->
@@ -275,14 +275,14 @@
                     <!-- Limit -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="HẠN MỨC (đ) *" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="1500000" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                        <TextBox x:Name="txtHanMuc" Text="1500000" Foreground="#333" Style="{StaticResource InputStyle}"/>
                         <TextBlock Text="= 1.500.000 đ" Foreground="#888" FontSize="11" FontWeight="SemiBold" Margin="4,4,0,0"/>
                     </StackPanel>
                     
                     <!-- Spent -->
                     <StackPanel Margin="0,0,0,16">
                         <TextBlock Text="ĐÃ CHI TIÊU (đ) — TÙY CHỌN" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="1200000" Foreground="#333" Style="{StaticResource InputStyle}"/>
+                        <TextBox x:Name="txtDaChiTieu" Text="1200000" Foreground="#333" Style="{StaticResource InputStyle}"/>
                     </StackPanel>
 
                     <!-- Notes -->
@@ -294,15 +294,18 @@
             </ScrollViewer>
 
             <!-- Bottom Buttons -->
-            <Grid Grid.Row="2" Margin="0,16,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
-                <Button Grid.Column="2" Content="Cập nhật" Style="{StaticResource PrimaryBtnStyle}" Click="BtnClose_Click"/>
-            </Grid>
+            <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                <TextBlock x:Name="lblError" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed" HorizontalAlignment="Center"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryBtnStyle}" Click="BtnClose_Click"/>
+                    <Button Grid.Column="2" Content="Cập nhật" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSave_Click"/>
+                </Grid>
+            </StackPanel>
         </Grid>
     </Border>
 </Window>

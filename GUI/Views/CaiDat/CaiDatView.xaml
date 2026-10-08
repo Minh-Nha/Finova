@@ -276,17 +276,18 @@
                                 <!-- Form Fields -->
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="HỌ VÀ TÊN" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox Text="Nguyễn Văn A" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtHoTen" Text="Nguyễn Văn A" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="EMAIL" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox Text="demo@financeai.vn" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtEmail" Text="demo@financeai.vn" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
-                                <StackPanel Margin="0,0,0,24">
+                                <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="SỐ ĐIỆN THOẠI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox Text="0901234567" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtSoDienThoai" Text="0901234567" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
-                                <Button Content="Chỉnh sửa thông tin" Style="{StaticResource PrimaryBtnStyle}" />
+                                <TextBlock x:Name="lblErrorHoSo" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" HorizontalAlignment="Center" />
+                                <Button x:Name="btnSaveHoSo" Content="Chỉnh sửa thông tin" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSaveHoSo_Click" />
                             </StackPanel>
                         </Border>
                         <!-- Danger Zone -->
@@ -324,17 +325,18 @@
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="MẬT KHẨU HIỆN TẠI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox Password="password" Style="{StaticResource PasswordInputStyle}" />
+                                    <PasswordBox x:Name="txtMatKhauHienTai" Password="" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="MẬT KHẨU MỚI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox Password="password" Style="{StaticResource PasswordInputStyle}" />
+                                    <PasswordBox x:Name="txtMatKhauMoi" Password="" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
-                                <StackPanel Margin="0,0,0,24">
+                                <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox Password="password" Style="{StaticResource PasswordInputStyle}" />
+                                    <PasswordBox x:Name="txtXacNhanMatKhauMoi" Password="" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
-                                <Button Content="Cập nhật mật khẩu" Style="{StaticResource PrimaryBtnStyle}" />
+                                <TextBlock x:Name="lblErrorBaoMat" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" HorizontalAlignment="Center" />
+                                <Button x:Name="btnSaveBaoMat" Content="Cập nhật mật khẩu" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSaveBaoMat_Click" />
                             </StackPanel>
                         </Border>
                         <!-- 2FA -->
