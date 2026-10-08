@@ -43,7 +43,7 @@ namespace GUI
             BtnDanhMuc.Style = defaultStyle;
             BtnNganSach.Style = defaultStyle;
             BtnMucTieu.Style = defaultStyle;
-                        BtnDinhKy.Style = defaultStyle;
+            BtnDinhKy.Style = defaultStyle;
             BtnBaoCao.Style = defaultStyle;
             BtnAIChat.Style = defaultStyle;
             BtnThongBao.Style = defaultStyle;
@@ -146,6 +146,37 @@ namespace GUI
         {
             DialogOverlay.Visibility = Visibility.Collapsed;
         }
+
+        private void BtnDangXuat_Click(object sender, RoutedEventArgs e)
+        {
+            ThucHienDangXuat();
+        }
+
+        public void ThucHienDangXuat()
+        {
+            // Hiển thị CustomMessageBox xác nhận đăng xuất
+            bool confirm = Controls.CustomMessageBox.ShowConfirm(
+                "Bạn có chắc chắn muốn đăng xuất không?",
+                "Xác nhận đăng xuất",
+                confirmButtonText: "Đăng xuất",
+                owner: this,
+                isDanger: true
+            );
+
+            if (!confirm)
+            {
+                return;
+            }
+
+            // 1. Kết thúc phiên đăng nhập, xóa thông tin user hiện tại
+            DTO.UserSession.Logout();
+
+            // 2. Mở lại DangNhapWindow
+            var loginWindow = new Views.DangNhapWindow();
+            loginWindow.Show();
+
+            // 3. Đóng MainWindow hiện tại
+            this.Close();
+        }
     }
 }
-

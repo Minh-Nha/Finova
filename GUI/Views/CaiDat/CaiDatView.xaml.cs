@@ -149,5 +149,31 @@ namespace GUI.Views
                     break;
             }
         }
+
+        private void BtnDangXuatCaiDat_Click(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is MainWindow mainWindow)
+            {
+                mainWindow.ThucHienDangXuat();
+            }
+            else
+            {
+                bool confirm = Controls.CustomMessageBox.ShowConfirm(
+                    "Bạn có chắc chắn muốn đăng xuất không?",
+                    "Xác nhận đăng xuất",
+                    confirmButtonText: "Đăng xuất",
+                    owner: Window.GetWindow(this),
+                    isDanger: true
+                );
+
+                if (confirm)
+                {
+                    DTO.UserSession.Logout();
+                    var loginWindow = new Views.DangNhapWindow();
+                    loginWindow.Show();
+                    Window.GetWindow(this)?.Close();
+                }
+            }
+        }
     }
 }

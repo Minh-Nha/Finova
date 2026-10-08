@@ -300,7 +300,7 @@
                 </ScrollViewer>
 
                 <!-- Logout -->
-                <Button Grid.Row="2" Style="{StaticResource NavItemStyle}" Margin="16,0,16,24">
+                <Button x:Name="BtnDangXuat" Grid.Row="2" Style="{StaticResource NavItemStyle}" Margin="16,0,16,24" Click="BtnDangXuat_Click">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Viewbox Width="16" Height="16" Margin="0,0,16,0">
                             <Canvas Width="24" Height="24">
