@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
 using DTO;
@@ -21,9 +22,45 @@ namespace GUI.Views
 
             dpNgayNap.SelectedDate = DateTime.Today;
 
-            txtSoTienNap.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
+            txtSoTienNap.TextChanged += (s, e) =>
+            {
+                if (lblError != null) lblError.Visibility = Visibility.Collapsed;
+                UpdatePreview();
+            };
 
             LoadGoalInfo();
+            UpdatePreview();
+        }
+
+        private void UpdatePreview()
+        {
+            if (lblPreviewNap != null)
+            {
+                if (decimal.TryParse(txtSoTienNap.Text, out decimal val) && val > 0)
+                    lblPreviewNap.Text = $"(+{MucTieuDTO.FormatShortMoney(val)})";
+                else
+                    lblPreviewNap.Text = string.Empty;
+            }
+        }
+
+        private void BtnQuickAmount_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag != null)
+            {
+                txtSoTienNap.Text = btn.Tag.ToString();
+                txtSoTienNap.Focus();
+                txtSoTienNap.SelectAll();
+            }
+        }
+
+        private void BtnFillMissing_Click(object sender, RoutedEventArgs e)
+        {
+            if (_goal.SoTienConThieu > 0)
+            {
+                txtSoTienNap.Text = ((long)_goal.SoTienConThieu).ToString();
+                txtSoTienNap.Focus();
+                txtSoTienNap.SelectAll();
+            }
         }
 
         private void LoadGoalInfo()

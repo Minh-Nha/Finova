@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using BUS;
 using DTO;
 
@@ -210,38 +211,78 @@ namespace GUI.Views
             }
         }
 
+        private void GoalCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // Do not trigger card opening if an interactive button was clicked
+            if (e.OriginalSource is DependencyObject dep && FindVisualParent<Button>(dep) != null)
+                return;
+
+            if (sender is Border border && border.Tag is MucTieuDTO goal)
+            {
+                OpenGoalDetail(goal);
+            }
+        }
+
+        private static T? FindVisualParent<T>(DependencyObject child) where T : DependencyObject
+        {
+            var parent = System.Windows.Media.VisualTreeHelper.GetParent(child);
+            while (parent != null)
+            {
+                if (parent is T typedParent) return typedParent;
+                parent = System.Windows.Media.VisualTreeHelper.GetParent(parent);
+            }
+            return null;
+        }
+
+        private void BtnDetail_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is MucTieuDTO goal)
+            {
+                OpenGoalDetail(goal);
+            }
+        }
+
+        private void OpenGoalDetail(MucTieuDTO goal)
+        {
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            mainWindow?.ShowOverlay();
+            try
+            {
+                var detailWindow = new ChiTietMucTieuWindow(goal);
+                if (mainWindow != null) detailWindow.Owner = mainWindow;
+
+                bool? res = detailWindow.ShowDialog();
+                if (res == true || detailWindow.HasChanges)
+                {
+                    LoadData();
+                }
+            }
+            finally
+            {
+                mainWindow?.HideOverlay();
+            }
+        }
+
         private void BtnDelete_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.Tag is MucTieuDTO goal)
             {
                 var mainWindow = Window.GetWindow(this) as MainWindow;
-                bool confirmed = Controls.CustomMessageBox.ShowConfirm(
-                    $"Bạn có chắc chắn muốn xóa mục tiêu \"{goal.TenMucTieu}\" không?\n\n(Lưu ý: Nếu mục tiêu đã có lịch sử nạp tiền, hệ thống sẽ lưu trữ dữ liệu dưới trạng thái 'Đã hủy' để bảo toàn số liệu tài chính của bạn.)",
-                    "Xóa mục tiêu tài chính",
-                    "Xóa mục tiêu",
-                    mainWindow,
-                    isDanger: true);
-
-                if (confirmed)
+                mainWindow?.ShowOverlay();
+                try
                 {
-                    int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-                    try
+                    var xoaWindow = new XoaMucTieuWindow(goal);
+                    if (mainWindow != null) xoaWindow.Owner = mainWindow;
+
+                    bool? res = xoaWindow.ShowDialog();
+                    if (res == true || xoaWindow.IsDeleted)
                     {
-                        var result = _mucTieuBUS.Delete(userId, goal.MaMucTieu);
-                        if (result.Success)
-                        {
-                            Controls.CustomMessageBox.ShowSuccess(result.Message, "Thông báo", mainWindow);
-                            LoadData();
-                        }
-                        else
-                        {
-                            Controls.CustomMessageBox.ShowError(result.Message, "Không thể xóa", mainWindow);
-                        }
+                        LoadData();
                     }
-                    catch (Exception ex)
-                    {
-                        Controls.CustomMessageBox.ShowError("Lỗi: " + ex.Message, "Lỗi khi xóa", mainWindow);
-                    }
+                }
+                finally
+                {
+                    mainWindow?.HideOverlay();
                 }
             }
         }
@@ -277,14 +318,7 @@ namespace GUI.Views
         {
             if (sender is Button btn && btn.Tag is MucTieuDTO goal)
             {
-                var mainWindow = Window.GetWindow(this) as MainWindow;
-                mainWindow?.ShowOverlay();
-
-                var historyWindow = new LichSuNapTienWindow(goal);
-                if (mainWindow != null) historyWindow.Owner = mainWindow;
-
-                historyWindow.ShowDialog();
-                mainWindow?.HideOverlay();
+                OpenGoalDetail(goal);
             }
         }
     }

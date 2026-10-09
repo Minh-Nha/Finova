@@ -248,7 +248,8 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Style="{StaticResource GoalCardStyle}">
+                            <!-- Card Container with Click to View Detail -->
+                            <Border Style="{StaticResource GoalCardStyle}" Tag="{Binding}" Cursor="Hand" MouseLeftButtonDown="GoalCard_MouseLeftButtonDown">
                                 <StackPanel>
                                     <!-- Header Row -->
                                     <Grid Margin="0,0,0,16">
@@ -356,10 +357,10 @@
                                             </Button.Template>
                                         </Button>
 
-                                        <!-- Action Buttons: History, Edit, Delete -->
+                                        <!-- Action Buttons: Detail, Edit, Delete -->
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                            <!-- History Button -->
-                                            <Button Style="{StaticResource ActionBtnStyle}" Content="📜" ToolTip="Xem lịch sử nạp tiền" Tag="{Binding}" Click="BtnHistory_Click"/>
+                                            <!-- Detail & History Button -->
+                                            <Button Style="{StaticResource ActionBtnStyle}" Content="👁️" ToolTip="Xem chi tiết &amp; lịch sử nạp tiền" Tag="{Binding}" Click="BtnDetail_Click"/>
                                             <!-- Edit Button -->
                                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" ToolTip="Chỉnh sửa mục tiêu" Tag="{Binding}" Click="BtnEdit_Click"/>
                                             <!-- Delete Button -->

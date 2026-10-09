@@ -1,22 +1,24 @@
 <Window x:Class="GUI.Views.XoaMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Xác nhận xóa" Height="350" Width="420"
+        Title="Xác nhận xóa mục tiêu" Height="380" Width="440"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
-    <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <!-- Card Container with Finova Near-Opaque Popup Style (97%) -->
+    <Border Margin="20" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
-                Padding="32,24">
+                Padding="28,22">
             <Grid>
                 <Grid.RowDefinitions>
-                    <!-- Row 0: Header & Close -->
+                    <!-- Row 0: Header & Accent Line -->
                     <RowDefinition Height="Auto"/>
                     <!-- Row 1: Content Body -->
                     <RowDefinition Height="*"/>
@@ -26,33 +28,93 @@
 
                 <!-- HEADER -->
                 <Grid Grid.Row="0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Xác nhận xóa" FontWeight="Bold" FontSize="18" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" Content="✕" Width="32" Height="32" FontSize="14"
-                            Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng"/>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Icon + Title -->
+                        <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
+                            <Border Width="36" Height="36" Background="#FEE2E2" CornerRadius="12" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="🗑️" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Xác nhận xóa mục tiêu" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Kiểm tra cẩn thận trước khi xóa" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Close Button -->
+                        <Button Grid.Column="1" Content="✕" Width="30" Height="30" FontSize="13"
+                                Style="{StaticResource GhostButtonStyle}" Click="BtnCancel_Click" ToolTip="Đóng"/>
+                    </Grid>
+
+                    <!-- Accent Line -->
+                    <Border Grid.Row="1" Height="2.5" CornerRadius="1.5" Margin="0,12,0,14">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#EF4444" Offset="0"/>
+                                <GradientStop Color="#F87171" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
                 </Grid>
 
                 <!-- BODY -->
-                <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Border Width="56" Height="56" Background="#FEE2E2" CornerRadius="28" HorizontalAlignment="Center" Margin="0,0,0,14">
-                        <TextBlock Text="🗑️" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                    <!-- Goal Summary Pill -->
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border x:Name="borderGoalIcon" Grid.Column="0" Width="36" Height="36" CornerRadius="10" Background="#FFF0ED" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtGoalEmoji" Text="🎯" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtGoalName" Text="Tên mục tiêu" FontWeight="Bold" FontSize="14.5" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="txtGoalAmounts" Text="Đã tích lũy: 0 ₫ / 0 ₫ (0%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
                     </Border>
-                    <TextBlock Text="Xóa mục tiêu này?" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                    <TextBlock Text="Toàn bộ lịch sử nạp tiền cũng sẽ bị xóa vĩnh viễn và không thể hoàn tác." Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+
+                    <!-- Safety Warning Notice Box -->
+                    <Border x:Name="borderWarningBox" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,6">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="txtWarningIcon" Grid.Column="0" Text="⚠️" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Top"/>
+                            <TextBlock x:Name="txtWarningMessage" Grid.Column="1" 
+                                       Text="Mục tiêu này sẽ bị xóa khỏi danh sách theo dõi." 
+                                       FontSize="12" Foreground="#92400E" TextWrapping="Wrap" LineHeight="17"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Error Text if any -->
+                    <TextBlock x:Name="lblError" Foreground="#EF4444" FontSize="12" FontWeight="SemiBold" 
+                               TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" HorizontalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- ACTIONS -->
-                <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid Grid.Row="2" Margin="0,14,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="14"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1.3*"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="Hủy bỏ" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                    <Button Grid.Column="2" Content="Xóa vĩnh viễn" Style="{StaticResource DangerButtonStyle}" Click="BtnClose_Click"/>
+                    <Button Grid.Column="0" Content="Hủy bỏ" Height="40" Style="{StaticResource SecondaryButtonStyle}" Click="BtnCancel_Click" IsCancel="True"/>
+                    <Button x:Name="btnConfirmDelete" Grid.Column="2" Content="Xác nhận xóa" Height="40" Style="{StaticResource DangerButtonStyle}" Click="BtnConfirmDelete_Click" IsDefault="True"/>
                 </Grid>
             </Grid>
         </Border>

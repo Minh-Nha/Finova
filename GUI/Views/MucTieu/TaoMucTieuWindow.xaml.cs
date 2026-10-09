@@ -23,12 +23,42 @@ namespace GUI.Views
             dpHanHoanThanh.SelectedDate = DateTime.Today.AddMonths(6);
 
             txtTenMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
-            txtSoTienMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; UpdateLiveDailyRate(); };
-            txtDaTietKiem.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; UpdateLiveDailyRate(); };
+            txtSoTienMucTieu.TextChanged += (s, e) =>
+            {
+                if (lblError != null) lblError.Visibility = Visibility.Collapsed;
+                UpdateAmountPreviews();
+                UpdateLiveDailyRate();
+            };
+            txtDaTietKiem.TextChanged += (s, e) =>
+            {
+                if (lblError != null) lblError.Visibility = Visibility.Collapsed;
+                UpdateAmountPreviews();
+                UpdateLiveDailyRate();
+            };
             txtDuKienNap.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
             dpHanHoanThanh.SelectedDateChanged += (s, e) => UpdateLiveDailyRate();
 
+            UpdateAmountPreviews();
             UpdateLiveDailyRate();
+        }
+
+        private void UpdateAmountPreviews()
+        {
+            if (lblTargetPreview != null)
+            {
+                if (decimal.TryParse(txtSoTienMucTieu.Text, out decimal target) && target > 0)
+                    lblTargetPreview.Text = $"({MucTieuDTO.FormatShortMoney(target)})";
+                else
+                    lblTargetPreview.Text = string.Empty;
+            }
+
+            if (lblSavedPreview != null)
+            {
+                if (decimal.TryParse(txtDaTietKiem.Text, out decimal saved) && saved > 0)
+                    lblSavedPreview.Text = $"({MucTieuDTO.FormatShortMoney(saved)})";
+                else
+                    lblSavedPreview.Text = string.Empty;
+            }
         }
 
         private void UpdateLiveDailyRate()
@@ -45,8 +75,15 @@ namespace GUI.Views
             if (remaining > 0 && days > 0)
             {
                 decimal daily = Math.Ceiling(remaining / days);
-                lblLiveDailyRate.Text = $"💡 Dự kiến cần tích lũy: ~{daily:N0} ₫/ngày ({days} ngày tới)";
+                decimal monthly = Math.Ceiling(daily * 30);
+                lblLiveDailyRate.Text = $"💡 Dự kiến cần tích lũy: ~{daily:N0} ₫/ngày ({days} ngày tới) • ~{monthly:N0} ₫/tháng";
                 borderLiveDailyRate.Visibility = Visibility.Visible;
+
+                // Tự động gợi ý vào ô dự kiến nạp mỗi tháng nếu ô này đang bằng 0 hoặc rỗng
+                if (string.IsNullOrWhiteSpace(txtDuKienNap.Text) || txtDuKienNap.Text == "0")
+                {
+                    txtDuKienNap.Text = ((long)monthly).ToString();
+                }
             }
             else
             {
@@ -56,12 +93,13 @@ namespace GUI.Views
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            this.DragMove();
+            DragMove();
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            DialogResult = false;
+            Close();
         }
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
@@ -107,7 +145,7 @@ namespace GUI.Views
                 savedAmount = decimal.Parse(txtDaTietKiem.Text);
                 if (savedAmount > targetAmount)
                 {
-                    ShowError("Số tiền đã tiết kiệm không được vượt quá số tiền mục tiêu.");
+                    ShowError("Số tiền đã có sẵn không được vượt quá số tiền mục tiêu cần đạt.");
                     txtDaTietKiem.Focus();
                     return;
                 }
@@ -129,7 +167,7 @@ namespace GUI.Views
             DateTime deadline = dpHanHoanThanh.SelectedDate ?? DateTime.Today.AddMonths(6);
             if (deadline < DateTime.Today)
             {
-                ShowError("Hạn hoàn thành mục tiêu không được ở quá khứ.");
+                ShowError("Thời hạn hoàn thành mục tiêu không được ở quá khứ.");
                 dpHanHoanThanh.Focus();
                 return;
             }
@@ -158,9 +196,10 @@ namespace GUI.Views
                 int newId = _mucTieuBUS.Insert(newGoal);
                 if (newId > 0)
                 {
-                    Controls.CustomMessageBox.ShowSuccess("Tạo mục tiêu tài chính thành công!", "Thông báo", this);
-                    this.DialogResult = true;
-                    this.Close();
+                    var mainWindow = Owner as MainWindow ?? Window.GetWindow(this) as MainWindow;
+                    Controls.CustomMessageBox.ShowSuccess("Tạo mục tiêu tài chính thành công!", "Thông báo", mainWindow);
+                    DialogResult = true;
+                    Close();
                 }
                 else
                 {

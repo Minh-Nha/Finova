@@ -79,11 +79,23 @@
                         </Border>
 
                         <!-- Số tiền nạp -->
-                        <TextBlock Text="Số tiền nạp (đ) *" Style="{StaticResource FieldLabelStyle}"/>
-                        <Grid Margin="0,0,0,14">
-                            <TextBox x:Name="txtSoTienNap" Style="{StaticResource ModernTextBoxStyle}"/>
-                            <TextBlock Text="đ" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <Grid Margin="0,0,0,5">
+                            <TextBlock Text="Số tiền nạp *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBlock x:Name="lblPreviewNap" Text="" FontSize="11" FontWeight="Bold" Foreground="#00C48C" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <TextBox x:Name="txtSoTienNap" Style="{StaticResource ModernTextBoxStyle}" Height="38"/>
+                            <TextBlock Text="₫" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        </Grid>
+
+                        <!-- Quick Amount Suggestion Pills -->
+                        <WrapPanel Margin="0,0,0,14">
+                            <Button Content="+500K" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,6" Click="BtnQuickAmount_Click" Tag="500000"/>
+                            <Button Content="+1 Tr" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,6" Click="BtnQuickAmount_Click" Tag="1000000"/>
+                            <Button Content="+2 Tr" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,6" Click="BtnQuickAmount_Click" Tag="2000000"/>
+                            <Button Content="+5 Tr" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,6" Click="BtnQuickAmount_Click" Tag="5000000"/>
+                            <Button x:Name="btnFillMissing" Content="Nạp đủ mục tiêu" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,6" Click="BtnFillMissing_Click"/>
+                        </WrapPanel>
 
                         <!-- Ngày nạp -->
                         <TextBlock Text="Ngày nạp" Style="{StaticResource FieldLabelStyle}"/>

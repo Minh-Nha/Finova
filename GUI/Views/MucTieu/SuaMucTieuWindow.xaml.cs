@@ -11,7 +11,7 @@ namespace GUI.Views
     public partial class SuaMucTieuWindow : Window
     {
         private readonly MucTieuBUS _mucTieuBUS;
-        private MucTieuDTO _goal;
+        private readonly MucTieuDTO _goal;
 
         public SuaMucTieuWindow(MucTieuDTO goal)
         {
@@ -38,6 +38,7 @@ namespace GUI.Views
             pbBannerProgress.Value = Math.Min(100.0, _goal.PhanTramHoanThanh);
             lblBannerStatus.Text = _goal.TrangThaiText;
             lblMinTargetHint.Text = $"(Tối thiểu: {_goal.SoTienHienTaiFormatted})";
+
             lblBannerDailyRate.Text = _goal.IsHoanThanh
                 ? "🏆 Mục tiêu đã hoàn thành 100%!"
                 : (_goal.IsDaHuy ? "🚫 Mục tiêu đã bị hủy."
@@ -127,12 +128,13 @@ namespace GUI.Views
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            this.DragMove();
+            DragMove();
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
-            this.Close();
+            DialogResult = false;
+            Close();
         }
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
@@ -205,9 +207,10 @@ namespace GUI.Views
                 bool success = _mucTieuBUS.Update(_goal);
                 if (success)
                 {
-                    Controls.CustomMessageBox.ShowSuccess("Cập nhật mục tiêu tài chính thành công!", "Thông báo", this);
-                    this.DialogResult = true;
-                    this.Close();
+                    var mainWindow = Owner as MainWindow ?? Window.GetWindow(this) as MainWindow;
+                    Controls.CustomMessageBox.ShowSuccess("Cập nhật mục tiêu tài chính thành công!", "Thông báo", mainWindow);
+                    DialogResult = true;
+                    Close();
                 }
                 else
                 {

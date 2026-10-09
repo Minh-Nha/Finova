@@ -1,7 +1,7 @@
 <Window x:Class="GUI.Views.SuaMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Chỉnh sửa mục tiêu" Height="630" Width="540"
+        Title="Chỉnh sửa mục tiêu" Height="640" Width="560"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
@@ -24,7 +24,7 @@
                             <!-- Outer focus ring when checked -->
                             <Ellipse x:Name="ring" Stroke="{TemplateBinding Background}" StrokeThickness="2" Margin="-3" Visibility="Collapsed" Opacity="0.5"/>
                             <!-- Checkmark inside when selected -->
-                            <TextBlock x:Name="check" Text="✓" Foreground="White" FontSize="14" FontWeight="Bold" 
+                            <TextBlock x:Name="check" Text="✓" Foreground="White" FontSize="13" FontWeight="Bold" 
                                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -40,12 +40,12 @@
 
         <!-- Segment Pill RadioButton with Semantic Colors -->
         <Style x:Key="SegmentBtnStyle" TargetType="RadioButton">
-            <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
+            <Setter Property="Background" Value="#F8FAFC"/>
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Height" Value="34"/>
             <Setter Property="Template">
@@ -99,12 +99,12 @@
     </Window.Resources>
 
     <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="18" CornerRadius="22" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
-        <Border CornerRadius="22"
+    <Border Margin="18" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
-                Padding="28,20">
+                Padding="28,22">
             <Grid>
                 <Grid.RowDefinitions>
                     <!-- Row 0: Header & Accent Line -->
@@ -135,7 +135,7 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Chỉnh sửa mục tiêu" FontSize="19" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Cập nhật thông tin và điều chỉnh kế hoạch tích lũy" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                <TextBlock Text="Cập nhật chỉ tiêu và điều chỉnh lộ trình tích lũy" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -158,56 +158,48 @@
                 <!-- BODY -->
                 <Grid Grid.Row="1">
                     <Grid.RowDefinitions>
-                        <!-- Row 0: Current Goal Status & Progress Banner -->
+                        <!-- Row 0: Concise Summary Progress Banner -->
                         <RowDefinition Height="Auto"/>
                         <!-- Row 1: Tên mục tiêu -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Row 2: Số tiền mục tiêu & Dự kiến nạp mỗi tháng -->
+                        <!-- Row 2: Số tiền mục tiêu & Trạng thái -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Row 3: Trạng thái & Hạn hoàn thành -->
+                        <!-- Row 3: Thời hạn dự kiến & Dự kiến nạp mỗi tháng -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Row 4: Màu đại diện & Mức độ ưu tiên -->
+                        <!-- Row 4: Màu nhận diện & Mức độ ưu tiên -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Row 5: Ghi chú / Mô tả -->
+                        <!-- Row 5: Ghi chú thêm -->
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- ROW 0: SUMMARY PROGRESS BANNER (Nhận diện mục tiêu đang sửa) -->
-                    <Border Grid.Row="0" Background="#FFF8F6" BorderBrush="#FFDCD6" BorderThickness="1" CornerRadius="12" Padding="12,10" Margin="0,0,0,10">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <!-- Top: Current Goal Badge & Status -->
-                            <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <!-- ROW 0: SUMMARY PROGRESS BANNER (Giữ ngữ cảnh dữ liệu thực tế) -->
+                    <Border Grid.Row="0" Background="#FFF9F7" BorderBrush="#FFDDD6" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,0,11">
+                        <StackPanel>
+                            <!-- Top Row: Icon + Name + Status Badge -->
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
-                                    <Border x:Name="borderGoalColorBadge" Width="12" Height="12" CornerRadius="6" Background="#E8472A" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblBannerGoalTitle" Text="Mục tiêu tài chính" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <Border x:Name="borderGoalColorBadge" Width="10" Height="10" CornerRadius="5" Background="#E8472A" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblBannerGoalTitle" Text="Mục tiêu tài chính" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <Border x:Name="badgeCurrentStatus" Grid.Column="1" Background="#E0F2FE" CornerRadius="6" Padding="8,2">
                                     <TextBlock x:Name="lblBannerStatus" Text="Đang thực hiện" FontSize="11" FontWeight="Bold" Foreground="#0284C7"/>
                                 </Border>
                             </Grid>
-                            <!-- Bottom: Current saved info & Progress Bar -->
-                            <Grid Grid.Row="1">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Grid Grid.Row="0" Margin="0,0,0,4">
-                                    <TextBlock x:Name="lblBannerSavedInfo" Text="Đã tích lũy: 0 ₫ (Tiến độ: 0%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    <TextBlock x:Name="lblBannerMissingInfo" Text="Còn thiếu: 0 ₫" FontSize="12" FontWeight="SemiBold" Foreground="#E8472A" HorizontalAlignment="Right"/>
-                                </Grid>
-                                <ProgressBar x:Name="pbBannerProgress" Grid.Row="1" Height="6" Background="#FFE6E0" Foreground="{StaticResource FinovaPrimaryBrush}" Value="0" Maximum="100"/>
-                                <TextBlock x:Name="lblBannerDailyRate" Grid.Row="2" Text="💡 Mỗi ngày cần tích lũy: ~0 ₫/ngày" FontSize="11.5" FontWeight="SemiBold" Foreground="#E8472A" Margin="0,5,0,0"/>
+
+                            <!-- Middle Row: Amounts & Progress Bar -->
+                            <Grid Margin="0,0,0,4">
+                                <TextBlock x:Name="lblBannerSavedInfo" Text="Đã tích lũy: 0 ₫ (0%)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblBannerMissingInfo" Text="Còn thiếu: 0 ₫" FontSize="12" FontWeight="SemiBold" Foreground="#E8472A" HorizontalAlignment="Right"/>
                             </Grid>
-                        </Grid>
+                            <ProgressBar x:Name="pbBannerProgress" Height="6" Background="#FFE6E0" Foreground="{StaticResource FinovaPrimaryBrush}" Value="0" Maximum="100" Margin="0,0,0,6"/>
+
+                            <!-- Bottom Row: Daily estimation -->
+                            <TextBlock x:Name="lblBannerDailyRate" Text="💡 Mỗi ngày cần tích lũy: ~0 ₫/ngày" FontSize="11.5" FontWeight="SemiBold" Foreground="#E8472A"/>
+                        </StackPanel>
                     </Border>
 
                     <!-- ROW 1: Tên mục tiêu -->
@@ -216,7 +208,7 @@
                         <TextBox x:Name="txtTenMucTieu" Style="{StaticResource ModernTextBoxStyle}" Height="38"/>
                     </StackPanel>
 
-                    <!-- ROW 2: Số tiền mục tiêu & Dự kiến nạp mỗi tháng -->
+                    <!-- ROW 2: Số tiền mục tiêu & Trạng thái mục tiêu -->
                     <Grid Grid.Row="2" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -228,13 +220,39 @@
                         <StackPanel Grid.Column="0">
                             <Grid Margin="0,0,0,5">
                                 <TextBlock Text="Số tiền mục tiêu *" Style="{StaticResource FieldLabelStyle}"/>
-                                <TextBlock x:Name="lblMinTargetHint" Text="(Tối thiểu: 0 ₫)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="lblMinTargetHint" Text="(Tối thiểu: 0 ₫)" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                             <Grid>
                                 <TextBox x:Name="txtSoTienMucTieu" Style="{StaticResource ModernTextBoxStyle}" Height="38"/>
                                 <TextBlock Text="₫" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="13" 
                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
                             </Grid>
+                        </StackPanel>
+
+                        <!-- Cột Phải: Trạng thái mục tiêu -->
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Trạng thái mục tiêu" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="cboTrangThai" Style="{StaticResource ModernComboBoxStyle}" Height="38">
+                                <ComboBoxItem Tag="DANG_THUC_HIEN" Content="Đang thực hiện"/>
+                                <ComboBoxItem Tag="HOAN_THANH" Content="Đã hoàn thành"/>
+                                <ComboBoxItem Tag="TAM_DUNG" Content="Tạm dừng"/>
+                                <ComboBoxItem Tag="DA_HUY" Content="Đã hủy"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ROW 3: Thời hạn dự kiến & Dự kiến nạp mỗi tháng -->
+                    <Grid Grid.Row="3" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Cột Trái: Thời hạn dự kiến -->
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Thời hạn dự kiến *" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
+                            <DatePicker x:Name="dpHanHoanThanh" Style="{StaticResource ModernDatePickerStyle}" Height="38"/>
                         </StackPanel>
 
                         <!-- Cột Phải: Dự kiến nạp mỗi tháng -->
@@ -248,33 +266,7 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- ROW 3: Trạng thái & Hạn hoàn thành -->
-                    <Grid Grid.Row="3" Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="14"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Cột Trái: Trạng thái mục tiêu -->
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Trạng thái mục tiêu" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
-                            <ComboBox x:Name="cboTrangThai" Style="{StaticResource ModernComboBoxStyle}" Height="38">
-                                <ComboBoxItem Tag="DANG_THUC_HIEN" Content="Đang thực hiện"/>
-                                <ComboBoxItem Tag="HOAN_THANH" Content="Đã hoàn thành"/>
-                                <ComboBoxItem Tag="TAM_DUNG" Content="Tạm dừng"/>
-                                <ComboBoxItem Tag="DA_HUY" Content="Đã hủy"/>
-                            </ComboBox>
-                        </StackPanel>
-
-                        <!-- Cột Phải: Hạn hoàn thành -->
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="Thời hạn dự kiến" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
-                            <DatePicker x:Name="dpHanHoanThanh" Style="{StaticResource ModernDatePickerStyle}" Height="38"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- ROW 4: Màu đại diện & Mức độ ưu tiên -->
+                    <!-- ROW 4: Màu nhận diện & Mức độ ưu tiên -->
                     <Grid Grid.Row="4" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.1*"/>
@@ -282,7 +274,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <!-- Cột Trái: Màu đại diện -->
+                        <!-- Cột Trái: Màu nhận diện -->
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Màu nhận diện" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
                             <WrapPanel x:Name="pnlColors" VerticalAlignment="Center" Margin="0,3,0,0">
@@ -328,8 +320,8 @@
                             <ColumnDefinition Width="12"/>
                             <ColumnDefinition Width="1.5*"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" Content="Hủy bỏ" Height="42" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                        <Button x:Name="btnSave" Grid.Column="2" Content="Lưu thay đổi" Height="42" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click"/>
+                        <Button Grid.Column="0" Content="Hủy bỏ" Height="42" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click" IsCancel="True"/>
+                        <Button x:Name="btnSave" Grid.Column="2" Content="Lưu thay đổi" Height="42" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click" IsDefault="True"/>
                     </Grid>
                 </StackPanel>
             </Grid>
