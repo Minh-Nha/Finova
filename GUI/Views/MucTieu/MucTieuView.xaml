@@ -145,10 +145,7 @@
             </Grid>
 
             <!-- 2. OVERALL PROGRESS BOX -->
-            <Border Background="{StaticResource FinovaGlassBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1.5" CornerRadius="22" Padding="24" Margin="0,0,0,22">
-                <Border.Effect>
-                    <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
-                </Border.Effect>
+            <Border Background="{StaticResource FinovaGlassBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -230,10 +227,7 @@
                 </Border>
 
                 <!-- Empty State -->
-                <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource FinovaGlassBrush}" CornerRadius="24" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1.5" Padding="48,40" HorizontalAlignment="Stretch">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#E8472A" Opacity="0.08" BlurRadius="25" ShadowDepth="4" Direction="270"/>
-                    </Border.Effect>
+                <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource FinovaGlassBrush}" CornerRadius="12" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" Padding="48,40" HorizontalAlignment="Stretch">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="68" Height="68" CornerRadius="34" Background="#FFF0ED" HorizontalAlignment="Center" Margin="0,0,0,16">
                             <controls:LucideIcon Kind="Target" Size="32" Stroke="{StaticResource FinovaPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>

@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.TaiKhoanAddWindow"
+﻿<Window x:Class="GUI.Views.TaiKhoanAddWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
@@ -82,14 +82,7 @@
                     </Grid>
 
                     <!-- Accent Line (Finova signature gradient) -->
-                    <Border Grid.Row="1" Height="3" CornerRadius="2" Margin="0,16,0,22">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#E8472A" Offset="0"/>
-                                <GradientStop Color="#FF7A4D" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                    <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="0,16,0,22" Background="#E8472A"/>
                 </Grid>
 
                 <!-- FORM BODY -->

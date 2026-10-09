@@ -43,10 +43,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
-                            <Border.Effect>
-                                <DropShadowEffect Color="#1E293B" Opacity="0.06" BlurRadius="10" ShadowDepth="2" Direction="270"/>
-                            </Border.Effect>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
@@ -126,77 +123,25 @@
                     <TranslateTransform Y="0"/>
                 </Setter.Value>
             </Setter>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#1E3A8A" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
-                </Setter.Value>
-            </Setter>
-            <!-- Default gradient (Bank) -->
-            <Setter Property="Background">
-                <Setter.Value>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#0F172A" Offset="0"/>
-                        <GradientStop Color="#1E293B" Offset="0.5"/>
-                        <GradientStop Color="#1E3A8A" Offset="1"/>
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
+            <!-- Default (Bank) -->
+            <Setter Property="Background" Value="#1E293B"/>
             <Style.Triggers>
                 <!-- Tiền mặt (Emerald Green) -->
                 <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Tiền mặt">
-                    <Setter Property="Background">
-                        <Setter.Value>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#064E3B" Offset="0"/>
-                                <GradientStop Color="#065F46" Offset="0.5"/>
-                                <GradientStop Color="#022C22" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Setter.Value>
-                    </Setter>
+                    <Setter Property="Background" Value="#065F46"/>
                     <Setter Property="BorderBrush" Value="#3534D399"/>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#064E3B" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
-                        </Setter.Value>
-                    </Setter>
                 </DataTrigger>
 
-                <!-- Ví điện tử (Royal Violet / Indigo) -->
+                <!-- Ví điện tử (Royal Indigo) -->
                 <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Ví điện tử">
-                    <Setter Property="Background">
-                        <Setter.Value>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#2E1065" Offset="0"/>
-                                <GradientStop Color="#3B0764" Offset="0.5"/>
-                                <GradientStop Color="#4338CA" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Setter.Value>
-                    </Setter>
+                    <Setter Property="Background" Value="#3730A3"/>
                     <Setter Property="BorderBrush" Value="#35C084FC"/>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#4338CA" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
-                        </Setter.Value>
-                    </Setter>
                 </DataTrigger>
 
                 <!-- Tiết kiệm (Warm Bronze Amber) -->
                 <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Tiết kiệm">
-                    <Setter Property="Background">
-                        <Setter.Value>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#451A03" Offset="0"/>
-                                <GradientStop Color="#78350F" Offset="0.5"/>
-                                <GradientStop Color="#92400E" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Setter.Value>
-                    </Setter>
+                    <Setter Property="Background" Value="#78350F"/>
                     <Setter Property="BorderBrush" Value="#35FBBF24"/>
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#78350F" Opacity="0.25" BlurRadius="22" ShadowDepth="5" Direction="270"/>
-                        </Setter.Value>
-                    </Setter>
                 </DataTrigger>
 
                 <!-- Hover State: Lift up smoothly and deepen glow -->
@@ -230,23 +175,9 @@
                     <ColumnDefinition Width="35*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- 1. Total Balance Card (Finova Dark Glass) -->
-                <Border Grid.Column="0" CornerRadius="24" Padding="32" ClipToBounds="True">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1A1818" Offset="0"/>
-                            <GradientStop Color="#2C2828" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <Border.Effect>
-                        <DropShadowEffect Color="#E8472A" Opacity="0.15" BlurRadius="25" ShadowDepth="4" Direction="270"/>
-                    </Border.Effect>
+                <!-- 1. Total Balance Card (Flat Dark) -->
+                <Border Grid.Column="0" CornerRadius="12" Padding="28" ClipToBounds="True" Background="#1E293B">
                     <Grid>
-                        <!-- Decorative ambient circles -->
-                        <Canvas HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="220" Height="220" Margin="0,0,-80,-80" IsHitTestVisible="False">
-                            <Ellipse Width="220" Height="220" Fill="#12FFFFFF"/>
-                            <Ellipse Canvas.Left="55" Canvas.Top="55" Width="110" Height="110" Fill="#15E8472A"/>
-                        </Canvas>
 
                         <Grid>
                             <Grid.RowDefinitions>
@@ -322,11 +253,8 @@
                     </Grid>
                 </Border>
 
-                <!-- 2. Asset Allocation Card (Finova Translucent Glass) -->
-                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="24" Padding="28">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
-                    </Border.Effect>
+                <!-- 2. Asset Allocation Card (Flat) -->
+                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -386,10 +314,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Search Box -->
-                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="18" Width="360" Height="46" Padding="14,0">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#000000" Opacity="0.03" BlurRadius="10" ShadowDepth="1" Direction="270"/>
-                    </Border.Effect>
+                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="8" Width="360" Height="42" Padding="14,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -430,10 +355,7 @@
                 </Border>
 
                 <!-- Empty State -->
-                <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" CornerRadius="24" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" Padding="48,40" HorizontalAlignment="Stretch">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#E8472A" Opacity="0.1" BlurRadius="25" ShadowDepth="4" Direction="270"/>
-                    </Border.Effect>
+                <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" CornerRadius="12" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Padding="48,40" HorizontalAlignment="Stretch">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="64" Height="64" CornerRadius="32" Background="#FFF0ED" HorizontalAlignment="Center" Margin="0,0,0,16">
                             <controls:LucideIcon Kind="CreditCard" Size="28" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -520,11 +442,7 @@
                                             <!-- MIDDLE: SỐ DƯ KHẢ DỤNG (PROMINENT BALANCE) -->
                                             <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,10">
                                                 <TextBlock Text="SỐ DƯ KHẢ DỤNG" Foreground="#A0FFFFFF" FontSize="11" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding SoDuFormatted}" Foreground="White" FontSize="26" FontWeight="Black" Margin="0,3,0,0">
-                                                    <TextBlock.Effect>
-                                                        <DropShadowEffect Color="#000000" Opacity="0.25" BlurRadius="6" ShadowDepth="2" Direction="270"/>
-                                                    </TextBlock.Effect>
-                                                </TextBlock>
+                                                <TextBlock Text="{Binding SoDuFormatted}" Foreground="White" FontSize="26" FontWeight="Black" Margin="0,3,0,0"/>
                                             </StackPanel>
 
                                             <!-- BOTTOM: MASKED NUMBER & ACCOUNT NAME & STATUS BADGE -->
@@ -556,11 +474,8 @@
                                     </Grid>
                                 </Border>
 
-                                <!-- INTEGRATED ACTION DOCK (Glass Pill Bar matching Finova Design System) -->
-                                <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Padding="10,8" Margin="0,10,0,0">
-                                    <Border.Effect>
-                                        <DropShadowEffect Color="#000000" Opacity="0.03" BlurRadius="10" ShadowDepth="2" Direction="270"/>
-                                    </Border.Effect>
+                                <!-- INTEGRATED ACTION DOCK (Flat Bar) -->
+                                <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,0,0">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>

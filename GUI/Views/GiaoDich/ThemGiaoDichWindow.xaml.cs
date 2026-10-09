@@ -180,14 +180,7 @@ namespace GUI.Views
                 btnTabThu.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74)); // #16A34A
                 btnTabThu.Foreground = Brushes.White;
                 btnTabThu.FontWeight = FontWeights.Bold;
-                btnTabThu.Effect = new DropShadowEffect
-                {
-                    Color = Color.FromRgb(22, 163, 74),
-                    Opacity = 0.35,
-                    BlurRadius = 10,
-                    ShadowDepth = 2,
-                    Direction = 270
-                };
+                btnTabThu.Effect = null;
 
                 btnTabChi.Background = Brushes.Transparent;
                 btnTabChi.Foreground = new SolidColorBrush(Color.FromRgb(220, 38, 38)); // #DC2626
@@ -198,8 +191,7 @@ namespace GUI.Views
                 borderHeaderIcon.Background = new SolidColorBrush(Color.FromRgb(235, 248, 240));
                 iconHeader.Stroke = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                 iconHeader.Kind = "TrendingUp";
-                gradStop1.Color = Color.FromRgb(22, 163, 74);
-                gradStop2.Color = Color.FromRgb(52, 211, 153);
+                borderAccentBar.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74));
             }
             else
             {
@@ -207,14 +199,7 @@ namespace GUI.Views
                 btnTabChi.Background = new SolidColorBrush(Color.FromRgb(232, 71, 42)); // #E8472A
                 btnTabChi.Foreground = Brushes.White;
                 btnTabChi.FontWeight = FontWeights.Bold;
-                btnTabChi.Effect = new DropShadowEffect
-                {
-                    Color = Color.FromRgb(232, 71, 42),
-                    Opacity = 0.35,
-                    BlurRadius = 10,
-                    ShadowDepth = 2,
-                    Direction = 270
-                };
+                btnTabChi.Effect = null;
 
                 btnTabThu.Background = Brushes.Transparent;
                 btnTabThu.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74)); // #16A34A
@@ -225,8 +210,7 @@ namespace GUI.Views
                 borderHeaderIcon.Background = new SolidColorBrush(Color.FromRgb(255, 240, 237));
                 iconHeader.Stroke = new SolidColorBrush(Color.FromRgb(232, 71, 42));
                 iconHeader.Kind = "TrendingDown";
-                gradStop1.Color = Color.FromRgb(232, 71, 42);
-                gradStop2.Color = Color.FromRgb(255, 122, 77);
+                borderAccentBar.Background = new SolidColorBrush(Color.FromRgb(232, 71, 42));
             }
         }
 

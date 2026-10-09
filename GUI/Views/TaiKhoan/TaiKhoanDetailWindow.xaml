@@ -92,21 +92,14 @@
                     </Grid>
 
                     <!-- Accent Line -->
-                    <Border Grid.Row="1" Height="3" CornerRadius="2" Margin="0,16,0,18">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#E8472A" Offset="0"/>
-                                <GradientStop Color="#FF7A4D" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                    <Border Grid.Row="1" Height="3" CornerRadius="2" Margin="0,16,0,18" Background="{StaticResource PrimaryAccentBrush}"/>
                 </Grid>
 
                 <!-- CONTENT -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Center">
                     <!-- MINI BANK CARD VISUAL -->
                     <Border x:Name="borderMiniCard"
-                            CornerRadius="18"
+                            CornerRadius="14"
                             Height="165"
                             Padding="22,16"
                             Margin="0,0,0,18"
@@ -114,13 +107,10 @@
                             BorderThickness="1"
                             BorderBrush="#35FFFFFF">
                         <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#0F172A" Offset="0"/>
-                                <GradientStop Color="#1E3A8A" Offset="1"/>
-                            </LinearGradientBrush>
+                            <SolidColorBrush Color="#1E293B"/>
                         </Border.Background>
                         <Border.Effect>
-                            <DropShadowEffect x:Name="miniCardShadow" Color="#1E3A8A" Opacity="0.25" BlurRadius="18" ShadowDepth="4" Direction="270"/>
+                            <DropShadowEffect x:Name="miniCardShadow" Color="#1E3A8A" Opacity="0" BlurRadius="0" ShadowDepth="0"/>
                         </Border.Effect>
                         <Grid>
                             <!-- Watermark arcs -->

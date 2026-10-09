@@ -1,4 +1,4 @@
-<Window x:Class="GUI.Views.SuaMucTieuWindow"
+﻿<Window x:Class="GUI.Views.SuaMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
@@ -148,14 +148,7 @@
                     </Grid>
 
                     <!-- Accent Line -->
-                    <Border Grid.Row="1" Height="2.5" CornerRadius="1.5" Margin="0,12,0,12">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#E8472A" Offset="0"/>
-                                <GradientStop Color="#FF7A4D" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                    <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="0,12,0,12" Background="#E8472A"/>
                 </Grid>
 
                 <!-- BODY -->
