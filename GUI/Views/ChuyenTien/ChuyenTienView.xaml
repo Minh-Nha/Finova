@@ -162,7 +162,8 @@
                         Background="{StaticResource GlassBgBrush}" 
                         BorderBrush="{StaticResource GlassBorderBrush}" 
                         BorderThickness="1" 
-                        CornerRadius="12" 
+                        CornerRadius="{StaticResource FinovaCardRadius}" 
+                        Effect="{StaticResource CardShadow}"
                         Padding="28,24">
 
                     <StackPanel>
@@ -176,7 +177,7 @@
                                   SelectionChanged="CboTaiKhoanNguon_SelectionChanged"/>
 
                         <!-- Source Account Card Indicator -->
-                        <Border Background="#FFF5F2" BorderBrush="#FFDDD8" BorderThickness="1.5" CornerRadius="16" Padding="16,10" Margin="0,0,0,6">
+                        <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,10" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -200,7 +201,7 @@
                         <!-- FLOW CONNECTOR -->
                         <Grid Margin="0,4,0,4">
                             <Border Height="1" Background="{StaticResource GlassBorderBrush}" VerticalAlignment="Center"/>
-                            <Border Width="30" Height="30" Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="15" HorizontalAlignment="Center">
+                            <Border Width="30" Height="30" Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="15" HorizontalAlignment="Center">
                                 <controls:LucideIcon Kind="ArrowDown" Size="14" Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                         </Grid>
@@ -215,7 +216,7 @@
                                   SelectionChanged="CboTaiKhoanDich_SelectionChanged"/>
 
                         <!-- Destination Account Card Indicator -->
-                        <Border Background="#F0FDF4" BorderBrush="#A7F3D0" BorderThickness="1.5" CornerRadius="16" Padding="16,10" Margin="0,0,0,18">
+                        <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,10" Margin="0,0,0,18">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -238,7 +239,7 @@
 
                         <!-- STEP 3: AMOUNT -->
                         <TextBlock Text="SỐ TIỀN CHUYỂN" Style="{StaticResource FieldLabelStyle}"/>
-                        <Border Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="14" Height="50" Padding="16,0" Margin="0,0,0,8">
+                        <Border Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Height="50" Padding="16,0" Margin="0,0,0,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -298,7 +299,7 @@
                         </Grid>
 
                         <!-- Recurring Frequency (Visible when toggle is ON) -->
-                        <Border Background="#F9F9FB" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,0,16" Visibility="{Binding ElementName=tglDinhKy, Path=IsChecked, Converter={StaticResource BoolToVis}}">
+                        <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="14,10" Margin="0,0,0,16" Visibility="{Binding ElementName=tglDinhKy, Path=IsChecked, Converter={StaticResource BoolToVis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -332,7 +333,8 @@
                     <Border Background="{StaticResource GlassBgBrush}" 
                             BorderBrush="{StaticResource GlassBorderBrush}" 
                             BorderThickness="1" 
-                            CornerRadius="12" 
+                            CornerRadius="{StaticResource FinovaCardRadius}" 
+                            Effect="{StaticResource CardShadow}"
                             Padding="20,18" 
                             Margin="0,0,0,16">
 
@@ -348,7 +350,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- From -->
-                                <Border Grid.Column="0" Background="#FFF5F2" CornerRadius="12" Padding="8,10">
+                                <Border Grid.Column="0" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="8,10">
                                     <StackPanel HorizontalAlignment="Center">
                                         <controls:LucideIcon x:Name="iconPreviewFrom" Kind="Landmark" Size="18" Stroke="#E8472A" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                         <TextBlock x:Name="lblPreviewFromName" Text="Chưa chọn" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -359,7 +361,7 @@
                                 <controls:LucideIcon Grid.Column="1" Kind="ArrowRight" Size="16" Stroke="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0"/>
 
                                 <!-- To -->
-                                <Border Grid.Column="2" Background="#F0FDF4" CornerRadius="12" Padding="8,10">
+                                <Border Grid.Column="2" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="8,10">
                                     <StackPanel HorizontalAlignment="Center">
                                         <controls:LucideIcon x:Name="iconPreviewTo" Kind="Wallet" Size="18" Stroke="#16A34A" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                         <TextBlock x:Name="lblPreviewToName" Text="Chưa chọn" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -395,7 +397,8 @@
                     <Border Background="{StaticResource GlassBgBrush}" 
                             BorderBrush="{StaticResource GlassBorderBrush}" 
                             BorderThickness="1" 
-                            CornerRadius="12" 
+                            CornerRadius="{StaticResource FinovaCardRadius}" 
+                            Effect="{StaticResource CardShadow}"
                             Padding="20,18" 
                             Margin="0,0,0,16">
 
@@ -406,7 +409,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Grid Margin="0,0,0,10">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <controls:LucideIcon Kind="{Binding LucideIconKind}" Size="15" Stroke="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding TenTaiKhoan}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                             </StackPanel>
@@ -424,7 +427,8 @@
                     <Border Background="{StaticResource GlassBgBrush}" 
                             BorderBrush="{StaticResource GlassBorderBrush}" 
                             BorderThickness="1" 
-                            CornerRadius="12" 
+                            CornerRadius="{StaticResource FinovaCardRadius}" 
+                            Effect="{StaticResource CardShadow}"
                             Padding="20,18">
 
                         <StackPanel>

@@ -11,14 +11,14 @@
         <!-- Filter Button Style -->
         <Style x:Key="FilterSegmentStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#777"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="16,8" Margin="0,0,4,0">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="16,8" Margin="0,0,4,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -27,17 +27,9 @@
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#EAE5DE"/>
+                                <Setter TargetName="border" Property="Background" Value="#66FFFFFF"/>
                                 <Setter Property="Foreground" Value="#333"/>
                             </Trigger>
-                            <MultiTrigger>
-                                <MultiTrigger.Conditions>
-                                    <Condition Property="IsMouseOver" Value="True"/>
-                                    <Condition Property="IsChecked" Value="True"/>
-                                </MultiTrigger.Conditions>
-                                <Setter TargetName="border" Property="Background" Value="#D64531"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -50,12 +42,13 @@
         </Style>
 
         <Style x:Key="ExportBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="#B3FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
             <Setter Property="Foreground" Value="#E6513A"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="BorderBrush" Value="#80FFFFFF"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Effect" Value="{StaticResource FinovaSoftShadow}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -65,7 +58,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FDE4E4"/>
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -74,7 +67,7 @@
         </Style>
 
         <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
-            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
             <Setter Property="Padding" Value="24"/>
             <Setter Property="Margin" Value="0,0,16,16"/>
         </Style>
@@ -104,7 +97,7 @@
                 </Grid.ColumnDefinitions>
                 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" Padding="4">
+                    <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="4">
                         <StackPanel Orientation="Horizontal">
                             <RadioButton Content="Hôm nay" Style="{StaticResource FilterSegmentStyle}"/>
                             <RadioButton Content="Tuần này" Style="{StaticResource FilterSegmentStyle}"/>

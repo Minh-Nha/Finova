@@ -27,7 +27,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -45,7 +45,7 @@
             <Setter Property="Background" Value="{StaticResource FinovaPrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Effect" Value="{StaticResource FinovaAccentGlow}"/>
+            <Setter Property="Effect" Value="{StaticResource FinovaSoftShadow}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#FF5A36"/>
@@ -59,7 +59,7 @@
             <Setter Property="Foreground" Value="#111111"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -94,14 +94,14 @@
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="Padding" Value="14,6"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -115,8 +115,10 @@
         </Style>
         
         <Style x:Key="GridActionGhostBtnStyle" TargetType="Button" BasedOn="{StaticResource GridActionBtnStyle}">
-            <Setter Property="Background" Value="#F4F4F5"/>
+            <Setter Property="Background" Value="{StaticResource GlassBgSubtleBrush}"/>
             <Setter Property="Foreground" Value="#111111"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#E4E4E7"/>
@@ -142,13 +144,13 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Padding" Value="12,0,12,16"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#F4F4F5"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
         </Style>
         <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#F4F4F5"/>
+            <Setter Property="BorderBrush" Value="#E5E7EB"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridRow">
@@ -159,7 +161,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="DGR_Border" Property="Background" Value="#FAFAFA"/>
+                                <Setter TargetName="DGR_Border" Property="Background" Value="#66FFFFFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -211,7 +213,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Card 1: Chênh lệch -->
-                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" Padding="24">
+                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <StackPanel>
                         <Border Background="#FFF1F0" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,16">
                             <TextBlock Text="Chênh lệch" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="12" FontWeight="SemiBold"/>
@@ -222,7 +224,7 @@
                 </Border>
 
                 <!-- Card 2: Tổng thu -->
-                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" Padding="24">
+                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <StackPanel>
                         <Border Background="#F0FDF4" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,16">
                             <TextBlock Text="Tổng thu" Foreground="#16A34A" FontSize="12" FontWeight="SemiBold"/>
@@ -233,7 +235,7 @@
                 </Border>
 
                 <!-- Card 3: Tổng chi -->
-                <Border Grid.Column="4" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" Padding="24">
+                <Border Grid.Column="4" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <StackPanel>
                         <Border Background="#FEF2F2" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,16">
                             <TextBlock Text="Tổng chi" Foreground="#DC2626" FontSize="12" FontWeight="SemiBold"/>
@@ -256,7 +258,7 @@
                     <TextBlock Text="Theo dõi chi tiết các khoản thu nhập và chi tiêu trong kỳ" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
 
-                <Border Grid.Column="1" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Padding="4" CornerRadius="8" VerticalAlignment="Center">
+                <Border Grid.Column="1" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Padding="4" CornerRadius="16" Effect="{StaticResource FinovaSoftShadow}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="btnTabTatCa" Style="{StaticResource PillTabActiveStyle}" Content="Tất cả" Margin="0,0,4,0" Click="BtnTabTatCa_Click"/>
                         <Button x:Name="btnTabThu" Style="{StaticResource PillTabStyle}" Content="Chỉ Thu" Margin="0,0,4,0" Click="BtnTabThu_Click"/>
@@ -287,7 +289,7 @@
                 </Button>
                 
                 <!-- Search Box -->
-                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Width="300" Padding="12,0" Height="40">
+                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Effect="{StaticResource FinovaSoftShadow}" Width="300" Padding="12,0" Height="40">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -321,7 +323,7 @@
             </Grid>
 
             <!-- ROW 8: Advanced Filter Panel (Collapsible) -->
-            <Border x:Name="pnlFilterBox" Grid.Row="8" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Padding="20,16">
+            <Border x:Name="pnlFilterBox" Grid.Row="8" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="20" Effect="{StaticResource CardShadow}" Padding="20,16">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -368,7 +370,7 @@
             </Border>
 
             <!-- ROW 10: TRANSACTION LIST & EMPTY & LOADING & PAGINATION -->
-            <Border Grid.Row="10" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24,16,24,24">
+            <Border Grid.Row="10" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24,16,24,24">
                 <Grid>
                     <StackPanel>
                         <!-- DataGrid -->
