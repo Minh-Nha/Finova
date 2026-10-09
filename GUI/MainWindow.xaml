@@ -9,6 +9,8 @@
         Height="800" Width="1200"
         WindowStartupLocation="CenterScreen"
         TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
@@ -101,7 +103,11 @@
 
                 <!-- Logo Header -->
                 <Border Grid.Row="0" Padding="0,24,0,16">
-                    <Image Source="/Assets/FinovaLogo.png" Width="160" Height="160" HorizontalAlignment="Center"/>
+                    <Image Source="/Assets/FinovaLogo.png"
+                           Width="160" Height="160"
+                           HorizontalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           SnapsToDevicePixels="True"/>
                 </Border>
 
                 <!-- Nav Items List -->

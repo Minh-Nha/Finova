@@ -7,7 +7,12 @@
         ResizeMode="NoResize"
         WindowStyle="None"
         AllowsTransparency="True"
-        Background="Transparent">
+        Background="Transparent"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
 
     <Window.Resources>
         <!-- Drop shadow effect for card -->
@@ -63,8 +68,8 @@
                 <!-- LEFT PANEL: Branding -->
                 <Grid Grid.Column="0" Margin="0,0,40,0">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <!-- Logo -->
-                        <Image Source="/Assets/FinovaLogo.png" Width="240" Height="240" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                        <Image Source="/Assets/FinovaLogo.png" Width="240" Height="240" HorizontalAlignment="Center" Margin="0,0,0,16"
+                               RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
 
                         <TextBlock Text="Quản lý tài chính thông minh"
                                    FontSize="28" FontWeight="Bold"

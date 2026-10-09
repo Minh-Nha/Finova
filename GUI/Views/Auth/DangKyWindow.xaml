@@ -7,7 +7,12 @@
         ResizeMode="NoResize"
         WindowStyle="None"
         AllowsTransparency="True"
-        Background="Transparent">
+        Background="Transparent"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
 
     <Window.Resources>
         <DropShadowEffect x:Key="CardShadow"
@@ -58,7 +63,8 @@
                     <StackPanel VerticalAlignment="Center">
                         <!-- Logo -->
                         <StackPanel Margin="0,0,0,32">
-                              <Image Source="/Assets/FinovaLogo.png" Width="200" Height="200" HorizontalAlignment="Left" Margin="-12,0,0,0"/>
+                              <Image Source="/Assets/FinovaLogo.png" Width="200" Height="200" HorizontalAlignment="Left" Margin="-12,0,0,0"
+                                     RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
                           </StackPanel>
 
                         <TextBlock Text="Bắt đầu hành trình&#x0a;tài chính của bạn"
