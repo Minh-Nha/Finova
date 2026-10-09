@@ -55,7 +55,8 @@ namespace GUI.Views
                 txtMatKhau.Visibility = Visibility.Visible;
                 txtMatKhau.Focus();
                 txtMatKhau.CaretIndex = txtMatKhau.Text.Length;
-                btnShowPassword.Content = "🙈";
+                iconShowPassword.Kind = "EyeOff";
+                btnShowPassword.ToolTip = "Ẩn mật khẩu";
             }
             else
             {
@@ -63,7 +64,8 @@ namespace GUI.Views
                 txtMatKhau.Visibility = Visibility.Collapsed;
                 pbMatKhau.Visibility = Visibility.Visible;
                 pbMatKhau.Focus();
-                btnShowPassword.Content = "👁";
+                iconShowPassword.Kind = "Eye";
+                btnShowPassword.ToolTip = "Hiện mật khẩu";
             }
         }
 

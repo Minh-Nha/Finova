@@ -43,14 +43,23 @@ namespace GUI.Views
 
             if (txtConfirmAmount != null) txtConfirmAmount.Text = amount;
             if (txtConfirmFromName != null) txtConfirmFromName.Text = fromName;
-            if (txtConfirmFromIcon != null) txtConfirmFromIcon.Text = fromIcon;
+            if (iconConfirmFrom != null) iconConfirmFrom.Kind = NormalizeIconKind(fromIcon);
             if (txtConfirmFromBal != null) txtConfirmFromBal.Text = fromBal;
             if (txtConfirmToName != null) txtConfirmToName.Text = toName;
-            if (txtConfirmToIcon != null) txtConfirmToIcon.Text = toIcon;
+            if (iconConfirmTo != null) iconConfirmTo.Kind = NormalizeIconKind(toIcon);
             if (txtConfirmToBal != null) txtConfirmToBal.Text = toBal;
             if (txtConfirmNote != null) txtConfirmNote.Text = string.IsNullOrWhiteSpace(note) ? "Chuyển tiền nội bộ" : note;
             if (txtConfirmDate != null) txtConfirmDate.Text = string.IsNullOrWhiteSpace(date) ? "Hôm nay" : date;
             if (txtConfirmRecurring != null) txtConfirmRecurring.Text = isRecurring ? "Có (Định kỳ)" : "Không";
+        }
+
+        private static string NormalizeIconKind(string icon)
+        {
+            if (string.IsNullOrWhiteSpace(icon)) return "Landmark";
+            if (icon.Contains("💵") || icon.Equals("Banknote", StringComparison.OrdinalIgnoreCase)) return "Banknote";
+            if (icon.Contains("📱") || icon.Contains("💜") || icon.Equals("Wallet", StringComparison.OrdinalIgnoreCase)) return "Wallet";
+            if (icon.Contains("🏦") || icon.Equals("Landmark", StringComparison.OrdinalIgnoreCase)) return "Landmark";
+            return icon;
         }
 
         private void BtnConfirm_Click(object sender, RoutedEventArgs e)
@@ -65,7 +74,8 @@ namespace GUI.Views
             {
                 btnConfirm.IsEnabled = false;
                 btnBack.IsEnabled = false;
-                btnConfirm.Content = "Đang xử lý...";
+                txtBtnConfirm.Text = "Đang xử lý...";
+                iconBtnConfirm.Visibility = Visibility.Collapsed;
 
                 var bus = new BUS.ChuyenTienBUS();
                 CreatedTransferId = bus.ExecuteTransfer(TransferData);
@@ -76,7 +86,8 @@ namespace GUI.Views
             {
                 btnConfirm.IsEnabled = true;
                 btnBack.IsEnabled = true;
-                btnConfirm.Content = "Xác nhận chuyển →";
+                txtBtnConfirm.Text = "Xác nhận chuyển";
+                iconBtnConfirm.Visibility = Visibility.Visible;
                 Controls.CustomMessageBox.ShowError(ex.Message, "Lỗi chuyển tiền", this);
             }
         }

@@ -145,9 +145,8 @@ namespace GUI.Controls
             switch (type)
             {
                 case CustomMessageBoxType.Success:
-                    box.txtIcon.Text = "✔";
-                    box.txtIcon.FontSize = 24;
-                    box.txtIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00BA76"));
+                    box.iconBadge.Kind = "Check";
+                    box.iconBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00BA76"));
                     box.borderIconBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E6FBF2"));
                     box.borderIconBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#A5F3D1"));
                     box.btnOk.Content = primaryText;
@@ -156,8 +155,8 @@ namespace GUI.Controls
                     break;
 
                 case CustomMessageBoxType.Warning:
-                    box.txtIcon.Text = "⚠️";
-                    box.txtIcon.FontSize = 24;
+                    box.iconBadge.Kind = "TriangleAlert";
+                    box.iconBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D97706"));
                     box.borderIconBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF8E5"));
                     box.borderIconBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FDE68A"));
                     box.btnOk.Content = primaryText;
@@ -166,9 +165,8 @@ namespace GUI.Controls
                     break;
 
                 case CustomMessageBoxType.Error:
-                    box.txtIcon.Text = "✕";
-                    box.txtIcon.FontSize = 24;
-                    box.txtIcon.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                    box.iconBadge.Kind = "CircleX";
+                    box.iconBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
                     box.borderIconBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEECEC"));
                     box.borderIconBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FCA5A5"));
                     box.btnOk.Content = primaryText;
@@ -177,8 +175,8 @@ namespace GUI.Controls
                     break;
 
                 case CustomMessageBoxType.Info:
-                    box.txtIcon.Text = "ℹ️";
-                    box.txtIcon.FontSize = 24;
+                    box.iconBadge.Kind = "Info";
+                    box.iconBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2563EB"));
                     box.borderIconBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EFF6FF"));
                     box.borderIconBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#BFDBFE"));
                     box.btnOk.Content = primaryText;
@@ -187,10 +185,16 @@ namespace GUI.Controls
                     break;
 
                 case CustomMessageBoxType.Confirm:
-                    box.txtIcon.Text = isDanger ? "🗑️" : "❓";
-                    box.txtIcon.FontSize = 24;
-                    box.borderIconBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF0F0"));
-                    box.borderIconBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FECACA"));
+                    box.iconBadge.Kind = isDanger ? "Trash2" : "CircleAlert";
+                    box.iconBadge.Foreground = isDanger 
+                        ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"))
+                        : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D97706"));
+                    box.borderIconBadge.Background = isDanger 
+                        ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF0F0"))
+                        : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFBEB"));
+                    box.borderIconBadge.BorderBrush = isDanger 
+                        ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FECACA"))
+                        : new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FDE68A"));
                     box.btnOk.Visibility = Visibility.Collapsed;
                     box.gridConfirmActions.Visibility = Visibility.Visible;
                     box.btnCancel.Content = secondaryText ?? "Hủy";

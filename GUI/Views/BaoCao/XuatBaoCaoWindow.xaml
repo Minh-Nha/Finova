@@ -1,6 +1,7 @@
 <Window x:Class="GUI.Views.XuatBaoCaoWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GUI.Controls"
         Title="Xuất báo cáo" Height="580" Width="460"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
@@ -71,7 +72,7 @@
                         <!-- Icon + Title -->
                         <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
                             <Border Width="40" Height="40" Background="#FFF0ED" CornerRadius="12" Margin="0,0,14,0" VerticalAlignment="Center">
-                                <Path Data="M 2 8 L 8 14 L 14 8 M 8 1 L 8 13 M 1 15 L 15 15" Stroke="#E8472A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Width="14" Height="14" Stretch="Uniform"/>
+                                <controls:LucideIcon Kind="Download" Size="18" Foreground="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Xuất báo cáo" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -80,8 +81,10 @@
                         </StackPanel>
 
                         <!-- Close Button -->
-                        <Button Grid.Column="1" Content="✕" Width="32" Height="32" FontSize="14"
-                                Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng"/>
+                        <Button Grid.Column="1" Width="32" Height="32"
+                                Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng">
+                            <controls:LucideIcon Kind="X" Size="16" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Button>
                     </Grid>
 
                     <!-- Accent Line -->
@@ -109,14 +112,14 @@
                             
                             <RadioButton Grid.Column="0" GroupName="Format" Style="{StaticResource OptionBtnStyle}" IsChecked="True">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="📊" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="ChartColumn" Size="15" Margin="0,0,6,0" Foreground="#107C41" VerticalAlignment="Center"/>
                                     <TextBlock Text="Excel (.xlsx)" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             
                             <RadioButton Grid.Column="2" GroupName="Format" Style="{StaticResource OptionBtnStyle}">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="📄" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="FileText" Size="15" Margin="0,0,6,0" Foreground="#E8472A" VerticalAlignment="Center"/>
                                     <TextBlock Text="PDF (.pdf)" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
@@ -150,7 +153,12 @@
                         <ColumnDefinition Width="1.4*"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                    <Button Grid.Column="2" Content="Xuất dữ liệu" Style="{StaticResource PrimaryButtonStyle}" Click="BtnClose_Click"/>
+                    <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnClose_Click">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <controls:LucideIcon Kind="Download" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Xuất dữ liệu" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Grid>
         </Border>

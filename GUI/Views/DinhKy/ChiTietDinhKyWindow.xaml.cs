@@ -80,13 +80,15 @@ namespace GUI.Views
             // Toggle Pause/Resume button
             if (_dinhKy.IsActive)
             {
-                btnToggleStatus.Content = "⏸️ Tạm dừng";
+                iconToggleStatus.Kind = "Pause";
+                txtToggleStatus.Text = "Tạm dừng";
                 btnToggleStatus.Visibility = Visibility.Visible;
                 btnExecuteNow.IsEnabled = true;
             }
             else if (_dinhKy.IsPaused)
             {
-                btnToggleStatus.Content = "▶️ Tiếp tục";
+                iconToggleStatus.Kind = "Play";
+                txtToggleStatus.Text = "Tiếp tục";
                 btnToggleStatus.Visibility = Visibility.Visible;
                 btnExecuteNow.IsEnabled = false;
             }

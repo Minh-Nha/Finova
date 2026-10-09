@@ -277,12 +277,12 @@ namespace GUI.Views
             if (pnlFilterBox.Visibility == Visibility.Visible)
             {
                 pnlFilterBox.Visibility = Visibility.Collapsed;
-                txtFilterArrow.Text = "˅";
+                iconFilterArrow.Kind = "ChevronDown";
             }
             else
             {
                 pnlFilterBox.Visibility = Visibility.Visible;
-                txtFilterArrow.Text = "˄";
+                iconFilterArrow.Kind = "ChevronUp";
             }
         }
 

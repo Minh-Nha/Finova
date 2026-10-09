@@ -56,6 +56,19 @@ namespace DTO
             }
         }
 
+        public string LucideIconKind
+        {
+            get
+            {
+                string loai = (LoaiTaiKhoan ?? "").Trim().ToLowerInvariant();
+                if (loai.Contains("tien mat") || loai.Contains("tiền mặt"))
+                    return "Banknote";
+                if (loai.Contains("vi dien tu") || loai.Contains("ví điện tử") || loai.Contains("momo") || loai.Contains("zalopay"))
+                    return "Wallet";
+                return "Landmark";
+            }
+        }
+
         public string LoaiTaiKhoanFormatted
         {
             get

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:GUI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="950" d:DesignWidth="1100">
 
@@ -259,7 +260,7 @@
                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                         <Border Background="#2000C48C" Padding="10,4" CornerRadius="8">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="M 2 7 L 6 3 L 10 7" Stroke="#00C48C" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <controls:LucideIcon Kind="TrendingUp" Size="13" Stroke="#00C48C" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Đang hoạt động" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                             </StackPanel>
                                         </Border>
@@ -282,8 +283,7 @@
                                 <Border Grid.Column="0" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Data="M 1 4 C 1 2.5 2.5 1 4 1 L 16 1 C 17.5 1 19 2.5 19 4 L 19 12 C 19 13.5 17.5 15 16 15 L 4 15 C 2.5 15 1 13.5 1 12 Z M 10 5.5 C 8.6 5.5 7.5 6.6 7.5 8 C 7.5 9.4 8.6 10.5 10 10.5 C 11.4 10.5 12.5 9.4 12.5 8 C 12.5 6.6 11.4 5.5 10 5.5 Z" 
-                                                  Stroke="#34D399" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <controls:LucideIcon Kind="Banknote" Size="16" Stroke="#34D399" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Tiền mặt" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
                                         </StackPanel>
                                         <TextBlock x:Name="tbTienMatAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
@@ -295,8 +295,7 @@
                                 <Border Grid.Column="2" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Data="M 1 6 L 10 1 L 19 6 Z M 3 7 L 3 14 M 7.5 7 L 7.5 14 M 12.5 7 L 12.5 14 M 17 7 L 17 14 M 1 15 L 19 15" 
-                                                  Stroke="#38BDF8" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <controls:LucideIcon Kind="Landmark" Size="16" Stroke="#38BDF8" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Ngân hàng" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
                                         </StackPanel>
                                         <TextBlock x:Name="tbNganHangAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
@@ -308,8 +307,7 @@
                                 <Border Grid.Column="4" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <Path Data="M 2 3 C 2 2 3 1 4 1 L 16 1 C 17 1 18 2 18 3 L 18 13 C 18 14 17 15 16 15 L 4 15 C 3 15 2 14 2 13 Z M 14 8 C 14 7.2 14.8 6.5 15.5 6.5 L 18 6.5 L 18 9.5 L 15.5 9.5 C 14.8 9.5 14 8.8 14 8 Z" 
-                                                  Stroke="#C084FC" StrokeThickness="1.5" Fill="Transparent" Width="18" Height="14" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <controls:LucideIcon Kind="Wallet" Size="16" Stroke="#C084FC" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="Ví điện tử" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
                                         </StackPanel>
                                         <TextBlock x:Name="tbViDienTuAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
@@ -394,8 +392,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Path Grid.Column="0" Data="M 11 19 C 15.4183 19 19 15.4183 19 11 C 19 6.58172 15.4183 3 11 3 C 6.58172 3 3 6.58172 3 11 C 3 15.4183 6.58172 19 11 19 Z M 21 21 L 16.65 16.65" 
-                              Stroke="#71717A" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <controls:LucideIcon Grid.Column="0" Kind="Search" Size="16" Foreground="#71717A" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <TextBox x:Name="txtSearch" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#111111" FontSize="13.5" VerticalContentAlignment="Center" TextChanged="txtSearch_TextChanged"/>
                     </Grid>
                 </Border>
@@ -413,7 +410,7 @@
                 <!-- Add Button -->
                 <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="btnAdd_Click" Padding="20,0" Height="46">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Path Data="M 6 0 L 6 12 M 0 6 L 12 6" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <controls:LucideIcon Kind="Plus" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Thêm tài khoản" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -436,14 +433,13 @@
                     </Border.Effect>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="64" Height="64" CornerRadius="32" Background="#FFF0ED" HorizontalAlignment="Center" Margin="0,0,0,16">
-                            <Path Data="M 2 4 C 2 2.9 2.9 2 4 2 L 20 2 C 21.1 2 22 2.9 22 4 L 22 18 C 22 19.1 21.1 20 20 20 L 4 20 C 2.9 20 2 19.1 2 18 Z M 2 7 L 22 7 M 5 15 L 9 15" 
-                                  Stroke="#E8472A" StrokeThickness="2" Fill="Transparent" Width="26" Height="22" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <controls:LucideIcon Kind="CreditCard" Size="28" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="Chưa tìm thấy tài khoản nào" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                         <TextBlock Text="Hãy thử tìm kiếm với từ khóa khác hoặc nhấn 'Thêm tài khoản' để bắt đầu quản lý tài chính." FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,6,0,24"/>
                         <Button Style="{StaticResource PrimaryButtonStyle}" Click="btnAdd_Click" HorizontalAlignment="Center" Padding="24,0" Height="44">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Path Data="M 5 0 L 5 10 M 0 5 L 10 5" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <controls:LucideIcon Kind="Plus" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Thêm tài khoản mới" FontSize="13.5" FontWeight="Bold"/>
                             </StackPanel>
                         </Button>
@@ -574,8 +570,7 @@
                                         <!-- Chi tiết -->
                                         <Button Grid.Column="0" Style="{StaticResource CardActionBtnStyle}" Click="btnDetail_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Xem chi tiết tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Path Data="M 1 7 C 3 3 8 0.5 13 0.5 C 18 0.5 23 3 25 7 C 23 11 18 13.5 13 13.5 C 8 13.5 3 11 1 7 Z M 13 4 C 11.3 4 10 5.3 10 7 C 10 8.7 11.3 10 13 10 C 14.7 10 16 8.7 16 7 C 16 5.3 14.7 4 13 4 Z"
-                                                      Stroke="#71717A" StrokeThickness="1.5" Fill="Transparent" Width="13" Height="9" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <controls:LucideIcon Kind="Eye" Size="13" Foreground="#71717A" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Chi tiết" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
@@ -583,7 +578,7 @@
                                         <!-- Nạp -->
                                         <Button Grid.Column="1" Style="{StaticResource CardActionBtnStyle}" Click="btnNapTien_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Nạp tiền vào tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Path Data="M 1 1 L 9 9 M 9 3 L 9 9 L 3 9" Stroke="#00C48C" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="8" Height="8" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <controls:LucideIcon Kind="ArrowDownRight" Size="13" Stroke="#00C48C" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Nạp" Foreground="#00BA76" FontWeight="Bold" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
@@ -591,7 +586,7 @@
                                         <!-- Rút -->
                                         <Button Grid.Column="2" Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Rút tiền từ tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Path Data="M 9 1 L 1 9 M 7 9 L 1 9 L 1 3" Stroke="#E8472A" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="8" Height="8" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <controls:LucideIcon Kind="ArrowUpRight" Size="13" Stroke="#E8472A" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Rút" Foreground="#E8472A" FontWeight="Bold" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
@@ -599,7 +594,7 @@
                                         <!-- Sửa -->
                                         <Button Grid.Column="3" Style="{StaticResource CardActionBtnStyle}" Click="btnEdit_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Chỉnh sửa thông tin tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Path Data="M 9 1 L 11 3 L 3 11 L 1 11 L 1 9 Z" Stroke="#71717A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <controls:LucideIcon Kind="Pencil" Size="12" Foreground="#71717A" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Sửa" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
@@ -607,7 +602,7 @@
                                         <!-- Xóa -->
                                         <Button Grid.Column="4" Style="{StaticResource CardActionRedBtnStyle}" Click="btnDelete_Click" Tag="{Binding MaTaiKhoan}" Margin="0" ToolTip="Xóa tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <Path Data="M 1 3 L 11 3 M 4 3 L 4 1 L 8 1 L 8 3 M 2 3 L 2 11 C 2 12 3 13 4 13 L 8 13 C 9 13 10 12 10 11 L 10 3" Stroke="#E8472A" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent" Width="10" Height="11" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <controls:LucideIcon Kind="Trash2" Size="12" Foreground="#E8472A" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Xóa" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>

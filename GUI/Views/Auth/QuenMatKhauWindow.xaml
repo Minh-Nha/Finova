@@ -1,6 +1,7 @@
 <Window x:Class="GUI.Views.QuenMatKhauWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GUI.Controls"
         Title="Finova – Quên mật khẩu"
         Width="520" Height="580"
         WindowStartupLocation="CenterScreen"
@@ -57,17 +58,20 @@
 
                             <!-- Header row -->
                             <Grid Margin="0,0,0,20">
-                                <TextBlock Text="🔑 Quên mật khẩu"
-                                           FontSize="22" FontWeight="Bold"
-                                           Foreground="{StaticResource TextPrimaryBrush}"
-                                           VerticalAlignment="Center"/>
-                                <Button Content="✕"
-                                        HorizontalAlignment="Right"
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <controls:LucideIcon Kind="KeyRound" Size="20" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Quên mật khẩu"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right"
                                         Width="32" Height="32"
-                                        FontSize="14"
                                         Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
-                                        Click="BtnClose_Click"/>
+                                        Click="BtnClose_Click"
+                                        ToolTip="Đóng">
+                                    <controls:LucideIcon Kind="X" Size="14" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </Button>
                             </Grid>
 
                             <!-- Step indicator -->
@@ -130,12 +134,13 @@
                             <Grid Margin="0,0,0,24">
                                 <TextBox x:Name="txtEmailStep1"
                                          Style="{StaticResource ModernTextBoxStyle}"
-                                         Padding="26,0,14,0"/>
-                                <TextBlock Text="✉" FontSize="14"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="8,0,0,0"
-                                           IsHitTestVisible="False"/>
+                                         Padding="36,0,14,0"/>
+                                <controls:LucideIcon Kind="Mail" Size="14"
+                                                     Foreground="{StaticResource TextSecondaryBrush}"
+                                                     HorizontalAlignment="Left"
+                                                     VerticalAlignment="Center"
+                                                     Margin="12,0,0,0"
+                                                     IsHitTestVisible="False"/>
                             </Grid>
 
                             <TextBlock x:Name="tbErrorStep1"
@@ -143,10 +148,14 @@
                                        FontSize="13" Visibility="Collapsed"
                                        Margin="0,0,0,12"/>
 
-                            <Button Content="Gửi mã OTP"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
                                     Click="BtnGuiOTP_Click"
-                                    Margin="0,0,0,16"/>
+                                    Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <controls:LucideIcon Kind="SendHorizontal" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Gửi mã OTP" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <TextBlock Text="Nhớ mật khẩu rồi? "
@@ -164,17 +173,20 @@
                         <StackPanel x:Name="panelStep2" Visibility="Collapsed">
 
                             <Grid Margin="0,0,0,20">
-                                <TextBlock Text="📩 Nhập mã OTP"
-                                           FontSize="22" FontWeight="Bold"
-                                           Foreground="{StaticResource TextPrimaryBrush}"
-                                           VerticalAlignment="Center"/>
-                                <Button Content="✕"
-                                        HorizontalAlignment="Right"
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <controls:LucideIcon Kind="MailOpen" Size="20" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Nhập mã OTP"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right"
                                         Width="32" Height="32"
-                                        FontSize="14"
                                         Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
-                                        Click="BtnClose_Click"/>
+                                        Click="BtnClose_Click"
+                                        ToolTip="Đóng">
+                                    <controls:LucideIcon Kind="X" Size="14" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </Button>
                             </Grid>
 
                             <!-- Step indicator (step 2 active) -->
@@ -187,9 +199,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Width="32" Height="32" CornerRadius="16" Background="#00E5A0">
-                                    <TextBlock Text="✓" FontSize="14" FontWeight="Bold"
-                                               Foreground="#0F0E0E"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#0F0E0E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <Border Grid.Column="1" Height="2" VerticalAlignment="Center" Margin="6,0">
                                     <Border.Background>
@@ -253,10 +263,14 @@
                                        FontSize="13" Visibility="Collapsed"
                                        Margin="0,0,0,12"/>
 
-                            <Button Content="Xác nhận OTP"
-                                    Style="{StaticResource PrimaryButtonStyle}"
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
                                     Click="BtnXacNhanOTP_Click"
-                                    Margin="0,0,0,12"/>
+                                    Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Xác nhận OTP" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <TextBlock Text="Không nhận được mã? "
@@ -274,17 +288,20 @@
                         <StackPanel x:Name="panelStep3" Visibility="Collapsed">
 
                             <Grid Margin="0,0,0,20">
-                                <TextBlock Text="🔐 Đặt mật khẩu mới"
-                                           FontSize="22" FontWeight="Bold"
-                                           Foreground="{StaticResource TextPrimaryBrush}"
-                                           VerticalAlignment="Center"/>
-                                <Button Content="✕"
-                                        HorizontalAlignment="Right"
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <controls:LucideIcon Kind="LockKeyhole" Size="20" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Đặt mật khẩu mới"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"/>
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right"
                                         Width="32" Height="32"
-                                        FontSize="14"
                                         Padding="0"
                                         Style="{StaticResource GhostButtonStyle}"
-                                        Click="BtnClose_Click"/>
+                                        Click="BtnClose_Click"
+                                        ToolTip="Đóng">
+                                    <controls:LucideIcon Kind="X" Size="14" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </Button>
                             </Grid>
 
                             <!-- Step indicator (step 3 active) -->
@@ -297,13 +314,11 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Width="32" Height="32" CornerRadius="16" Background="#00E5A0">
-                                    <TextBlock Text="✓" FontSize="14" FontWeight="Bold" Foreground="#0F0E0E"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#0F0E0E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <Border Grid.Column="1" Height="2" VerticalAlignment="Center" Margin="6,0" Background="#00E5A0"/>
                                 <Border Grid.Column="2" Width="32" Height="32" CornerRadius="16" Background="#00E5A0">
-                                    <TextBlock Text="✓" FontSize="14" FontWeight="Bold" Foreground="#0F0E0E"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#0F0E0E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <Border Grid.Column="3" Height="2" VerticalAlignment="Center" Margin="6,0">
                                     <Border.Background>
@@ -342,24 +357,26 @@
                             <Grid Margin="0,0,0,14">
                                 <PasswordBox x:Name="pbMatKhauMoi"
                                              Style="{StaticResource ModernPasswordBoxStyle}"
-                                             Padding="26,0,14,0"/>
-                                <TextBlock Text="🔒" FontSize="13"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="8,0,0,0"
-                                           IsHitTestVisible="False"/>
+                                             Padding="36,0,14,0"/>
+                                <controls:LucideIcon Kind="Lock" Size="14"
+                                                     Foreground="{StaticResource TextSecondaryBrush}"
+                                                     HorizontalAlignment="Left"
+                                                     VerticalAlignment="Center"
+                                                     Margin="12,0,0,0"
+                                                     IsHitTestVisible="False"/>
                             </Grid>
 
                             <TextBlock Text="Xác nhận mật khẩu mới" Style="{StaticResource FieldLabelStyle}"/>
                             <Grid Margin="0,0,0,24">
                                 <PasswordBox x:Name="pbXacNhanMoi"
                                              Style="{StaticResource ModernPasswordBoxStyle}"
-                                             Padding="26,0,14,0"/>
-                                <TextBlock Text="✅" FontSize="12"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="8,0,0,0"
-                                           IsHitTestVisible="False"/>
+                                             Padding="36,0,14,0"/>
+                                <controls:LucideIcon Kind="ShieldCheck" Size="14"
+                                                     Foreground="{StaticResource TextSecondaryBrush}"
+                                                     HorizontalAlignment="Left"
+                                                     VerticalAlignment="Center"
+                                                     Margin="12,0,0,0"
+                                                     IsHitTestVisible="False"/>
                             </Grid>
 
                             <TextBlock x:Name="tbErrorStep3"
@@ -367,9 +384,13 @@
                                        FontSize="13" Visibility="Collapsed"
                                        Margin="0,0,0,12"/>
 
-                            <Button Content="Đặt lại mật khẩu"
-                                    Style="{StaticResource PrimaryButtonStyle}"
-                                    Click="BtnDatLaiMatKhau_Click"/>
+                            <Button Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="BtnDatLaiMatKhau_Click">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Đặt lại mật khẩu" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
 
                         <!-- =========================================== -->
@@ -385,9 +406,8 @@
                                             <GradientStop Color="#00B37E" Offset="1"/>
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <TextBlock Text="✓" FontSize="36" FontWeight="Bold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="Check" Size="38" Foreground="White"
+                                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock Text="Đặt lại mật khẩu thành công!"
                                            FontSize="20" FontWeight="Bold"
@@ -400,10 +420,14 @@
                                            TextAlignment="Center"
                                            TextWrapping="Wrap"
                                            Margin="0,0,0,32"/>
-                                <Button Content="Về trang đăng nhập"
-                                        Style="{StaticResource PrimaryButtonStyle}"
+                                <Button Style="{StaticResource PrimaryButtonStyle}"
                                         Width="220"
-                                        Click="BtnVeDangNhap_Click"/>
+                                        Click="BtnVeDangNhap_Click">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <controls:LucideIcon Kind="ChevronLeft" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Về trang đăng nhập" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </StackPanel>
 

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:GUI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="950" d:DesignWidth="1100">
     <UserControl.Resources>
@@ -279,9 +280,9 @@
                 <!-- Filter Toggle Button -->
                 <Button x:Name="btnBoLoc" Grid.Column="0" Style="{StaticResource OutlineBtnStyle}" Click="BtnBoLoc_Click">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="⚙" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <controls:LucideIcon Kind="SlidersHorizontal" Size="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Bộ lọc" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="txtFilterArrow" Text="˅" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        <controls:LucideIcon x:Name="iconFilterArrow" Kind="ChevronDown" Size="14" Margin="6,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 
@@ -293,17 +294,19 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="🔍" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <controls:LucideIcon Grid.Column="0" Kind="Search" Size="14" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="txtSearch" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" VerticalContentAlignment="Center" Text="" GotFocus="TxtSearch_GotFocus" LostFocus="TxtSearch_LostFocus" KeyDown="TxtSearch_KeyDown"/>
                         <TextBlock x:Name="txtSearchPlaceholder" Grid.Column="1" Text="Tìm kiếm giao dịch..." Foreground="#A1A1AA" FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <Button x:Name="btnClearSearch" Grid.Column="2" Content="✕" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" FontSize="11" Cursor="Hand" Padding="4" Click="BtnClearSearch_Click"/>
+                        <Button x:Name="btnClearSearch" Grid.Column="2" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="4" Click="BtnClearSearch_Click">
+                            <controls:LucideIcon Kind="X" Size="12" Foreground="#A1A1AA"/>
+                        </Button>
                     </Grid>
                 </Border>
 
                 <!-- Refresh Button -->
                 <Button Grid.Column="4" Style="{StaticResource OutlineBtnStyle}" Click="BtnRefresh_Click" ToolTip="Làm mới dữ liệu">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🔄" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <controls:LucideIcon Kind="RefreshCw" Size="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Làm mới" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -311,7 +314,7 @@
                 <!-- Add Button -->
                 <Button Grid.Column="6" Style="{StaticResource PrimaryBtnStyle}" Click="BtnThemGiaoDich_Click">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="+" FontSize="16" FontWeight="SemiBold" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <controls:LucideIcon Kind="Plus" Size="15" Margin="0,0,6,0" Foreground="White" VerticalAlignment="Center"/>
                         <TextBlock Text="Thêm giao dịch" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
@@ -418,8 +421,18 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click" Content="Sửa"/>
-                                                <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Content="Xóa" Margin="0"/>
+                                                <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:LucideIcon Kind="Pencil" Size="12" Margin="0,0,4,0" Foreground="White" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Sửa" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Margin="0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:LucideIcon Kind="Trash2" Size="12" Margin="0,0,4,0" Foreground="#DC2626" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Xóa" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -430,10 +443,17 @@
                         <!-- Empty State -->
                         <Border x:Name="pnlEmptyState" Visibility="Collapsed" Padding="40" HorizontalAlignment="Center">
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="📂" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                                <Border Width="64" Height="64" CornerRadius="32" Background="#FFF1F0" HorizontalAlignment="Center" Margin="0,0,0,16">
+                                    <controls:LucideIcon Kind="FolderOpen" Size="28" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
                                 <TextBlock x:Name="txtEmptyTitle" Text="Chưa có giao dịch" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                                 <TextBlock x:Name="txtEmptyMessage" Text="Hãy ghi nhận các khoản thu chi đầu tiên của bạn để bắt đầu quản lý tài chính." FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="360" LineHeight="20" Margin="0,0,0,16"/>
-                                <Button x:Name="btnEmptyCta" Style="{StaticResource PrimaryBtnStyle}" Content="+ Thêm giao dịch" HorizontalAlignment="Center" Click="BtnThemGiaoDich_Click"/>
+                                <Button x:Name="btnEmptyCta" Style="{StaticResource PrimaryBtnStyle}" HorizontalAlignment="Center" Click="BtnThemGiaoDich_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:LucideIcon Kind="Plus" Size="15" Margin="0,0,6,0" Foreground="White" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Thêm giao dịch" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
 
@@ -448,9 +468,19 @@
                             <TextBlock x:Name="txtPageSummary" Grid.Column="0" Text="Đang hiển thị..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                                <Button x:Name="btnPrevPage" Content="Trước" Style="{StaticResource OutlineBtnStyle}" Margin="0,0,8,0" Padding="12,6" Click="BtnPrevPage_Click"/>
+                                <Button x:Name="btnPrevPage" Style="{StaticResource OutlineBtnStyle}" Margin="0,0,8,0" Padding="12,6" Click="BtnPrevPage_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:LucideIcon Kind="ChevronLeft" Size="14" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Trước" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                                 <StackPanel x:Name="pnlPageButtons" Orientation="Horizontal"/>
-                                <Button x:Name="btnNextPage" Content="Sau" Style="{StaticResource OutlineBtnStyle}" Padding="12,6" Click="BtnNextPage_Click"/>
+                                <Button x:Name="btnNextPage" Style="{StaticResource OutlineBtnStyle}" Padding="12,6" Click="BtnNextPage_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Sau" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <controls:LucideIcon Kind="ChevronRight" Size="14" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
 
                             <TextBlock x:Name="txtPageInfo" Grid.Column="2" Text="Trang 1 / 1" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center" HorizontalAlignment="Right"/>
@@ -460,7 +490,7 @@
                     <!-- Loading State Overlay -->
                     <Border x:Name="pnlLoading" Visibility="Collapsed" Background="#80FFFFFF" CornerRadius="16">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="⏳" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <controls:LucideIcon Kind="Hourglass" Size="28" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                             <TextBlock Text="Đang tải dữ liệu..." FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
                         </StackPanel>
                     </Border>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:GUI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="720" d:DesignWidth="1080"
              Loaded="UserControl_Loaded">
@@ -51,16 +52,16 @@
                                 <!-- Quick actions -->
                                 <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
                                     <Button x:Name="btnQuickChuyenTien" Style="{StaticResource QuickActionStyle}" Tag="Chuyển tiền" Margin="0,0,20,0" Width="72" Click="btnQuickChuyenTien_Click" ToolTip="Chuyển tiền">
-                                        <Viewbox Width="22" Height="22"><Canvas Width="24" Height="24"><Path Data="M 5 12 L 19 12 M 14 7 L 19 12 L 14 17" Stroke="#E8472A" StrokeThickness="2" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Canvas></Viewbox>
+                                        <controls:LucideIcon Kind="ArrowLeftRight" Size="20" Stroke="#E8472A"/>
                                     </Button>
                                     <Button x:Name="btnQuickTaiKhoan" Style="{StaticResource QuickActionStyle}" Tag="Tài khoản" Margin="0,0,20,0" Width="72" Click="btnQuickTaiKhoan_Click" ToolTip="Quản lý tài khoản">
-                                        <Viewbox Width="22" Height="22"><Canvas Width="24" Height="24"><Rectangle Canvas.Left="3" Canvas.Top="5" Width="18" Height="14" Stroke="#E8472A" StrokeThickness="2" Fill="Transparent" RadiusX="2" RadiusY="2"/><Line X1="3" Y1="9" X2="21" Y2="9" Stroke="#E8472A" StrokeThickness="2"/></Canvas></Viewbox>
+                                        <controls:LucideIcon Kind="CreditCard" Size="20" Stroke="#E8472A"/>
                                     </Button>
                                     <Button x:Name="btnQuickMucTieu" Style="{StaticResource QuickActionStyle}" Tag="Mục tiêu" Margin="0,0,20,0" Width="72" Click="btnQuickMucTieu_Click" ToolTip="Mục tiêu tài chính">
-                                        <Viewbox Width="22" Height="22"><Canvas Width="24" Height="24"><Ellipse Canvas.Left="2" Canvas.Top="2" Width="20" Height="20" Stroke="#E8472A" StrokeThickness="2" Fill="Transparent"/><Ellipse Canvas.Left="8" Canvas.Top="8" Width="8" Height="8" Stroke="#E8472A" StrokeThickness="2" Fill="Transparent"/><Ellipse Canvas.Left="11" Canvas.Top="11" Width="2" Height="2" Fill="{StaticResource PrimaryAccentBrush}"/></Canvas></Viewbox>
+                                        <controls:LucideIcon Kind="Target" Size="20" Stroke="#E8472A"/>
                                     </Button>
                                     <Button x:Name="btnQuickDinhKy" Style="{StaticResource QuickActionStyle}" Tag="Định kỳ" Width="72" Click="btnQuickDinhKy_Click" ToolTip="Giao dịch định kỳ">
-                                        <Viewbox Width="22" Height="22"><Canvas Width="24" Height="24"><Path Data="M 12 2 A 10 10 0 1 1 2 12" Stroke="#E8472A" StrokeThickness="2" Fill="Transparent"/><Path Data="M 12 6 L 12 12 L 16 14" Stroke="#E8472A" StrokeThickness="2" Fill="Transparent" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Canvas></Viewbox>
+                                        <controls:LucideIcon Kind="CalendarSync" Size="20" Stroke="#E8472A"/>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
@@ -118,7 +119,7 @@
                                 <Grid Margin="0,0,0,12">
                                     <TextBlock Text="Tổng số dư" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#FFF1EE" HorizontalAlignment="Right">
-                                        <TextBlock Text="🏦" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <controls:LucideIcon Kind="Landmark" Size="20" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
@@ -137,7 +138,7 @@
                                 <Grid Margin="0,0,0,12">
                                     <TextBlock x:Name="txtTitleThuNhap" Text="Thu nhập tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#E8F9F3" HorizontalAlignment="Right">
-                                        <TextBlock Text="💵" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <controls:LucideIcon Kind="TrendingUp" Size="20" Stroke="#00C48C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
@@ -156,7 +157,7 @@
                                 <Grid Margin="0,0,0,12">
                                     <TextBlock x:Name="txtTitleChiTieu" Text="Chi tiêu tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#FEE2E2" HorizontalAlignment="Right">
-                                        <TextBlock Text="💸" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <controls:LucideIcon Kind="TrendingDown" Size="20" Stroke="#FF4B6E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
@@ -175,7 +176,7 @@
                                 <Grid Margin="0,0,0,12">
                                     <TextBlock x:Name="txtTitleTietKiem" Text="Tiết kiệm tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#EEF0FF" HorizontalAlignment="Right">
-                                        <TextBlock Text="🎯" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <controls:LucideIcon Kind="Target" Size="20" Stroke="#7C6AF7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                                 <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
@@ -416,7 +417,7 @@
                             <!-- Warning note -->
                             <Border Background="#FFFBEC" CornerRadius="8" Padding="10,7">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="⚠" Foreground="#FFB347" FontSize="14.5" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="TriangleAlert" Size="15" Stroke="#FFB347" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="txtWeeklyWarning" Text="Chưa phát sinh chi tiêu trong tuần" Foreground="#8B7A3A" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -430,7 +431,7 @@
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <Border Grid.Column="0" Width="36" Height="36" CornerRadius="10" Background="#FFF0ED" Margin="0,0,10,0">
-                                    <TextBlock Text="🤖" FontSize="19.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="Bot" Size="20" Stroke="{StaticResource FinovaPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="AI Advisor" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold"/>
@@ -458,7 +459,7 @@
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                <TextBlock Text="✨" FontSize="15.5" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <controls:LucideIcon Kind="Sparkles" Size="15" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Trò chuyện và phân tích sâu với AI" Foreground="White" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </Border>
@@ -481,7 +482,7 @@
                         <Grid Margin="0,0,0,16">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <TextBlock Text="📅" FontSize="16.5" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <controls:LucideIcon Kind="CalendarSync" Size="18" Stroke="{StaticResource FinovaPrimaryBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Hóa đơn &amp; Giao dịch định kỳ sắp đến hạn" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15.5" FontWeight="Bold" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="Quản lý →" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="btnRecurringAll_Click"/>
@@ -504,7 +505,7 @@
                     <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.08" Color="#000000" Direction="270"/>
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="⏳" FontSize="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <controls:LucideIcon Kind="Hourglass" Size="20" Stroke="{StaticResource FinovaPrimaryBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                     <TextBlock Text="Đang cập nhật số liệu Dashboard..." FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Border>

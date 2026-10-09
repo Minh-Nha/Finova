@@ -1,6 +1,7 @@
 <UserControl x:Class="GUI.Views.NganSachView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:GUI.Controls"
              Background="Transparent" Padding="24"
              TextOptions.TextFormattingMode="Display"
              TextOptions.TextRenderingMode="ClearType"
@@ -114,7 +115,7 @@
                 <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#FFEAEA" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
-                            <TextBlock Text="💳" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <controls:LucideIcon Kind="Wallet" Size="20" Stroke="#E8472A" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Tổng ngân sách" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
@@ -127,7 +128,7 @@
                 <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#FFF8E1" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
-                            <TextBlock Text="📈" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <controls:LucideIcon Kind="TrendingUp" Size="20" Stroke="#F59E0B" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Đã sử dụng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
@@ -140,7 +141,7 @@
                 <Border Grid.Column="2" Style="{StaticResource StatCardStyle}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#E2F2E9" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
-                            <TextBlock Text="⏱️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <controls:LucideIcon Kind="Hourglass" Size="20" Stroke="#10B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Còn lại" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
@@ -153,7 +154,7 @@
                 <Border Grid.Column="3" Style="{StaticResource StatCardStyle}" Margin="0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#FFEAEA" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
-                            <TextBlock Text="⚡" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <controls:LucideIcon Kind="TriangleAlert" Size="20" Stroke="#E8472A" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Vượt ngân sách" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
@@ -171,7 +172,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="🚨" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <controls:LucideIcon Kind="CircleAlert" Size="18" Stroke="#E8472A" StrokeThickness="2.2" Margin="0,0,10,0" VerticalAlignment="Center"/>
                     <TextBlock x:Name="tbAlertVuotText" Grid.Column="1" Text="1 ngân sách đã vượt hạn mức — hãy kiểm tra và điều chỉnh chi tiêu!" 
                                Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </Grid>
@@ -184,7 +185,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="⚠️" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <controls:LucideIcon Kind="TriangleAlert" Size="18" Stroke="#D97706" StrokeThickness="2.2" Margin="0,0,10,0" VerticalAlignment="Center"/>
                     <TextBlock x:Name="tbAlertSapVuotText" Grid.Column="1" Text="1 ngân sách sắp chạm ngưỡng hạn mức (>80%) — cần chú ý chi tiêu." 
                                Foreground="#D97706" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </Grid>
@@ -217,15 +218,21 @@
 
                 <!-- Ô tìm kiếm -->
                 <Grid Grid.Column="2" VerticalAlignment="Center">
-                    <TextBox x:Name="txtSearch" Style="{StaticResource ModernTextBoxStyle}" Height="36" Padding="12,0" TextChanged="TxtSearch_TextChanged"/>
-                    <TextBlock x:Name="tbSearchPlaceholder" Text="🔍 Tìm ngân sách..." 
+                    <TextBox x:Name="txtSearch" Style="{StaticResource ModernTextBoxStyle}" Height="36" Padding="32,0,12,0" TextChanged="TxtSearch_TextChanged"/>
+                    <controls:LucideIcon Kind="Search" Size="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="tbSearchPlaceholder" Text="Tìm ngân sách..." 
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5"
-                               IsHitTestVisible="False" VerticalAlignment="Center" Margin="14,0,0,0"/>
+                               IsHitTestVisible="False" VerticalAlignment="Center" Margin="32,0,0,0"/>
                 </Grid>
 
                 <!-- Nút Tạo ngân sách -->
-                <Button Grid.Column="3" Content="+ Tạo ngân sách" Style="{StaticResource PrimaryButtonStyle}" 
-                        Height="40" Padding="18,0" HorizontalAlignment="Right" Click="BtnAdd_Click" />
+                <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" 
+                        Height="40" Padding="18,0" HorizontalAlignment="Right" Click="BtnAdd_Click">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:LucideIcon Kind="Plus" Size="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Tạo ngân sách" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
             </Grid>
 
             <!-- 4. OVERVIEW BOX (TỔNG QUAN KỲ CHI TIÊU) -->
@@ -302,8 +309,12 @@
                                         <Border Background="{StaticResource GlassBorderBrush}" CornerRadius="12" Padding="10,5" Margin="0,0,6,0">
                                             <TextBlock Text="↓ CHI TIÊU" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10.5" FontWeight="Bold" />
                                         </Border>
-                                        <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="12" Click="BtnEdit_Click" Tag="{Binding}" ToolTip="Chỉnh sửa ngân sách" />
-                                        <Button Style="{StaticResource ActionBtnStyle}" Content="🗑️" FontSize="12" Click="BtnDelete_Click" Tag="{Binding}" ToolTip="Xóa ngân sách" />
+                                        <Button Style="{StaticResource ActionBtnStyle}" Click="BtnEdit_Click" Tag="{Binding}" ToolTip="Chỉnh sửa ngân sách">
+                                            <controls:LucideIcon Kind="Pencil" Size="13" Stroke="#E8472A" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
+                                        <Button Style="{StaticResource ActionBtnStyle}" Click="BtnDelete_Click" Tag="{Binding}" ToolTip="Xóa ngân sách">
+                                            <controls:LucideIcon Kind="Trash2" Size="13" Stroke="#E8472A" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
 
@@ -370,12 +381,17 @@
                     BorderThickness="1.5" CornerRadius="20" Padding="36" Visibility="Collapsed" Margin="0,10,0,0">
                 <StackPanel HorizontalAlignment="Center">
                     <Border Width="64" Height="64" Background="#FFF0ED" CornerRadius="32" Margin="0,0,0,16" HorizontalAlignment="Center">
-                        <TextBlock Text="💳" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <controls:LucideIcon Kind="Wallet" Size="30" Stroke="#E8472A" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Chưa có ngân sách nào" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6" />
                     <TextBlock Text="Thiết lập hạn mức chi tiêu để kiểm soát ngân sách hiệu quả hơn mỗi tháng." 
                                FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,18" MaxWidth="380" TextWrapping="Wrap" />
-                    <Button Content="+ Tạo ngân sách đầu tiên" Style="{StaticResource PrimaryButtonStyle}" Height="40" Padding="20,0" HorizontalAlignment="Center" Click="BtnAdd_Click" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Height="40" Padding="20,0" HorizontalAlignment="Center" Click="BtnAdd_Click">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <controls:LucideIcon Kind="Plus" Size="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Tạo ngân sách đầu tiên" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
         </StackPanel>

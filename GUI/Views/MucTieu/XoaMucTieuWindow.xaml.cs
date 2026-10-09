@@ -51,7 +51,8 @@ namespace GUI.Views
             {
                 borderWarningBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFFBEB"));
                 borderWarningBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FDE68A"));
-                txtWarningIcon.Text = "⚠️";
+                iconWarning.Kind = "TriangleAlert";
+                iconWarning.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D97706"));
                 txtWarningMessage.Text = $"Mục tiêu đã có lịch sử nạp tiền ({_goal.SoTienHienTaiFormatted}). Để bảo toàn số liệu tài chính của bạn, hệ thống sẽ lưu trữ và chuyển mục tiêu sang trạng thái 'Đã hủy' thay vì xóa vĩnh viễn.";
                 txtWarningMessage.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#92400E"));
             }
@@ -59,7 +60,8 @@ namespace GUI.Views
             {
                 borderWarningBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF2F2"));
                 borderWarningBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FECACA"));
-                txtWarningIcon.Text = "ℹ️";
+                iconWarning.Kind = "Info";
+                iconWarning.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DC2626"));
                 txtWarningMessage.Text = "Mục tiêu chưa phát sinh bất kỳ khoản tiền tích lũy nào. Thao tác này sẽ xóa hoàn toàn mục tiêu khỏi hệ thống.";
                 txtWarningMessage.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#991B1B"));
             }

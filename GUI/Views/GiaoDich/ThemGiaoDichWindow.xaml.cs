@@ -63,7 +63,8 @@ namespace GUI.Views
                 // Chế độ SỬA GIAO DỊCH
                 txtHeader.Text = "✦ Sửa giao dịch";
                 txtSubHeader.Text = "Cập nhật chi tiết giao dịch và đồng bộ số dư";
-                btnSubmit.Content = "Cập nhật";
+                txtSubmit.Text = "Cập nhật";
+                iconSubmit.Kind = "Check";
 
                 _currentLoai = _editingItem.LoaiGiaoDich == "THU" ? "THU" : "CHI";
                 UpdateTabUi(_currentLoai);
@@ -95,7 +96,8 @@ namespace GUI.Views
                 // Chế độ THÊM GIAO DỊCH
                 txtHeader.Text = "Thêm giao dịch mới";
                 txtSubHeader.Text = "Ghi nhận thu chi cá nhân chính xác và nhanh chóng";
-                btnSubmit.Content = "Lưu giao dịch";
+                txtSubmit.Text = "Lưu giao dịch";
+                iconSubmit.Kind = "Plus";
 
                 _currentLoai = "CHI";
                 UpdateTabUi(_currentLoai);
@@ -194,7 +196,8 @@ namespace GUI.Views
 
                 // Cập nhật header icon & accent line sang xanh lá
                 borderHeaderIcon.Background = new SolidColorBrush(Color.FromRgb(235, 248, 240));
-                pathHeaderIcon.Stroke = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+                iconHeader.Stroke = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+                iconHeader.Kind = "TrendingUp";
                 gradStop1.Color = Color.FromRgb(22, 163, 74);
                 gradStop2.Color = Color.FromRgb(52, 211, 153);
             }
@@ -220,7 +223,8 @@ namespace GUI.Views
 
                 // Cập nhật header icon & accent line sang đỏ/cam Finova
                 borderHeaderIcon.Background = new SolidColorBrush(Color.FromRgb(255, 240, 237));
-                pathHeaderIcon.Stroke = new SolidColorBrush(Color.FromRgb(232, 71, 42));
+                iconHeader.Stroke = new SolidColorBrush(Color.FromRgb(232, 71, 42));
+                iconHeader.Kind = "TrendingDown";
                 gradStop1.Color = Color.FromRgb(232, 71, 42);
                 gradStop2.Color = Color.FromRgb(255, 122, 77);
             }

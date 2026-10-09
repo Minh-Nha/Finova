@@ -204,14 +204,14 @@ namespace GUI.Views
             var src = GetSelectedSourceAccount();
             if (src != null && !src.IsCash)
             {
-                txtCardFromIcon.Text = src.IconLoai;
+                if (iconCardFrom != null) iconCardFrom.Kind = src.LucideIconKind;
                 txtCardFromName.Text = src.TenTaiKhoan;
                 txtCardFromType.Text = $"{src.LoaiTaiKhoanFormatted} • Nguồn trích xuất";
                 txtCardFromBalance.Text = src.SoDuFormatted;
             }
             else
             {
-                txtCardFromIcon.Text = "🏦";
+                if (iconCardFrom != null) iconCardFrom.Kind = "Landmark";
                 txtCardFromName.Text = "Chưa chọn tài khoản nguồn";
                 txtCardFromType.Text = "Nguồn tiền trích xuất";
                 txtCardFromBalance.Text = "0 ₫";
@@ -220,14 +220,14 @@ namespace GUI.Views
             var dst = GetSelectedDestinationAccount();
             if (dst != null && !dst.IsCash && (src == null || dst.MaTaiKhoan != src.MaTaiKhoan))
             {
-                txtCardToIcon.Text = dst.IconLoai;
+                if (iconCardTo != null) iconCardTo.Kind = dst.LucideIconKind;
                 txtCardToName.Text = dst.TenTaiKhoan;
                 txtCardToType.Text = $"{dst.LoaiTaiKhoanFormatted} • Đích thụ hưởng";
                 txtCardToBalance.Text = dst.SoDuFormatted;
             }
             else
             {
-                txtCardToIcon.Text = "💜";
+                if (iconCardTo != null) iconCardTo.Kind = "Wallet";
                 txtCardToName.Text = "Chưa chọn tài khoản đích";
                 txtCardToType.Text = "Tài khoản thụ hưởng";
                 txtCardToBalance.Text = "0 ₫";
@@ -245,13 +245,13 @@ namespace GUI.Views
             {
                 if (lblPreviewFromName != null)
                 {
-                    lblPreviewFromIcon.Text = src?.IconLoai ?? "🏦";
+                    if (iconPreviewFrom != null) iconPreviewFrom.Kind = src?.LucideIconKind ?? "Landmark";
                     lblPreviewFromName.Text = (src != null && !src.IsCash) ? src.TenTaiKhoan : "Chưa chọn";
                     lblPreviewFromBal.Text = (src != null && !src.IsCash) ? src.SoDuFormatted : "0 ₫";
                 }
                 if (lblPreviewToName != null)
                 {
-                    lblPreviewToIcon.Text = dst?.IconLoai ?? "💜";
+                    if (iconPreviewTo != null) iconPreviewTo.Kind = dst?.LucideIconKind ?? "Wallet";
                     lblPreviewToName.Text = (dst != null && !dst.IsCash && (src == null || dst.MaTaiKhoan != src.MaTaiKhoan)) ? dst.TenTaiKhoan : "Chưa chọn";
                     lblPreviewToBal.Text = (dst != null && !dst.IsCash && (src == null || dst.MaTaiKhoan != src.MaTaiKhoan)) ? dst.SoDuFormatted : "0 ₫";
                 }
@@ -269,7 +269,7 @@ namespace GUI.Views
 
             if (lblPreviewFromName != null)
             {
-                lblPreviewFromIcon.Text = src.IconLoai;
+                if (iconPreviewFrom != null) iconPreviewFrom.Kind = src.LucideIconKind;
                 lblPreviewFromName.Text = src.TenTaiKhoan;
                 decimal remain = src.SoDu - amount;
                 lblPreviewFromBal.Text = (remain >= 0 ? remain.ToString("N0") : "0") + " ₫";
@@ -277,7 +277,7 @@ namespace GUI.Views
 
             if (lblPreviewToName != null)
             {
-                lblPreviewToIcon.Text = dst.IconLoai;
+                if (iconPreviewTo != null) iconPreviewTo.Kind = dst.LucideIconKind;
                 lblPreviewToName.Text = dst.TenTaiKhoan;
                 decimal after = dst.SoDu + amount;
                 lblPreviewToBal.Text = after.ToString("N0") + " ₫";
@@ -473,10 +473,10 @@ namespace GUI.Views
                 confirmWindow.SetTransferDetails(
                     formattedAmount,
                     src.TenTaiKhoan,
-                    src.IconLoai,
+                    src.LucideIconKind,
                     $"Số dư sau: {sourceRemaining:N0} ₫",
                     dst.TenTaiKhoan,
-                    dst.IconLoai,
+                    dst.LucideIconKind,
                     $"Sau: {destAfter:N0} ₫",
                     noiDung,
                     transDate,
@@ -494,9 +494,9 @@ namespace GUI.Views
                     successWindow.SetSuccessDetails(
                         formattedAmount,
                         src.TenTaiKhoan,
-                        src.IconLoai,
+                        src.LucideIconKind,
                         dst.TenTaiKhoan,
-                        dst.IconLoai,
+                        dst.LucideIconKind,
                         transCode
                     );
                     successWindow.ShowDialog();

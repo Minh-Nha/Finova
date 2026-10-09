@@ -20,10 +20,19 @@ namespace GUI.Views
         {
             if (txtSuccessAmount != null) txtSuccessAmount.Text = amount;
             if (txtSuccessFromName != null) txtSuccessFromName.Text = fromName;
-            if (txtSuccessFromIcon != null) txtSuccessFromIcon.Text = fromIcon;
+            if (iconSuccessFrom != null) iconSuccessFrom.Kind = NormalizeIconKind(fromIcon);
             if (txtSuccessToName != null) txtSuccessToName.Text = toName;
-            if (txtSuccessToIcon != null) txtSuccessToIcon.Text = toIcon;
+            if (iconSuccessTo != null) iconSuccessTo.Kind = NormalizeIconKind(toIcon);
             if (txtSuccessTransId != null && !string.IsNullOrWhiteSpace(transId)) txtSuccessTransId.Text = transId;
+        }
+
+        private static string NormalizeIconKind(string icon)
+        {
+            if (string.IsNullOrWhiteSpace(icon)) return "Landmark";
+            if (icon.Contains("💵") || icon.Equals("Banknote", StringComparison.OrdinalIgnoreCase)) return "Banknote";
+            if (icon.Contains("📱") || icon.Contains("💜") || icon.Equals("Wallet", StringComparison.OrdinalIgnoreCase)) return "Wallet";
+            if (icon.Contains("🏦") || icon.Equals("Landmark", StringComparison.OrdinalIgnoreCase)) return "Landmark";
+            return icon;
         }
 
         private void BtnCopy_Click(object sender, RoutedEventArgs e)

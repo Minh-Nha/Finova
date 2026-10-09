@@ -1,6 +1,7 @@
 <Window x:Class="GUI.Views.SuaMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GUI.Controls"
         Title="Chỉnh sửa mục tiêu" Height="640" Width="560"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
@@ -24,8 +25,8 @@
                             <!-- Outer focus ring when checked -->
                             <Ellipse x:Name="ring" Stroke="{TemplateBinding Background}" StrokeThickness="2" Margin="-3" Visibility="Collapsed" Opacity="0.5"/>
                             <!-- Checkmark inside when selected -->
-                            <TextBlock x:Name="check" Text="✓" Foreground="White" FontSize="13" FontWeight="Bold" 
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            <controls:LucideIcon x:Name="check" Kind="Check" Size="14" Stroke="White" StrokeThickness="2.5" 
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
@@ -131,7 +132,7 @@
                         <!-- Icon + Title -->
                         <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
                             <Border Width="38" Height="38" Background="#FFF0ED" CornerRadius="12" Margin="0,0,12,0" VerticalAlignment="Center">
-                                <TextBlock Text="✏️" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <controls:LucideIcon Kind="Pencil" Size="20" Stroke="#E8472A" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Chỉnh sửa mục tiêu" FontSize="19" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -140,8 +141,10 @@
                         </StackPanel>
 
                         <!-- Close Button -->
-                        <Button Grid.Column="1" Content="✕" Width="30" Height="30" FontSize="13"
-                                Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng"/>
+                        <Button Grid.Column="1" Width="30" Height="30"
+                                Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng">
+                            <controls:LucideIcon Kind="X" Size="14" Stroke="{StaticResource TextSecondaryBrush}"/>
+                        </Button>
                     </Grid>
 
                     <!-- Accent Line -->
@@ -321,7 +324,12 @@
                             <ColumnDefinition Width="1.5*"/>
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0" Content="Hủy bỏ" Height="42" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click" IsCancel="True"/>
-                        <Button x:Name="btnSave" Grid.Column="2" Content="Lưu thay đổi" Height="42" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click" IsDefault="True"/>
+                        <Button x:Name="btnSave" Grid.Column="2" Height="42" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click" IsDefault="True">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Kind="Check" Size="16" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Lưu thay đổi" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </StackPanel>
             </Grid>

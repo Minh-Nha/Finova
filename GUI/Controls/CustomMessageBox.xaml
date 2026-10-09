@@ -1,6 +1,7 @@
 <Window x:Class="GUI.Controls.CustomMessageBox"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GUI.Controls"
         Title="Finova" Height="Auto" Width="430"
         SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -36,12 +37,13 @@
                 <!-- Top Header & Close Button -->
                 <Grid Grid.Row="0" Margin="0,0,0,14">
                     <TextBlock x:Name="txtHeaderTitle" Text="Thông báo" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                    <Button Content="✕" Width="30" Height="30"
-                            FontSize="13"
+                    <Button Width="30" Height="30"
                             Style="{StaticResource GhostButtonStyle}"
                             HorizontalAlignment="Right" VerticalAlignment="Center"
                             Click="BtnClose_Click"
-                            ToolTip="Đóng"/>
+                            ToolTip="Đóng">
+                        <controls:LucideIcon Kind="X" Size="13" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </Button>
                 </Grid>
 
                 <!-- Main Body -->
@@ -50,8 +52,9 @@
                     <Border x:Name="borderIconBadge" Width="64" Height="64" CornerRadius="32"
                             Background="#EEF5FF" BorderBrush="#BFDBFE" BorderThickness="1.5"
                             HorizontalAlignment="Center" Margin="0,0,0,16">
-                        <TextBlock x:Name="txtIcon" Text="ℹ️" FontSize="26"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <controls:LucideIcon x:Name="iconBadge" Kind="Info" Size="26"
+                                             Foreground="#2563EB"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
 
                     <!-- Title -->

@@ -1,6 +1,7 @@
 <Window x:Class="GUI.Views.RutTienWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GUI.Controls"
         Title="Rút tiền từ tài khoản"
         Height="490" Width="470"
         WindowStartupLocation="CenterOwner"
@@ -88,15 +89,11 @@
                                     CornerRadius="12"
                                     Margin="0,0,14,0"
                                     VerticalAlignment="Center">
-                                <Path Data="M 9 1 L 1 9 M 7 9 L 1 9 L 1 3"
-                                      Stroke="#E8472A"
-                                      StrokeThickness="2.2"
-                                      StrokeStartLineCap="Round"
-                                      StrokeEndLineCap="Round"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"
-                                      Width="11" Height="11"
-                                      Stretch="Uniform"/>
+                                <controls:LucideIcon Kind="ArrowUpRight"
+                                                      Size="18"
+                                                      Stroke="#E8472A"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Rút tiền từ tài khoản"
@@ -112,13 +109,13 @@
 
                         <!-- Close Button (Matching Login) -->
                         <Button Grid.Column="1"
-                                Content="✕"
                                 HorizontalAlignment="Right"
                                 Width="32" Height="32"
-                                FontSize="14"
                                 Style="{StaticResource GhostButtonStyle}"
                                 Click="btnClose_Click"
-                                ToolTip="Đóng"/>
+                                ToolTip="Đóng">
+                            <controls:LucideIcon Kind="X" Size="16" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Button>
                     </Grid>
 
                     <!-- Accent Line (Finova signature gradient) -->
@@ -191,9 +188,13 @@
                             Click="btnClose_Click"/>
 
                     <Button Grid.Column="2"
-                            Content="Xác nhận rút tiền"
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Click="btnSubmit_Click"/>
+                            Click="btnSubmit_Click">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <controls:LucideIcon Kind="ArrowUpRight" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Xác nhận rút tiền" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Grid>
         </Border>

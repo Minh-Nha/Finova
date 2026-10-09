@@ -1,6 +1,7 @@
 <Window x:Class="GUI.Views.XoaNganSachWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:GUI.Controls"
         Title="Xác nhận xóa" Height="340" Width="420"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
@@ -31,14 +32,16 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Xác nhận xóa" FontWeight="Bold" FontSize="18" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" Content="✕" Width="32" Height="32" FontSize="14"
-                            Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng"/>
+                    <Button Grid.Column="1" Width="32" Height="32"
+                            Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng">
+                        <controls:LucideIcon Kind="X" Size="14" Stroke="{StaticResource TextSecondaryBrush}"/>
+                    </Button>
                 </Grid>
 
                 <!-- BODY -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
                     <Border Width="56" Height="56" Background="#FEE2E2" CornerRadius="28" HorizontalAlignment="Center" Margin="0,0,0,14">
-                        <TextBlock Text="🗑️" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <controls:LucideIcon Kind="Trash2" Size="26" Stroke="#EF4444" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="Xóa ngân sách này?" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                     <TextBlock Text="Hành động này không thể hoàn tác sau khi xác nhận." Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
@@ -52,7 +55,12 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Content="Hủy bỏ" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                    <Button Grid.Column="2" Content="Xóa vĩnh viễn" Style="{StaticResource DangerButtonStyle}" Click="BtnClose_Click"/>
+                    <Button Grid.Column="2" Style="{StaticResource DangerButtonStyle}" Click="BtnClose_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:LucideIcon Kind="Trash2" Size="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Xóa vĩnh viễn" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Grid>
         </Border>
