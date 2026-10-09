@@ -175,10 +175,9 @@
                     <ColumnDefinition Width="35*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- 1. Total Balance Card (Flat Dark) -->
-                <Border Grid.Column="0" CornerRadius="12" Padding="28" ClipToBounds="True" Background="#1E293B">
+                <!-- 1. Total Balance Card (Translucent Glass) -->
+                <Border Grid.Column="0" CornerRadius="{StaticResource FinovaCardRadius}" Padding="28" ClipToBounds="True" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Effect="{StaticResource CardShadow}">
                     <Grid>
-
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -188,23 +187,23 @@
                             <!-- Top: Balance Header -->
                             <Grid Grid.Row="0">
                                 <StackPanel>
-                                    <TextBlock x:Name="tbTongSoDuSub" Text="Tổng số dư — 0 tài khoản" Foreground="#A1A1AA" FontSize="14" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="tbTongSoDu" Text="0 đ" Foreground="White" FontSize="44" FontWeight="Bold" Margin="0,14,0,0"/>
+                                    <TextBlock x:Name="tbTongSoDuSub" Text="Tổng số dư — 0 tài khoản" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="tbTongSoDu" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="40" FontWeight="Black" Margin="0,10,0,0"/>
                                     
                                     <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                        <Border Background="#2000C48C" Padding="10,4" CornerRadius="8">
+                                        <Border Background="#E6F9F0" Padding="10,4" CornerRadius="8">
                                             <StackPanel Orientation="Horizontal">
                                                 <controls:LucideIcon Kind="TrendingUp" Size="13" Stroke="#00C48C" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Đang hoạt động" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                             </StackPanel>
                                         </Border>
-                                        <TextBlock Text="Dữ liệu đồng bộ trực tiếp" Foreground="#71717A" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                        <TextBlock Text="Dữ liệu đồng bộ trực tiếp" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
 
                             <!-- Bottom: 3 Small Translucent Asset Cards -->
-                            <Grid Grid.Row="1" Margin="0,32,0,0">
+                            <Grid Grid.Row="1" Margin="0,28,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="14"/>
@@ -214,38 +213,38 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Tiền mặt -->
-                                <Border Grid.Column="0" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
+                                <Border Grid.Column="0" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <controls:LucideIcon Kind="Banknote" Size="16" Stroke="#34D399" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Tiền mặt" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
+                                            <controls:LucideIcon Kind="Banknote" Size="16" Stroke="#10B981" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Tiền mặt" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                                         </StackPanel>
-                                        <TextBlock x:Name="tbTienMatAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
-                                        <TextBlock x:Name="tbTienMatPercent" Text="0% tổng tài sản" Foreground="#A1A1AA" FontSize="11.5" Margin="0,4,0,0"/>
+                                        <TextBlock x:Name="tbTienMatAmount" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
+                                        <TextBlock x:Name="tbTienMatPercent" Text="0% tổng tài sản" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Ngân hàng -->
-                                <Border Grid.Column="2" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
+                                <Border Grid.Column="2" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <controls:LucideIcon Kind="Landmark" Size="16" Stroke="#38BDF8" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Ngân hàng" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
+                                            <controls:LucideIcon Kind="Landmark" Size="16" Stroke="#0284C7" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Ngân hàng" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                                         </StackPanel>
-                                        <TextBlock x:Name="tbNganHangAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
-                                        <TextBlock x:Name="tbNganHangPercent" Text="0% tổng tài sản" Foreground="#A1A1AA" FontSize="11.5" Margin="0,4,0,0"/>
+                                        <TextBlock x:Name="tbNganHangAmount" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
+                                        <TextBlock x:Name="tbNganHangPercent" Text="0% tổng tài sản" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Ví điện tử -->
-                                <Border Grid.Column="4" Background="#15FFFFFF" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,14">
+                                <Border Grid.Column="4" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
-                                            <controls:LucideIcon Kind="Wallet" Size="16" Stroke="#C084FC" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Ví điện tử" Foreground="#E4E4E7" FontSize="13" FontWeight="Medium"/>
+                                            <controls:LucideIcon Kind="Wallet" Size="16" Stroke="#7C3AED" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Ví điện tử" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                                         </StackPanel>
-                                        <TextBlock x:Name="tbViDienTuAmount" Text="0 đ" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
-                                        <TextBlock x:Name="tbViDienTuPercent" Text="0% tổng tài sản" Foreground="#A1A1AA" FontSize="11.5" Margin="0,4,0,0"/>
+                                        <TextBlock x:Name="tbViDienTuAmount" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="17" FontWeight="Bold" Margin="0,8,0,0"/>
+                                        <TextBlock x:Name="tbViDienTuPercent" Text="0% tổng tài sản" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -253,8 +252,8 @@
                     </Grid>
                 </Border>
 
-                <!-- 2. Asset Allocation Card (Flat) -->
-                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24">
+                <!-- 2. Asset Allocation Card (Translucent Glass) -->
+                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -262,7 +261,7 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Text="Phân bổ tài sản" Foreground="#111111" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock Grid.Row="0" Text="Phân bổ tài sản" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold"/>
 
                         <!-- Dynamic Donut Chart -->
                         <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,16">
@@ -275,8 +274,8 @@
                                 </Canvas>
                             </Viewbox>
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="Tổng" Foreground="#71717A" FontSize="12" HorizontalAlignment="Center"/>
-                                <TextBlock x:Name="tbDonutTongSoDu" Text="0 đ" Foreground="#111111" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Tổng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="tbDonutTongSoDu" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Grid>
 
@@ -285,20 +284,20 @@
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#00C48C" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBlock Grid.Column="1" Text="Ngân hàng" Foreground="#111111" FontSize="13"/>
-                                <TextBlock x:Name="tbLegendNganHang" Grid.Column="2" Text="0 đ" Foreground="#71717A" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Column="1" Text="Ngân hàng" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"/>
+                                <TextBlock x:Name="tbLegendNganHang" Grid.Column="2" Text="0 đ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                             </Grid>
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#E8472A" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBlock Grid.Column="1" Text="Tiền mặt" Foreground="#111111" FontSize="13"/>
-                                <TextBlock x:Name="tbLegendTienMat" Grid.Column="2" Text="0 đ" Foreground="#71717A" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Column="1" Text="Tiền mặt" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"/>
+                                <TextBlock x:Name="tbLegendTienMat" Grid.Column="2" Text="0 đ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                             </Grid>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <Ellipse Grid.Column="0" Width="8" Height="8" Fill="#7C6AF7" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBlock Grid.Column="1" Text="Ví điện tử" Foreground="#111111" FontSize="13"/>
-                                <TextBlock x:Name="tbLegendViDienTu" Grid.Column="2" Text="0 đ" Foreground="#71717A" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Column="1" Text="Ví điện tử" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13"/>
+                                <TextBlock x:Name="tbLegendViDienTu" Grid.Column="2" Text="0 đ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold"/>
                             </Grid>
                         </StackPanel>
                     </Grid>
@@ -314,7 +313,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Search Box -->
-                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="8" Width="360" Height="42" Padding="14,0">
+                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Effect="{StaticResource FinovaSoftShadow}" Width="360" Height="42" Padding="14,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>

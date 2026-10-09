@@ -32,19 +32,19 @@
 
         <!-- Quick Amount Chip Style -->
         <Style x:Key="QuickAmountChipStyle" TargetType="Button">
-            <Setter Property="Background" Value="#F5F3F1"/>
+            <Setter Property="Background" Value="{StaticResource GlassBgSubtleBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#EAE5DE"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Height" Value="34"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -61,7 +61,7 @@
     </Window.Resources>
 
     <!-- Near-Opaque Card Container (98%) -->
-    <Border Margin="20" CornerRadius="24" Effect="{StaticResource CardShadow}">
+    <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
@@ -115,7 +115,7 @@
                 <!-- BODY -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Top">
                     <!-- Segmented Control: Thu nhập vs Chi tiêu -->
-                    <Border Background="#F4F2F0" BorderBrush="#EAE5DE" BorderThickness="1" CornerRadius="14" Padding="4" Height="48" Margin="0,0,0,14">
+                    <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="4" Height="48" Margin="0,0,0,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>

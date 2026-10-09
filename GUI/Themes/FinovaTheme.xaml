@@ -7,7 +7,7 @@
     <!-- FINOVA MASTER GLOBAL THEME - FLAT DESIGN + TRANSPARENT UI -->
     <!-- Segoe UI typography, Finova Orange brand (#E8472A), zero shadows -->
 
-    <!-- 1. COLOR & BRUSH TOKENS (FLAT & TRANSPARENT UI) -->
+    <!-- 1. COLOR & BRUSH TOKENS (TRANSLUCENT SURFACES & FLAT DESIGN) -->
     <Color x:Key="FinovaPrimaryColor">#E8472A</Color>
     <Color x:Key="FinovaPrimaryHoverColor">#D0402B</Color>
     <Color x:Key="FinovaPrimaryPressedColor">#B93623</Color>
@@ -20,29 +20,51 @@
     <SolidColorBrush x:Key="PrimaryPressedBrush" Color="{StaticResource FinovaPrimaryPressedColor}" options:Freeze="True"/>
     <SolidColorBrush x:Key="PrimaryTintBrush" Color="#FFF0ED" options:Freeze="True"/>
     <SolidColorBrush x:Key="FinovaPrimaryBorderTintBrush" Color="#FFD5CC" options:Freeze="True"/>
-
-    <!-- Legacy Gradient Replacements (Flat Solid Colors) -->
-    <SolidColorBrush x:Key="FinovaPrimaryGradient" Color="{StaticResource FinovaPrimaryColor}" options:Freeze="True"/>
-    <SolidColorBrush x:Key="PrimaryGradient" Color="{StaticResource FinovaPrimaryColor}" options:Freeze="True"/>
     <SolidColorBrush x:Key="AccentGlow" Color="{StaticResource FinovaPrimaryColor}" options:Freeze="True"/>
-    <SolidColorBrush x:Key="FinovaBackgroundGradient" Color="#F8FAFC" options:Freeze="True"/>
-    <SolidColorBrush x:Key="BackgroundGradient" Color="#F8FAFC" options:Freeze="True"/>
-    <SolidColorBrush x:Key="FinovaBackgroundBrush" Color="#F8FAFC" options:Freeze="True"/>
 
-    <!-- Surface & Card Brushes (Flat & Transparent) -->
-    <SolidColorBrush x:Key="FinovaGlassBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="GlassBgBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="FinovaSurfaceBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="SurfaceWhiteBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="PopupBgBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="PopupBorderBrush" Color="#CBD5E1" options:Freeze="True"/>
-    <SolidColorBrush x:Key="FinovaOverlayBrush" Color="#40000000" options:Freeze="True"/>
+    <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="1,0" options:Freeze="True">
+        <GradientStop Color="#E8472A" Offset="0"/>
+        <GradientStop Color="#FF6F43" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FinovaPrimaryGradient" StartPoint="0,0" EndPoint="1,0" options:Freeze="True">
+        <GradientStop Color="#E8472A" Offset="0"/>
+        <GradientStop Color="#FF6F43" Offset="1"/>
+    </LinearGradientBrush>
 
-    <!-- Border Brushes (Flat Crisp Dividers) -->
-    <SolidColorBrush x:Key="FinovaGlassBorderBrush" Color="#E2E8F0" options:Freeze="True"/>
-    <SolidColorBrush x:Key="GlassBorderBrush" Color="#E2E8F0" options:Freeze="True"/>
-    <SolidColorBrush x:Key="FinovaBorderBrush" Color="#E2E8F0" options:Freeze="True"/>
-    <SolidColorBrush x:Key="BorderMutedBrush" Color="#E2E8F0" options:Freeze="True"/>
+    <!-- Background Brushes: Ultra-Light Dreamy Ambient Flow (Lavender -> Soft Blush -> Warm Pastel Peach) -->
+    <LinearGradientBrush x:Key="FinovaBackgroundGradient" StartPoint="0,0" EndPoint="1,1" options:Freeze="True">
+        <GradientStop Color="#EAF0FE" Offset="0.0"/>
+        <GradientStop Color="#F2EEFE" Offset="0.32"/>
+        <GradientStop Color="#FAF5FC" Offset="0.65"/>
+        <GradientStop Color="#FFEAE2" Offset="1.0"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BackgroundGradient" StartPoint="0,0" EndPoint="1,1" options:Freeze="True">
+        <GradientStop Color="#EAF0FE" Offset="0.0"/>
+        <GradientStop Color="#F2EEFE" Offset="0.32"/>
+        <GradientStop Color="#FAF5FC" Offset="0.65"/>
+        <GradientStop Color="#FFEAE2" Offset="1.0"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FinovaBackgroundBrush" Color="#FAF5FC" options:Freeze="True"/>
+
+    <!-- Translucent Glass Surfaces: ~75% Alpha White allows soft ambient pastel backdrop to shine through -->
+    <SolidColorBrush x:Key="GlassBgBrush" Color="#BFFFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="FinovaGlassBrush" Color="#BFFFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="FinovaSurfaceBrush" Color="#CEFFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="SurfaceWhiteBrush" Color="#CEFFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="GlassBgSubtleBrush" Color="#73FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="GlassHoverBgBrush" Color="#E6FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="GlassSelectedBgBrush" Color="#FFFFFF" options:Freeze="True"/>
+
+    <!-- Popup & Modal Brushes: Near-Opaque (~96%) with soft translucency -->
+    <SolidColorBrush x:Key="PopupBgBrush" Color="#F4FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="#E0FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="FinovaOverlayBrush" Color="#300F172A" options:Freeze="True"/>
+
+    <!-- Border Brushes: Delicate Luminous White Rim (matching frosted glass card edges) -->
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#E8FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="FinovaGlassBorderBrush" Color="#E8FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="FinovaBorderBrush" Color="#B0FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="BorderMutedBrush" Color="#50E2E8F0" options:Freeze="True"/>
 
     <!-- Typography Brushes -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" options:Freeze="True"/>
@@ -53,11 +75,11 @@
     <SolidColorBrush x:Key="FinovaTextOnPrimaryBrush" Color="#FFFFFF" options:Freeze="True"/>
 
     <!-- Input & Secondary Brushes -->
-    <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="GlassInputBrush" Color="#FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="InputBorderBrush" Color="#CBD5E1" options:Freeze="True"/>
-    <SolidColorBrush x:Key="SecondaryBgBrush" Color="#F1F5F9" options:Freeze="True"/>
-    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#E2E8F0" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputBgBrush" Color="#A6FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="GlassInputBrush" Color="#A6FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#80CBD5E1" options:Freeze="True"/>
+    <SolidColorBrush x:Key="SecondaryBgBrush" Color="#66FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#99FFFFFF" options:Freeze="True"/>
 
     <!-- Status & Feedback Brushes -->
     <SolidColorBrush x:Key="ErrorBrush" Color="#EF4444" options:Freeze="True"/>
@@ -66,18 +88,21 @@
     <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B" options:Freeze="True"/>
     <SolidColorBrush x:Key="InfoBrush" Color="#3B82F6" options:Freeze="True"/>
 
-    <!-- Standard Corner Radii (Subtle, Flat) -->
-    <CornerRadius x:Key="FinovaCardRadius">12</CornerRadius>
-    <CornerRadius x:Key="FinovaRadiusMedium">8</CornerRadius>
-    <CornerRadius x:Key="FinovaRadiusSmall">6</CornerRadius>
+    <!-- Standard Corner Radii (Smooth, Curvaceous 22px matching Reference) -->
+    <CornerRadius x:Key="FinovaCardRadius">22</CornerRadius>
+    <CornerRadius x:Key="FinovaRadiusLarge">24</CornerRadius>
+    <CornerRadius x:Key="FinovaRadiusMedium">14</CornerRadius>
+    <CornerRadius x:Key="FinovaRadiusSmall">8</CornerRadius>
+    <CornerRadius x:Key="FinovaRadiusPill">20</CornerRadius>
 
-    <!-- Zero-Shadow Compatibility (Flat Design: Opacity=0 eliminates all shadows) -->
-    <DropShadowEffect x:Key="CardShadow" Opacity="0" BlurRadius="0" ShadowDepth="0" options:Freeze="True"/>
-    <DropShadowEffect x:Key="PopupCardShadow" Opacity="0" BlurRadius="0" ShadowDepth="0" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaCardShadow" Opacity="0" BlurRadius="0" ShadowDepth="0" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaAccentGlow" Opacity="0" BlurRadius="0" ShadowDepth="0" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaSoftShadow" Opacity="0" BlurRadius="0" ShadowDepth="0" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaDialogShadow" Opacity="0" BlurRadius="0" ShadowDepth="0" options:Freeze="True"/>
+    <!-- Soft Ambient Diffuse Shadows (delicate featherlight float, never chunky) -->
+    <DropShadowEffect x:Key="CardShadow" Color="#475569" BlurRadius="24" ShadowDepth="4" Opacity="0.06" Direction="270" options:Freeze="True"/>
+    <DropShadowEffect x:Key="PopupCardShadow" Color="#0F172A" BlurRadius="36" ShadowDepth="8" Opacity="0.10" Direction="270" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaCardShadow" Color="#475569" BlurRadius="24" ShadowDepth="4" Opacity="0.06" Direction="270" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="16" ShadowDepth="2" Opacity="0.15" Direction="270" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaSoftShadow" Color="#475569" BlurRadius="16" ShadowDepth="2" Opacity="0.05" Direction="270" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaPillShadow" Color="#475569" BlurRadius="10" ShadowDepth="2" Opacity="0.04" Direction="270" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#0F172A" BlurRadius="36" ShadowDepth="8" Opacity="0.10" Direction="270" options:Freeze="True"/>
 
     <!-- 2. TYPOGRAPHY (SEGOE UI EXCLUSIVE) -->
     <FontFamily x:Key="FinovaFontFamily">Segoe UI</FontFamily>
@@ -91,24 +116,37 @@
     </Style>
     <Style x:Key="FieldLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource LabelStyle}"/>
 
-    <!-- 3. FLAT CARD & BORDER SYSTEM -->
+    <!-- 3. TRANSLUCENT CARD & BORDER SYSTEM -->
     <Style x:Key="BaseCardStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
-        <Setter Property="Padding" Value="20"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/><Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Padding" Value="22"/>
+        <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
     <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}"><Setter Property="Margin" Value="0,0,0,16"/></Style>
     <Style x:Key="GlassCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}"/>
-    <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}"><Setter Property="Padding" Value="18,16"/></Style>
+    <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}"><Setter Property="Padding" Value="20,18"/></Style>
 
-    <!-- 4. BUTTONS (FLAT, SOLID COLORS, NO GRADIENTS/SHADOWS) -->
-    <!-- Primary Button (Flat Finova Orange) -->
+    <!-- Dashed Card Style (matching reference upload progress widget) -->
+    <Style x:Key="DashedCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource GlassBgSubtleBrush}"/>
+        <Setter Property="BorderBrush" Value="#80CBD5E1"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
+        <Setter Property="Padding" Value="18,14"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+    </Style>
+
+    <!-- 4. BUTTONS -->
+    <!-- Primary Button (Finova Orange Pill) -->
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource FinovaPrimaryBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource FinovaTextOnPrimaryBrush}"/>
+        <Setter Property="Background" Value="{StaticResource PrimaryGradient}"/>
+        <Setter Property="Foreground" Value="White"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
         <Setter Property="FontSize" Value="13.5"/><Setter Property="FontWeight" Value="SemiBold"/>
@@ -121,8 +159,8 @@
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/></Trigger>
-                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="border" Property="Background" Value="{StaticResource PrimaryPressedBrush}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="Opacity" Value="0.90"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="border" Property="Opacity" Value="0.80"/></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="border" Property="Opacity" Value="0.45"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -131,6 +169,31 @@
     </Style>
     <Style x:Key="FinovaPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}"/>
     <Style x:Key="PrimaryBtnStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}"/>
+
+    <!-- Dark Pill Button (matching reference 'Upload', 'Export CSV', '+ Add') -->
+    <Style x:Key="DarkPillButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="#1A1D1F"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
+        <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Height" Value="38"/><Setter Property="Padding" Value="16,0"/>
+        <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="{StaticResource FinovaRadiusPill}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="Background" Value="#2D3139"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="border" Property="Background" Value="#0F1113"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="border" Property="Opacity" Value="0.45"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Secondary Button (Flat Neutral) -->
     <Style x:Key="SecondaryButtonStyle" TargetType="Button">
@@ -319,14 +382,19 @@
         </Setter>
     </Style>
 
-    <!-- 6. FORM INPUTS (FLAT DESIGN) -->
+    <!-- 6. FORM INPUTS (TRANSLUCENT MODERN DESIGN) -->
     <!-- Flat TextBox Style -->
     <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
-        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="CaretBrush" Value="{StaticResource FinovaPrimaryBrush}"/><Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/><Setter Property="FontSize" Value="13.5"/>
-        <Setter Property="Height" Value="42"/><Setter Property="Padding" Value="12,0"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource FinovaPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
@@ -334,8 +402,13 @@
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center" Background="Transparent"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="#94A3B8"/></Trigger>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#D9FFFFFF"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -345,11 +418,16 @@
 
     <!-- Flat PasswordBox Style -->
     <Style x:Key="ModernPasswordBoxStyle" TargetType="PasswordBox">
-        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="CaretBrush" Value="{StaticResource FinovaPrimaryBrush}"/><Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/><Setter Property="FontSize" Value="13.5"/>
-        <Setter Property="Height" Value="42"/><Setter Property="Padding" Value="12,0"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource FinovaPrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
@@ -357,8 +435,13 @@
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center" Background="Transparent"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="#94A3B8"/></Trigger>
+                        <Trigger Property="IsFocused" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#D9FFFFFF"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -393,9 +476,9 @@
     <!-- Flat ComboBox Style -->
     <Style x:Key="ModernComboBoxStyle" TargetType="ComboBox">
         <Setter Property="Background" Value="{StaticResource InputBgBrush}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
         <Setter Property="FontSize" Value="13.5"/><Setter Property="Height" Value="42"/>
-        <Setter Property="Padding" Value="12,0,36,0"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="14,0,36,0"/><Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="MaxDropDownHeight" Value="240"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource FinovaComboBoxItemStyle}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
@@ -411,8 +494,8 @@
                                         </Border>
                                     </Border>
                                     <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="templateBorder" Property="BorderBrush" Value="#94A3B8"/><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
-                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="templateBorder" Property="Background" Value="#D9FFFFFF"/><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
+                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/><Setter TargetName="templateBorder" Property="Background" Value="White"/><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </ToggleButton.Template>
@@ -420,7 +503,7 @@
                         <ContentPresenter x:Name="contentPresenter" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}" IsHitTestVisible="False"/>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" Focusable="False">
                             <Grid x:Name="DropDown" SnapsToDevicePixels="True" MinWidth="{Binding ActualWidth, ElementName=MainGrid}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                <Border Background="White" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaRadiusMedium}" Padding="4" Margin="0,4,0,8">
+                                <Border Background="White" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaRadiusMedium}" Padding="4" Margin="0,4,0,8" Effect="{StaticResource FinovaSoftShadow}">
                                     <ScrollViewer x:Name="DropDownScrollViewer" CanContentScroll="True"><ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/></ScrollViewer>
                                 </Border>
                             </Grid>
@@ -437,7 +520,7 @@
     <!-- Flat DatePicker Style -->
     <Style x:Key="ModernDatePickerStyle" TargetType="DatePicker">
         <Setter Property="Background" Value="{StaticResource InputBgBrush}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
         <Setter Property="Height" Value="42"/><Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
         <Setter Property="FontSize" Value="13.5"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
@@ -446,7 +529,7 @@
                     <Border x:Name="PART_Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource FinovaRadiusMedium}" SnapsToDevicePixels="True">
                         <Grid x:Name="PART_LayoutGrid">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Focusable="{TemplateBinding Focusable}" Background="Transparent" BorderThickness="0" Foreground="{TemplateBinding Foreground}" Padding="12,0"/>
+                            <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Focusable="{TemplateBinding Focusable}" Background="Transparent" BorderThickness="0" Foreground="{TemplateBinding Foreground}" Padding="14,0"/>
                             <Button x:Name="PART_Button" Grid.Column="1" Focusable="False" VerticalAlignment="Center" Width="30" Height="30" Margin="0,0,6,0" Cursor="Hand">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -460,8 +543,8 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/></Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PART_Root" Property="BorderBrush" Value="#94A3B8"/></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource FinovaPrimaryBrush}"/><Setter TargetName="PART_Root" Property="Background" Value="White"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PART_Root" Property="Background" Value="#D9FFFFFF"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -478,7 +561,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border x:Name="checkBorder" Width="18" Height="18" CornerRadius="4" BorderBrush="#94A3B8" BorderThickness="1.5" Background="White" Margin="0,0,8,0">
+                        <Border x:Name="checkBorder" Width="18" Height="18" CornerRadius="5" BorderBrush="#94A3B8" BorderThickness="1.5" Background="White" Margin="0,0,8,0">
                             <Path x:Name="checkMark" Data="M 2 8 L 7 13 L 16 4" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
                         </Border>
                         <ContentPresenter VerticalAlignment="Center"/>
@@ -495,7 +578,7 @@
     </Style>
     <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBoxStyle}"/>
 
-    <!-- 7. DATAGRID (FLAT, CLEAN TABLE VIEW) -->
+    <!-- 7. DATAGRID (TRANSLUCENT, ROUNDED ROWS MATCHING REFERENCE) -->
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="RowBackground" Value="Transparent"/>
         <Setter Property="HeadersVisibility" Value="Column"/><Setter Property="GridLinesVisibility" Value="None"/><Setter Property="AutoGenerateColumns" Value="False"/>
@@ -505,7 +588,7 @@
     <Style TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="12"/>
-        <Setter Property="Padding" Value="12,0,12,14"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+        <Setter Property="Padding" Value="14,0,14,14"/><Setter Property="BorderThickness" Value="0,0,0,1"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
     </Style>
 
@@ -514,11 +597,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridRow">
-                    <Border x:Name="DGR_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <Border x:Name="DGR_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10">
                         <SelectiveScrollingGrid><DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/></SelectiveScrollingGrid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DGR_Border" Property="Background" Value="#F8FAFC"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DGR_Border" Property="Background" Value="#66FFFFFF"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="DGR_Border" Property="Background" Value="#CCFFFFFF"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -526,7 +610,7 @@
     </Style>
 
     <Style TargetType="DataGridCell">
-        <Setter Property="Padding" Value="12,14"/><Setter Property="BorderThickness" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Padding" Value="14,14"/><Setter Property="BorderThickness" Value="0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridCell">
@@ -536,11 +620,15 @@
         </Setter>
     </Style>
 
-    <!-- 8. DIALOG & MODAL POPUP (FLAT, CRISP BORDER, NO SHADOW) -->
+    <!-- 8. DIALOG & MODAL POPUP (TRANSLUCENT, LUMINOUS BORDER, AMBIENT SHADOW) -->
     <Style x:Key="FinovaPopupCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource PopupBgBrush}"/><Setter Property="BorderBrush" Value="{StaticResource PopupBorderBrush}"/>
-        <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/><Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Background" Value="{StaticResource PopupBgBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PopupBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource FinovaRadiusLarge}"/>
+        <Setter Property="Effect" Value="{StaticResource PopupCardShadow}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
     <Style x:Key="FinovaDialogOverlayStyle" TargetType="Border">

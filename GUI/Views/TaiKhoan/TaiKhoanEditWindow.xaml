@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.Views.TaiKhoanEditWindow"
+<Window x:Class="GUI.Views.TaiKhoanEditWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
@@ -16,7 +16,7 @@
     <!-- Card Container with Finova Near-Opaque Popup Style (97%) -->
     <Border Margin="24"
             CornerRadius="24"
-            Effect="{StaticResource CardShadow}">
+            Effect="{StaticResource PopupCardShadow}">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"

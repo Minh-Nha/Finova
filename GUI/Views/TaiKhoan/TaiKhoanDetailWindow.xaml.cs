@@ -100,7 +100,6 @@ namespace GUI.Views
             gradBrush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(endHex), 1.0));
 
             borderMiniCard.Background = gradBrush;
-            miniCardShadow.Color = (Color)ColorConverter.ConvertFromString(shadowHex);
 
             if (account.IsCash)
             {

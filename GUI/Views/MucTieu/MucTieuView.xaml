@@ -45,8 +45,7 @@
             <Setter Property="Margin" Value="0,0,16,20"/>
             <Setter Property="Background" Value="{StaticResource FinovaGlassBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource FinovaGlassBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="Effect" Value="{StaticResource FinovaCardShadow}"/>
+            <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
         <Style x:Key="ActionBtnStyle" TargetType="Button">
@@ -145,7 +144,7 @@
             </Grid>
 
             <!-- 2. OVERALL PROGRESS BOX -->
-            <Border Background="{StaticResource FinovaGlassBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,0,0,22">
+            <Border Background="{StaticResource FinovaGlassBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -185,7 +184,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Filter Tabs -->
-                <Border Grid.Column="0" Background="{StaticResource FinovaGlassBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="4">
+                <Border Grid.Column="0" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="4">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="btnFilterAll" Style="{StaticResource GoalFilterBtnActiveStyle}" Content="Tất cả (0)" Tag="ALL" Click="BtnFilter_Click"/>
                         <Button x:Name="btnFilterDangThucHien" Style="{StaticResource GoalFilterBtnStyle}" Content="Đang thực hiện (0)" Tag="DANG_THUC_HIEN" Click="BtnFilter_Click"/>
@@ -196,7 +195,7 @@
                 </Border>
 
                 <!-- Search Input -->
-                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource FinovaBorderBrush}" BorderThickness="1.5" CornerRadius="18" Padding="14,0" Height="42" Margin="0,0,12,0" Width="240">
+                <Border Grid.Column="2" Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="14,0" Height="42" Margin="0,0,12,0" Width="240">
                     <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -227,7 +226,7 @@
                 </Border>
 
                 <!-- Empty State -->
-                <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource FinovaGlassBrush}" CornerRadius="12" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" Padding="48,40" HorizontalAlignment="Stretch">
+                <Border x:Name="borderEmptyState" Visibility="Collapsed" Background="{StaticResource FinovaGlassBrush}" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" Padding="48,40" HorizontalAlignment="Stretch">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border Width="68" Height="68" CornerRadius="34" Background="#FFF0ED" HorizontalAlignment="Center" Margin="0,0,0,16">
                             <controls:LucideIcon Kind="Target" Size="32" Stroke="{StaticResource FinovaPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>

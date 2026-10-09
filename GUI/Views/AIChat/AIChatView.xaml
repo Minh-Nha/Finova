@@ -77,7 +77,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Left Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Margin="24">
+        <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Margin="24">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -124,7 +124,7 @@
                 </ScrollViewer>
 
                 <!-- Footer version -->
-                <Border Grid.Row="3" Background="{StaticResource GlassBorderBrush}" CornerRadius="16" Margin="16" Padding="16,12">
+                <Border Grid.Row="3" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Margin="16" Padding="16,12">
                     <Grid>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse Width="32" Height="32" Fill="{StaticResource PrimaryAccentBrush}" Margin="0,0,12,0"/>
@@ -143,7 +143,7 @@
 
         <!-- Main Chat Area -->
         <Grid Grid.Column="1" Background="Transparent" Margin="0,24,24,24">
-            <Border CornerRadius="12" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1">
+            <Border CornerRadius="{StaticResource FinovaCardRadius}" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Effect="{StaticResource CardShadow}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -152,7 +152,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Header -->
-                    <Border Grid.Row="0" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="0,0,0,1.5" Padding="24,16">
+                    <Border Grid.Row="0" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="0,0,0,1" Padding="24,16">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Width="40" Height="40" Background="#FFEAEA" CornerRadius="20" Margin="0,0,12,0">
                                 <controls:LucideIcon Kind="Bot" Size="20" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -180,9 +180,9 @@
                                 </Border>
                                 
                                 <StackPanel Grid.Column="1" HorizontalAlignment="Left">
-                                    <Border Background="#F3F4F6" BorderThickness="0" CornerRadius="4,20,20,20" Padding="20,16" MaxWidth="600">
+                                    <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="4,20,20,20" Padding="20,16" MaxWidth="600">
                                         <TextBlock Text="Xin chào Nguyễn Văn A! Tôi là Finova AI Assistant. Tôi có thể giúp bạn phân tích thu chi, lập kế hoạch tài chính và đưa ra gợi ý tiết kiệm thông minh. Bạn muốn biết gì hôm nay?" 
-                                                   TextWrapping="Wrap" Foreground="#111827" FontSize="15" FontWeight="Medium" LineHeight="24"/>
+                                                   TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Medium" LineHeight="24"/>
                                     </Border>
                                     <TextBlock Text="09:00" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="16,6,0,0"/>
                                 </StackPanel>
@@ -220,15 +220,15 @@
                             </StackPanel>
 
                             <!-- Input Box -->
-                            <Border Background="{StaticResource GlassBorderBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="28" Padding="12,8,8,8">
+                            <Border Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="24" Padding="12,8,8,8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox Grid.Column="0" Text="Hỏi AI về tài chính của bạn..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="15" FontWeight="SemiBold" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                    <TextBox Grid.Column="0" Text="Hỏi AI về tài chính của bạn..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" FontWeight="SemiBold" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" Margin="16,0,0,0"/>
                                     
-                                    <Button Grid.Column="1" Width="44" Height="44" Background="{StaticResource PrimaryAccentBrush}" BorderThickness="0" Cursor="Hand" Margin="0,0,0,0">
+                                    <Button Grid.Column="1" Width="40" Height="40" Background="{StaticResource PrimaryAccentBrush}" BorderThickness="0" Cursor="Hand" Margin="0,0,0,0">
                                         <Button.Template>
                                             <ControlTemplate TargetType="Button">
                                                 <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="20">

@@ -20,7 +20,7 @@
         </Style>
     </Window.Resources>
 
-    <!-- Outer shadow and Near-Opaque Card matching Login Reference -->
+    <!-- Flat Modal Card -->
     <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}">
         <Border Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"

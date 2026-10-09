@@ -40,7 +40,7 @@
     </Window.Resources>
 
     <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="20" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"

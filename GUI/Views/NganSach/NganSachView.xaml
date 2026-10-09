@@ -37,7 +37,7 @@
                                 <Setter Property="Foreground" Value="White" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="False">
-                                <Setter TargetName="border" Property="Background" Value="#F3EFE9" />
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource GlassBgSubtleBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -62,7 +62,7 @@
                                 <Setter Property="Foreground" Value="White" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="False">
-                                <Setter TargetName="border" Property="Background" Value="#F3EFE9" />
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource GlassBgSubtleBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -71,13 +71,13 @@
         </Style>
 
         <Style x:Key="BudgetCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
-            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}" />
             <Setter Property="Padding" Value="22" />
             <Setter Property="Margin" Value="0,0,0,16" />
         </Style>
 
         <Style x:Key="ActionBtnStyle" TargetType="Button">
-            <Setter Property="Background" Value="#F3EFE9" />
+            <Setter Property="Background" Value="{StaticResource GlassBgSubtleBrush}" />
             <Setter Property="Foreground" Value="#E8472A" />
             <Setter Property="Width" Value="30" />
             <Setter Property="Height" Value="30" />
@@ -236,7 +236,7 @@
             </Grid>
 
             <!-- 4. OVERVIEW BOX (TỔNG QUAN KỲ CHI TIÊU) -->
-            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="22" Margin="0,0,0,24">
+            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="22" Margin="0,0,0,24">
                 <StackPanel>
                     <Grid Margin="0,0,0,14">
                         <StackPanel>
@@ -250,7 +250,7 @@
                     </Grid>
 
                     <!-- Multi-segment Breakdown Progress Bar -->
-                    <Border Height="12" CornerRadius="6" Background="#F1EFEA" Margin="0,0,0,14" ClipToBounds="True">
+                    <Border Height="12" CornerRadius="6" Background="{StaticResource GlassBgSubtleBrush}" Margin="0,0,0,14" ClipToBounds="True">
                         <Grid x:Name="pnlOverviewBar" />
                     </Border>
 

@@ -1,4 +1,4 @@
-﻿<Window x:Class="GUI.Views.XuatBaoCaoWindow"
+<Window x:Class="GUI.Views.XuatBaoCaoWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
@@ -40,7 +40,7 @@
     </Window.Resources>
 
     <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
