@@ -11,7 +11,7 @@ namespace DAL
     public class DatabaseHelpers
     {
         public static string ConnectionString { get; set; } =
-            @"Data Source=PCMINHNHA1511\SQLEXPRESS;Initial Catalog=QuanLyTaiChinhAI;Integrated Security=True;Trust Server Certificate=True";
+            @"Data Source=LTMINHNHA1511\SQLEXPRESS;Initial Catalog=QuanLyTaiChinhAI;Integrated Security=True;Trust Server Certificate=True";
 
         public static DataTable GetData(string storeProcedureName, params SqlParameter[] parameters)
         {

@@ -99,24 +99,9 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Logo & Brand Header -->
-                <Border Grid.Row="0" Padding="0,26,0,16">
-                    <StackPanel HorizontalAlignment="Center">
-                        <Image Source="/Assets/FinovaLogo.png" Width="110" Height="110" HorizontalAlignment="Center"/>
-                        <TextBlock Text="FINOVA"
-                                   FontFamily="{StaticResource FinovaFontFamily}"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,4,0,2"/>
-                        <TextBlock Text="Financial AI Assistant"
-                                   FontFamily="{StaticResource FinovaFontFamily}"
-                                   FontSize="11.5"
-                                   FontWeight="Medium"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   HorizontalAlignment="Center"/>
-                    </StackPanel>
+                <!-- Logo Header -->
+                <Border Grid.Row="0" Padding="0,24,0,16">
+                    <Image Source="/Assets/FinovaLogo.png" Width="160" Height="160" HorizontalAlignment="Center"/>
                 </Border>
 
                 <!-- Nav Items List -->
