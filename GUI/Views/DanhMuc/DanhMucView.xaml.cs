@@ -139,21 +139,26 @@ namespace GUI.Views
 
         private void BtnAdd_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
+            var mainWindow = Window.GetWindow(this) as MainWindow;
             mainWindow?.ShowOverlay();
 
-            var addWindow = new ThemDanhMucWindow();
-            if (mainWindow != null)
+            try
             {
-                addWindow.Owner = mainWindow;
+                var addWindow = new ThemDanhMucWindow();
+                if (mainWindow != null)
+                {
+                    addWindow.Owner = mainWindow;
+                }
+
+                bool? result = addWindow.ShowDialog();
+                if (result == true || addWindow.IsAdded)
+                {
+                    LoadData();
+                }
             }
-
-            bool? result = addWindow.ShowDialog();
-            mainWindow?.HideOverlay();
-
-            if (result == true || addWindow.IsAdded)
+            finally
             {
-                LoadData();
+                mainWindow?.HideOverlay();
             }
         }
 
@@ -161,21 +166,26 @@ namespace GUI.Views
         {
             if (sender is FrameworkElement element && element.Tag is DanhMucDTO dto)
             {
-                var mainWindow = (MainWindow)Window.GetWindow(this);
+                var mainWindow = Window.GetWindow(this) as MainWindow;
                 mainWindow?.ShowOverlay();
 
-                var editWindow = new SuaDanhMucWindow(dto);
-                if (mainWindow != null)
+                try
                 {
-                    editWindow.Owner = mainWindow;
+                    var editWindow = new SuaDanhMucWindow(dto);
+                    if (mainWindow != null)
+                    {
+                        editWindow.Owner = mainWindow;
+                    }
+
+                    bool? result = editWindow.ShowDialog();
+                    if (result == true || editWindow.IsUpdated)
+                    {
+                        LoadData();
+                    }
                 }
-
-                bool? result = editWindow.ShowDialog();
-                mainWindow?.HideOverlay();
-
-                if (result == true || editWindow.IsUpdated)
+                finally
                 {
-                    LoadData();
+                    mainWindow?.HideOverlay();
                 }
             }
         }
@@ -188,30 +198,35 @@ namespace GUI.Views
 
                 if (dto.IsSystem)
                 {
-                    Controls.CustomMessageBox.ShowWarning("Không thể xóa danh mục mặc định của hệ thống.", "Cảnh báo", mainWindow);
+                    Controls.CustomMessageBox.ShowWarning("Danh mục mặc định của hệ thống không thể xóa.", "Cảnh báo", mainWindow);
                     return;
                 }
 
                 int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-                if (userId <= 0) userId = 1;
+                if (userId <= 0)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "Cảnh báo", mainWindow);
+                    return;
+                }
 
                 bool confirmed = Controls.CustomMessageBox.ShowConfirm(
-                    $"Bạn có chắc chắn muốn xóa danh mục \"{dto.TenDanhMuc}\"?",
-                    "Xác nhận xóa",
+                    $"Bạn có chắc chắn muốn xóa danh mục \"{dto.TenDanhMuc}\"?\n\nLưu ý: Nếu danh mục đã có giao dịch phát sinh, hệ thống sẽ từ chối xóa để bảo vệ tính toàn vẹn của sổ sách tài chính.",
+                    "Xác nhận xóa danh mục",
                     "Xóa danh mục",
-                    mainWindow);
+                    mainWindow,
+                    isDanger: true);
 
                 if (confirmed)
                 {
                     bool success = _danhMucBUS.Delete(dto.MaDanhMuc, userId, out string err);
                     if (success)
                     {
-                        Controls.CustomMessageBox.ShowSuccess("Đã xóa danh mục thành công!", "Thông báo", mainWindow);
+                        Controls.CustomMessageBox.ShowSuccess($"Đã xóa danh mục \"{dto.TenDanhMuc}\" thành công!", "Thông báo", mainWindow);
                         LoadData();
                     }
                     else
                     {
-                        Controls.CustomMessageBox.ShowWarning(err, "Không thể xóa", mainWindow);
+                        Controls.CustomMessageBox.ShowWarning(err, "Không thể xóa danh mục", mainWindow);
                     }
                 }
             }
@@ -223,14 +238,20 @@ namespace GUI.Views
             {
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-                if (userId <= 0) userId = 1;
+                if (userId <= 0)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "Cảnh báo", mainWindow);
+                    return;
+                }
 
                 bool newStatus = !dto.TrangThai;
                 bool success = _danhMucBUS.ToggleStatus(dto.MaDanhMuc, userId, newStatus, out string err);
 
                 if (success)
                 {
-                    string statusMsg = newStatus ? "Đã bật hoạt động danh mục!" : "Đã tắt hoạt động danh mục!";
+                    string statusMsg = newStatus 
+                        ? $"Đã bật hoạt động cho danh mục \"{dto.TenDanhMuc}\"!" 
+                        : $"Đã tắt hoạt động cho danh mục \"{dto.TenDanhMuc}\"!";
                     Controls.CustomMessageBox.ShowSuccess(statusMsg, "Thông báo", mainWindow);
                     LoadData();
                 }
