@@ -1,19 +1,19 @@
 <Window x:Class="GUI.Views.XoaDinhKyWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Xác nhận xóa" Height="340" Width="420"
+        Title="Xác nhận xóa lịch định kỳ" Height="380" Width="440"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
     <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <Border Margin="20" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
-                Padding="32,24">
+                Padding="30,24">
             <Grid>
                 <Grid.RowDefinitions>
                     <!-- Row 0: Header & Close -->
@@ -37,11 +37,23 @@
 
                 <!-- BODY -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Border Width="56" Height="56" Background="#FEE2E2" CornerRadius="28" HorizontalAlignment="Center" Margin="0,0,0,14">
-                        <TextBlock Text="🗑️" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="52" Height="52" Background="#FEE2E2" CornerRadius="26" HorizontalAlignment="Center" Margin="0,0,0,12">
+                        <TextBlock Text="🗑️" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="Xóa giao dịch định kỳ này?" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                    <TextBlock Text="Các giao dịch tự động trong tương lai sẽ bị hủy bỏ." Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <TextBlock x:Name="txtTitle" Text="Xóa lịch định kỳ?" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6" TextAlignment="Center"/>
+                    
+                    <!-- Schedule Info Preview Card -->
+                    <Border Background="#F9FAFB" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="14,10" Margin="0,4,0,10">
+                        <StackPanel>
+                            <TextBlock x:Name="txtScheduleName" Text="Tên lịch" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="txtScheduleDetails" Text="Chi tiết" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Lưu ý: Các giao dịch tài chính đã thực hiện trước đây sẽ được giữ nguyên an toàn, chỉ hủy lịch phát sinh trong tương lai." 
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="360"/>
+                    
+                    <TextBlock x:Name="lblError" Foreground="#E8472A" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed" HorizontalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- ACTIONS -->
@@ -52,7 +64,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Content="Hủy bỏ" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                    <Button Grid.Column="2" Content="Xóa vĩnh viễn" Style="{StaticResource DangerButtonStyle}" Click="BtnClose_Click"/>
+                    <Button Grid.Column="2" Content="Xóa lịch định kỳ" Style="{StaticResource DangerButtonStyle}" Click="BtnDelete_Click"/>
                 </Grid>
             </Grid>
         </Border>

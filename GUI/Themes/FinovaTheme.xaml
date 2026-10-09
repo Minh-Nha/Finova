@@ -233,6 +233,7 @@
     <SolidColorBrush x:Key="SurfaceWhiteBrush" Color="#FFFFFF" options:Freeze="True"/>
     <SolidColorBrush x:Key="BorderLightBrush" Color="#80FFFFFF" options:Freeze="True"/>
     <SolidColorBrush x:Key="BorderMutedBrush" Color="{StaticResource FinovaBorderMutedColor}" options:Freeze="True"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource FinovaBorderMutedColor}" options:Freeze="True"/>
 
     <!-- ========================================================================= -->
     <!-- 2. TYPOGRAPHY & DESIGN TOKENS                                             -->
