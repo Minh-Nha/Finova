@@ -109,14 +109,7 @@
                     </Grid>
 
                     <!-- Accent Line -->
-                    <Border x:Name="borderAccentBar" Grid.Row="1" Height="3" CornerRadius="2" Margin="0,14,0,16">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop x:Name="gradStop1" Color="#E8472A" Offset="0"/>
-                                <GradientStop x:Name="gradStop2" Color="#FF7A4D" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                    <Border x:Name="borderAccentBar" Grid.Row="1" Height="2" CornerRadius="1" Margin="0,14,0,16" Background="#E8472A"/>
                 </Grid>
 
                 <!-- BODY -->

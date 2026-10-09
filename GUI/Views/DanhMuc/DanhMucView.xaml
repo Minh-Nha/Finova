@@ -269,11 +269,7 @@
                 </Border>
             </Grid>
 
-            <!-- Filters, Search & Actions Bar -->
-            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="24" Padding="12" Margin="0,0,0,24">
-                <Border.Effect>
-                    <DropShadowEffect Color="#000" Opacity="0.03" BlurRadius="10" ShadowDepth="3" Direction="270" />
-                </Border.Effect>
+            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,24">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -326,10 +322,7 @@
                         </ToggleButton>
 
                         <Popup IsOpen="{Binding IsChecked, ElementName=btnSort}" StaysOpen="False" PlacementTarget="{Binding ElementName=btnSort}" Placement="Bottom" VerticalOffset="4" PopupAnimation="Fade" AllowsTransparency="True">
-                            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="16" Padding="0,8" Width="200" Margin="12">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="20" ShadowDepth="4" Direction="270" />
-                                </Border.Effect>
+                            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0,8" Width="200" Margin="4">
                                 <StackPanel>
                                     <Button Content="Tên A→Z" Tag="A_Z" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />
                                     <Button Content="Loại (Thu / Chi)" Tag="LOAI" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />

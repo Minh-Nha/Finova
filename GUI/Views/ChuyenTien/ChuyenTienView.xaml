@@ -24,11 +24,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
                         <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12">
-                            <Border x:Name="thumb" Width="20" Height="20" Background="White" CornerRadius="10" HorizontalAlignment="Left" Margin="2,0,0,0">
-                                <Border.Effect>
-                                    <DropShadowEffect Color="#000" Opacity="0.12" BlurRadius="4" ShadowDepth="1" />
-                                </Border.Effect>
-                            </Border>
+                            <Border x:Name="thumb" Width="20" Height="20" Background="White" CornerRadius="10" HorizontalAlignment="Left" Margin="2,0,0,0"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
@@ -165,12 +161,9 @@
                 <Border Grid.Column="0" 
                         Background="{StaticResource GlassBgBrush}" 
                         BorderBrush="{StaticResource GlassBorderBrush}" 
-                        BorderThickness="1.5" 
-                        CornerRadius="22" 
+                        BorderThickness="1" 
+                        CornerRadius="12" 
                         Padding="28,24">
-                    <Border.Effect>
-                        <DropShadowEffect Color="#000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
-                    </Border.Effect>
 
                     <StackPanel>
                         <!-- STEP 1: FROM ACCOUNT -->
@@ -338,13 +331,10 @@
                     <!-- SUMMARY CARD (Preview) -->
                     <Border Background="{StaticResource GlassBgBrush}" 
                             BorderBrush="{StaticResource GlassBorderBrush}" 
-                            BorderThickness="1.5" 
-                            CornerRadius="20" 
+                            BorderThickness="1" 
+                            CornerRadius="12" 
                             Padding="20,18" 
                             Margin="0,0,0,16">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#000" Opacity="0.03" BlurRadius="14" ShadowDepth="2" Direction="270"/>
-                        </Border.Effect>
 
                         <StackPanel>
                             <TextBlock Text="XEM TRƯỚC GIAO DỊCH" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -404,13 +394,10 @@
                     <!-- BALANCES SUMMARY CARD -->
                     <Border Background="{StaticResource GlassBgBrush}" 
                             BorderBrush="{StaticResource GlassBorderBrush}" 
-                            BorderThickness="1.5" 
-                            CornerRadius="20" 
+                            BorderThickness="1" 
+                            CornerRadius="12" 
                             Padding="20,18" 
                             Margin="0,0,0,16">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#000" Opacity="0.03" BlurRadius="14" ShadowDepth="2" Direction="270"/>
-                        </Border.Effect>
 
                         <StackPanel>
                             <TextBlock Text="SỐ DƯ TÀI KHOẢN" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,14"/>
@@ -436,12 +423,9 @@
                     <!-- RECENT HISTORY CARD -->
                     <Border Background="{StaticResource GlassBgBrush}" 
                             BorderBrush="{StaticResource GlassBorderBrush}" 
-                            BorderThickness="1.5" 
-                            CornerRadius="20" 
+                            BorderThickness="1" 
+                            CornerRadius="12" 
                             Padding="20,18">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#000" Opacity="0.03" BlurRadius="14" ShadowDepth="2" Direction="270"/>
-                        </Border.Effect>
 
                         <StackPanel>
                             <Grid Margin="0,0,0,12">

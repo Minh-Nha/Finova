@@ -88,14 +88,7 @@
                     </Grid>
 
                     <!-- Accent Line -->
-                    <Border Grid.Row="1" Height="3" CornerRadius="2" Margin="0,14,0,14">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#E8472A" Offset="0"/>
-                                <GradientStop Color="#FF7A4D" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                    <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="0,14,0,14" Background="#E8472A"/>
                 </Grid>
 
                 <!-- BODY -->
@@ -113,19 +106,19 @@
                             </Grid.ColumnDefinitions>
                             <RadioButton x:Name="rbChiTieu" Grid.Column="0" GroupName="TypeGroup" Style="{StaticResource SegmentBtnStyle}" Checked="Loai_Checked">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <controls:LucideIcon Kind="TrendingDown" Size="13" Foreground="Inherit" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="TrendingDown" Size="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Chi tiêu" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="rbThuNhap" Grid.Column="2" GroupName="TypeGroup" Style="{StaticResource SegmentBtnStyle}" Checked="Loai_Checked">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <controls:LucideIcon Kind="TrendingUp" Size="13" Foreground="Inherit" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="TrendingUp" Size="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Thu nhập" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="rbChuyenTien" Grid.Column="4" GroupName="TypeGroup" Style="{StaticResource SegmentBtnStyle}" Checked="Loai_Checked">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <controls:LucideIcon Kind="ArrowLeftRight" Size="13" Foreground="Inherit" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="ArrowLeftRight" Size="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Chuyển tiền" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>

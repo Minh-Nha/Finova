@@ -46,11 +46,6 @@
             <Setter Property="Background" Value="#E8472A" />
             <Setter Property="BorderBrush" Value="#E8472A" />
             <Setter Property="Foreground" Value="White" />
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Color="#E8472A" Opacity="0.25" BlurRadius="10" ShadowDepth="2" Direction="270" />
-                </Setter.Value>
-            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -184,25 +179,25 @@
             <StackPanel>
                 <Button x:Name="BtnHoSo" Style="{StaticResource SidebarItemActiveStyle}" Click="BtnHoSo_Click">
                     <StackPanel Orientation="Horizontal">
-                        <controls:LucideIcon Kind="User" Size="16" Foreground="Inherit" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <controls:LucideIcon Kind="User" Size="16" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <TextBlock Text="Hồ sơ" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button x:Name="BtnBaoMat" Style="{StaticResource SidebarItemStyle}" Click="BtnBaoMat_Click">
                     <StackPanel Orientation="Horizontal">
-                        <controls:LucideIcon Kind="ShieldCheck" Size="16" Foreground="Inherit" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <controls:LucideIcon Kind="ShieldCheck" Size="16" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <TextBlock Text="Bảo mật" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button x:Name="BtnTuyChon" Style="{StaticResource SidebarItemStyle}" Click="BtnTuyChon_Click">
                     <StackPanel Orientation="Horizontal">
-                        <controls:LucideIcon Kind="SlidersHorizontal" Size="16" Foreground="Inherit" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <controls:LucideIcon Kind="SlidersHorizontal" Size="16" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <TextBlock Text="Tuỳ chọn" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
                 <Button x:Name="BtnGoiDichVu" Style="{StaticResource SidebarItemStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <controls:LucideIcon Kind="CreditCard" Size="16" Foreground="Inherit" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <controls:LucideIcon Kind="CreditCard" Size="16" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <TextBlock Text="Gói dịch vụ" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
@@ -342,11 +337,7 @@
                                     </StackPanel>
                                 </StackPanel>
                                 <Border Style="{StaticResource ToggleSwitchInactive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0">
-                                        <Ellipse.Effect>
-                                            <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="4" ShadowDepth="1" />
-                                        </Ellipse.Effect>
-                                    </Ellipse>
+                                    <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -434,11 +425,7 @@
                                         <TextBlock Text="Nhận thông báo qua trình duyệt" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
                                     <Border Style="{StaticResource ToggleSwitchActive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="4" ShadowDepth="1" />
-                                            </Ellipse.Effect>
-                                        </Ellipse>
+                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0"/>
                                     </Border>
                                 </Grid>
                                 <Grid Margin="0,0,0,16">
@@ -447,11 +434,7 @@
                                         <TextBlock Text="Khi chi tiêu gần vượt hạn mức" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
                                     <Border Style="{StaticResource ToggleSwitchActive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="4" ShadowDepth="1" />
-                                            </Ellipse.Effect>
-                                        </Ellipse>
+                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0"/>
                                     </Border>
                                 </Grid>
                                 <Grid>
@@ -460,11 +443,7 @@
                                         <TextBlock Text="Phân tích và lời khuyên tài chính" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
                                     <Border Style="{StaticResource ToggleSwitchActive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="4" ShadowDepth="1" />
-                                            </Ellipse.Effect>
-                                        </Ellipse>
+                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0"/>
                                     </Border>
                                 </Grid>
                             </StackPanel>
@@ -482,11 +461,7 @@
                                         <TextBlock Text="Chuyển sang Dark Mode" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
                                     <Border Style="{StaticResource ToggleSwitchInactive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect Color="#000" Opacity="0.1" BlurRadius="4" ShadowDepth="1" />
-                                            </Ellipse.Effect>
-                                        </Ellipse>
+                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
                                     </Border>
                                 </Grid>
                                 <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />

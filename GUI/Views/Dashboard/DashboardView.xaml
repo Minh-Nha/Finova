@@ -31,10 +31,7 @@
                 <!-- ROW 0: Welcome banner + 4 stat cards -->
                 <StackPanel Grid.Row="0">
                     <!-- Welcome Banner (Full width) -->
-                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5" CornerRadius="20" ClipToBounds="True" Margin="0,0,0,16">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#000000" Opacity="0.04" BlurRadius="20" ShadowDepth="4" Direction="270"/>
-                        </Border.Effect>
+                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="65*"/>
@@ -69,18 +66,10 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- RIGHT: Savings goal card + decorative -->
+                            <!-- RIGHT: Savings goal card -->
                             <Grid Grid.Column="1">
-                                <!-- Decorative blobs -->
-                                <Canvas HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="280" Height="280">
-                                    <Ellipse Canvas.Left="30" Canvas.Top="-30" Width="250" Height="250" Fill="#FFCEC6" Opacity="0.38"/>
-                                    <Ellipse Canvas.Left="100" Canvas.Top="60" Width="180" Height="180" Fill="#FFB5AB" Opacity="0.30"/>
-                                    <Ellipse Canvas.Left="160" Canvas.Top="130" Width="120" Height="120" Fill="#FF9E93" Opacity="0.22"/>
-                                </Canvas>
-
                                 <!-- Savings goal card -->
-                                <Border x:Name="borderBannerGoal" Background="#99FFFFFF" BorderBrush="#60FFFFFF" BorderThickness="1.5" CornerRadius="16" Padding="16,14" Margin="0,24,24,24" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="BannerGoal_Click">
-                                    <Border.Effect><DropShadowEffect Opacity="0.04" BlurRadius="12" ShadowDepth="2" Direction="270"/></Border.Effect>
+                                <Border x:Name="borderBannerGoal" Background="#F8FAFC" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,14" Margin="0,24,24,24" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="BannerGoal_Click">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -96,14 +85,7 @@
                                                     <ColumnDefinition x:Name="colBannerGoalProgress" Width="0*"/>
                                                     <ColumnDefinition x:Name="colBannerGoalRemaining" Width="100*"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Border Grid.Column="0" CornerRadius="4">
-                                                    <Border.Background>
-                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                            <GradientStop Color="#E8472A" Offset="0"/>
-                                                            <GradientStop Color="#FF7A4D" Offset="1"/>
-                                                        </LinearGradientBrush>
-                                                    </Border.Background>
-                                                </Border>
+                                                <Border Grid.Column="0" CornerRadius="4" Background="{StaticResource PrimaryAccentBrush}"/>
                                             </Grid>
                                         </Border>
                                         <TextBlock x:Name="txtBannerGoalSubtext" Text="Chưa thiết lập mục tiêu · Nhấn để tạo mới" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" Margin="0,8,0,0"/>
@@ -454,13 +436,7 @@
                             <Button Cursor="Hand" FocusVisualStyle="{x:Null}" BorderThickness="0" Click="btnAIChat_Click" Margin="0,6,0,0">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="bg" CornerRadius="12" Padding="0,12">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                    <GradientStop Color="#E8472A" Offset="0"/>
-                                                    <GradientStop Color="#FF7A4D" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
+                                        <Border x:Name="bg" CornerRadius="8" Padding="0,12" Background="{StaticResource PrimaryAccentBrush}">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <controls:LucideIcon Kind="Sparkles" Size="15" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Trò chuyện và phân tích sâu với AI" Foreground="White" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -503,10 +479,7 @@
 
         <!-- LOADING OVERLAY -->
         <Border x:Name="loadingOverlay" Background="#66FFFFFF" Visibility="Collapsed" IsHitTestVisible="True">
-            <Border Background="{StaticResource GlassBgBrush}" CornerRadius="20" Padding="24,18" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.08" Color="#000000" Direction="270"/>
-                </Border.Effect>
+            <Border Background="{StaticResource GlassBgBrush}" CornerRadius="12" Padding="24,18" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <controls:LucideIcon Kind="Hourglass" Size="20" Stroke="{StaticResource FinovaPrimaryBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
                     <TextBlock Text="Đang cập nhật số liệu Dashboard..." FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
