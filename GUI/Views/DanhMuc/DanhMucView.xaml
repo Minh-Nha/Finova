@@ -156,15 +156,14 @@
                             <!-- Nút Sửa -->
                             <Button Style="{StaticResource ActionBtnStyle}" Content="✏️" FontSize="11" Margin="0,0,6,0" Click="BtnEdit_Click" Tag="{Binding}" ToolTip="Chỉnh sửa danh mục" />
                             
-                            <!-- Nút Xóa (Khóa khi là danh mục hệ thống) -->
+                            <!-- Nút Xóa (Hiển thị cảnh báo hướng dẫn khi là danh mục hệ thống) -->
                             <Button Content="🗑️" FontSize="11" Margin="0,0,6,0" Click="BtnDelete_Click" Tag="{Binding}">
                                 <Button.Style>
                                     <Style TargetType="Button" BasedOn="{StaticResource ActionBtnStyle}">
                                         <Setter Property="ToolTip" Value="Xóa danh mục"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsSystem}" Value="True">
-                                                <Setter Property="IsEnabled" Value="False"/>
-                                                <Setter Property="Opacity" Value="0.3"/>
+                                                <Setter Property="Opacity" Value="0.45"/>
                                                 <Setter Property="ToolTip" Value="Danh mục mặc định của hệ thống (không thể xóa)"/>
                                             </DataTrigger>
                                         </Style.Triggers>

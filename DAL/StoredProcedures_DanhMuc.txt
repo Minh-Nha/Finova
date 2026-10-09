@@ -258,6 +258,8 @@ BEGIN
         RETURN;
     END
 
+    SET NOCOUNT OFF;
+
     UPDATE dbo.DanhMuc
     SET TenDanhMuc = @TenDanhMuc,
         Loai = @Loai,
@@ -321,6 +323,8 @@ BEGIN
         RETURN;
     END
 
+    SET NOCOUNT OFF;
+
     -- Xóa an toàn
     DELETE FROM dbo.DanhMuc
     WHERE MaDanhMuc = @MaDanhMuc AND MaNguoiDung = @MaNguoiDung;
@@ -352,6 +356,8 @@ BEGIN
         RAISERROR(N'Bạn không có quyền thay đổi trạng thái danh mục này.', 16, 1);
         RETURN;
     END
+
+    SET NOCOUNT OFF;
 
     UPDATE dbo.DanhMuc
     SET TrangThai = @TrangThai

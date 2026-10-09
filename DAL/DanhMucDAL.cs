@@ -91,7 +91,7 @@ namespace DAL
             };
 
             int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_Update", parameters);
-            return rows > 0;
+            return rows > 0 || rows == -1;
         }
 
         public bool Delete(int maDanhMuc, int maNguoiDung)
@@ -102,7 +102,7 @@ namespace DAL
             };
 
             int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_Delete", parameters);
-            return rows > 0;
+            return rows > 0 || rows == -1;
         }
 
         public bool ToggleStatus(int maDanhMuc, int maNguoiDung, bool trangThai)
@@ -114,7 +114,7 @@ namespace DAL
             };
 
             int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", parameters);
-            return rows > 0;
+            return rows > 0 || rows == -1;
         }
 
         public DanhMucThongKeDTO GetStatistics(int maNguoiDung)

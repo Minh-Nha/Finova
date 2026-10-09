@@ -198,7 +198,10 @@ namespace GUI.Views
 
                 if (dto.IsSystem)
                 {
-                    Controls.CustomMessageBox.ShowWarning("Danh mục mặc định của hệ thống không thể xóa.", "Cảnh báo", mainWindow);
+                    Controls.CustomMessageBox.ShowWarning(
+                        $"Danh mục \"{dto.TenDanhMuc}\" là danh mục mặc định của hệ thống.\n\nĐể đảm bảo tính toàn vẹn của cấu trúc thu chi chuẩn, bạn không thể xóa danh mục này. Bạn có thể tắt trạng thái hoạt động nếu không muốn sử dụng.",
+                        "Danh mục hệ thống",
+                        mainWindow);
                     return;
                 }
 
