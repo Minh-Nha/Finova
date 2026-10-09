@@ -1,21 +1,128 @@
+using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using BUS;
+using DTO;
 
 namespace GUI.Views
 {
     public partial class SuaMucTieuWindow : Window
     {
-        public SuaMucTieuWindow()
+        private readonly MucTieuBUS _mucTieuBUS;
+        private MucTieuDTO _goal;
+
+        public SuaMucTieuWindow(MucTieuDTO goal)
         {
             InitializeComponent();
+            _mucTieuBUS = new MucTieuBUS();
+            _goal = goal ?? throw new ArgumentNullException(nameof(goal));
+
             Helpers.InputValidationHelper.AttachNumericOnly(txtSoTienMucTieu);
-            Helpers.InputValidationHelper.AttachNumericOnly(txtDaTietKiem);
             Helpers.InputValidationHelper.AttachNumericOnly(txtDuKienNap);
 
             txtTenMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
             txtSoTienMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
-            txtDaTietKiem.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
             txtDuKienNap.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
+
+            LoadGoalData();
+        }
+
+        private void LoadGoalData()
+        {
+            // Banner tóm tắt tiến độ thực tế
+            lblBannerGoalTitle.Text = _goal.TenMucTieu;
+            lblBannerSavedInfo.Text = $"Đã tích lũy: {_goal.SoTienHienTaiFormatted} ({_goal.PhanTramFormatted})";
+            lblBannerMissingInfo.Text = _goal.SoTienConThieu > 0 ? $"Còn thiếu: {_goal.SoTienConThieuFormatted}" : "Đã đạt mục tiêu 🏆";
+            pbBannerProgress.Value = Math.Min(100.0, _goal.PhanTramHoanThanh);
+            lblBannerStatus.Text = _goal.TrangThaiText;
+            lblMinTargetHint.Text = $"(Tối thiểu: {_goal.SoTienHienTaiFormatted})";
+            lblBannerDailyRate.Text = _goal.IsHoanThanh
+                ? "🏆 Mục tiêu đã hoàn thành 100%!"
+                : (_goal.IsDaHuy ? "🚫 Mục tiêu đã bị hủy."
+                : (_goal.IsTamDung ? "⏸️ Mục tiêu đang tạm dừng tích lũy."
+                : (_goal.SoNgayConLai > 0 && _goal.SoTienConThieu > 0
+                    ? $"💡 Mỗi ngày cần tích lũy: ~{_goal.SoTienMoiNgay:N0} ₫/ngày ({_goal.SoNgayConLai} ngày)"
+                    : "⚠️ Mục tiêu đã đến hạn.")));
+
+            try
+            {
+                borderGoalColorBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(!string.IsNullOrEmpty(_goal.MauSac) ? _goal.MauSac : "#E8472A"));
+            }
+            catch
+            {
+                borderGoalColorBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E8472A"));
+            }
+
+            // Style status badge
+            if (_goal.IsHoanThanh)
+            {
+                badgeCurrentStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DCFCE7"));
+                lblBannerStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#16A34A"));
+            }
+            else if (_goal.IsTamDung)
+            {
+                badgeCurrentStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF3C7"));
+                lblBannerStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D97706"));
+            }
+            else if (_goal.IsDaHuy)
+            {
+                badgeCurrentStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEE2E2"));
+                lblBannerStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DC2626"));
+            }
+            else
+            {
+                badgeCurrentStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E0F2FE"));
+                lblBannerStatus.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#0284C7"));
+            }
+
+            // Điền dữ liệu vào form nhập liệu
+            txtTenMucTieu.Text = _goal.TenMucTieu;
+            txtSoTienMucTieu.Text = ((long)_goal.SoTienMucTieu).ToString();
+            txtDuKienNap.Text = ((long)_goal.SoTienMoiThang).ToString();
+            txtMoTa.Text = _goal.MoTa ?? string.Empty;
+            dpHanHoanThanh.SelectedDate = _goal.HanHoanThanh;
+
+            // Set priority
+            if (_goal.MucDoUuTien.Equals("Cao", StringComparison.OrdinalIgnoreCase))
+                radCao.IsChecked = true;
+            else if (_goal.MucDoUuTien.Equals("Thấp", StringComparison.OrdinalIgnoreCase))
+                radThap.IsChecked = true;
+            else
+                radTrungBinh.IsChecked = true;
+
+            // Set color
+            if (pnlColors != null)
+            {
+                foreach (var child in pnlColors.Children)
+                {
+                    if (child is RadioButton rb && rb.Tag != null)
+                    {
+                        if (rb.Tag.ToString()!.Equals(_goal.MauSac, StringComparison.OrdinalIgnoreCase))
+                        {
+                            rb.IsChecked = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Set status in ComboBox
+            if (cboTrangThai != null)
+            {
+                foreach (var item in cboTrangThai.Items)
+                {
+                    if (item is ComboBoxItem cbi && cbi.Tag != null)
+                    {
+                        if (cbi.Tag.ToString()!.Equals(_goal.TrangThai, StringComparison.OrdinalIgnoreCase))
+                        {
+                            cbi.IsSelected = true;
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -31,6 +138,13 @@ namespace GUI.Views
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
             if (lblError != null) lblError.Visibility = Visibility.Collapsed;
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0 || userId != _goal.MaNguoiDung)
+            {
+                ShowError("Bạn không có quyền chỉnh sửa mục tiêu này hoặc phiên làm việc đã hết hạn.");
+                return;
+            }
 
             var valName = Helpers.InputValidationHelper.ValidateRequiredText(txtTenMucTieu.Text, "Tên mục tiêu");
             if (!valName.IsValid)
@@ -49,26 +163,14 @@ namespace GUI.Views
             }
 
             decimal targetAmount = decimal.Parse(txtSoTienMucTieu.Text);
-
-            if (!string.IsNullOrWhiteSpace(txtDaTietKiem.Text))
+            if (targetAmount < _goal.SoTienHienTai)
             {
-                var valSaved = Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDaTietKiem.Text, "Số tiền đã tiết kiệm");
-                if (!valSaved.IsValid)
-                {
-                    ShowError(valSaved.ErrorMessage);
-                    txtDaTietKiem.Focus();
-                    return;
-                }
-
-                decimal savedAmount = decimal.Parse(txtDaTietKiem.Text);
-                if (savedAmount > targetAmount)
-                {
-                    ShowError("Số tiền đã tiết kiệm không được vượt quá số tiền mục tiêu.");
-                    txtDaTietKiem.Focus();
-                    return;
-                }
+                ShowError($"Số tiền mục tiêu mới không được nhỏ hơn số tiền đã tích lũy hiện tại ({_goal.SoTienHienTai:N0} ₫).");
+                txtSoTienMucTieu.Focus();
+                return;
             }
 
+            decimal monthlyAmount = 0;
             if (!string.IsNullOrWhiteSpace(txtDuKienNap.Text))
             {
                 var valMonthly = Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDuKienNap.Text, "Số tiền dự kiến nạp");
@@ -78,10 +180,79 @@ namespace GUI.Views
                     txtDuKienNap.Focus();
                     return;
                 }
+                monthlyAmount = decimal.Parse(txtDuKienNap.Text);
             }
 
-            this.DialogResult = true;
-            this.Close();
+            DateTime deadline = dpHanHoanThanh.SelectedDate ?? _goal.HanHoanThanh;
+
+            string selectedColor = GetSelectedColor();
+            string selectedPriority = GetSelectedPriority();
+            string selectedStatus = GetSelectedStatus();
+
+            _goal.TenMucTieu = txtTenMucTieu.Text.Trim();
+            _goal.MoTa = string.IsNullOrWhiteSpace(txtMoTa.Text) ? null : txtMoTa.Text.Trim();
+            _goal.SoTienMucTieu = targetAmount;
+            _goal.HanHoanThanh = deadline;
+            _goal.MauSac = selectedColor;
+            _goal.MucDoUuTien = selectedPriority;
+            _goal.SoTienMoiThang = monthlyAmount;
+            _goal.TrangThai = selectedStatus;
+
+            btnSave.IsEnabled = false;
+
+            try
+            {
+                bool success = _mucTieuBUS.Update(_goal);
+                if (success)
+                {
+                    Controls.CustomMessageBox.ShowSuccess("Cập nhật mục tiêu tài chính thành công!", "Thông báo", this);
+                    this.DialogResult = true;
+                    this.Close();
+                }
+                else
+                {
+                    ShowError("Không thể cập nhật mục tiêu. Vui lòng thử lại.");
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError("Lỗi: " + ex.Message);
+            }
+            finally
+            {
+                btnSave.IsEnabled = true;
+            }
+        }
+
+        private string GetSelectedColor()
+        {
+            if (pnlColors != null)
+            {
+                foreach (var child in pnlColors.Children)
+                {
+                    if (child is RadioButton rb && rb.IsChecked == true && rb.Tag != null)
+                    {
+                        return rb.Tag.ToString()!;
+                    }
+                }
+            }
+            return _goal.MauSac ?? "#E8472A";
+        }
+
+        private string GetSelectedPriority()
+        {
+            if (radCao?.IsChecked == true) return "Cao";
+            if (radThap?.IsChecked == true) return "Thấp";
+            return "Trung bình";
+        }
+
+        private string GetSelectedStatus()
+        {
+            if (cboTrangThai?.SelectedItem is ComboBoxItem item && item.Tag != null)
+            {
+                return item.Tag.ToString()!;
+            }
+            return _goal.TrangThai ?? "DANG_THUC_HIEN";
         }
 
         private void ShowError(string message)

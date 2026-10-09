@@ -1,10 +1,12 @@
 <Window x:Class="GUI.Views.NapTienMucTieuWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Nạp tiền mục tiêu" Height="480" Width="430"
+        Title="Nạp tiền mục tiêu" Height="560" Width="450"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
     <!-- Near-Opaque Card Container (97%) -->
@@ -65,27 +67,33 @@
                 </Grid>
 
                 <!-- BODY -->
-                <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                    <!-- Số tiền nạp -->
-                    <TextBlock Text="Số tiền nạp (đ) *" Style="{StaticResource FieldLabelStyle}"/>
-                    <Grid Margin="0,0,0,14">
-                        <TextBox x:Name="txtSoTienNap" Text="1000000" Style="{StaticResource ModernTextBoxStyle}"/>
-                        <TextBlock Text="đ" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                    </Grid>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-8,0" Padding="8,0">
+                    <StackPanel>
+                        <!-- Goal Info Banner -->
+                        <Border Background="#FFF7F5" BorderBrush="#FFCEC6" BorderThickness="1" CornerRadius="14" Padding="14,12" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock x:Name="txtGoalTitle" Text="Mục tiêu: Đang tải..." FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                                <TextBlock x:Name="txtGoalProgressInfo" Text="Đã tích lũy: 0 đ / 0 đ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                <ProgressBar x:Name="pbGoalProgress" Height="6" Background="#FFE6E0" Foreground="{StaticResource FinovaPrimaryBrush}" Value="0" Maximum="100"/>
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Ngày nạp -->
-                    <TextBlock Text="Ngày nạp" Style="{StaticResource FieldLabelStyle}"/>
-                    <Border Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,14">
-                        <Grid>
-                            <TextBlock Text="Hôm nay" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <TextBlock Text="📅" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="14"/>
+                        <!-- Số tiền nạp -->
+                        <TextBlock Text="Số tiền nạp (đ) *" Style="{StaticResource FieldLabelStyle}"/>
+                        <Grid Margin="0,0,0,14">
+                            <TextBox x:Name="txtSoTienNap" Style="{StaticResource ModernTextBoxStyle}"/>
+                            <TextBlock Text="đ" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"/>
                         </Grid>
-                    </Border>
 
-                    <!-- Ghi chú -->
-                    <TextBlock Text="Ghi chú" Style="{StaticResource FieldLabelStyle}"/>
-                    <TextBox Text="Tiết kiệm tháng này" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,4"/>
-                </StackPanel>
+                        <!-- Ngày nạp -->
+                        <TextBlock Text="Ngày nạp" Style="{StaticResource FieldLabelStyle}"/>
+                        <DatePicker x:Name="dpNgayNap" Style="{StaticResource ModernDatePickerStyle}" Margin="0,0,0,14"/>
+
+                        <!-- Ghi chú -->
+                        <TextBlock Text="Ghi chú" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox x:Name="txtGhiChu" Text="Tiết kiệm tháng này" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,4"/>
+                    </StackPanel>
+                </ScrollViewer>
 
                 <!-- ACTIONS -->
                 <StackPanel Grid.Row="2" Margin="0,16,0,0">
@@ -97,7 +105,7 @@
                             <ColumnDefinition Width="1.4*"/>
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                        <Button Grid.Column="2" Content="Nạp tiền" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click"/>
+                        <Button x:Name="btnSave" Grid.Column="2" Content="Xác nhận nạp" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click"/>
                     </Grid>
                 </StackPanel>
             </Grid>

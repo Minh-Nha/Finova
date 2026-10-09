@@ -1,77 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using BUS;
+using DTO;
 
 namespace GUI.Views
 {
     public partial class MucTieuView : UserControl
     {
+        private readonly MucTieuBUS _mucTieuBUS;
+        private List<MucTieuDTO> _allGoals = new List<MucTieuDTO>();
+        private string _currentFilter = "ALL";
+        private string _currentSearch = string.Empty;
+        private string _currentSort = "DEADLINE";
+
         public MucTieuView()
         {
             InitializeComponent();
+            _mucTieuBUS = new MucTieuBUS();
+            this.Loaded += MucTieuView_Loaded;
+        }
+
+        private void MucTieuView_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadData();
+        }
+
+        public void LoadData()
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                _allGoals = new List<MucTieuDTO>();
+                UpdateThongKeUI(new MucTieuThongKeDTO());
+                ApplyFilterAndSort();
+                return;
+            }
+
+            if (borderLoading != null)
+                borderLoading.Visibility = Visibility.Visible;
+
+            try
+            {
+                // 1. Tải toàn bộ danh sách mục tiêu của người dùng
+                _allGoals = _mucTieuBUS.GetByUser(userId);
+
+                // 2. Tải số liệu thống kê tổng quan
+                var thongKe = _mucTieuBUS.GetThongKe(userId);
+
+                // 3. Cập nhật thẻ KPI thống kê
+                UpdateThongKeUI(thongKe);
+
+                // 4. Áp dụng bộ lọc, tìm kiếm và hiển thị
+                ApplyFilterAndSort();
+            }
+            catch (Exception ex)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                Controls.CustomMessageBox.ShowError("Lỗi khi tải dữ liệu mục tiêu tài chính: " + ex.Message, "Lỗi kết nối", mainWindow);
+            }
+            finally
+            {
+                if (borderLoading != null)
+                    borderLoading.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void UpdateThongKeUI(MucTieuThongKeDTO thongKe)
+        {
+            if (txtStatDangThucHien != null) txtStatDangThucHien.Text = thongKe.DangThucHien.ToString();
+            if (txtStatDaHoanThanh != null) txtStatDaHoanThanh.Text = thongKe.DaHoanThanh.ToString();
+            if (txtStatTongTietKiem != null) txtStatTongTietKiem.Text = thongKe.TongTienDaTichLuyShort;
+            if (txtStatTienDoTong != null) txtStatTienDoTong.Text = thongKe.TienDoTongTheFormatted;
+
+            if (txtTienDoChiTiet != null) txtTienDoChiTiet.Text = thongKe.TienDoChiTietText;
+            if (pbTienDoTongThe != null) pbTienDoTongThe.Value = Math.Min(100.0, thongKe.TienDoTongThe);
+
+            // Cập nhật số đếm trên các Tab lọc
+            if (btnFilterAll != null) btnFilterAll.Content = $"Tất cả ({_allGoals.Count})";
+            if (btnFilterDangThucHien != null) btnFilterDangThucHien.Content = $"Đang thực hiện ({_allGoals.Count(x => x.IsDangThucHien)})";
+            if (btnFilterHoanThanh != null) btnFilterHoanThanh.Content = $"Hoàn thành ({_allGoals.Count(x => x.IsHoanThanh)})";
+            if (btnFilterTamDung != null) btnFilterTamDung.Content = $"Tạm dừng ({_allGoals.Count(x => x.IsTamDung)})";
+            if (btnFilterDaHuy != null) btnFilterDaHuy.Content = $"Đã hủy ({_allGoals.Count(x => x.IsDaHuy)})";
+        }
+
+        private void ApplyFilterAndSort()
+        {
+            IEnumerable<MucTieuDTO> query = _allGoals;
+
+            // 1. Lọc theo trạng thái
+            if (_currentFilter != "ALL")
+            {
+                query = query.Where(g => g.TrangThai.Equals(_currentFilter, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // 2. Lọc theo từ khóa tìm kiếm
+            if (!string.IsNullOrWhiteSpace(_currentSearch))
+            {
+                string searchLower = _currentSearch.Trim().ToLower();
+                query = query.Where(g => g.TenMucTieu.ToLower().Contains(searchLower) ||
+                                         (g.MoTa != null && g.MoTa.ToLower().Contains(searchLower)));
+            }
+
+            // 3. Sắp xếp danh sách
+            query = _currentSort switch
+            {
+                "PROGRESS" => query.OrderByDescending(g => g.PhanTramHoanThanh),
+                "SAVED" => query.OrderByDescending(g => g.SoTienHienTai),
+                "NAME" => query.OrderBy(g => g.TenMucTieu),
+                _ => query.OrderBy(g => g.IsDangThucHien ? 0 : 1).ThenBy(g => g.HanHoanThanh).ThenByDescending(g => g.MaMucTieu)
+            };
+
+            var displayList = query.ToList();
+
+            if (displayList.Count == 0)
+            {
+                if (borderEmptyState != null) borderEmptyState.Visibility = Visibility.Visible;
+                if (icGoalList != null) icGoalList.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                if (borderEmptyState != null) borderEmptyState.Visibility = Visibility.Collapsed;
+                if (icGoalList != null)
+                {
+                    icGoalList.Visibility = Visibility.Visible;
+                    icGoalList.ItemsSource = displayList;
+                }
+            }
+        }
+
+        private void BtnFilter_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag != null)
+            {
+                _currentFilter = btn.Tag.ToString()!;
+
+                // Update active tab styles
+                btnFilterAll.Style = (Style)FindResource("GoalFilterBtnStyle");
+                btnFilterDangThucHien.Style = (Style)FindResource("GoalFilterBtnStyle");
+                btnFilterHoanThanh.Style = (Style)FindResource("GoalFilterBtnStyle");
+                btnFilterTamDung.Style = (Style)FindResource("GoalFilterBtnStyle");
+                btnFilterDaHuy.Style = (Style)FindResource("GoalFilterBtnStyle");
+
+                btn.Style = (Style)FindResource("GoalFilterBtnActiveStyle");
+
+                ApplyFilterAndSort();
+            }
+        }
+
+        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            _currentSearch = txtSearch.Text;
+            ApplyFilterAndSort();
+        }
+
+        private void CboSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (cboSort.SelectedItem is ComboBoxItem cbi && cbi.Tag != null)
+            {
+                _currentSort = cbi.Tag.ToString()!;
+                ApplyFilterAndSort();
+            }
         }
 
         private void BtnAdd_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
-            mainWindow.ShowOverlay();
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            mainWindow?.ShowOverlay();
+            try
+            {
+                var taoWindow = new TaoMucTieuWindow();
+                if (mainWindow != null) taoWindow.Owner = mainWindow;
 
-            var taoWindow = new TaoMucTieuWindow();
-            taoWindow.Owner = mainWindow;
-            taoWindow.ShowDialog();
-
-            mainWindow.HideOverlay();
+                bool? res = taoWindow.ShowDialog();
+                if (res == true)
+                {
+                    LoadData();
+                }
+            }
+            finally
+            {
+                mainWindow?.HideOverlay();
+            }
         }
 
         private void BtnEdit_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
-            mainWindow.ShowOverlay();
+            if (sender is Button btn && btn.Tag is MucTieuDTO goal)
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                mainWindow?.ShowOverlay();
+                try
+                {
+                    var suaWindow = new SuaMucTieuWindow(goal);
+                    if (mainWindow != null) suaWindow.Owner = mainWindow;
 
-            var suaWindow = new SuaMucTieuWindow();
-            suaWindow.Owner = mainWindow;
-            suaWindow.ShowDialog();
-
-            mainWindow.HideOverlay();
+                    bool? res = suaWindow.ShowDialog();
+                    if (res == true)
+                    {
+                        LoadData();
+                    }
+                }
+                finally
+                {
+                    mainWindow?.HideOverlay();
+                }
+            }
         }
 
         private void BtnDelete_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = Window.GetWindow(this) as MainWindow;
-            bool confirmed = Controls.CustomMessageBox.ShowConfirm(
-                "Bạn có chắc chắn muốn xóa mục tiêu tài chính này không? Hành động này không thể hoàn tác.",
-                "Xác nhận xóa",
-                "Xóa mục tiêu",
-                mainWindow);
-
-            if (confirmed)
+            if (sender is Button btn && btn.Tag is MucTieuDTO goal)
             {
-                Controls.CustomMessageBox.ShowSuccess("Đã xóa mục tiêu thành công!", "Thông báo", mainWindow);
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                    $"Bạn có chắc chắn muốn xóa mục tiêu \"{goal.TenMucTieu}\" không?\n\n(Lưu ý: Nếu mục tiêu đã có lịch sử nạp tiền, hệ thống sẽ lưu trữ dữ liệu dưới trạng thái 'Đã hủy' để bảo toàn số liệu tài chính của bạn.)",
+                    "Xóa mục tiêu tài chính",
+                    "Xóa mục tiêu",
+                    mainWindow,
+                    isDanger: true);
+
+                if (confirmed)
+                {
+                    int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                    try
+                    {
+                        var result = _mucTieuBUS.Delete(userId, goal.MaMucTieu);
+                        if (result.Success)
+                        {
+                            Controls.CustomMessageBox.ShowSuccess(result.Message, "Thông báo", mainWindow);
+                            LoadData();
+                        }
+                        else
+                        {
+                            Controls.CustomMessageBox.ShowError(result.Message, "Không thể xóa", mainWindow);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Controls.CustomMessageBox.ShowError("Lỗi: " + ex.Message, "Lỗi khi xóa", mainWindow);
+                    }
+                }
             }
         }
 
         private void BtnNapTien_Click(object sender, RoutedEventArgs e)
         {
-            var mainWindow = (MainWindow)Window.GetWindow(this);
-            mainWindow.ShowOverlay();
+            if (sender is Button btn && btn.Tag is MucTieuDTO goal)
+            {
+                if (!goal.CanNapTien)
+                {
+                    var mainWindow = Window.GetWindow(this) as MainWindow;
+                    Controls.CustomMessageBox.ShowWarning("Mục tiêu này đang ở trạng thái không cho phép nạp thêm tiền.", "Cảnh báo", mainWindow);
+                    return;
+                }
 
-            var napTienWindow = new NapTienMucTieuWindow();
-            napTienWindow.Owner = mainWindow;
-            napTienWindow.ShowDialog();
+                var win = Window.GetWindow(this) as MainWindow;
+                win?.ShowOverlay();
 
-            mainWindow.HideOverlay();
+                var napTienWindow = new NapTienMucTieuWindow(goal);
+                if (win != null) napTienWindow.Owner = win;
+
+                bool? res = napTienWindow.ShowDialog();
+                win?.HideOverlay();
+
+                if (res == true)
+                {
+                    LoadData();
+                }
+            }
         }
 
-        private void BtnToggleHistory_Click(object sender, RoutedEventArgs e)
+        private void BtnHistory_Click(object sender, RoutedEventArgs e)
         {
-            if (HistoryPanel.Visibility == Visibility.Visible)
+            if (sender is Button btn && btn.Tag is MucTieuDTO goal)
             {
-                HistoryPanel.Visibility = Visibility.Collapsed;
-                ToggleIcon.Text = "∨";
-            }
-            else
-            {
-                HistoryPanel.Visibility = Visibility.Visible;
-                ToggleIcon.Text = "∧";
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                mainWindow?.ShowOverlay();
+
+                var historyWindow = new LichSuNapTienWindow(goal);
+                if (mainWindow != null) historyWindow.Owner = mainWindow;
+
+                historyWindow.ShowDialog();
+                mainWindow?.HideOverlay();
             }
         }
     }

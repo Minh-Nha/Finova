@@ -1,21 +1,57 @@
+using System;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using BUS;
+using DTO;
 
 namespace GUI.Views
 {
     public partial class TaoMucTieuWindow : Window
     {
+        private readonly MucTieuBUS _mucTieuBUS;
+
         public TaoMucTieuWindow()
         {
             InitializeComponent();
+            _mucTieuBUS = new MucTieuBUS();
+
             Helpers.InputValidationHelper.AttachNumericOnly(txtSoTienMucTieu);
             Helpers.InputValidationHelper.AttachNumericOnly(txtDaTietKiem);
             Helpers.InputValidationHelper.AttachNumericOnly(txtDuKienNap);
 
+            dpHanHoanThanh.SelectedDate = DateTime.Today.AddMonths(6);
+
             txtTenMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
-            txtSoTienMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
-            txtDaTietKiem.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
+            txtSoTienMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; UpdateLiveDailyRate(); };
+            txtDaTietKiem.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; UpdateLiveDailyRate(); };
             txtDuKienNap.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
+            dpHanHoanThanh.SelectedDateChanged += (s, e) => UpdateLiveDailyRate();
+
+            UpdateLiveDailyRate();
+        }
+
+        private void UpdateLiveDailyRate()
+        {
+            if (borderLiveDailyRate == null || lblLiveDailyRate == null) return;
+
+            decimal.TryParse(txtSoTienMucTieu.Text, out decimal target);
+            decimal.TryParse(txtDaTietKiem.Text, out decimal saved);
+
+            DateTime deadline = dpHanHoanThanh.SelectedDate ?? DateTime.Today.AddMonths(6);
+            int days = (deadline - DateTime.Today).Days;
+
+            decimal remaining = target - saved;
+            if (remaining > 0 && days > 0)
+            {
+                decimal daily = Math.Ceiling(remaining / days);
+                lblLiveDailyRate.Text = $"💡 Dự kiến cần tích lũy: ~{daily:N0} ₫/ngày ({days} ngày tới)";
+                borderLiveDailyRate.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                borderLiveDailyRate.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -31,6 +67,13 @@ namespace GUI.Views
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
             if (lblError != null) lblError.Visibility = Visibility.Collapsed;
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                ShowError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                return;
+            }
 
             var valName = Helpers.InputValidationHelper.ValidateRequiredText(txtTenMucTieu.Text, "Tên mục tiêu");
             if (!valName.IsValid)
@@ -49,6 +92,7 @@ namespace GUI.Views
             }
 
             decimal targetAmount = decimal.Parse(txtSoTienMucTieu.Text);
+            decimal savedAmount = 0;
 
             if (!string.IsNullOrWhiteSpace(txtDaTietKiem.Text))
             {
@@ -60,7 +104,7 @@ namespace GUI.Views
                     return;
                 }
 
-                decimal savedAmount = decimal.Parse(txtDaTietKiem.Text);
+                savedAmount = decimal.Parse(txtDaTietKiem.Text);
                 if (savedAmount > targetAmount)
                 {
                     ShowError("Số tiền đã tiết kiệm không được vượt quá số tiền mục tiêu.");
@@ -69,6 +113,7 @@ namespace GUI.Views
                 }
             }
 
+            decimal monthlyAmount = 0;
             if (!string.IsNullOrWhiteSpace(txtDuKienNap.Text))
             {
                 var valMonthly = Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDuKienNap.Text, "Số tiền dự kiến nạp");
@@ -78,10 +123,80 @@ namespace GUI.Views
                     txtDuKienNap.Focus();
                     return;
                 }
+                monthlyAmount = decimal.Parse(txtDuKienNap.Text);
             }
 
-            this.DialogResult = true;
-            this.Close();
+            DateTime deadline = dpHanHoanThanh.SelectedDate ?? DateTime.Today.AddMonths(6);
+            if (deadline < DateTime.Today)
+            {
+                ShowError("Hạn hoàn thành mục tiêu không được ở quá khứ.");
+                dpHanHoanThanh.Focus();
+                return;
+            }
+
+            string selectedColor = GetSelectedColor();
+            string selectedPriority = GetSelectedPriority();
+
+            var newGoal = new MucTieuDTO
+            {
+                MaNguoiDung = userId,
+                TenMucTieu = txtTenMucTieu.Text.Trim(),
+                MoTa = string.IsNullOrWhiteSpace(txtMoTa.Text) ? null : txtMoTa.Text.Trim(),
+                SoTienMucTieu = targetAmount,
+                SoTienHienTai = savedAmount,
+                NgayBatDau = DateTime.Today,
+                HanHoanThanh = deadline,
+                MauSac = selectedColor,
+                MucDoUuTien = selectedPriority,
+                SoTienMoiThang = monthlyAmount
+            };
+
+            btnSave.IsEnabled = false;
+
+            try
+            {
+                int newId = _mucTieuBUS.Insert(newGoal);
+                if (newId > 0)
+                {
+                    Controls.CustomMessageBox.ShowSuccess("Tạo mục tiêu tài chính thành công!", "Thông báo", this);
+                    this.DialogResult = true;
+                    this.Close();
+                }
+                else
+                {
+                    ShowError("Không thể tạo mục tiêu. Vui lòng thử lại.");
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowError("Lỗi: " + ex.Message);
+            }
+            finally
+            {
+                btnSave.IsEnabled = true;
+            }
+        }
+
+        private string GetSelectedColor()
+        {
+            if (pnlColors != null)
+            {
+                foreach (var child in pnlColors.Children)
+                {
+                    if (child is RadioButton rb && rb.IsChecked == true && rb.Tag != null)
+                    {
+                        return rb.Tag.ToString()!;
+                    }
+                }
+            }
+            return "#E8472A";
+        }
+
+        private string GetSelectedPriority()
+        {
+            if (radCao?.IsChecked == true) return "Cao";
+            if (radThap?.IsChecked == true) return "Thấp";
+            return "Trung bình";
         }
 
         private void ShowError(string message)

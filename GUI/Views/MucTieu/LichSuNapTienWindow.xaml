@@ -1,0 +1,115 @@
+<Window x:Class="GUI.Views.LichSuNapTienWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Lịch sử nạp tiền" Height="580" Width="490"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <!-- Near-Opaque Card Container (97%) -->
+    <Border Margin="24" CornerRadius="24" Effect="{StaticResource CardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Border CornerRadius="24"
+                Background="{StaticResource PopupBgBrush}"
+                BorderBrush="{StaticResource PopupBorderBrush}"
+                BorderThickness="1"
+                Padding="32,24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <!-- Header -->
+                    <RowDefinition Height="Auto"/>
+                    <!-- Content -->
+                    <RowDefinition Height="*"/>
+                    <!-- Footer -->
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- HEADER -->
+                <Grid Grid.Row="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Icon + Title -->
+                        <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
+                            <Border Width="40" Height="40" Background="#FFF0ED" CornerRadius="12" Margin="0,0,14,0" VerticalAlignment="Center">
+                                <TextBlock Text="📜" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="txtTitle" Text="Lịch sử nạp tiền" FontSize="19" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="txtSubtitle" Text="Chi tiết các khoản tiền tích lũy" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Close Button -->
+                        <Button Grid.Column="1" Content="✕" Width="32" Height="32" FontSize="14"
+                                Style="{StaticResource GhostButtonStyle}" Click="BtnClose_Click" ToolTip="Đóng"/>
+                    </Grid>
+
+                    <!-- Accent Line -->
+                    <Border Grid.Row="1" Height="3" CornerRadius="2" Margin="0,14,0,16">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#E8472A" Offset="0"/>
+                                <GradientStop Color="#FF7A4D" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </Grid>
+
+                <!-- BODY -->
+                <Grid Grid.Row="1">
+                    <!-- Empty State -->
+                    <Border x:Name="borderEmpty" Visibility="Collapsed" Background="#F8F6F4" CornerRadius="16" Padding="24" VerticalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="📭" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="Chưa có lượt nạp tiền nào" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Mục tiêu này chưa phát sinh giao dịch nạp tiền tích lũy." FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- History Items List -->
+                    <ScrollViewer x:Name="scrollList" VerticalScrollBarVisibility="Auto" Margin="-8,0" Padding="8,0">
+                        <ItemsControl x:Name="icHistory">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" BorderBrush="{StaticResource FinovaBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Left: Note & Date -->
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding GhiChuDisplay}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding NgayNapFormatted}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                            </StackPanel>
+
+                                            <!-- Right: Amount -->
+                                            <TextBlock Grid.Column="1" Text="{Binding SoTienNapFormatted}" FontWeight="Heavy" FontSize="15" Foreground="#00C48C" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- FOOTER -->
+                <Grid Grid.Row="2" Margin="0,16,0,0">
+                    <Button Content="Đóng" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click" HorizontalAlignment="Right" Width="100"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Border>
+</Window>
