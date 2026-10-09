@@ -5,7 +5,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:controls="clr-namespace:GUI.Controls"
              mc:Ignorable="d" 
-             d:DesignHeight="950" d:DesignWidth="1100">
+             d:DesignHeight="950" d:DesignWidth="1100"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
     <UserControl.Resources>
         <!-- Fonts and Colors -->
         <Color x:Key="PrimaryOrange">#E8472A</Color>

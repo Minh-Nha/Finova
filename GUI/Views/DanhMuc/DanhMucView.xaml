@@ -3,6 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
              xmlns:dto="clr-namespace:DTO;assembly=DTO"
              xmlns:controls="clr-namespace:GUI.Controls"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
              Background="Transparent" Padding="24">
     <UserControl.Resources>
         <!-- Stat Card -->

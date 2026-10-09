@@ -9,6 +9,8 @@
                 <ResourceDictionary Source="/Themes/FinovaTheme.xaml"/>
                 <ResourceDictionary Source="/Themes/LucideIcons.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <FontFamily x:Key="AppFontFamily">Segoe UI</FontFamily>
+            <FontFamily x:Key="FinovaFontFamily">Segoe UI</FontFamily>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

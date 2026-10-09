@@ -6,6 +6,9 @@
              xmlns:controls="clr-namespace:GUI.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="720" d:DesignWidth="1080"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True"
              Loaded="UserControl_Loaded">
     
     <!-- MAIN CONTAINER -->

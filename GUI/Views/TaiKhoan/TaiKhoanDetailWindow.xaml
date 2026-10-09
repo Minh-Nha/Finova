@@ -180,7 +180,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock x:Name="tbMiniCardNumber" Text="••••  ••••  ••••  1234" Foreground="#F1F5F9" FontSize="14" FontFamily="Consolas, Segoe UI" FontWeight="Bold"/>
+                                        <TextBlock x:Name="tbMiniCardNumber" Text="••••  ••••  ••••  1234" Foreground="#F1F5F9" FontSize="14" FontFamily="{StaticResource AppFontFamily}" FontWeight="Bold"/>
                                         <TextBlock x:Name="tbMiniCardHolder" Text="TÊN TÀI KHOẢN" Foreground="#CBD5E1" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0"/>
                                     </StackPanel>
 
