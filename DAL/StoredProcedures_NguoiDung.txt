@@ -78,6 +78,7 @@ BEGIN
             Email,
             MatKhau,
             SoDienThoai,
+            NgayTao,
             TrangThai
         FROM dbo.NguoiDung
         WHERE Email = @Email;
@@ -91,6 +92,7 @@ BEGIN
             CAST('' AS VARCHAR(100)) AS Email,
             CAST('' AS VARCHAR(255)) AS MatKhau,
             CAST('' AS VARCHAR(20)) AS SoDienThoai,
+            GETDATE() AS NgayTao,
             CAST(0 AS BIT) AS TrangThai;
     END CATCH
 END
@@ -375,7 +377,163 @@ END
 GO
 
 -- ======================================================================================
--- 8. CÁC CÂU LỆNH KIỂM THỬ MẪU TRÊN SQL SERVER (SAMPLE EXEC)
+-- 8. STORED PROCEDURE: dbo.sp_NguoiDung_LayThongTin
+-- Nghiệp vụ: Lấy chi tiết thông tin tài khoản người dùng theo MaNguoiDung
+-- ======================================================================================
+CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_LayThongTin
+    @MaNguoiDung INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
+        BEGIN
+            SELECT 
+                0 AS Success,
+                N'Người dùng không tồn tại trong hệ thống.' AS Message,
+                CAST(0 AS INT) AS MaNguoiDung,
+                CAST('' AS NVARCHAR(100)) AS HoTen,
+                CAST('' AS VARCHAR(100)) AS Email,
+                CAST('' AS VARCHAR(255)) AS MatKhau,
+                CAST('' AS VARCHAR(20)) AS SoDienThoai,
+                GETDATE() AS NgayTao,
+                CAST(0 AS BIT) AS TrangThai;
+            RETURN;
+        END
+
+        SELECT 
+            1 AS Success,
+            N'Lấy thông tin tài khoản thành công.' AS Message,
+            MaNguoiDung,
+            HoTen,
+            Email,
+            MatKhau,
+            SoDienThoai,
+            NgayTao,
+            TrangThai
+        FROM dbo.NguoiDung
+        WHERE MaNguoiDung = @MaNguoiDung;
+    END TRY
+    BEGIN CATCH
+        SELECT 
+            0 AS Success,
+            ERROR_MESSAGE() AS Message,
+            CAST(0 AS INT) AS MaNguoiDung,
+            CAST('' AS NVARCHAR(100)) AS HoTen,
+            CAST('' AS VARCHAR(100)) AS Email,
+            CAST('' AS VARCHAR(255)) AS MatKhau,
+            CAST('' AS VARCHAR(20)) AS SoDienThoai,
+            GETDATE() AS NgayTao,
+            CAST(0 AS BIT) AS TrangThai;
+    END CATCH
+END
+GO
+
+-- ======================================================================================
+-- 9. STORED PROCEDURE: dbo.sp_NguoiDung_CapNhatThongTin
+-- Nghiệp vụ: Kiểm tra trùng email với tài khoản khác, cập nhật thông tin hồ sơ
+-- ======================================================================================
+CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_CapNhatThongTin
+    @MaNguoiDung INT,
+    @HoTen NVARCHAR(100),
+    @Email VARCHAR(100),
+    @SoDienThoai VARCHAR(20) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        -- 1. Kiểm tra tài khoản có tồn tại không
+        IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
+        BEGIN
+            SELECT 0 AS Success, N'Tài khoản không tồn tại trong hệ thống.' AS Message;
+            RETURN;
+        END
+
+        -- 2. Kiểm tra trùng email với tài khoản khác
+        IF EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE Email = @Email AND MaNguoiDung <> @MaNguoiDung)
+        BEGIN
+            SELECT 0 AS Success, N'Email đã được sử dụng bởi một tài khoản khác.' AS Message;
+            RETURN;
+        END
+
+        -- 3. Cập nhật thông tin hồ sơ
+        UPDATE dbo.NguoiDung
+        SET HoTen = @HoTen,
+            Email = @Email,
+            SoDienThoai = @SoDienThoai
+        WHERE MaNguoiDung = @MaNguoiDung;
+
+        SELECT 1 AS Success, N'Cập nhật thông tin cá nhân thành công.' AS Message;
+    END TRY
+    BEGIN CATCH
+        SELECT 0 AS Success, ERROR_MESSAGE() AS Message;
+    END CATCH
+END
+GO
+
+-- ======================================================================================
+-- 10. STORED PROCEDURE: dbo.sp_NguoiDung_DoiMatKhau
+-- Nghiệp vụ: Cập nhật hash mật khẩu mới cho người dùng
+-- ======================================================================================
+CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_DoiMatKhau
+    @MaNguoiDung INT,
+    @MatKhauMoi VARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
+        BEGIN
+            SELECT 0 AS Success, N'Tài khoản không tồn tại trong hệ thống.' AS Message;
+            RETURN;
+        END
+
+        UPDATE dbo.NguoiDung
+        SET MatKhau = @MatKhauMoi
+        WHERE MaNguoiDung = @MaNguoiDung;
+
+        SELECT 1 AS Success, N'Đổi mật khẩu thành công.' AS Message;
+    END TRY
+    BEGIN CATCH
+        SELECT 0 AS Success, ERROR_MESSAGE() AS Message;
+    END CATCH
+END
+GO
+
+-- ======================================================================================
+-- 11. STORED PROCEDURE: dbo.sp_NguoiDung_XoaTaiKhoan
+-- Nghiệp vụ: Vô hiệu hóa tài khoản (TrangThai = 0)
+-- ======================================================================================
+CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_XoaTaiKhoan
+    @MaNguoiDung INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
+        BEGIN
+            SELECT 0 AS Success, N'Tài khoản không tồn tại trong hệ thống.' AS Message;
+            RETURN;
+        END
+
+        UPDATE dbo.NguoiDung
+        SET TrangThai = 0
+        WHERE MaNguoiDung = @MaNguoiDung;
+
+        SELECT 1 AS Success, N'Vô hiệu hóa tài khoản thành công.' AS Message;
+    END TRY
+    BEGIN CATCH
+        SELECT 0 AS Success, ERROR_MESSAGE() AS Message;
+    END CATCH
+END
+GO
+
+-- ======================================================================================
+-- 12. CÁC CÂU LỆNH KIỂM THỬ MẪU TRÊN SQL SERVER (SAMPLE EXEC)
 -- ======================================================================================
 
 -- Test 1: Kiểm tra đăng ký người dùng mới

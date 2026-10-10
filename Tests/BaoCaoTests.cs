@@ -462,29 +462,32 @@ namespace Finova.Tests
         [Fact]
         public void Test_BaoCaoView_CanBeConstructed()
         {
-            Exception? exception = null;
-            var thread = new System.Threading.Thread(() =>
+            lock (_initLock)
             {
-                try
+                Exception? exception = null;
+                var thread = new System.Threading.Thread(() =>
                 {
-                    EnsureThemeLoaded();
+                    try
+                    {
+                        EnsureThemeLoaded();
 
-                    var view = new GUI.Views.BaoCaoView();
-                    Assert.NotNull(view);
-                }
-                catch (Exception ex)
+                        var view = new GUI.Views.BaoCaoView();
+                        Assert.NotNull(view);
+                    }
+                    catch (Exception ex)
+                    {
+                        exception = ex;
+                    }
+                });
+
+                thread.SetApartmentState(System.Threading.ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+
+                if (exception != null)
                 {
-                    exception = ex;
+                    throw new Exception($"BaoCaoView initialization failed: {exception.Message}\nStack: {exception.StackTrace}", exception);
                 }
-            });
-
-            thread.SetApartmentState(System.Threading.ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-
-            if (exception != null)
-            {
-                throw new Exception($"BaoCaoView initialization failed: {exception.Message}\nStack: {exception.StackTrace}", exception);
             }
         }
 
@@ -495,106 +498,112 @@ namespace Finova.Tests
         [InlineData(1920, 1080)]
         public void Test_BaoCaoView_Layout_MeasureAndArrange_AtMultipleResolutions(double width, double height)
         {
-            Exception? exception = null;
-            var thread = new System.Threading.Thread(() =>
+            lock (_initLock)
             {
-                try
+                Exception? exception = null;
+                var thread = new System.Threading.Thread(() =>
                 {
-                    EnsureThemeLoaded();
+                    try
+                    {
+                        EnsureThemeLoaded();
 
-                    var view = new GUI.Views.BaoCaoView();
-                    view.Measure(new System.Windows.Size(width, height));
-                    view.Arrange(new System.Windows.Rect(0, 0, width, height));
+                        var view = new GUI.Views.BaoCaoView();
+                        view.Measure(new System.Windows.Size(width, height));
+                        view.Arrange(new System.Windows.Rect(0, 0, width, height));
 
-                    Assert.True(!double.IsNaN(view.DesiredSize.Width) && !double.IsInfinity(view.DesiredSize.Width));
-                    Assert.True(!double.IsNaN(view.DesiredSize.Height) && !double.IsInfinity(view.DesiredSize.Height));
-                }
-                catch (Exception ex)
+                        Assert.True(!double.IsNaN(view.DesiredSize.Width) && !double.IsInfinity(view.DesiredSize.Width));
+                        Assert.True(!double.IsNaN(view.DesiredSize.Height) && !double.IsInfinity(view.DesiredSize.Height));
+                    }
+                    catch (Exception ex)
+                    {
+                        exception = ex;
+                    }
+                });
+
+                thread.SetApartmentState(System.Threading.ApartmentState.STA);
+                thread.Start();
+                thread.Join();
+
+                if (exception != null)
                 {
-                    exception = ex;
+                    throw new Exception($"BaoCaoView layout failed at resolution {width}x{height}: {exception.Message}\nStack: {exception.StackTrace}", exception);
                 }
-            });
-
-            thread.SetApartmentState(System.Threading.ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-
-            if (exception != null)
-            {
-                throw new Exception($"BaoCaoView layout failed at resolution {width}x{height}: {exception.Message}\nStack: {exception.StackTrace}", exception);
             }
         }
 
         [Fact]
         public void Test_Refactored_UserControls_CanBeConstructed_And_Bound()
         {
-            Exception? exception = null;
-            var thread = new System.Threading.Thread(() =>
+            lock (_initLock)
             {
-                try
+                Exception? exception = null;
+                var thread = new System.Threading.Thread(() =>
                 {
-                    EnsureThemeLoaded();
-
-                    // 1. FilterControl
-                    var filterControl = new GUI.Views.BaoCao.Controls.BaoCaoFilterControl();
-                    Assert.NotNull(filterControl);
-                    Assert.Equal("THANG_NAY", filterControl.CurrentFilter.LoaiBoLoc);
-
-                    // 2. SummaryControl
-                    var summaryControl = new GUI.Views.BaoCao.Controls.BaoCaoSummaryControl();
-                    Assert.NotNull(summaryControl);
-                    summaryControl.BindData(new BaoCaoTongQuanDTO
+                    try
                     {
-                        TongThu = 10_000_000m,
-                        TongChi = 6_000_000m
-                    });
+                        EnsureThemeLoaded();
 
-                    // 3. ThuChiChartControl
-                    var thuChiControl = new GUI.Views.BaoCao.Controls.BaoCaoThuChiChartControl();
-                    Assert.NotNull(thuChiControl);
-                    thuChiControl.BindData(new List<BaoCaoMocThoiGianDTO>
+                        // 1. FilterControl
+                        var filterControl = new GUI.Views.BaoCao.Controls.BaoCaoFilterControl();
+                        Assert.NotNull(filterControl);
+                        Assert.Equal("THANG_NAY", filterControl.CurrentFilter.LoaiBoLoc);
+
+                        // 2. SummaryControl
+                        var summaryControl = new GUI.Views.BaoCao.Controls.BaoCaoSummaryControl();
+                        Assert.NotNull(summaryControl);
+                        summaryControl.BindData(new BaoCaoTongQuanDTO
+                        {
+                            TongThu = 10_000_000m,
+                            TongChi = 6_000_000m
+                        });
+
+                        // 3. ThuChiChartControl
+                        var thuChiControl = new GUI.Views.BaoCao.Controls.BaoCaoThuChiChartControl();
+                        Assert.NotNull(thuChiControl);
+                        thuChiControl.BindData(new List<BaoCaoMocThoiGianDTO>
+                        {
+                            new BaoCaoMocThoiGianDTO { NhanThoiGian = "01/10", TongThu = 5_000_000m, TongChi = 2_000_000m }
+                        }, DateTime.Today.AddDays(-7), DateTime.Today);
+
+                        // 4. DanhMucChartControl
+                        var danhMucControl = new GUI.Views.BaoCao.Controls.BaoCaoDanhMucChartControl();
+                        Assert.NotNull(danhMucControl);
+                        danhMucControl.BindData(new List<BaoCaoDanhMucDTO>
+                        {
+                            new BaoCaoDanhMucDTO { TenDanhMuc = "Ăn uống", TongChi = 3_000_000m, PhanTram = 60, MauSacHex = "#E8472A" },
+                            new BaoCaoDanhMucDTO { TenDanhMuc = "Mua sắm", TongChi = 2_000_000m, PhanTram = 40, MauSacHex = "#F59E0B" }
+                        });
+
+                        // 5. TrendControl
+                        var trendControl = new GUI.Views.BaoCao.Controls.BaoCaoTrendControl();
+                        Assert.NotNull(trendControl);
+                        trendControl.BindData(
+                            new List<BaoCaoMocThoiGianDTO> { new BaoCaoMocThoiGianDTO { NhanThoiGian = "01/10", TongThu = 5_000_000m, TongChi = 2_000_000m } },
+                            new List<BaoCaoTuanDTO> { new BaoCaoTuanDTO { NhanTuan = "Tuần 1", TongChi = 1_000_000m, PhanTram = 100, IsHighest = true } }
+                        );
+
+                        // 6. TransactionControl
+                        var txControl = new GUI.Views.BaoCao.Controls.BaoCaoTransactionControl();
+                        Assert.NotNull(txControl);
+                        txControl.BindData(
+                            new List<BaoCaoDanhMucDTO>(),
+                            new List<GiaoDichDTO>()
+                        );
+                    }
+                    catch (Exception ex)
                     {
-                        new BaoCaoMocThoiGianDTO { NhanThoiGian = "01/10", TongThu = 5_000_000m, TongChi = 2_000_000m }
-                    }, DateTime.Today.AddDays(-7), DateTime.Today);
+                        exception = ex;
+                    }
+                });
 
-                    // 4. DanhMucChartControl
-                    var danhMucControl = new GUI.Views.BaoCao.Controls.BaoCaoDanhMucChartControl();
-                    Assert.NotNull(danhMucControl);
-                    danhMucControl.BindData(new List<BaoCaoDanhMucDTO>
-                    {
-                        new BaoCaoDanhMucDTO { TenDanhMuc = "Ăn uống", TongChi = 3_000_000m, PhanTram = 60, MauSacHex = "#E8472A" },
-                        new BaoCaoDanhMucDTO { TenDanhMuc = "Mua sắm", TongChi = 2_000_000m, PhanTram = 40, MauSacHex = "#F59E0B" }
-                    });
+                thread.SetApartmentState(System.Threading.ApartmentState.STA);
+                thread.Start();
+                thread.Join();
 
-                    // 5. TrendControl
-                    var trendControl = new GUI.Views.BaoCao.Controls.BaoCaoTrendControl();
-                    Assert.NotNull(trendControl);
-                    trendControl.BindData(
-                        new List<BaoCaoMocThoiGianDTO> { new BaoCaoMocThoiGianDTO { NhanThoiGian = "01/10", TongThu = 5_000_000m, TongChi = 2_000_000m } },
-                        new List<BaoCaoTuanDTO> { new BaoCaoTuanDTO { NhanTuan = "Tuần 1", TongChi = 1_000_000m, PhanTram = 100, IsHighest = true } }
-                    );
-
-                    // 6. TransactionControl
-                    var txControl = new GUI.Views.BaoCao.Controls.BaoCaoTransactionControl();
-                    Assert.NotNull(txControl);
-                    txControl.BindData(
-                        new List<BaoCaoDanhMucDTO>(),
-                        new List<GiaoDichDTO>()
-                    );
-                }
-                catch (Exception ex)
+                if (exception != null)
                 {
-                    exception = ex;
+                    throw new Exception($"UserControls initialization/binding failed: {exception.Message}\nStack: {exception.StackTrace}", exception);
                 }
-            });
-
-            thread.SetApartmentState(System.Threading.ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-
-            if (exception != null)
-            {
-                throw new Exception($"UserControls initialization/binding failed: {exception.Message}\nStack: {exception.StackTrace}", exception);
             }
         }
     }

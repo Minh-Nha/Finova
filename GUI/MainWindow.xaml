@@ -325,7 +325,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <!-- Avatar with initials -->
                             <Border Width="32" Height="32" CornerRadius="10" Background="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0">
-                                <TextBlock Text="NV" Foreground="White" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="tbProfileAvatar" Text="NV" Foreground="White" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             
                             <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">

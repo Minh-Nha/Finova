@@ -24,11 +24,11 @@ namespace GUI
             MainContent.Content = new GUI.Views.DashboardView();
             SetActiveMenu(BtnDashboard);
 
-            if (DTO.UserSession.CurrentUser != null)
-            {
-                tbProfileName.Text = DTO.UserSession.CurrentUser.HoTen;
-                tbProfileEmail.Text = DTO.UserSession.CurrentUser.Email;
-            }
+            // Cập nhật thông tin người dùng lên Header
+            CapNhatThongTinHienThi();
+
+            // Đăng ký lắng nghe sự kiện thay đổi hồ sơ để cập nhật ngay lập tức
+            BUS.NguoiDungBUS.UserProfileChanged += (user) => Dispatcher.Invoke(CapNhatThongTinHienThi);
 
             // Đăng ký lắng nghe sự kiện thay đổi thông báo để cập nhật badge
             BUS.ThongBaoBUS.NotificationStateChanged += (s, e) => Dispatcher.Invoke(UpdateNotificationBadge);
@@ -42,6 +42,30 @@ namespace GUI
             catch { /* Không làm gián đoạn UI nếu DB bận */ }
 
             UpdateNotificationBadge();
+        }
+
+        public void CapNhatThongTinHienThi()
+        {
+            if (DTO.UserSession.CurrentUser != null)
+            {
+                tbProfileName.Text = string.IsNullOrWhiteSpace(DTO.UserSession.CurrentUser.HoTen) ? "Người dùng Finova" : DTO.UserSession.CurrentUser.HoTen;
+                tbProfileEmail.Text = string.IsNullOrWhiteSpace(DTO.UserSession.CurrentUser.Email) ? "Tài khoản Finova" : DTO.UserSession.CurrentUser.Email;
+                if (tbProfileAvatar != null)
+                {
+                    tbProfileAvatar.Text = LayChuCaiDau(DTO.UserSession.CurrentUser.HoTen);
+                }
+            }
+        }
+
+        public static string LayChuCaiDau(string? hoTen)
+        {
+            if (string.IsNullOrWhiteSpace(hoTen)) return "FN";
+            var parts = hoTen.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 1)
+            {
+                return parts[0].Length >= 2 ? parts[0].Substring(0, 2).ToUpperInvariant() : parts[0].ToUpperInvariant();
+            }
+            return (parts[0][0].ToString() + parts[^1][0].ToString()).ToUpperInvariant();
         }
 
         public void UpdateNotificationBadge()

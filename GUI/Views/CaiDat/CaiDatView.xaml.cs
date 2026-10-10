@@ -1,18 +1,29 @@
+using System;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
+using BUS;
+using DTO;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
     public partial class CaiDatView : UserControl
     {
+        private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
+        private readonly UserPreferencesBUS _preferencesBus = new UserPreferencesBUS();
+        private readonly BaoCaoBUS _baoCaoBus = new BaoCaoBUS();
+
         public CaiDatView()
         {
             InitializeComponent();
+
             // Mặc định chọn tab Hồ sơ
             SwitchTab("HoSo");
 
-            Helpers.InputValidationHelper.AttachVietnameseName(txtHoTen);
-            Helpers.InputValidationHelper.AttachPhone(txtSoDienThoai);
+            InputValidationHelper.AttachVietnameseName(txtHoTen);
+            InputValidationHelper.AttachPhone(txtSoDienThoai);
 
             txtHoTen.TextChanged += (s, e) => { if (lblErrorHoSo != null) lblErrorHoSo.Visibility = Visibility.Collapsed; };
             txtEmail.TextChanged += (s, e) => { if (lblErrorHoSo != null) lblErrorHoSo.Visibility = Visibility.Collapsed; };
@@ -21,13 +32,98 @@ namespace GUI.Views
             txtMatKhauHienTai.PasswordChanged += (s, e) => { if (lblErrorBaoMat != null) lblErrorBaoMat.Visibility = Visibility.Collapsed; };
             txtMatKhauMoi.PasswordChanged += (s, e) => { if (lblErrorBaoMat != null) lblErrorBaoMat.Visibility = Visibility.Collapsed; };
             txtXacNhanMatKhauMoi.PasswordChanged += (s, e) => { if (lblErrorBaoMat != null) lblErrorBaoMat.Visibility = Visibility.Collapsed; };
+
+            this.Loaded += CaiDatView_Loaded;
+        }
+
+        private void CaiDatView_Loaded(object sender, RoutedEventArgs e)
+        {
+            LoadUserData();
+            LoadUserPreferences();
+        }
+
+        /// <summary>
+        /// Nạp thông tin người dùng từ cơ sở dữ liệu và phiên đăng nhập hiện tại
+        /// </summary>
+        public void LoadUserData()
+        {
+            NguoiDungDTO? currentUser = UserSession.CurrentUser;
+
+            if (currentUser != null && currentUser.MaNguoiDung > 0)
+            {
+                // Thử làm mới thông tin từ database
+                var dbUser = _nguoiDungBus.LayThongTin(currentUser.MaNguoiDung, out _);
+                if (dbUser != null)
+                {
+                    currentUser = dbUser;
+                    UserSession.CurrentUser = dbUser;
+                }
+            }
+
+            if (currentUser != null)
+            {
+                string initials = MainWindow.LayChuCaiDau(currentUser.HoTen);
+
+                txtSidebarAvatar.Text = initials;
+                txtProfileAvatar.Text = initials;
+
+                txtSidebarName.Text = string.IsNullOrWhiteSpace(currentUser.HoTen) ? "Tài khoản Finova" : currentUser.HoTen;
+                txtProfileDisplayName.Text = txtSidebarName.Text;
+
+                txtSidebarEmail.Text = string.IsNullOrWhiteSpace(currentUser.Email) ? "Chưa có email" : currentUser.Email;
+                txtProfileJoinDate.Text = $"Tài khoản Finova · Tham gia {currentUser.NgayTao:MM/yyyy}";
+
+                txtHoTen.Text = currentUser.HoTen;
+                txtEmail.Text = currentUser.Email;
+                txtSoDienThoai.Text = currentUser.SoDienThoai ?? string.Empty;
+            }
+            else
+            {
+                txtSidebarAvatar.Text = "FN";
+                txtProfileAvatar.Text = "FN";
+                txtSidebarName.Text = "Tài khoản Finova";
+                txtProfileDisplayName.Text = "Tài khoản Finova";
+                txtSidebarEmail.Text = "demo@finova.vn";
+                txtProfileJoinDate.Text = $"Tài khoản Finova · Tham gia {DateTime.Now:MM/yyyy}";
+
+                txtHoTen.Text = string.Empty;
+                txtEmail.Text = string.Empty;
+                txtSoDienThoai.Text = string.Empty;
+            }
+        }
+
+        // Public getters phục vụ kiểm thử và đồng bộ ngoài
+        public string CurrentSidebarName => txtSidebarName?.Text ?? string.Empty;
+        public string CurrentSidebarEmail => txtSidebarEmail?.Text ?? string.Empty;
+        public string CurrentSidebarAvatar => txtSidebarAvatar?.Text ?? string.Empty;
+        public string CurrentHoTen => txtHoTen?.Text ?? string.Empty;
+        public string CurrentEmail => txtEmail?.Text ?? string.Empty;
+        public string CurrentSoDienThoai => txtSoDienThoai?.Text ?? string.Empty;
+
+        /// <summary>
+        /// Nạp các tuỳ chọn cá nhân của người dùng
+        /// </summary>
+        public void LoadUserPreferences()
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            var pref = _preferencesBus.GetPreferences(userId);
+
+            chkThongBaoDay.IsChecked = pref.ThongBaoDay;
+            chkCanhBaoNganSach.IsChecked = pref.CanhBaoNganSach;
+            chkGoiYAI.IsChecked = pref.GoiYTuAI;
+
+            // Ngôn ngữ
+            if (cbNgonNgu != null)
+            {
+                cbNgonNgu.SelectedIndex = pref.NgonNgu == "EN" ? 1 : 0;
+            }
         }
 
         private void BtnSaveHoSo_Click(object sender, RoutedEventArgs e)
         {
             if (lblErrorHoSo != null) lblErrorHoSo.Visibility = Visibility.Collapsed;
 
-            var valName = Helpers.InputValidationHelper.ValidateVietnameseName(txtHoTen.Text);
+            var valName = InputValidationHelper.ValidateVietnameseName(txtHoTen.Text);
             if (!valName.IsValid)
             {
                 ShowHoSoError(valName.ErrorMessage);
@@ -35,7 +131,7 @@ namespace GUI.Views
                 return;
             }
 
-            var valEmail = Helpers.InputValidationHelper.ValidateEmail(txtEmail.Text);
+            var valEmail = InputValidationHelper.ValidateEmail(txtEmail.Text);
             if (!valEmail.IsValid)
             {
                 ShowHoSoError(valEmail.ErrorMessage);
@@ -43,12 +139,42 @@ namespace GUI.Views
                 return;
             }
 
-            var valPhone = Helpers.InputValidationHelper.ValidatePhoneNumber(txtSoDienThoai.Text);
+            var valPhone = InputValidationHelper.ValidatePhoneNumber(txtSoDienThoai.Text);
             if (!valPhone.IsValid)
             {
                 ShowHoSoError(valPhone.ErrorMessage);
                 txtSoDienThoai.Focus();
                 return;
+            }
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                ShowHoSoError("Không tìm thấy phiên đăng nhập người dùng hợp lệ.");
+                return;
+            }
+
+            bool success = _nguoiDungBus.CapNhatThongTin(
+                userId,
+                txtHoTen.Text.Trim(),
+                txtEmail.Text.Trim(),
+                txtSoDienThoai.Text.Trim(),
+                out string errorMessage
+            );
+
+            if (!success)
+            {
+                ShowHoSoError(errorMessage);
+                return;
+            }
+
+            // Cập nhật lại UI sau khi lưu thành công
+            LoadUserData();
+
+            // Đồng bộ MainWindow nếu đang mở
+            if (Window.GetWindow(this) is MainWindow mainWindow)
+            {
+                mainWindow.CapNhatThongTinHienThi();
             }
 
             Controls.CustomMessageBox.ShowSuccess("Cập nhật thông tin cá nhân thành công!", "Thông báo", Window.GetWindow(this));
@@ -58,14 +184,18 @@ namespace GUI.Views
         {
             if (lblErrorBaoMat != null) lblErrorBaoMat.Visibility = Visibility.Collapsed;
 
-            if (string.IsNullOrWhiteSpace(txtMatKhauHienTai.Password))
+            string oldPass = txtMatKhauHienTai.Password;
+            string newPass = txtMatKhauMoi.Password;
+            string confirmPass = txtXacNhanMatKhauMoi.Password;
+
+            if (string.IsNullOrWhiteSpace(oldPass))
             {
                 ShowBaoMatError("Vui lòng nhập mật khẩu hiện tại.");
                 txtMatKhauHienTai.Focus();
                 return;
             }
 
-            var valPass = Helpers.InputValidationHelper.ValidatePassword(txtMatKhauMoi.Password);
+            var valPass = InputValidationHelper.ValidatePassword(newPass, "Mật khẩu mới", 6);
             if (!valPass.IsValid)
             {
                 ShowBaoMatError(valPass.ErrorMessage);
@@ -73,17 +203,193 @@ namespace GUI.Views
                 return;
             }
 
-            if (txtMatKhauMoi.Password != txtXacNhanMatKhauMoi.Password)
+            if (newPass != confirmPass)
             {
                 ShowBaoMatError("Xác nhận mật khẩu mới không khớp.");
                 txtXacNhanMatKhauMoi.Focus();
                 return;
             }
 
-            Controls.CustomMessageBox.ShowSuccess("Đổi mật khẩu thành công!", "Thông báo", Window.GetWindow(this));
-            txtMatKhauHienTai.Password = "";
-            txtMatKhauMoi.Password = "";
-            txtXacNhanMatKhauMoi.Password = "";
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                ShowBaoMatError("Không tìm thấy phiên đăng nhập người dùng hợp lệ.");
+                return;
+            }
+
+            bool success = _nguoiDungBus.DoiMatKhau(userId, oldPass, newPass, confirmPass, out string errorMessage);
+            if (!success)
+            {
+                ShowBaoMatError(errorMessage);
+                return;
+            }
+
+            Controls.CustomMessageBox.ShowSuccess("Đổi mật khẩu tài khoản thành công!", "Thông báo", Window.GetWindow(this));
+            txtMatKhauHienTai.Password = string.Empty;
+            txtMatKhauMoi.Password = string.Empty;
+            txtXacNhanMatKhauMoi.Password = string.Empty;
+        }
+
+        private void BtnSaveTuyChon_Click(object sender, RoutedEventArgs e)
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+
+            var pref = new UserPreferencesDTO
+            {
+                MaNguoiDung = userId,
+                ThongBaoDay = chkThongBaoDay.IsChecked == true,
+                CanhBaoNganSach = chkCanhBaoNganSach.IsChecked == true,
+                GoiYTuAI = chkGoiYAI.IsChecked == true,
+                NgonNgu = (cbNgonNgu.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "VN",
+                DonViTienTe = "VND"
+            };
+
+            bool success = _preferencesBus.SavePreferences(pref, out string errorMessage);
+            if (!success)
+            {
+                Controls.CustomMessageBox.ShowError(errorMessage, "Lỗi lưu tuỳ chọn", Window.GetWindow(this));
+                return;
+            }
+
+            Controls.CustomMessageBox.ShowSuccess("Lưu cấu hình tuỳ chọn thành công!", "Thông báo", Window.GetWindow(this));
+        }
+
+        private void BtnExportCsv_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                string fullName = UserSession.CurrentUser?.HoTen ?? "Người dùng Finova";
+
+                var filter = new BaoCaoFilterDTO
+                {
+                    MaNguoiDung = userId,
+                    TuNgay = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1),
+                    DenNgay = DateTime.Now,
+                    LoaiBoLoc = "THANG_NAY"
+                };
+
+                var data = _baoCaoBus.GetBaoCaoData(userId, filter);
+
+                var saveDlg = new SaveFileDialog
+                {
+                    Title = "Xuất dữ liệu giao dịch (.CSV)",
+                    Filter = "Tệp CSV (Comma-separated values) (*.csv)|*.csv",
+                    FileName = $"Finova_DuLieu_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+                };
+
+                if (saveDlg.ShowDialog() == true)
+                {
+                    var options = new BaoCaoExportOptionsDTO
+                    {
+                        FilePath = saveDlg.FileName,
+                        DinhDang = "CSV",
+                        TuNgay = filter.TuNgay,
+                        DenNgay = filter.DenNgay,
+                        TenTaiKhoan = "Tất cả tài khoản",
+                        BaoGomTongQuan = true,
+                        BaoGomDanhMuc = true,
+                        BaoGomGiaoDich = true
+                    };
+
+                    _baoCaoBus.ExportToCsv(data, options, fullName);
+                    Controls.CustomMessageBox.ShowSuccess($"Xuất dữ liệu CSV thành công!\nĐường dẫn: {saveDlg.FileName}", "Thông báo", Window.GetWindow(this));
+                }
+            }
+            catch (Exception ex)
+            {
+                Controls.CustomMessageBox.ShowError("Lỗi khi xuất dữ liệu CSV: " + ex.Message, "Lỗi xuất file", Window.GetWindow(this));
+            }
+        }
+
+        private void BtnExportPdf_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                string fullName = UserSession.CurrentUser?.HoTen ?? "Người dùng Finova";
+
+                var filter = new BaoCaoFilterDTO
+                {
+                    MaNguoiDung = userId,
+                    TuNgay = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1),
+                    DenNgay = DateTime.Now,
+                    LoaiBoLoc = "THANG_NAY"
+                };
+
+                var data = _baoCaoBus.GetBaoCaoData(userId, filter);
+
+                var saveDlg = new SaveFileDialog
+                {
+                    Title = "Xuất báo cáo tài chính (.PDF)",
+                    Filter = "Tệp Adobe PDF (*.pdf)|*.pdf",
+                    FileName = $"Finova_BaoCao_{DateTime.Now:yyyyMMdd_HHmm}.pdf"
+                };
+
+                if (saveDlg.ShowDialog() == true)
+                {
+                    var options = new BaoCaoExportOptionsDTO
+                    {
+                        FilePath = saveDlg.FileName,
+                        DinhDang = "PDF",
+                        TuNgay = filter.TuNgay,
+                        DenNgay = filter.DenNgay,
+                        TenTaiKhoan = "Tất cả tài khoản",
+                        BaoGomTongQuan = true,
+                        BaoGomDanhMuc = true,
+                        BaoGomGiaoDich = true
+                    };
+
+                    _baoCaoBus.ExportToPdf(data, options, fullName);
+                    Controls.CustomMessageBox.ShowSuccess($"Xuất báo cáo PDF thành công!\nĐường dẫn: {saveDlg.FileName}", "Thông báo", Window.GetWindow(this));
+                }
+            }
+            catch (Exception ex)
+            {
+                Controls.CustomMessageBox.ShowError("Lỗi khi xuất báo cáo PDF: " + ex.Message, "Lỗi xuất file", Window.GetWindow(this));
+            }
+        }
+
+        private void BtnDoiAvatar_Click(object sender, RoutedEventArgs e)
+        {
+            Controls.CustomMessageBox.ShowInfo(
+                "Ảnh đại diện được tạo tự động từ các chữ cái đầu của họ và tên bạn.\nĐể thay đổi ký tự hiển thị, bạn vui lòng cập nhật lại Họ và tên.",
+                "Ảnh đại diện",
+                Window.GetWindow(this)
+            );
+        }
+
+        private void BtnXoaTaiKhoan_Click(object sender, RoutedEventArgs e)
+        {
+            bool confirm = Controls.CustomMessageBox.ShowConfirm(
+                "Hành động này sẽ vô hiệu hóa tài khoản của bạn trên Finova và đăng xuất khỏi ứng dụng ngay lập tức.\nBạn có chắc chắn muốn tiếp tục không?",
+                "Xác nhận xóa tài khoản",
+                confirmButtonText: "Xóa tài khoản",
+                owner: Window.GetWindow(this),
+                isDanger: true
+            );
+
+            if (!confirm) return;
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                Controls.CustomMessageBox.ShowError("Không tìm thấy thông tin phiên đăng nhập.", "Lỗi", Window.GetWindow(this));
+                return;
+            }
+
+            bool success = _nguoiDungBus.XoaTaiKhoan(userId, out string errorMessage);
+            if (!success)
+            {
+                Controls.CustomMessageBox.ShowError(errorMessage, "Lỗi xóa tài khoản", Window.GetWindow(this));
+                return;
+            }
+
+            Controls.CustomMessageBox.ShowSuccess("Tài khoản đã được vô hiệu hóa thành công.", "Thông báo", Window.GetWindow(this));
+
+            var loginWindow = new Views.DangNhapWindow();
+            loginWindow.Show();
+            Window.GetWindow(this)?.Close();
         }
 
         private void ShowHoSoError(string message)
@@ -119,6 +425,11 @@ namespace GUI.Views
             SwitchTab("TuyChon");
         }
 
+        private void BtnGoiDichVu_Click(object sender, RoutedEventArgs e)
+        {
+            SwitchTab("GoiDichVu");
+        }
+
         private void SwitchTab(string tabName)
         {
             // Reset active styles
@@ -131,6 +442,7 @@ namespace GUI.Views
             GridHoSo.Visibility = Visibility.Collapsed;
             GridBaoMat.Visibility = Visibility.Collapsed;
             GridTuyChon.Visibility = Visibility.Collapsed;
+            GridGoiDichVu.Visibility = Visibility.Collapsed;
 
             // Activate selected tab
             switch (tabName)
@@ -146,6 +458,10 @@ namespace GUI.Views
                 case "TuyChon":
                     BtnTuyChon.Style = (Style)FindResource("SidebarItemActiveStyle");
                     GridTuyChon.Visibility = Visibility.Visible;
+                    break;
+                case "GoiDichVu":
+                    BtnGoiDichVu.Style = (Style)FindResource("SidebarItemActiveStyle");
+                    GridGoiDichVu.Visibility = Visibility.Visible;
                     break;
             }
         }
@@ -168,7 +484,7 @@ namespace GUI.Views
 
                 if (confirm)
                 {
-                    DTO.UserSession.Logout();
+                    UserSession.Logout();
                     var loginWindow = new Views.DangNhapWindow();
                     loginWindow.Show();
                     Window.GetWindow(this)?.Close();

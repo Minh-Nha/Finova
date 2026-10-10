@@ -13,6 +13,11 @@ namespace BUS
         private readonly NguoiDungDAL _dal = new NguoiDungDAL();
 
         /// <summary>
+        /// Sự kiện phát ra khi thông tin người dùng được cập nhật thành công
+        /// </summary>
+        public static event Action<NguoiDungDTO>? UserProfileChanged;
+
+        /// <summary>
         /// Xử lý đăng ký người dùng mới: validate nghiệp vụ, hash mật khẩu PBKDF2 và gọi DAL
         /// </summary>
         public bool DangKy(string hoTen, string email, string matKhau, string? soDienThoai, out string errorMessage)
@@ -136,12 +141,20 @@ namespace BUS
             }
 
             // Đăng nhập thành công, tạo DTO người dùng
+            DateTime ngayTao = DateTime.Now;
+            if (row.Table.Columns.Contains("NgayTao") && row["NgayTao"] != DBNull.Value)
+            {
+                ngayTao = Convert.ToDateTime(row["NgayTao"]);
+            }
+
             var user = new NguoiDungDTO
             {
                 MaNguoiDung = Convert.ToInt32(row["MaNguoiDung"]),
                 HoTen = row["HoTen"]?.ToString() ?? string.Empty,
                 Email = row["Email"]?.ToString() ?? string.Empty,
+                MatKhau = storedPasswordHash,
                 SoDienThoai = row["SoDienThoai"] != DBNull.Value ? row["SoDienThoai"]?.ToString() : null,
+                NgayTao = ngayTao,
                 TrangThai = trangThai
             };
 
@@ -298,6 +311,219 @@ namespace BUS
             {
                 errorMessage = result.Message;
                 return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Lấy thông tin tài khoản đầy đủ của người dùng
+        /// </summary>
+        public NguoiDungDTO? LayThongTin(int maNguoiDung, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (maNguoiDung <= 0)
+            {
+                errorMessage = "Mã người dùng không hợp lệ.";
+                return null;
+            }
+
+            DataTable dt = _dal.LayThongTin(maNguoiDung);
+            if (dt == null || dt.Rows.Count == 0)
+            {
+                errorMessage = "Không tìm thấy thông tin tài khoản người dùng.";
+                return null;
+            }
+
+            DataRow row = dt.Rows[0];
+            bool success = row.Table.Columns.Contains("Success") ? Convert.ToBoolean(row["Success"]) : true;
+            if (!success)
+            {
+                errorMessage = row["Message"]?.ToString() ?? "Không tìm thấy thông tin tài khoản người dùng.";
+                return null;
+            }
+
+            DateTime ngayTao = DateTime.Now;
+            if (row.Table.Columns.Contains("NgayTao") && row["NgayTao"] != DBNull.Value)
+            {
+                ngayTao = Convert.ToDateTime(row["NgayTao"]);
+            }
+
+            var user = new NguoiDungDTO
+            {
+                MaNguoiDung = Convert.ToInt32(row["MaNguoiDung"]),
+                HoTen = row["HoTen"]?.ToString() ?? string.Empty,
+                Email = row["Email"]?.ToString() ?? string.Empty,
+                MatKhau = row["MatKhau"]?.ToString() ?? string.Empty,
+                SoDienThoai = row["SoDienThoai"] != DBNull.Value ? row["SoDienThoai"]?.ToString() : null,
+                NgayTao = ngayTao,
+                TrangThai = row.Table.Columns.Contains("TrangThai") ? Convert.ToBoolean(row["TrangThai"]) : true
+            };
+
+            return user;
+        }
+
+        /// <summary>
+        /// Cập nhật thông tin cá nhân (Họ tên, Email, Số điện thoại)
+        /// </summary>
+        public bool CapNhatThongTin(int maNguoiDung, string hoTen, string email, string? soDienThoai, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (maNguoiDung <= 0)
+            {
+                errorMessage = "Mã người dùng không hợp lệ.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(hoTen))
+            {
+                errorMessage = "Họ và tên không được để trống.";
+                return false;
+            }
+
+            if (hoTen.Trim().Length > 100)
+            {
+                errorMessage = "Họ và tên không được vượt quá 100 ký tự.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                errorMessage = "Email không được để trống.";
+                return false;
+            }
+
+            if (!IsValidEmail(email.Trim()))
+            {
+                errorMessage = "Định dạng email không hợp lệ.";
+                return false;
+            }
+
+            if (email.Trim().Length > 100)
+            {
+                errorMessage = "Email không được vượt quá 100 ký tự.";
+                return false;
+            }
+
+            if (!string.IsNullOrWhiteSpace(soDienThoai) && !Regex.IsMatch(soDienThoai.Trim(), @"^\d{10}$"))
+            {
+                errorMessage = "Số điện thoại phải gồm đúng 10 chữ số.";
+                return false;
+            }
+
+            var result = _dal.CapNhatThongTin(maNguoiDung, hoTen.Trim(), email.Trim(), string.IsNullOrWhiteSpace(soDienThoai) ? null : soDienThoai.Trim());
+            if (!result.Success)
+            {
+                errorMessage = result.Message;
+                return false;
+            }
+
+            // Đồng bộ dữ liệu vào UserSession.CurrentUser nếu đang là tài khoản hiện tại
+            if (UserSession.CurrentUser != null && UserSession.CurrentUser.MaNguoiDung == maNguoiDung)
+            {
+                UserSession.CurrentUser.HoTen = hoTen.Trim();
+                UserSession.CurrentUser.Email = email.Trim();
+                UserSession.CurrentUser.SoDienThoai = string.IsNullOrWhiteSpace(soDienThoai) ? null : soDienThoai.Trim();
+                UserProfileChanged?.Invoke(UserSession.CurrentUser);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Đổi mật khẩu tài khoản: kiểm tra mật khẩu cũ bằng PBKDF2, validate mật khẩu mới và cập nhật hash
+        /// </summary>
+        public bool DoiMatKhau(int maNguoiDung, string matKhauHienTai, string matKhauMoi, string xacNhanMatKhau, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (maNguoiDung <= 0)
+            {
+                errorMessage = "Mã người dùng không hợp lệ.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(matKhauHienTai))
+            {
+                errorMessage = "Vui lòng nhập mật khẩu hiện tại.";
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(matKhauMoi) || matKhauMoi.Length < 6)
+            {
+                errorMessage = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+                return false;
+            }
+
+            if (matKhauMoi != xacNhanMatKhau)
+            {
+                errorMessage = "Xác nhận mật khẩu mới không khớp.";
+                return false;
+            }
+
+            if (matKhauMoi == matKhauHienTai)
+            {
+                errorMessage = "Mật khẩu mới không được trùng với mật khẩu hiện tại.";
+                return false;
+            }
+
+            // Lấy thông tin tài khoản hiện tại để đối chiếu mật khẩu
+            var user = LayThongTin(maNguoiDung, out errorMessage);
+            if (user == null)
+            {
+                return false;
+            }
+
+            // Kiểm tra mật khẩu hiện tại
+            if (!PasswordHelper.VerifyPassword(matKhauHienTai, user.MatKhau))
+            {
+                errorMessage = "Mật khẩu hiện tại không chính xác. Vui lòng kiểm tra lại.";
+                return false;
+            }
+
+            // Hash mật khẩu mới bằng PBKDF2
+            string hashedNewPassword = PasswordHelper.HashPassword(matKhauMoi);
+            var result = _dal.DoiMatKhau(maNguoiDung, hashedNewPassword);
+            if (!result.Success)
+            {
+                errorMessage = result.Message;
+                return false;
+            }
+
+            // Cập nhật lại hash trong UserSession nếu có
+            if (UserSession.CurrentUser != null && UserSession.CurrentUser.MaNguoiDung == maNguoiDung)
+            {
+                UserSession.CurrentUser.MatKhau = hashedNewPassword;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Vô hiệu hóa tài khoản người dùng
+        /// </summary>
+        public bool XoaTaiKhoan(int maNguoiDung, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (maNguoiDung <= 0)
+            {
+                errorMessage = "Mã người dùng không hợp lệ.";
+                return false;
+            }
+
+            var result = _dal.XoaTaiKhoan(maNguoiDung);
+            if (!result.Success)
+            {
+                errorMessage = result.Message;
+                return false;
+            }
+
+            if (UserSession.CurrentUser != null && UserSession.CurrentUser.MaNguoiDung == maNguoiDung)
+            {
+                UserSession.Logout();
             }
 
             return true;

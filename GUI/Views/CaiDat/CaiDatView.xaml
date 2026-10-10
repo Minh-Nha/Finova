@@ -13,6 +13,7 @@
             <Setter Property="Padding" Value="24" />
             <Setter Property="Margin" Value="0,0,0,24" />
         </Style>
+
         <!-- Sidebar Item Style -->
         <Style x:Key="SidebarItemStyle" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource GlassBgBrush}" />
@@ -41,6 +42,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <!-- Sidebar Item Active Style -->
         <Style x:Key="SidebarItemActiveStyle" TargetType="Button" BasedOn="{StaticResource SidebarItemStyle}">
             <Setter Property="Background" Value="#E8472A" />
@@ -60,12 +62,14 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <!-- Danger Sidebar Item -->
         <Style x:Key="SidebarItemDangerStyle" TargetType="Button" BasedOn="{StaticResource SidebarItemStyle}">
             <Setter Property="Background" Value="#FDE4E4" />
             <Setter Property="Foreground" Value="#E8472A" />
             <Setter Property="Margin" Value="0,12,0,0" />
         </Style>
+
         <!-- Form Input Style -->
         <Style x:Key="InputStyle" TargetType="TextBox">
             <Setter Property="Background" Value="{StaticResource GlassInputBrush}" />
@@ -85,6 +89,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <Style x:Key="PasswordInputStyle" TargetType="PasswordBox">
             <Setter Property="Background" Value="{StaticResource GlassInputBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
@@ -97,23 +102,24 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
-                            <Grid>
-                                <ScrollViewer x:Name="PART_ContentHost" />
-                                <controls:LucideIcon Kind="Eye" Size="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            </Grid>
+                            <ScrollViewer x:Name="PART_ContentHost" />
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="ComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource FinovaComboBoxStyle}">
-            <Setter Property="Height" Value="46" />
+
+        <Style x:Key="ComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBoxStyle}">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="FontSize" Value="12.5" />
         </Style>
+
         <!-- Primary Button -->
         <Style x:Key="PrimaryBtnStyle" TargetType="Button" BasedOn="{StaticResource FinovaPrimaryButton}">
             <Setter Property="Height" Value="44" />
             <Setter Property="FontSize" Value="13" />
         </Style>
+
         <!-- Secondary Button (Outline/Light) -->
         <Style x:Key="SecondaryBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource GlassBgSubtleBrush}" />
@@ -139,27 +145,43 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Toggle Switch Mock -->
-        <Style x:Key="ToggleSwitchActive" TargetType="Border">
-            <Setter Property="Background" Value="#E8472A" />
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="24" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Cursor" Value="Hand" />
-        </Style>
-        <Style x:Key="ToggleSwitchInactive" TargetType="Border">
-            <Setter Property="Background" Value="#E0E0E0" />
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="24" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Cursor" Value="Hand" />
+
+        <!-- Modern Toggle Switch CheckBox Style -->
+        <Style x:Key="ModernToggleSwitch" TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="SwitchTrack" Width="42" Height="24" CornerRadius="12" Background="#E0E0E0">
+                            <Ellipse x:Name="SwitchThumb" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.2"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="#E8472A"/>
+                                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="SwitchThumb" Property="Margin" Value="0,0,3,0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="SwitchTrack" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </UserControl.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+
         <!-- Left Sidebar (Settings Menu) -->
         <StackPanel Grid.Column="0" Margin="0,0,32,0">
             <!-- User Summary Card -->
@@ -167,18 +189,19 @@
                 <StackPanel HorizontalAlignment="Center">
                     <Grid Width="70" Height="70" Margin="0,0,0,12">
                         <Ellipse Fill="{StaticResource PrimaryAccentBrush}" />
-                        <TextBlock Text="NV" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <TextBlock x:Name="txtSidebarAvatar" Text="FN" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Border Width="20" Height="20" Background="#FFEAEA" BorderThickness="0" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,0">
                             <controls:LucideIcon Kind="Camera" Size="10" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </Grid>
-                    <TextBlock Text="Nguyễn Văn A" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                    <TextBlock Text="demo@financeai.vn" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,12" />
-                    <Border Background="#FFF0F5" CornerRadius="10" Padding="12,4" HorizontalAlignment="Center">
-                        <TextBlock Text="★ Premium" Foreground="#FF4785" FontSize="10" FontWeight="Bold" />
+                    <TextBlock x:Name="txtSidebarName" Text="Tài khoản Finova" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,4" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                    <TextBlock x:Name="txtSidebarEmail" Text="email@finova.vn" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,12" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                    <Border Background="#FFF0ED" CornerRadius="10" Padding="12,4" HorizontalAlignment="Center">
+                        <TextBlock x:Name="txtSidebarBadge" Text="Tài khoản Finova" Foreground="#E8472A" FontSize="10" FontWeight="Bold" />
                     </Border>
                 </StackPanel>
             </Border>
+
             <!-- Menu List -->
             <StackPanel>
                 <Button x:Name="BtnHoSo" Style="{StaticResource SidebarItemActiveStyle}" Click="BtnHoSo_Click">
@@ -199,7 +222,7 @@
                         <TextBlock Text="Tuỳ chọn" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button x:Name="BtnGoiDichVu" Style="{StaticResource SidebarItemStyle}">
+                <Button x:Name="BtnGoiDichVu" Style="{StaticResource SidebarItemStyle}" Click="BtnGoiDichVu_Click">
                     <StackPanel Orientation="Horizontal">
                         <controls:LucideIcon Kind="CreditCard" Size="16" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <TextBlock Text="Gói dịch vụ" VerticalAlignment="Center" />
@@ -213,6 +236,7 @@
                 </Button>
             </StackPanel>
         </StackPanel>
+
         <!-- Right Content Area -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <Grid>
@@ -226,9 +250,10 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Thông tin cá nhân" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="Cập nhật ảnh đại diện và thông tin của bạn" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                <TextBlock Text="Xem và cập nhật thông tin tài khoản của bạn" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
                             </StackPanel>
                         </StackPanel>
+
                         <!-- Main Form Card -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
@@ -236,39 +261,43 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
                                     <Grid Width="60" Height="60" Margin="0,0,16,0">
                                         <Ellipse Fill="{StaticResource PrimaryAccentBrush}" />
-                                        <TextBlock Text="NV" Foreground="White" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="txtProfileAvatar" Text="FN" Foreground="White" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         <Border Width="18" Height="18" Background="#FFEAEA" BorderThickness="0" CornerRadius="9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,0">
                                             <controls:LucideIcon Kind="Camera" Size="9" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                     </Grid>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Nguyễn Văn A" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,4" />
-                                        <TextBlock Text="Thành viên Premium · Tham gia 01/2025" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8" />
-                                        <Button Content="Đổi ảnh đại diện" Style="{StaticResource SecondaryBtnStyle}" HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="txtProfileDisplayName" Text="Họ và tên" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,4" />
+                                        <TextBlock x:Name="txtProfileJoinDate" Text="Tài khoản Finova" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                        <Button x:Name="btnDoiAvatar" Content="Đổi ảnh đại diện" Style="{StaticResource SecondaryBtnStyle}" Click="BtnDoiAvatar_Click" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </StackPanel>
+
                                 <!-- Form Fields -->
                                 <StackPanel Margin="0,0,0,16">
-                                    <TextBlock Text="HỌ VÀ TÊN" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox x:Name="txtHoTen" Text="Nguyễn Văn A" Style="{StaticResource InputStyle}" />
+                                    <TextBlock Text="HỌ VÀ TÊN *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                                    <TextBox x:Name="txtHoTen" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
-                                    <TextBlock Text="EMAIL" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox x:Name="txtEmail" Text="demo@financeai.vn" Style="{StaticResource InputStyle}" />
+                                    <TextBlock Text="EMAIL *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                                    <TextBox x:Name="txtEmail" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="SỐ ĐIỆN THOẠI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox x:Name="txtSoDienThoai" Text="0901234567" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtSoDienThoai" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
+
                                 <TextBlock x:Name="lblErrorHoSo" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" HorizontalAlignment="Center" />
+
                                 <Button x:Name="btnSaveHoSo" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSaveHoSo_Click">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <controls:LucideIcon Kind="Check" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Chỉnh sửa thông tin" VerticalAlignment="Center" />
+                                        <TextBlock Text="Lưu thông tin hồ sơ" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
                         </Border>
+
                         <!-- Danger Zone -->
                         <Border Style="{StaticResource CardStyle}" BorderBrush="#FDE4E4" BorderThickness="1" Background="#FFFDFD">
                             <StackPanel>
@@ -276,8 +305,8 @@
                                     <controls:LucideIcon Kind="Trash2" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Vùng nguy hiểm" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="14" FontWeight="Bold" />
                                 </StackPanel>
-                                <TextBlock Text="Các hành động bên dưới không thể hoàn tác. Hãy cẩn thận trước khi thực hiện." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,16" />
-                                <Button Style="{StaticResource SecondaryBtnStyle}" HorizontalAlignment="Left">
+                                <TextBlock Text="Vô hiệu hóa tài khoản của bạn trên Finova. Sau khi xóa, bạn sẽ bị đăng xuất khỏi ứng dụng." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,16" />
+                                <Button x:Name="btnXoaTaiKhoan" Style="{StaticResource SecondaryBtnStyle}" Click="BtnXoaTaiKhoan_Click" HorizontalAlignment="Left">
                                     <StackPanel Orientation="Horizontal">
                                         <controls:LucideIcon Kind="Trash2" Size="12" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <TextBlock Text="Xóa tài khoản vĩnh viễn" VerticalAlignment="Center" />
@@ -287,6 +316,7 @@
                         </Border>
                     </StackPanel>
                 </Grid>
+
                 <!-- TAB 2: BẢO MẬT -->
                 <Grid x:Name="GridBaoMat" Visibility="Collapsed">
                     <StackPanel>
@@ -297,9 +327,10 @@
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="Bảo mật tài khoản" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="Quản lý mật khẩu và phương thức xác thực" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                <TextBlock Text="Quản lý mật khẩu và các cơ chế an toàn tài khoản" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
                             </StackPanel>
                         </StackPanel>
+
                         <!-- Password Change -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
@@ -307,19 +338,22 @@
                                     <controls:LucideIcon Kind="KeyRound" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Đổi mật khẩu" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                 </StackPanel>
+
                                 <StackPanel Margin="0,0,0,16">
-                                    <TextBlock Text="MẬT KHẨU HIỆN TẠI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox x:Name="txtMatKhauHienTai" Password="" Style="{StaticResource PasswordInputStyle}" />
+                                    <TextBlock Text="MẬT KHẨU HIỆN TẠI *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                                    <PasswordBox x:Name="txtMatKhauHienTai" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
-                                    <TextBlock Text="MẬT KHẨU MỚI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox x:Name="txtMatKhauMoi" Password="" Style="{StaticResource PasswordInputStyle}" />
+                                    <TextBlock Text="MẬT KHẨU MỚI (TỐI THIỂU 6 KÝ TỰ) *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                                    <PasswordBox x:Name="txtMatKhauMoi" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
-                                    <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox x:Name="txtXacNhanMatKhauMoi" Password="" Style="{StaticResource PasswordInputStyle}" />
+                                    <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                                    <PasswordBox x:Name="txtXacNhanMatKhauMoi" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
+
                                 <TextBlock x:Name="lblErrorBaoMat" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" HorizontalAlignment="Center" />
+
                                 <Button x:Name="btnSaveBaoMat" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSaveBaoMat_Click">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <controls:LucideIcon Kind="Check" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center" />
@@ -328,6 +362,7 @@
                                 </Button>
                             </StackPanel>
                         </Border>
+
                         <!-- 2FA -->
                         <Border Style="{StaticResource CardStyle}">
                             <Grid>
@@ -337,72 +372,41 @@
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="Xác thực 2 bước (2FA)" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                        <TextBlock Text="Bảo vệ tài khoản bằng mã OTP" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Bảo vệ tài khoản bằng mã xác thực OTP (Tính năng đang nâng cấp)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
                                 </StackPanel>
-                                <Border Style="{StaticResource ToggleSwitchInactive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
-                                </Border>
+                                <CheckBox Style="{StaticResource ModernToggleSwitch}" IsEnabled="False" IsChecked="False" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
+
                         <!-- Sessions -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                     <controls:LucideIcon Kind="LockOpen" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Phiên đăng nhập" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Phiên đăng nhập hiện tại" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                 </StackPanel>
-                                <!-- Session 1 -->
-                                <Grid Margin="0,0,0,16">
+
+                                <!-- Active Session -->
+                                <Grid Margin="0,0,0,8">
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="32" Height="32" Background="#F0F8FF" CornerRadius="16" Margin="0,0,12,0">
-                                            <controls:LucideIcon Kind="Laptop" Size="14" Foreground="#1E88E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Border Width="34" Height="34" Background="#F0F8FF" CornerRadius="17" Margin="0,0,12,0">
+                                            <controls:LucideIcon Kind="Monitor" Size="16" Foreground="#1E88E5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="MacBook Pro — Chrome 127" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                            <TextBlock Text="Hà Nội, VN · Đang hoạt động" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="SemiBold" />
+                                            <TextBlock Text="Thiết bị này — Windows (Finova Desktop)" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
+                                            <TextBlock Text="Máy trạm cục bộ · Đang hoạt động" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="SemiBold" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <Border Background="#E2F2E9" CornerRadius="10" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="Thiết bị này" Foreground="#2ECC71" FontSize="9" FontWeight="Bold" />
-                                    </Border>
-                                </Grid>
-                                <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
-                                <!-- Session 2 -->
-                                <Grid Margin="0,0,0,16">
-                                    <StackPanel Orientation="Horizontal">
-                                        <Border Width="32" Height="32" Background="{StaticResource GlassBorderBrush}" CornerRadius="16" Margin="0,0,12,0">
-                                            <controls:LucideIcon Kind="Smartphone" Size="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="iPhone 15 — Safari 17" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                            <TextBlock Text="Hà Nội, VN · 3 giờ trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="10" Padding="12,4" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand">
-                                        <TextBlock Text="Thu hồi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
-                                    </Border>
-                                </Grid>
-                                <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
-                                <!-- Session 3 -->
-                                <Grid>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Border Width="32" Height="32" Background="{StaticResource GlassBorderBrush}" CornerRadius="16" Margin="0,0,12,0">
-                                            <controls:LucideIcon Kind="Monitor" Size="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="Windows PC — Edge" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                            <TextBlock Text="TP.HCM, VN · Hôm qua" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="SemiBold" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                    <Border Background="#FFEAEA" BorderThickness="0" CornerRadius="10" Padding="12,4" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand">
-                                        <TextBlock Text="Thu hồi" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="9" FontWeight="Bold" />
+                                    <Border Background="#E2F2E9" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="Phiên làm việc hiện tại" Foreground="#2ECC71" FontSize="10" FontWeight="Bold" />
                                     </Border>
                                 </Grid>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </Grid>
+
                 <!-- TAB 3: TUỲ CHỌN -->
                 <Grid x:Name="GridTuyChon" Visibility="Collapsed">
                     <StackPanel>
@@ -412,111 +416,107 @@
                                 <controls:LucideIcon Kind="SlidersHorizontal" Size="18" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Tuỳ chọn" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="Cá nhân hoá trải nghiệm sử dụng ứng dụng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                <TextBlock Text="Tuỳ chọn ứng dụng" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Cá nhân hoá cài đặt và trải nghiệm của bạn" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
                             </StackPanel>
                         </StackPanel>
+
                         <!-- Notification Settings -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                     <controls:LucideIcon Kind="Bell" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Thông báo" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Thông báo &amp; Cảnh báo" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                 </StackPanel>
                                 <Grid Margin="0,0,0,16">
                                     <StackPanel>
                                         <TextBlock Text="Thông báo đẩy" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Nhận thông báo qua trình duyệt" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Nhận thông báo tự động trên hệ thống khi có sự kiện" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <Border Style="{StaticResource ToggleSwitchActive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0"/>
-                                    </Border>
+                                    <CheckBox x:Name="chkThongBaoDay" Style="{StaticResource ModernToggleSwitch}" IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                                 <Grid Margin="0,0,0,16">
                                     <StackPanel>
                                         <TextBlock Text="Cảnh báo ngân sách" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Khi chi tiêu gần vượt hạn mức" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Cảnh báo khi chi tiêu vượt 80% hoặc vượt quá ngân sách" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <Border Style="{StaticResource ToggleSwitchActive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0"/>
-                                    </Border>
+                                    <CheckBox x:Name="chkCanhBaoNganSach" Style="{StaticResource ModernToggleSwitch}" IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                                 <Grid>
                                     <StackPanel>
                                         <TextBlock Text="Gợi ý từ AI" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Phân tích và lời khuyên tài chính" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Nhận các phân tích tài chính và đề xuất tối ưu từ trợ lý AI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <Border Style="{StaticResource ToggleSwitchActive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Right" Margin="0,0,2,0"/>
-                                    </Border>
+                                    <CheckBox x:Name="chkGoiYAI" Style="{StaticResource ModernToggleSwitch}" IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                             </StackPanel>
                         </Border>
+
                         <!-- Display Settings -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                    <controls:LucideIcon Kind="Moon" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Hiển thị" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <controls:LucideIcon Kind="Monitor" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Giao diện &amp; Định dạng" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                 </StackPanel>
                                 <Grid Margin="0,0,0,16">
                                     <StackPanel>
-                                        <TextBlock Text="Giao diện tối" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Chuyển sang Dark Mode" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Giao diện tối (Dark Mode)" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
+                                        <TextBlock Text="Hệ thống chuẩn sáng Finova Light (Chưa hỗ trợ nền tối)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <Border Style="{StaticResource ToggleSwitchInactive}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Ellipse Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
-                                    </Border>
+                                    <CheckBox Style="{StaticResource ModernToggleSwitch}" IsEnabled="False" IsChecked="False" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                                 <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
                                 <Grid Margin="0,0,0,16">
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Ngôn ngữ" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Ngôn ngữ hiển thị của ứng dụng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Ngôn ngữ hiển thị" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
+                                        <TextBlock Text="Ngôn ngữ giao diện ứng dụng Finova" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <ComboBox Style="{StaticResource ComboBoxStyle}" SelectedIndex="0" Width="140" HorizontalAlignment="Right">
-                                        <ComboBoxItem Content="VN  Tiếng Việt" />
-                                        <ComboBoxItem Content="EN  English" />
+                                    <ComboBox x:Name="cbNgonNgu" Style="{StaticResource ComboBoxStyle}" SelectedIndex="0" Width="160" HorizontalAlignment="Right">
+                                        <ComboBoxItem Content="Tiếng Việt (VN)" Tag="VN"/>
+                                        <ComboBoxItem Content="English (EN)" Tag="EN"/>
                                     </ComboBox>
                                 </Grid>
                                 <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
                                 <Grid>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="Đơn vị tiền tệ" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Đơn vị mặc định hiển thị" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
+                                        <TextBlock Text="Dữ liệu tài chính hệ thống được tính toán theo VNĐ" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <ComboBox Style="{StaticResource ComboBoxStyle}" SelectedIndex="0" Width="100" HorizontalAlignment="Right">
-                                        <ComboBoxItem Content="VNĐ" />
-                                        <ComboBoxItem Content="USD" />
+                                    <ComboBox x:Name="cbTienTe" Style="{StaticResource ComboBoxStyle}" SelectedIndex="0" Width="160" HorizontalAlignment="Right">
+                                        <ComboBoxItem Content="VNĐ (Mặc định)" Tag="VND"/>
                                     </ComboBox>
                                 </Grid>
                             </StackPanel>
                         </Border>
+
                         <!-- Data Settings -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                                     <controls:LucideIcon Kind="Download" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Dữ liệu" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="Dữ liệu tài chính" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
                                 </StackPanel>
+                                <TextBlock Text="Xuất báo cáo và dữ liệu tài chính của tài khoản hiện tại:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,14"/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource SecondaryBtnStyle}" Margin="0,0,12,0">
+                                    <Button x:Name="btnExportCsv" Style="{StaticResource SecondaryBtnStyle}" Click="BtnExportCsv_Click" Margin="0,0,12,0">
                                         <StackPanel Orientation="Horizontal">
                                             <controls:LucideIcon Kind="ChartColumn" Size="12" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                             <TextBlock Text="Xuất dữ liệu (.CSV)" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
-                                    <Button Background="{StaticResource GlassBorderBrush}" Foreground="{StaticResource TextSecondaryBrush}" Style="{StaticResource SecondaryBtnStyle}">
+                                    <Button x:Name="btnExportPdf" Style="{StaticResource SecondaryBtnStyle}" Click="BtnExportPdf_Click">
                                         <StackPanel Orientation="Horizontal">
-                                            <controls:LucideIcon Kind="FileText" Size="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <controls:LucideIcon Kind="FileText" Size="12" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                             <TextBlock Text="Xuất báo cáo (.PDF)" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
+
                         <!-- Save Button -->
-                        <Button Style="{StaticResource PrimaryBtnStyle}" Margin="0,0,0,40">
+                        <Button x:Name="btnSaveTuyChon" Style="{StaticResource PrimaryBtnStyle}" Click="BtnSaveTuyChon_Click" Margin="0,0,0,40">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <controls:LucideIcon Kind="Check" Size="14" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Lưu tất cả thay đổi" VerticalAlignment="Center" />
@@ -524,9 +524,66 @@
                         </Button>
                     </StackPanel>
                 </Grid>
+
+                <!-- TAB 4: GÓI DỊCH VỤ -->
+                <Grid x:Name="GridGoiDichVu" Visibility="Collapsed">
+                    <StackPanel>
+                        <!-- Header -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Width="40" Height="40" Background="#FFEAEA" BorderThickness="0" CornerRadius="20" Margin="0,0,12,0">
+                                <controls:LucideIcon Kind="CreditCard" Size="18" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Gói dịch vụ &amp; Bản quyền" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text="Thông tin gói tài khoản Finova của bạn" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,16">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="44" Height="44" Background="#FFF0ED" CornerRadius="12" Margin="0,0,14,0">
+                                            <controls:LucideIcon Kind="Sparkles" Size="20" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Finova Standard — Trọn bộ tính năng" FontWeight="Bold" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2"/>
+                                            <TextBlock Text="Miễn phí vĩnh viễn cho quản lý tài chính cá nhân" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <Border Background="#E2F2E9" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <TextBlock Text="Đang kích hoạt" Foreground="#2ECC71" FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+                                </Grid>
+
+                                <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
+
+                                <TextBlock Text="QUYỀN LỢI TÀI KHOẢN CỦA BẠN:" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,12"/>
+                                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#2ECC71" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Quản lý không giới hạn tài khoản ngân hàng và ví điện tử" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#2ECC71" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Thiết lập ngân sách chi tiêu và theo dõi tiến độ mục tiêu tiết kiệm" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#2ECC71" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Báo cáo phân tích chuyên sâu, biểu đồ trực quan và xuất file PDF, CSV" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#2ECC71" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Tự động kiểm tra và thông báo nhắc nhở tài chính thông minh" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:LucideIcon Kind="Check" Size="14" Foreground="#2ECC71" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Trợ lý AI hỗ trợ tư vấn chi tiêu và gợi ý tài chính" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
             </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>
-
-
