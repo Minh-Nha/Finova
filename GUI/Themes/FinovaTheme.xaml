@@ -81,7 +81,7 @@
     </LinearGradientBrush>
     <SolidColorBrush x:Key="FinovaOverlayBrush" Color="#300F172A" options:Freeze="True"/>
 
-    <!-- Border Brushes: Delicate Luminous Rim from LoginTheme.xaml -->
+    <!-- Border Brushes: Delicate Luminous Pure Glass Rim from LoginTheme.xaml -->
     <LinearGradientBrush x:Key="GlassBorderBrush" StartPoint="0,0" EndPoint="1,1" options:Freeze="True">
         <GradientStop Color="#B3FFFFFF" Offset="0"/>
         <GradientStop Color="#66FFFFFF" Offset="1"/>
@@ -125,13 +125,13 @@
     <CornerRadius x:Key="FinovaRadiusSmall">8</CornerRadius>
     <CornerRadius x:Key="FinovaRadiusPill">20</CornerRadius>
 
-    <!-- Soft Orange Diffuse Shadows matching DangNhapWindow.xaml (Color="#E8472A") -->
-    <DropShadowEffect x:Key="CardShadow" Color="#E8472A" BlurRadius="60" ShadowDepth="0" Opacity="0.25" options:Freeze="True"/>
-    <DropShadowEffect x:Key="PopupCardShadow" Color="#E8472A" BlurRadius="60" ShadowDepth="0" Opacity="0.25" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaCardShadow" Color="#E8472A" BlurRadius="60" ShadowDepth="0" Opacity="0.25" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#E8472A" BlurRadius="60" ShadowDepth="0" Opacity="0.25" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="30" ShadowDepth="0" Opacity="0.5" options:Freeze="True"/>
-    <DropShadowEffect x:Key="GlowEffect" Color="#E8472A" BlurRadius="30" ShadowDepth="0" Opacity="0.5" options:Freeze="True"/>
+    <!-- Soft Fine Orange Diffuse Shadows matching DangNhapWindow.xaml (Color="#E8472A") -->
+    <DropShadowEffect x:Key="CardShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
+    <DropShadowEffect x:Key="PopupCardShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaCardShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="30" ShadowDepth="0" Opacity="0.4" options:Freeze="True"/>
+    <DropShadowEffect x:Key="GlowEffect" Color="#E8472A" BlurRadius="30" ShadowDepth="0" Opacity="0.4" options:Freeze="True"/>
     <DropShadowEffect x:Key="FinovaSoftShadow" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.12" options:Freeze="True"/>
     <DropShadowEffect x:Key="FinovaPillShadow" Color="#E8472A" BlurRadius="12" ShadowDepth="0" Opacity="0.10" options:Freeze="True"/>
 

@@ -176,7 +176,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- 1. Total Balance Card (Translucent Glass) -->
-                <Border Grid.Column="0" CornerRadius="{StaticResource FinovaCardRadius}" Padding="28" ClipToBounds="True" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Effect="{StaticResource CardShadow}">
+                <Border Grid.Column="0" CornerRadius="{StaticResource FinovaCardRadius}" Padding="28" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Effect="{StaticResource CardShadow}">
                     <Grid>
                         <Grid>
                             <Grid.RowDefinitions>

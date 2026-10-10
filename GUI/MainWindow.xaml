@@ -27,6 +27,11 @@
 
     <!-- ROOT GRID -->
     <Grid ClipToBounds="True">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
         <!-- Decorative blobs (matching login background ambiance) -->
         <Ellipse Width="550" Height="550"
                  HorizontalAlignment="Left" VerticalAlignment="Top"
@@ -52,11 +57,6 @@
                 </RadialGradientBrush>
             </Ellipse.Fill>
         </Ellipse>
-
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="260"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
 
         <!-- ==================== SIDEBAR ==================== -->
         <Border Grid.Column="0"
