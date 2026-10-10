@@ -16,6 +16,8 @@ namespace GUI
     /// </summary>
     public partial class MainWindow : Window
     {
+        private readonly BUS.ThongBaoBUS _thongBaoBUS = new BUS.ThongBaoBUS();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -26,6 +28,38 @@ namespace GUI
             {
                 tbProfileName.Text = DTO.UserSession.CurrentUser.HoTen;
                 tbProfileEmail.Text = DTO.UserSession.CurrentUser.Email;
+            }
+
+            // Đăng ký lắng nghe sự kiện thay đổi thông báo để cập nhật badge
+            BUS.ThongBaoBUS.NotificationStateChanged += (s, e) => Dispatcher.Invoke(UpdateNotificationBadge);
+
+            // Kiểm tra và tự động sinh thông báo khi mở ứng dụng
+            int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            try
+            {
+                _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(currentUserId);
+            }
+            catch { /* Không làm gián đoạn UI nếu DB bận */ }
+
+            UpdateNotificationBadge();
+        }
+
+        public void UpdateNotificationBadge()
+        {
+            int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int unreadCount = _thongBaoBUS.GetSoLuongChuaDoc(currentUserId);
+            string badgeText = unreadCount > 99 ? "99+" : unreadCount.ToString();
+
+            if (badgeSidebarThongBao != null && txtSidebarBadgeThongBao != null)
+            {
+                txtSidebarBadgeThongBao.Text = badgeText;
+                badgeSidebarThongBao.Visibility = unreadCount > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            if (badgeHeaderThongBao != null && txtHeaderBadgeThongBao != null)
+            {
+                txtHeaderBadgeThongBao.Text = badgeText;
+                badgeHeaderThongBao.Visibility = unreadCount > 0 ? Visibility.Visible : Visibility.Collapsed;
             }
         }
 

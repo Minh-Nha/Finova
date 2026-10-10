@@ -1,12 +1,230 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using BUS;
+using DTO;
 
 namespace GUI.Views
 {
     public partial class ThongBaoView : UserControl
     {
+        private readonly ThongBaoBUS _thongBaoBUS;
+        private string _currentCategory = "TAT_CA";
+        private bool _onlyUnread = false;
+        private bool _isLoaded = false;
+
         public ThongBaoView()
         {
             InitializeComponent();
+            _thongBaoBUS = new ThongBaoBUS();
+        }
+
+        private void UserControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_isLoaded) return;
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+
+            // Quét tự động các phân hệ để tạo thông báo nếu có sự kiện thực tế mới
+            try
+            {
+                _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(userId);
+            }
+            catch { /* Tránh crash UI nếu DB bận */ }
+
+            _isLoaded = true;
+            LoadNotifications();
+        }
+
+        public void LoadNotifications()
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+
+            try
+            {
+                // 1. Tải danh sách thông báo
+                var list = _thongBaoBUS.GetList(userId, _currentCategory, _onlyUnread);
+                icNotifications.ItemsSource = list;
+
+                // 2. Cập nhật Empty State
+                borderEmptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+                // 3. Tải và cập nhật số lượng badge
+                var counts = _thongBaoBUS.GetCounts(userId);
+                UpdateBadges(counts);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Không thể tải danh sách thông báo: {ex.Message}", "Lỗi tải thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void UpdateBadges(ThongBaoCountDTO counts)
+        {
+            // Toolbar tổng chưa đọc
+            txtTotalUnread.Text = $"{counts.TongChuaDoc} chưa đọc";
+            borderTotalUnread.Visibility = counts.TongChuaDoc > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            // Badge trên các card phân loại
+            SetCardBadge(badgeCardAll, txtBadgeCardAll, counts.TongChuaDoc);
+            SetCardBadge(badgeCardNganSach, txtBadgeCardNganSach, counts.ChuaDocNganSach);
+            SetCardBadge(badgeCardMucTieu, txtBadgeCardMucTieu, counts.ChuaDocMucTieu);
+            SetCardBadge(badgeCardDinhKy, txtBadgeCardDinhKy, counts.ChuaDocDinhKy);
+            SetCardBadge(badgeCardGoiYAI, txtBadgeCardGoiYAI, counts.ChuaDocGoiYAI);
+            SetCardBadge(badgeCardCanhBao, txtBadgeCardCanhBao, counts.ChuaDocCanhBao);
+            SetCardBadge(badgeCardGiaoDich, txtBadgeCardGiaoDich, counts.ChuaDocGiaoDich);
+        }
+
+        private static void SetCardBadge(Border badgeBorder, TextBlock badgeText, int count)
+        {
+            if (badgeBorder == null || badgeText == null) return;
+            if (count > 0)
+            {
+                badgeText.Text = count > 99 ? "99+ mới" : $"{count} mới";
+                badgeBorder.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                badgeBorder.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void CategoryFilter_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn || btn.Tag == null) return;
+
+            _currentCategory = btn.Tag.ToString() ?? "TAT_CA";
+
+            // Highlight card đang chọn
+            ResetCategoryCardBorders();
+            btn.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E8472A"));
+            btn.BorderThickness = new Thickness(2);
+
+            LoadNotifications();
+        }
+
+        private void ResetCategoryCardBorders()
+        {
+            var defaultBorderBrush = (Brush)FindResource("GlassBorderBrush");
+            btnFilterAll.BorderBrush = defaultBorderBrush;
+            btnFilterAll.BorderThickness = new Thickness(1.5);
+            btnFilterNganSach.BorderBrush = defaultBorderBrush;
+            btnFilterNganSach.BorderThickness = new Thickness(1.5);
+            btnFilterMucTieu.BorderBrush = defaultBorderBrush;
+            btnFilterMucTieu.BorderThickness = new Thickness(1.5);
+            btnFilterDinhKy.BorderBrush = defaultBorderBrush;
+            btnFilterDinhKy.BorderThickness = new Thickness(1.5);
+            btnFilterGoiYAI.BorderBrush = defaultBorderBrush;
+            btnFilterGoiYAI.BorderThickness = new Thickness(1.5);
+            btnFilterCanhBao.BorderBrush = defaultBorderBrush;
+            btnFilterCanhBao.BorderThickness = new Thickness(1.5);
+            btnFilterGiaoDich.BorderBrush = defaultBorderBrush;
+            btnFilterGiaoDich.BorderThickness = new Thickness(1.5);
+        }
+
+        private void ViewMode_Checked(object sender, RoutedEventArgs e)
+        {
+            if (!_isLoaded) return;
+            _onlyUnread = rbUnread.IsChecked == true;
+            LoadNotifications();
+        }
+
+        private void BtnRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            try
+            {
+                int newItems = _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(userId);
+                LoadNotifications();
+                if (newItems > 0)
+                {
+                    MessageBox.Show($"Đã tạo mới {newItems} thông báo từ các sự kiện hệ thống.", "Làm mới thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi quét sự kiện: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void BtnMarkAllRead_Click(object sender, RoutedEventArgs e)
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            string? cat = _currentCategory == "TAT_CA" ? null : _currentCategory;
+
+            int updated = _thongBaoBUS.MarkAllAsRead(userId, cat);
+            LoadNotifications();
+        }
+
+        private void BtnDelete_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn || btn.Tag == null) return;
+            long notifId = Convert.ToInt64(btn.Tag);
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+
+            var result = MessageBox.Show(
+                "Bạn có chắc chắn muốn xóa thông báo này?",
+                "Xác nhận xóa",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (result == MessageBoxResult.Yes)
+            {
+                bool deleted = _thongBaoBUS.Delete(notifId, userId);
+                if (deleted)
+                {
+                    LoadNotifications();
+                }
+                else
+                {
+                    MessageBox.Show("Không thể xóa thông báo hoặc thông báo không tồn tại.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+        }
+
+        private void NotificationItem_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            // Kiểm tra nếu click từ nút Delete thì không xử lý click card
+            if (e.OriginalSource is DependencyObject dep)
+            {
+                var parentButton = FindParent<Button>(dep);
+                if (parentButton != null && parentButton.Tag != null)
+                {
+                    return; // Đang bấm nút xóa
+                }
+            }
+
+            if (sender is not FrameworkElement el || el.DataContext is not ThongBaoDTO dto) return;
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+
+            // Đánh dấu đã đọc nếu chưa đọc
+            if (!dto.DaDoc)
+            {
+                _thongBaoBUS.MarkAsRead(dto.MaThongBao, userId);
+                dto.DaDoc = true;
+                LoadNotifications();
+            }
+
+            // Điều hướng sang phân hệ liên quan nếu có
+            if (!string.IsNullOrEmpty(dto.LienKetLoai))
+            {
+                var mainWindow = Window.GetWindow(this) as MainWindow;
+                mainWindow?.NavigateTo(dto.LienKetLoai);
+            }
+        }
+
+        private static T? FindParent<T>(DependencyObject child) where T : DependencyObject
+        {
+            DependencyObject? parent = VisualTreeHelper.GetParent(child);
+            while (parent != null && parent is not T)
+            {
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+            return parent as T;
         }
     }
 }

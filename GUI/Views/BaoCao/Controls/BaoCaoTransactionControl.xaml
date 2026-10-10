@@ -36,7 +36,7 @@
             </Setter>
         </Style>
 
-        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource FinovaComboBoxStyle}">
+        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Margin" Value="6,0,0,0"/>
         </Style>

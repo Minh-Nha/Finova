@@ -5,17 +5,21 @@
              TextOptions.TextFormattingMode="Display"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True"
-             Background="Transparent" Padding="24">
+             Background="Transparent" Padding="24"
+             Loaded="UserControl_Loaded">
+
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+
         <!-- Filter Card Style -->
         <Style x:Key="FilterCardStyle" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource GlassBgBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="1.5" />
             <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}" />
-            <Setter Property="Width" Value="108" />
-            <Setter Property="Height" Value="86" />
+            <Setter Property="Width" Value="112" />
+            <Setter Property="Height" Value="92" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="Margin" Value="6,6" />
             <Setter Property="Effect" Value="{StaticResource FinovaSoftShadow}" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -33,6 +37,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <!-- Segment Toggle Button Style -->
         <Style x:Key="SegmentBtnStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent" />
@@ -59,19 +64,22 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <!-- Notification Card Style -->
         <Style x:Key="NotifCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
             <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}" />
             <Setter Property="Padding" Value="20,16" />
-            <Setter Property="Margin" Value="0,0,0,16" />
+            <Setter Property="Margin" Value="0,0,0,14" />
         </Style>
+
         <!-- Tag Style -->
         <Style x:Key="TagStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="9,3" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
     </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <Grid>
             <Grid.ColumnDefinitions>
@@ -79,283 +87,196 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="1" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" MaxWidth="900" HorizontalAlignment="Center">
+            <StackPanel Grid.Column="1" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" MaxWidth="920" HorizontalAlignment="Center">
+                
                 <!-- 1. Top Filter Cards -->
-                <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,32">
+                <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,24">
+                    <!-- Tất cả -->
+                    <Button x:Name="btnFilterAll" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="TAT_CA" BorderBrush="#E8472A" BorderThickness="2" Background="#FFF5F2">
+                        <StackPanel>
+                            <controls:LucideIcon Kind="Bell" Size="18" Foreground="#E8472A" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                            <TextBlock Text="Tất cả" Foreground="#E8472A" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardAll" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardAll" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
                     <!-- Ngân sách -->
-                    <Button Style="{StaticResource FilterCardStyle}" Background="#FFFFF0" BorderThickness="0" BorderBrush="#FCE6B1" Margin="6,6">
+                    <Button x:Name="btnFilterNganSach" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="NGAN_SACH" Background="#FFFFF0">
                         <StackPanel>
                             <controls:LucideIcon Kind="TriangleAlert" Size="18" Foreground="#F59E0B" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                            <TextBlock Text="Ngân sách" Foreground="#F59E0B" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                            <Border Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center">
-                                <TextBlock Text="1 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            <TextBlock Text="Ngân sách" Foreground="#F59E0B" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardNganSach" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardNganSach" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
                             </Border>
                         </StackPanel>
                     </Button>
+
                     <!-- Mục tiêu -->
-                    <Button Style="{StaticResource FilterCardStyle}" Background="#FFF0F5" BorderThickness="0" Margin="6,6">
+                    <Button x:Name="btnFilterMucTieu" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="MUC_TIEU" Background="#FFF0F5">
                         <StackPanel>
                             <controls:LucideIcon Kind="Target" Size="18" Foreground="#FF4785" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                            <TextBlock Text="Mục tiêu" Foreground="#FF4785" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                            <Border Height="13" />
-                            <!-- Spacer for alignment -->
+                            <TextBlock Text="Mục tiêu" Foreground="#FF4785" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardMucTieu" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardMucTieu" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            </Border>
                         </StackPanel>
                     </Button>
+
                     <!-- Định kỳ -->
-                    <Button Style="{StaticResource FilterCardStyle}" Background="#E6F0F8FF" BorderThickness="0" Margin="6,6">
+                    <Button x:Name="btnFilterDinhKy" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="DINH_KY" Background="#EAF4FF">
                         <StackPanel>
                             <controls:LucideIcon Kind="Repeat" Size="18" Foreground="#3B82F6" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                            <TextBlock Text="Định kỳ" Foreground="#3B82F6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                            <Border Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center">
-                                <TextBlock Text="1 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            <TextBlock Text="Định kỳ" Foreground="#3B82F6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardDinhKy" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardDinhKy" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
                             </Border>
                         </StackPanel>
                     </Button>
+
                     <!-- Gợi ý AI -->
-                    <Button Style="{StaticResource FilterCardStyle}" Background="#F5F3F1" Margin="6,6">
+                    <Button x:Name="btnFilterGoiYAI" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="GOI_Y_AI" Background="#F5F3FF">
                         <StackPanel>
-                            <controls:LucideIcon Kind="Bot" Size="18" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                            <TextBlock Text="Gợi ý AI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                            <Border Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center">
-                                <TextBlock Text="1 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            <controls:LucideIcon Kind="Bot" Size="18" Foreground="#8B5CF6" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                            <TextBlock Text="Gợi ý AI" Foreground="#8B5CF6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardGoiYAI" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardGoiYAI" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
                             </Border>
                         </StackPanel>
                     </Button>
+
                     <!-- Cảnh báo -->
-                    <Button Style="{StaticResource FilterCardStyle}" Background="#FFEAEA" BorderThickness="0" Margin="6,6">
+                    <Button x:Name="btnFilterCanhBao" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="CANH_BAO" Background="#FFEAEA">
                         <StackPanel>
-                            <controls:LucideIcon Kind="CircleAlert" Size="18" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" Margin="0,0,0,4" />
-                            <TextBlock Text="Cảnh báo" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                            <Border Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center">
-                                <TextBlock Text="1 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            <controls:LucideIcon Kind="CircleAlert" Size="18" Foreground="#E8472A" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                            <TextBlock Text="Cảnh báo" Foreground="#E8472A" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardCanhBao" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardCanhBao" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Giao dịch -->
+                    <Button x:Name="btnFilterGiaoDich" Style="{StaticResource FilterCardStyle}" Click="CategoryFilter_Click" Tag="GIAO_DICH" Background="#E2F2E9">
+                        <StackPanel>
+                            <controls:LucideIcon Kind="ReceiptText" Size="18" Foreground="#2ECC71" HorizontalAlignment="Center" Margin="0,0,0,4" />
+                            <TextBlock Text="Giao dịch" Foreground="#2ECC71" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                            <Border x:Name="badgeCardGiaoDich" Background="#1C1B1B" CornerRadius="8" Padding="8,2" HorizontalAlignment="Center" Visibility="Collapsed">
+                                <TextBlock x:Name="txtBadgeCardGiaoDich" Text="0 mới" Foreground="White" FontSize="9" FontWeight="Bold" />
                             </Border>
                         </StackPanel>
                     </Button>
                 </WrapPanel>
+
                 <!-- 2. Middle Toolbar -->
-                <Grid Margin="0,0,0,20">
+                <Grid Margin="0,0,0,18">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Trung tâm thông báo" FontWeight="Heavy" FontSize="16" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                        <Border Background="{StaticResource PrimaryAccentBrush}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
-                            <TextBlock Text="4 chưa đọc" Foreground="White" FontSize="11" FontWeight="Bold" />
+                        <Border x:Name="borderTotalUnread" Background="{StaticResource PrimaryAccentBrush}" CornerRadius="10" Padding="10,4" VerticalAlignment="Center">
+                            <TextBlock x:Name="txtTotalUnread" Text="0 chưa đọc" Foreground="White" FontSize="11" FontWeight="Bold" />
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Margin="0,0,16,0">
-                            <RadioButton Content="Tất cả" Style="{StaticResource SegmentBtnStyle}" IsChecked="True" />
-                            <RadioButton Content="Chưa đọc" Style="{StaticResource SegmentBtnStyle}" />
+                            <RadioButton x:Name="rbAll" Content="Tất cả" Style="{StaticResource SegmentBtnStyle}" IsChecked="True" Checked="ViewMode_Checked" />
+                            <RadioButton x:Name="rbUnread" Content="Chưa đọc" Style="{StaticResource SegmentBtnStyle}" Checked="ViewMode_Checked" />
                         </StackPanel>
-                        <Button Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
+                        
+                        <!-- Làm mới -->
+                        <Button Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Margin="0,0,12,0" Click="BtnRefresh_Click" ToolTip="Quét sự kiện và tải lại thông báo">
                             <StackPanel Orientation="Horizontal">
-                                <controls:LucideIcon Kind="CheckCheck" Size="14" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <controls:LucideIcon Kind="RefreshCw" Size="14" Foreground="#E8472A" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Làm mới" Foreground="#E8472A" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Đọc tất cả -->
+                        <Button Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Click="BtnMarkAllRead_Click" ToolTip="Đánh dấu tất cả là đã đọc">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:LucideIcon Kind="CheckCheck" Size="15" Foreground="#2ECC71" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Đọc tất cả" Foreground="#2ECC71" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                 </Grid>
-                <!-- 3. Notification List -->
-                <StackPanel>
-                    <!-- Item 1: Ngân sách (Unread) -->
-                    <Border Style="{StaticResource NotifCardStyle}" Background="#FFFFFA" BorderBrush="#FDECC8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF5E5" CornerRadius="20" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <controls:LucideIcon Kind="TriangleAlert" Size="18" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Style="{StaticResource TagStyle}" Background="#FFF5E5">
-                                        <TextBlock Text="Ngân sách" Foreground="#F59E0B" FontSize="10" FontWeight="Bold" />
+
+                <!-- 3. Notification List Items -->
+                <ItemsControl x:Name="icNotifications">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource NotifCardStyle}"
+                                    Background="{Binding CardBgHex}"
+                                    BorderBrush="{Binding BorderBrushHex}"
+                                    BorderThickness="1.5"
+                                    Opacity="{Binding CardOpacity}"
+                                    Cursor="Hand"
+                                    MouseLeftButtonUp="NotificationItem_MouseLeftButtonUp">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Cột 0: Icon tròn phân loại -->
+                                    <Border Grid.Column="0" Width="42" Height="42" Background="{Binding IconBgHex}" CornerRadius="21" Margin="0,0,16,0" VerticalAlignment="Top">
+                                        <controls:LucideIcon Kind="{Binding IconKind}" Size="18" Foreground="{Binding ThemeColorHex}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <Ellipse Width="6" Height="6" Fill="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="Sắp vượt ngân sách Giải trí" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="Bạn đã dùng 98% ngân sách Giải trí (490.000 / 500.000 đ). Hãy cân nhắc chi tiêu thêm." Foreground="#666" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBlock Text="5 phút trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Background="#F5F3F1" Foreground="{StaticResource TextSecondaryBrush}" Width="24" Height="24" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                            <controls:LucideIcon Kind="X" Size="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-                    <!-- Item 2: Gợi ý AI (Unread) -->
-                    <Border Style="{StaticResource NotifCardStyle}" Background="#FCFBF9" BorderBrush="#EAE5DE">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="40" Height="40" Background="#F5F3F1" CornerRadius="20" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <controls:LucideIcon Kind="Bot" Size="18" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                                    <!-- Cột 1: Nội dung thông báo -->
+                                    <StackPanel Grid.Column="1">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <Border Style="{StaticResource TagStyle}" Background="{Binding IconBgHex}">
+                                                <TextBlock Text="{Binding LoaiText}" Foreground="{Binding ThemeColorHex}" FontSize="10.5" FontWeight="Bold" />
+                                            </Border>
+                                            
+                                            <!-- Chấm cam Unread Indicator -->
+                                            <Ellipse Width="7" Height="7" Fill="#E8472A" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                     Visibility="{Binding ShowUnreadDot, Converter={StaticResource BoolToVisConverter}}"/>
+
+                                            <TextBlock Text="{Binding ThoiGianFormatted}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+
+                                        <TextBlock Text="{Binding TieuDe}" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding NoiDung}" Foreground="#555" FontSize="12" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,6"/>
+
+                                        <!-- Điều hướng hint nếu có liên kết -->
+                                        <StackPanel Orientation="Horizontal" Visibility="{Binding HasNavigation, Converter={StaticResource BoolToVisConverter}}">
+                                            <TextBlock Text="Nhấn để xem chi tiết" Foreground="{Binding ThemeColorHex}" FontSize="10.5" FontWeight="SemiBold" Margin="0,0,4,0"/>
+                                            <controls:LucideIcon Kind="ArrowRight" Size="11" Foreground="{Binding ThemeColorHex}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Cột 2: Nút Xóa thông báo -->
+                                    <Button Grid.Column="2" Width="26" Height="26" VerticalAlignment="Top" BorderThickness="0" Background="#F5F3F1" Cursor="Hand" Click="BtnDelete_Click" Tag="{Binding MaThongBao}" ToolTip="Xóa thông báo">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="13">
+                                                    <controls:LucideIcon Kind="X" Size="12" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </Grid>
                             </Border>
-                            <StackPanel Grid.Column="1">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Style="{StaticResource TagStyle}" Background="#F5F3F1">
-                                        <TextBlock Text="Gợi ý AI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" />
-                                    </Border>
-                                    <Ellipse Width="6" Height="6" Fill="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="AI: Gợi ý tiết kiệm tháng 10" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="Bạn có thể tiết kiệm thêm 1.2 triệu đ nếu giảm chi ăn uống ngoài 20% trong tháng tới." Foreground="#666" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBlock Text="1 giờ trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Background="#F5F3F1" Foreground="{StaticResource TextSecondaryBrush}" Width="24" Height="24" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                            <controls:LucideIcon Kind="X" Size="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-                    <!-- Item 3: Định kỳ (Unread) -->
-                    <Border Style="{StaticResource NotifCardStyle}" Background="#F7FBFF" BorderBrush="#D6E8FF">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="40" Height="40" Background="#EAF4FF" CornerRadius="20" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <controls:LucideIcon Kind="Repeat" Size="18" Foreground="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Style="{StaticResource TagStyle}" Background="#EAF4FF">
-                                        <TextBlock Text="Định kỳ" Foreground="#3B82F6" FontSize="10" FontWeight="Bold" />
-                                    </Border>
-                                    <Ellipse Width="6" Height="6" Fill="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="Tiền nhà sắp đến hạn" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="Khoản tiền nhà 3.500.000 đ sẽ đến hạn vào 01/10/2026. Kiểm tra số dư tài khoản Vietcombank." Foreground="#666" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBlock Text="3 giờ trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Background="#F5F3F1" Foreground="{StaticResource TextSecondaryBrush}" Width="24" Height="24" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                            <controls:LucideIcon Kind="X" Size="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-                    <!-- Item 4: Cảnh báo (Unread) -->
-                    <Border Style="{StaticResource NotifCardStyle}" Background="#FFFDFD" BorderBrush="#FCE8E8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFEAEA" BorderThickness="0" CornerRadius="20" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <controls:LucideIcon Kind="CircleAlert" Size="18" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Style="{StaticResource TagStyle}" Background="#FFEAEA" BorderThickness="0">
-                                        <TextBlock Text="Cảnh báo" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10" FontWeight="Bold" />
-                                    </Border>
-                                    <Ellipse Width="6" Height="6" Fill="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,0" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="Chi tiêu bất thường phát hiện" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="Giao dịch 850.000 đ tại Vsmart cao hơn 3x mức bình thường của bạn. Bạn có muốn xem chi tiết?" Foreground="#666" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBlock Text="Hôm qua" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Background="#F5F3F1" Foreground="{StaticResource TextSecondaryBrush}" Width="24" Height="24" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                            <controls:LucideIcon Kind="X" Size="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-                    <!-- Item 5: Mục tiêu (Read) -->
-                    <Border Style="{StaticResource NotifCardStyle}" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF0F5" BorderThickness="0" CornerRadius="20" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <controls:LucideIcon Kind="Target" Size="18" Foreground="#FF4785" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Style="{StaticResource TagStyle}" Background="#FFF0F5" BorderThickness="0">
-                                        <TextBlock Text="Mục tiêu" Foreground="#FF4785" FontSize="10" FontWeight="Bold" />
-                                    </Border>
-                                </StackPanel>
-                                <TextBlock Text="Quỹ khẩn cấp gần hoàn thành" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="Bạn đã đạt 90% mục tiêu Quỹ khẩn cấp (18M / 20M đ). Chỉ còn 2.000.000 đ nữa là hoàn thành!" Foreground="#666" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBlock Text="Hôm qua" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Background="#F5F3F1" Foreground="{StaticResource TextSecondaryBrush}" Width="24" Height="24" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                            <controls:LucideIcon Kind="X" Size="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-                    <!-- Item 6: Ngân sách (Read) -->
-                    <Border Style="{StaticResource NotifCardStyle}" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1.5">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="40" Height="40" Background="#FFF5E5" CornerRadius="20" Margin="0,0,16,0" VerticalAlignment="Top">
-                                <controls:LucideIcon Kind="TriangleAlert" Size="18" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1">
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Style="{StaticResource TagStyle}" Background="#FFF5E5">
-                                        <TextBlock Text="Ngân sách" Foreground="#F59E0B" FontSize="10" FontWeight="Bold" />
-                                    </Border>
-                                </StackPanel>
-                                <TextBlock Text="Ngân sách Hóa đơn đã vượt" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
-                                <TextBlock Text="Chi tiêu Hóa đơn đã vượt ngân sách: 820.000 đ / 800.000 đ (102.5%). Cân nhắc điều chỉnh hạn mức." Foreground="#666" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                <TextBlock Text="2 ngày trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Background="#F5F3F1" Foreground="{StaticResource TextSecondaryBrush}" Width="24" Height="24" VerticalAlignment="Top" BorderThickness="0" Cursor="Hand">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="12">
-                                            <controls:LucideIcon Kind="X" Size="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
-                        </Grid>
-                    </Border>
-                </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 4. Empty State Card -->
+                <Border x:Name="borderEmptyState" Style="{StaticResource NotifCardStyle}" Background="Transparent" BorderThickness="1" BorderBrush="#E5E0D8" Padding="40,48" Margin="0,16,0,0" Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Border Width="64" Height="64" Background="#FFF5F2" CornerRadius="32" HorizontalAlignment="Center" Margin="0,0,0,16">
+                            <controls:LucideIcon Kind="BellOff" Size="28" Foreground="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Không có thông báo nào" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                        <TextBlock Text="Bạn đã đọc hết các thông báo hoặc chưa có cảnh báo mới nào phát sinh." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,18"/>
+                        <Button Content="Kiểm tra sự kiện ngay" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Padding="18,8" Click="BtnRefresh_Click"/>
+                    </StackPanel>
+                </Border>
+
             </StackPanel>
         </Grid>
     </ScrollViewer>
 </UserControl>
-
-
-
