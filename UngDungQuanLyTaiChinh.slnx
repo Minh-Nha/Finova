@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Finova.Tests.csproj" />
+  </Folder>
   <Project Path="BUS/BUS.csproj" />
   <Project Path="DAL/DAL.csproj" />
   <Project Path="DTO/DTO.csproj" />

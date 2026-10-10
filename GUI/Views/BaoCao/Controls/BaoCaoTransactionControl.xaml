@@ -1,0 +1,217 @@
+<UserControl x:Class="GUI.Views.BaoCao.Controls.BaoCaoTransactionControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <Style x:Key="TransactionCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
+            <Setter Property="Padding" Value="22"/>
+            <Setter Property="Margin" Value="0,0,16,16"/>
+        </Style>
+
+        <Style x:Key="TabToggleBtnStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}" Margin="0,0,6,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
+                                <Setter Property="Foreground" Value="#E8472A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource FinovaComboBoxStyle}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+
+        <ControlTemplate x:Key="RoundedProgressBar" TargetType="ProgressBar">
+            <Grid>
+                <Border Background="{TemplateBinding Background}" CornerRadius="3"/>
+                <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="3" HorizontalAlignment="Left"/>
+            </Grid>
+        </ControlTemplate>
+
+        <Style x:Key="StatusTagStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Table Section with Tabs -->
+    <Border Style="{StaticResource TransactionCardStyle}">
+        <StackPanel>
+            <!-- Header Tabs -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <RadioButton x:Name="tabCategories" Content="Thống kê theo danh mục &amp; Ngân sách" GroupName="ReportTabs" Style="{StaticResource TabToggleBtnStyle}" IsChecked="True" Checked="ReportTab_Checked"/>
+                    <RadioButton x:Name="tabTransactions" Content="Danh sách giao dịch chi tiết" GroupName="ReportTabs" Style="{StaticResource TabToggleBtnStyle}" Checked="ReportTab_Checked"/>
+                </StackPanel>
+
+                <!-- Search Box for Transactions (Visible when Transactions tab is active) -->
+                <StackPanel x:Name="panelTxFilter" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                    <ComboBox x:Name="cbTxType" SelectedIndex="0" Style="{StaticResource FilterComboBoxStyle}" Width="110" Margin="0,0,8,0" SelectionChanged="CbTxType_SelectionChanged">
+                        <ComboBoxItem Content="Tất cả loại"/>
+                        <ComboBoxItem Content="Thu nhập"/>
+                        <ComboBoxItem Content="Chi tiêu"/>
+                    </ComboBox>
+                    <TextBox x:Name="txtSearchTx" Width="170" Height="34" Style="{StaticResource ModernTextBoxStyle}" VerticalContentAlignment="Center" TextChanged="TxtSearchTx_TextChanged"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- TAB 1: Danh mục & Ngân sách -->
+            <StackPanel x:Name="panelCategoryTable">
+                <!-- Table Header -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2.2*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1.8*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Danh mục" Foreground="#999" FontSize="11" FontWeight="Bold"/>
+                    <TextBlock Grid.Column="1" Text="Tổng chi" Foreground="#999" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="2" Text="% Chi tiêu" Foreground="#999" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="Ngân sách" Foreground="#999" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="4" Text="Còn lại / Vượt" Foreground="#999" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="5" Text="Trạng thái" Foreground="#999" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </Grid>
+                
+                <Rectangle Height="1" Fill="#F3EFE9" Margin="0,0,0,12"/>
+
+                <!-- Empty State -->
+                <TextBlock x:Name="txtTableEmpty" Text="Không có danh mục chi tiêu nào trong khoảng thời gian này." Foreground="#BBB" FontSize="13" FontStyle="Italic" HorizontalAlignment="Center" Margin="0,20" Visibility="Collapsed"/>
+
+                <!-- Dynamic Rows -->
+                <ItemsControl x:Name="icCategoryTable">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2.2*"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="1.8*"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <!-- Danh mục -->
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="9" Height="9" Fill="{Binding MauSacHex}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding BieuTuong}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <!-- Tổng chi -->
+                                <TextBlock Grid.Column="1" Text="{Binding TongChiFormatted}" Foreground="#E6513A" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                
+                                <!-- % Chi tiêu -->
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ProgressBar Value="{Binding PhanTram}" Width="55" Height="6" Foreground="{Binding MauSacHex}" Background="#F3EFE9" BorderThickness="0" Template="{StaticResource RoundedProgressBar}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding PhanTramFormatted}" Foreground="#888" FontSize="11" FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <!-- Ngân sách -->
+                                <TextBlock Grid.Column="3" Text="{Binding NganSachFormatted}" Foreground="#888" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                                <!-- Còn lại / Vượt -->
+                                <TextBlock Grid.Column="4" Text="{Binding ConLaiFormatted}" Foreground="{Binding ConLaiColor}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                                <!-- Trạng thái -->
+                                <Border Grid.Column="5" Style="{StaticResource StatusTagStyle}" Background="{Binding TrangThaiBadgeBg}">
+                                    <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiBadgeColor}" FontSize="10.5" FontWeight="Bold"/>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- TAB 2: Danh sách giao dịch chi tiết -->
+            <StackPanel x:Name="panelTxTable" Visibility="Collapsed">
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1*"/>
+                        <ColumnDefinition Width="1.8*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="1.5*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Ngày" Foreground="#999" FontSize="11" FontWeight="Bold"/>
+                    <TextBlock Grid.Column="1" Text="Loại" Foreground="#999" FontSize="11" FontWeight="Bold"/>
+                    <TextBlock Grid.Column="2" Text="Danh mục" Foreground="#999" FontSize="11" FontWeight="Bold"/>
+                    <TextBlock Grid.Column="3" Text="Tài khoản" Foreground="#999" FontSize="11" FontWeight="Bold"/>
+                    <TextBlock Grid.Column="4" Text="Số tiền" Foreground="#999" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                    <TextBlock Grid.Column="5" Text="Ghi chú" Foreground="#999" FontSize="11" FontWeight="Bold" Margin="14,0,0,0"/>
+                </Grid>
+
+                <Rectangle Height="1" Fill="#F3EFE9" Margin="0,0,0,12"/>
+
+                <!-- Empty State -->
+                <TextBlock x:Name="txtTxEmpty" Text="Không có giao dịch nào thỏa mãn bộ lọc." Foreground="#BBB" FontSize="13" FontStyle="Italic" HorizontalAlignment="Center" Margin="0,20" Visibility="Collapsed"/>
+
+                <!-- Dynamic Rows -->
+                <ItemsControl x:Name="icTransactionsTable">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.2*"/>
+                                    <ColumnDefinition Width="1*"/>
+                                    <ColumnDefinition Width="1.8*"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="1.5*"/>
+                                    <ColumnDefinition Width="2*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="{Binding NgayFormatted}" Foreground="#666" FontSize="12.5" VerticalAlignment="Center"/>
+                                
+                                <Border Grid.Column="1" HorizontalAlignment="Left" CornerRadius="8" Padding="6,2" VerticalAlignment="Center"
+                                        Background="{Binding SoTienColor}">
+                                    <TextBlock Text="{Binding LoaiGiaoDichText}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BieuTuongDanhMuc}" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="SemiBold" FontSize="12.5"/>
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="3" Text="{Binding TenTaiKhoan}" Foreground="#666" FontSize="12" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Column="4" Text="{Binding SoTienFormatted}" Foreground="{Binding SoTienColor}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+
+                                <TextBlock Grid.Column="5" Text="{Binding NoiDung}" Foreground="#888" FontSize="12" Margin="14,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,79 @@
+<UserControl x:Class="GUI.Views.BaoCao.Controls.BaoCaoTrendControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <Style x:Key="ChartCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
+            <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
+            <Setter Property="Padding" Value="22"/>
+            <Setter Property="Margin" Value="0,0,16,16"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Tiết kiệm theo thời gian Line Chart -->
+        <Border Grid.Column="0" Style="{StaticResource ChartCardStyle}">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="Xu hướng tích lũy / Tiết kiệm" FontWeight="Heavy" FontSize="15" Foreground="#333"/>
+                    <TextBlock Text="Chênh lệch thu nhập và chi tiêu theo từng mốc" Foreground="#888" FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+                
+                <Grid Height="130" Margin="0,32,0,0">
+                    <!-- Empty Overlay -->
+                    <TextBlock x:Name="txtSavingsEmpty" Text="Chưa có dữ liệu tích lũy" Foreground="#BBB" FontSize="12" FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Panel.ZIndex="10"/>
+
+                    <!-- Y-Axis -->
+                    <Grid HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="0,0,8,0" Width="40">
+                        <TextBlock x:Name="txtSavingsY4" Text="8M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="txtSavingsY3" Text="5M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top" Margin="0,28,0,0"/>
+                        <TextBlock x:Name="txtSavingsY2" Text="2M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top" Margin="0,60,0,0"/>
+                        <TextBlock x:Name="txtSavingsY1" Text="0 đ" Foreground="#AAA" FontSize="9" VerticalAlignment="Bottom"/>
+                    </Grid>
+                    
+                    <Canvas x:Name="canvasSavingsTrend" Margin="45,0,0,0" ClipToBounds="True" SizeChanged="CanvasSavingsTrend_SizeChanged">
+                        <!-- Drawn dynamically in code-behind -->
+                    </Canvas>
+                    
+                    <!-- X-Axis -->
+                    <UniformGrid x:Name="gridSavingsXLabels" VerticalAlignment="Bottom" Margin="45,0,0,-20" Rows="1">
+                        <!-- Dynamic X Labels -->
+                    </UniformGrid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Chi tiêu theo tuần Bar Chart -->
+        <Border Grid.Column="1" Style="{StaticResource ChartCardStyle}">
+            <Grid>
+                <StackPanel>
+                    <TextBlock x:Name="txtWeeklyTitle" Text="Phân bổ chi tiêu theo tuần" FontWeight="Heavy" FontSize="15" Foreground="#333"/>
+                    <TextBlock x:Name="txtWeeklySubtitle" Text="Phân bổ chi tiêu trong tháng" Foreground="#888" FontSize="11" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+                
+                <Grid Height="130" Margin="0,30,0,0">
+                    <!-- Empty Overlay -->
+                    <TextBlock x:Name="txtWeeklyEmpty" Text="Chưa có dữ liệu tuần" Foreground="#BBB" FontSize="12" FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Panel.ZIndex="10"/>
+
+                    <!-- Canvas Bars -->
+                    <Canvas x:Name="canvasWeeklyBars" Margin="10,0,10,0" SizeChanged="CanvasWeeklyBars_SizeChanged">
+                        <!-- Bars drawn dynamically in code-behind -->
+                    </Canvas>
+                </Grid>
+
+                <StackPanel VerticalAlignment="Bottom" Margin="0,16,0,0">
+                    <TextBlock x:Name="txtWeeklyTotal" Text="Tổng chi: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <TextBlock x:Name="txtWeeklyWarning" Text="" FontSize="11" FontWeight="Bold" Foreground="#E8472A" Margin="0,2,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

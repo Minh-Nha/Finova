@@ -1,0 +1,124 @@
+<UserControl x:Class="GUI.Views.BaoCao.Controls.BaoCaoFilterControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:GUI.Controls"
+             TextOptions.TextFormattingMode="Display"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <!-- Filter Button Style -->
+        <Style x:Key="FilterSegmentStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="14,7" Margin="0,0,3,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#E6513A"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#66FFFFFF"/>
+                                <Setter Property="Foreground" Value="#333"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource FinovaComboBoxStyle}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="6,0,0,0"/>
+        </Style>
+
+        <Style x:Key="ExportBtnStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
+            <Setter Property="Foreground" Value="#E6513A"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Effect" Value="{StaticResource FinovaSoftShadow}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16" Padding="14,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <!-- Top Actions & Filters -->
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Filter Segment & Account Combobox -->
+            <WrapPanel Grid.Column="0" VerticalAlignment="Center" Orientation="Horizontal">
+                <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="3" Margin="0,0,6,6">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="rbHomNay" Content="Hôm nay" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbTuanNay" Content="Tuần này" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbThangNay" Content="Tháng này" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" IsChecked="True" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbThangTruoc" Content="Tháng trước" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbQuyNay" Content="Quý này" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbNamNay" Content="Năm nay" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbTuyChon" Content="Tùy chọn" GroupName="PeriodFilter" Style="{StaticResource FilterSegmentStyle}" Checked="Filter_Changed"/>
+                    </StackPanel>
+                </Border>
+
+                <ComboBox x:Name="cbTaiKhoan" Style="{StaticResource FilterComboBoxStyle}" Width="150" Margin="0,0,6,6" SelectionChanged="CbTaiKhoan_SelectionChanged">
+                    <ComboBoxItem Content="Tất cả tài khoản" IsSelected="True"/>
+                </ComboBox>
+            </WrapPanel>
+
+            <!-- Right: Refresh & Export Buttons -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="btnRefresh" Style="{StaticResource ExportBtnStyle}" Margin="0,0,8,0" Click="BtnRefresh_Click" ToolTip="Tải lại dữ liệu báo cáo">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:LucideIcon Kind="RefreshCw" Size="13" Foreground="#E6513A" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Làm mới" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="btnExport" Style="{StaticResource ExportBtnStyle}" Click="BtnExport_Click" ToolTip="Xuất báo cáo sang Excel, PDF hoặc CSV">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <controls:LucideIcon Kind="Download" Size="13" Foreground="#E6513A" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Xuất báo cáo" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Custom Date Range Bar (Collapsible) -->
+        <Border x:Name="borderCustomDates" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,0,16" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Từ ngày:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                <DatePicker x:Name="dpCustomTuNgay" Width="130" Height="32"/>
+                <TextBlock Text="Đến ngày:" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="16,0,8,0"/>
+                <DatePicker x:Name="dpCustomDenNgay" Width="130" Height="32"/>
+                <Button Content="Áp dụng" Style="{StaticResource PrimaryButtonStyle}" Height="32" Padding="14,0" Margin="16,0,0,0" Click="BtnApplyCustomDates_Click"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

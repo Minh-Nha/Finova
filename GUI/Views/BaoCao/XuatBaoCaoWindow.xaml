@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
-        Title="Xuất báo cáo" Height="580" Width="460"
+        Title="Xuất báo cáo tài chính" Height="640" Width="480"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
@@ -18,7 +18,7 @@
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Padding" Value="12,10"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
@@ -39,13 +39,13 @@
         </Style>
     </Window.Resources>
 
-    <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <!-- Near-Opaque Card Container -->
+    <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
-                Padding="32,24">
+                Padding="30,22">
             <Grid>
                 <Grid.RowDefinitions>
                     <!-- Row 0: Header & Accent Line -->
@@ -75,8 +75,8 @@
                                 <controls:LucideIcon Kind="Download" Size="18" Foreground="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Xuất báo cáo" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Tải xuống tệp tổng hợp dữ liệu tài chính" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                <TextBlock Text="Xuất báo cáo tài chính" FontSize="19" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Tải xuống tệp tổng hợp dữ liệu thu chi &amp; phân tích" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -88,68 +88,97 @@
                     </Grid>
 
                     <!-- Accent Line -->
-                    <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="0,14,0,14" Background="#E8472A"/>
+                    <Border Grid.Row="1" Height="2" CornerRadius="1" Margin="0,14,0,12" Background="#E8472A"/>
                 </Grid>
 
                 <!-- BODY -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-8,0" Padding="8,0">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-6,0" Padding="6,0">
                     <StackPanel>
                         <!-- Định dạng tệp -->
-                        <TextBlock Text="Định dạng tệp" Style="{StaticResource FieldLabelStyle}"/>
-                        <Grid Margin="0,0,0,14">
+                        <TextBlock Text="Định dạng tệp xuất" Style="{StaticResource FieldLabelStyle}" Margin="0,4,0,6"/>
+                        <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             
-                            <RadioButton Grid.Column="0" GroupName="Format" Style="{StaticResource OptionBtnStyle}" IsChecked="True">
+                            <RadioButton x:Name="rbFormatExcel" Grid.Column="0" GroupName="Format" Style="{StaticResource OptionBtnStyle}" IsChecked="True">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <controls:LucideIcon Kind="ChartColumn" Size="15" Margin="0,0,6,0" Foreground="#107C41" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="ChartColumn" Size="15" Margin="0,0,5,0" Foreground="#107C41" VerticalAlignment="Center"/>
                                     <TextBlock Text="Excel (.xlsx)" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             
-                            <RadioButton Grid.Column="2" GroupName="Format" Style="{StaticResource OptionBtnStyle}">
+                            <RadioButton x:Name="rbFormatPdf" Grid.Column="2" GroupName="Format" Style="{StaticResource OptionBtnStyle}">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <controls:LucideIcon Kind="FileText" Size="15" Margin="0,0,6,0" Foreground="#E8472A" VerticalAlignment="Center"/>
+                                    <controls:LucideIcon Kind="FileText" Size="15" Margin="0,0,5,0" Foreground="#E8472A" VerticalAlignment="Center"/>
                                     <TextBlock Text="PDF (.pdf)" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton x:Name="rbFormatCsv" Grid.Column="4" GroupName="Format" Style="{StaticResource OptionBtnStyle}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <controls:LucideIcon Kind="Table" Size="15" Margin="0,0,5,0" Foreground="#2563EB" VerticalAlignment="Center"/>
+                                    <TextBlock Text="CSV (.csv)" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                         </Grid>
 
                         <!-- Khoảng thời gian -->
-                        <TextBlock Text="Khoảng thời gian" Style="{StaticResource FieldLabelStyle}"/>
-                        <StackPanel Margin="0,0,0,14">
-                            <RadioButton Content="Tháng này (Tháng 10, 2026)" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" IsChecked="True"/>
-                            <RadioButton Content="Tháng trước (Tháng 9, 2026)" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}"/>
-                            <RadioButton Content="Năm nay (2026)" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}"/>
+                        <TextBlock Text="Khoảng thời gian báo cáo" Style="{StaticResource FieldLabelStyle}" Margin="0,2,0,6"/>
+                        <StackPanel Margin="0,0,0,10">
+                            <RadioButton x:Name="rbRangeCurrent" Content="Bộ lọc hiện tại trên màn hình" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" IsChecked="True" Checked="TimeRange_Checked"/>
+                            <RadioButton x:Name="rbRangeThisMonth" Content="Tháng này" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" Checked="TimeRange_Checked"/>
+                            <RadioButton x:Name="rbRangeLastMonth" Content="Tháng trước" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" Checked="TimeRange_Checked"/>
+                            <RadioButton x:Name="rbRangeThisYear" Content="Năm nay" GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" Checked="TimeRange_Checked"/>
+                            <RadioButton x:Name="rbRangeCustom" Content="Tùy chọn ngày..." GroupName="TimeRange" Style="{StaticResource OptionBtnStyle}" Checked="TimeRange_Checked"/>
                         </StackPanel>
 
+                        <!-- Custom Date Pickers (Hiện khi chọn Tùy chọn) -->
+                        <Grid x:Name="gridCustomDates" Margin="0,0,0,12" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Từ ngày" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <DatePicker x:Name="dpTuNgay" Height="36"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Đến ngày" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <DatePicker x:Name="dpDenNgay" Height="36"/>
+                            </StackPanel>
+                        </Grid>
+
                         <!-- Dữ liệu bao gồm -->
-                        <TextBlock Text="Dữ liệu bao gồm" Style="{StaticResource FieldLabelStyle}"/>
-                        <Border Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,4">
+                        <TextBlock Text="Dữ liệu bao gồm trong báo cáo" Style="{StaticResource FieldLabelStyle}" Margin="0,2,0,6"/>
+                        <Border Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16,10" Margin="0,0,0,4">
                             <StackPanel>
-                                <CheckBox Content="Lịch sử thu chi chi tiết" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                <CheckBox Content="Báo cáo phân bổ theo danh mục" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                <CheckBox Content="Tiến độ tích lũy &amp; Ngân sách" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                <CheckBox x:Name="chkOverview" Content="Thống kê tổng quan KPI (Thu, Chi, Tiết kiệm, Tỷ lệ)" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="chkCategories" Content="Phân bổ chi tiêu theo danh mục" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="chkBudget" Content="Hạn mức &amp; tiến độ Ngân sách" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <CheckBox x:Name="chkTransactions" Content="Danh sách giao dịch chi tiết" IsChecked="True" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
 
                 <!-- ACTIONS -->
-                <Grid Grid.Row="2" Margin="0,16,0,0">
+                <Grid Grid.Row="2" Margin="0,14,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="14"/>
-                        <ColumnDefinition Width="1.4*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1.5*"/>
                     </Grid.ColumnDefinitions>
                     <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                    <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnClose_Click">
+                    <Button x:Name="btnExportAction" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnExport_Click">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <controls:LucideIcon Kind="Download" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Xuất dữ liệu" VerticalAlignment="Center"/>
+                            <TextBlock Text="Xuất dữ liệu" VerticalAlignment="Center" FontWeight="Bold"/>
                         </StackPanel>
                     </Button>
                 </Grid>

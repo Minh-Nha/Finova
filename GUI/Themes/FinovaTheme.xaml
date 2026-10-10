@@ -415,6 +415,7 @@
         </Setter>
     </Style>
     <Style x:Key="InputStyle" TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
+    <Style x:Key="FinovaTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
 
     <!-- Flat PasswordBox Style -->
     <Style x:Key="ModernPasswordBoxStyle" TargetType="PasswordBox">
