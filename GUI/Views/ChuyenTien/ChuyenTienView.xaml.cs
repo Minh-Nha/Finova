@@ -38,13 +38,25 @@ namespace GUI.Views
 
         private int GetCurrentUserId()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-            if (userId <= 0) userId = 1;
-            return userId;
+            return UserSession.CurrentUser?.MaNguoiDung ?? 0;
         }
 
         public void LoadAllData()
         {
+            int userId = GetCurrentUserId();
+            if (userId <= 0)
+            {
+                _allAccounts = new List<TaiKhoanDTO>();
+                _destinationAccounts = new List<TaiKhoanDTO>();
+                cboTaiKhoanNguon.ItemsSource = null;
+                cboTaiKhoanDich.ItemsSource = null;
+                icBalances.ItemsSource = null;
+                txtEmptyBalances.Visibility = Visibility.Visible;
+                icHistory.ItemsSource = null;
+                txtEmptyHistory.Visibility = Visibility.Visible;
+                return;
+            }
+
             LoadAccounts();
             LoadHistory();
             UpdateAccountCards();
@@ -55,6 +67,7 @@ namespace GUI.Views
         private void LoadAccounts()
         {
             int userId = GetCurrentUserId();
+            if (userId <= 0) return;
             try
             {
                 // Quy tắc I.1: Lọc bỏ hoàn toàn tài khoản Tiền mặt và chỉ lấy tài khoản đang hoạt động
@@ -122,6 +135,7 @@ namespace GUI.Views
         private void LoadHistory()
         {
             int userId = GetCurrentUserId();
+            if (userId <= 0) return;
             try
             {
                 var history = _bus.GetHistory(userId, 5);
@@ -436,6 +450,11 @@ namespace GUI.Views
             }
 
             int userId = GetCurrentUserId();
+            if (userId <= 0)
+            {
+                Controls.CustomMessageBox.ShowError("Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.", "Chưa đăng nhập", Window.GetWindow(this));
+                return;
+            }
 
             var transferDto = new ChuyenTienDTO
             {

@@ -4,7 +4,7 @@ namespace DTO
     {
         public static NguoiDungDTO? CurrentUser { get; set; }
 
-        public static bool IsLoggedIn => CurrentUser != null;
+        public static bool IsLoggedIn => CurrentUser != null && CurrentUser.MaNguoiDung > 0;
 
         public static void Logout()
         {

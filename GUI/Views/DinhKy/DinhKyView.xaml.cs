@@ -39,7 +39,7 @@ namespace GUI.Views
             LoadData();
         }
 
-        public void LoadData()
+        public async void LoadData()
         {
             try
             {
@@ -57,16 +57,18 @@ namespace GUI.Views
                     return;
                 }
 
-                // 1. Tải số liệu thống kê
-                var thongKe = _dinhKyBUS.GetThongKe(userId);
+                var filter = BuildFilter();
+
+                // Tải số liệu & danh sách trên background thread
+                var (thongKe, list) = await System.Threading.Tasks.Task.Run(() => 
+                    (_dinhKyBUS.GetThongKe(userId), _dinhKyBUS.GetByUser(userId, filter)));
+
+                _currentList = list;
+
                 txtTongChi.Text = thongKe.TongChiThangFormatted;
                 txtTongThu.Text = thongKe.TongThuThangFormatted;
                 txtSoHoatDong.Text = $"{thongKe.SoLichHoatDong} lịch";
                 txtSapDenHan.Text = $"{thongKe.SoLichSapDenHan} lịch";
-
-                // 2. Tải danh sách lịch có áp dụng bộ lọc
-                var filter = BuildFilter();
-                _currentList = _dinhKyBUS.GetByUser(userId, filter);
 
                 icRecurringList.ItemsSource = _currentList;
                 pnlEmptyState.Visibility = _currentList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;

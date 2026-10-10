@@ -27,7 +27,7 @@ namespace GUI.Views
             LoadData();
         }
 
-        public void LoadData()
+        public async void LoadData()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0) return;
@@ -50,8 +50,17 @@ namespace GUI.Views
                 string? keyword = txtSearch?.Text?.Trim();
                 if (string.IsNullOrWhiteSpace(keyword)) keyword = null;
 
-                // 4. Lấy danh sách ngân sách
-                var list = _nganSachBUS.GetList(userId, keyword, statusFilter, cycleFilter);
+                DateTime now = DateTime.Today;
+
+                // 4. Lấy dữ liệu đồng thời trên background thread để tối ưu hiệu năng
+                var (list, stats, breakdownList) = await System.Threading.Tasks.Task.Run(() =>
+                {
+                    var l = _nganSachBUS.GetList(userId, keyword, statusFilter, cycleFilter);
+                    var s = _nganSachBUS.GetStatistics(userId);
+                    var b = _nganSachBUS.GetCategoryBreakdown(userId, now.Month, now.Year);
+                    return (l, s, b);
+                });
+
                 icNganSachList.ItemsSource = list;
 
                 // 5. Cập nhật Empty State
@@ -59,7 +68,6 @@ namespace GUI.Views
                 icNganSachList.Visibility = list.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
                 // 6. Cập nhật Thống kê thẻ (Stat Cards)
-                var stats = _nganSachBUS.GetStatistics(userId);
                 tbTongNganSach.Text = stats.TongNganSachFormatted;
                 tbDaSuDung.Text = stats.TongDaChiFormatted;
                 tbConLai.Text = stats.TongConLaiFormatted;
@@ -87,7 +95,7 @@ namespace GUI.Views
                 }
 
                 // 8. Cập nhật Khối tổng quan (Overview Box)
-                UpdateOverviewBox(userId, stats);
+                UpdateOverviewBox(userId, stats, breakdownList);
             }
             catch (Exception ex)
             {
@@ -96,7 +104,7 @@ namespace GUI.Views
             }
         }
 
-        private void UpdateOverviewBox(int userId, NganSachThongKeDTO stats)
+        private void UpdateOverviewBox(int userId, NganSachThongKeDTO stats, List<NganSachCategoryBreakdownDTO> breakdownList)
         {
             DateTime now = DateTime.Today;
             int daysInMonth = DateTime.DaysInMonth(now.Year, now.Month);
@@ -107,8 +115,6 @@ namespace GUI.Views
             tbOverviewSpent.Text = stats.TongDaChiFormatted;
             tbOverviewTotal.Text = $"/ {stats.TongNganSachFormatted}";
 
-            // Lấy cơ cấu chi tiêu theo danh mục
-            var breakdownList = _nganSachBUS.GetCategoryBreakdown(userId, now.Month, now.Year);
             pnlBreakdownWrap.Children.Clear();
             pnlOverviewBar.Children.Clear();
             pnlOverviewBar.ColumnDefinitions.Clear();

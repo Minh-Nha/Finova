@@ -29,7 +29,7 @@ namespace GUI.Views
             LoadData();
         }
 
-        public void LoadData()
+        public async void LoadData()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
@@ -45,16 +45,16 @@ namespace GUI.Views
 
             try
             {
-                // 1. Tải toàn bộ danh sách mục tiêu của người dùng
-                _allGoals = _mucTieuBUS.GetByUser(userId);
+                // 1. Tải danh sách & số liệu thống kê trên background thread
+                var (goals, thongKe) = await System.Threading.Tasks.Task.Run(() => 
+                    (_mucTieuBUS.GetByUser(userId), _mucTieuBUS.GetThongKe(userId)));
 
-                // 2. Tải số liệu thống kê tổng quan
-                var thongKe = _mucTieuBUS.GetThongKe(userId);
+                _allGoals = goals;
 
-                // 3. Cập nhật thẻ KPI thống kê
+                // 2. Cập nhật thẻ KPI thống kê trên UI thread
                 UpdateThongKeUI(thongKe);
 
-                // 4. Áp dụng bộ lọc, tìm kiếm và hiển thị
+                // 3. Áp dụng bộ lọc, tìm kiếm và hiển thị
                 ApplyFilterAndSort();
             }
             catch (Exception ex)

@@ -28,7 +28,7 @@ namespace GUI.Views
             LoadData();
         }
 
-        public void LoadData()
+        public async void LoadData()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
@@ -43,13 +43,13 @@ namespace GUI.Views
 
             try
             {
-                // 1. Lấy danh sách tài khoản của người dùng
-                _allAccounts = _taiKhoanBUS.GetByUser(userId);
+                // 1. Lấy danh sách tài khoản & tổng quan từ database trên background thread
+                var (accounts, overview) = await System.Threading.Tasks.Task.Run(() => 
+                    (_taiKhoanBUS.GetByUser(userId), _taiKhoanBUS.GetTongSoDu(userId)));
 
-                // 2. Lấy số liệu tổng quan từ database
-                var overview = _taiKhoanBUS.GetTongSoDu(userId);
+                _allAccounts = accounts;
 
-                // 3. Cập nhật giao diện
+                // 2. Cập nhật giao diện trên UI thread
                 UpdateUI(overview);
             }
             catch (Exception ex)

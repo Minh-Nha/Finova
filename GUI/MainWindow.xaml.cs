@@ -17,6 +17,8 @@ namespace GUI
     public partial class MainWindow : Window
     {
         private readonly BUS.ThongBaoBUS _thongBaoBUS = new BUS.ThongBaoBUS();
+        private readonly Action<DTO.NguoiDungDTO> _userProfileHandler;
+        private readonly EventHandler _notificationHandler;
 
         public MainWindow()
         {
@@ -27,11 +29,13 @@ namespace GUI
             // Cập nhật thông tin người dùng lên Header
             CapNhatThongTinHienThi();
 
-            // Đăng ký lắng nghe sự kiện thay đổi hồ sơ để cập nhật ngay lập tức
-            BUS.NguoiDungBUS.UserProfileChanged += (user) => Dispatcher.Invoke(CapNhatThongTinHienThi);
+            // Đăng ký lắng nghe sự kiện thay đổi hồ sơ & thông báo có thể hủy đăng ký tránh memory leak
+            _userProfileHandler = (user) => Dispatcher.Invoke(CapNhatThongTinHienThi);
+            _notificationHandler = (s, e) => Dispatcher.Invoke(UpdateNotificationBadge);
 
-            // Đăng ký lắng nghe sự kiện thay đổi thông báo để cập nhật badge
-            BUS.ThongBaoBUS.NotificationStateChanged += (s, e) => Dispatcher.Invoke(UpdateNotificationBadge);
+            BUS.NguoiDungBUS.UserProfileChanged += _userProfileHandler;
+            BUS.ThongBaoBUS.NotificationStateChanged += _notificationHandler;
+            this.Closed += MainWindow_Closed;
 
             // Kiểm tra và tự động sinh thông báo khi mở ứng dụng
             int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 0;
@@ -45,6 +49,12 @@ namespace GUI
             }
 
             UpdateNotificationBadge();
+        }
+
+        private void MainWindow_Closed(object? sender, EventArgs e)
+        {
+            BUS.NguoiDungBUS.UserProfileChanged -= _userProfileHandler;
+            BUS.ThongBaoBUS.NotificationStateChanged -= _notificationHandler;
         }
 
         public void CapNhatThongTinHienThi()
@@ -97,7 +107,7 @@ namespace GUI
             }
         }
 
-        private void SetActiveMenu(Button activeBtn)
+        private void SetActiveMenu(Button? activeBtn)
         {
             if (activeBtn == null) return;
             

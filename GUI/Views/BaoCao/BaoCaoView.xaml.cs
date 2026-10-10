@@ -62,7 +62,7 @@ namespace GUI.Views
             }
         }
 
-        private void LoadBaoCaoData()
+        private async void LoadBaoCaoData()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0) return;
@@ -72,7 +72,8 @@ namespace GUI.Views
 
             try
             {
-                _currentData = _baoCaoBUS.GetBaoCaoData(userId, filter);
+                // Tải dữ liệu báo cáo 5 nguồn trên background thread để không làm đơ giao diện
+                _currentData = await System.Threading.Tasks.Task.Run(() => _baoCaoBUS.GetBaoCaoData(userId, filter));
 
                 // 1. Phân phối số liệu KPI cho SummaryControl
                 summaryControl.BindData(_currentData.TongQuan);

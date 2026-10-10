@@ -42,7 +42,7 @@ namespace GUI.Views
             LoadNotifications();
         }
 
-        public void LoadNotifications()
+        public async void LoadNotifications()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
@@ -55,15 +55,14 @@ namespace GUI.Views
 
             try
             {
-                // 1. Tải danh sách thông báo
-                var list = _thongBaoBUS.GetList(userId, _currentCategory, _onlyUnread);
+                // Tải danh sách thông báo và số lượng badge trên background thread
+                var (list, counts) = await System.Threading.Tasks.Task.Run(() => 
+                    (_thongBaoBUS.GetList(userId, _currentCategory, _onlyUnread), _thongBaoBUS.GetCounts(userId)));
+
                 icNotifications.ItemsSource = list;
 
-                // 2. Cập nhật Empty State
+                // Cập nhật Empty State và Badge trên UI thread
                 borderEmptyState.Visibility = list.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-
-                // 3. Tải và cập nhật số lượng badge
-                var counts = _thongBaoBUS.GetCounts(userId);
                 UpdateBadges(counts);
             }
             catch (Exception ex)

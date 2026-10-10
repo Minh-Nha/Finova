@@ -26,14 +26,20 @@ namespace GUI.Views
             LoadData();
         }
 
-        public void LoadData()
+        public async void LoadData()
         {
             try
             {
                 int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
                 if (userId <= 0)
                 {
-                    userId = 1; // Fallback an toàn cho môi trường test/dev nếu chưa qua form login
+                    icDanhMucCoDinh.ItemsSource = null;
+                    icDanhMucKhac.ItemsSource = null;
+                    tbTongDanhMuc.Text = "0";
+                    tbDangHoatDong.Text = "0";
+                    tbDanhMucCoDinh.Text = "0";
+                    tbDanhMucKhac.Text = "0";
+                    return;
                 }
 
                 // 1. Xác định nhóm cần lọc: Tất cả | Cố định | Khác
@@ -54,11 +60,12 @@ namespace GUI.Views
                     keyword = null;
                 }
 
-                // 3. Tải danh sách danh mục từ BUS
-                var list = _danhMucBUS.GetList(userId, nhom, null, null, keyword, _currentSortBy);
+                // 3. Tải danh mục & thống kê trên background thread
+                var (list, stats) = await System.Threading.Tasks.Task.Run(() => 
+                    (_danhMucBUS.GetList(userId, nhom, null, null, keyword, _currentSortBy),
+                     _danhMucBUS.GetStatistics(userId)));
 
                 // 4. Cập nhật Thống kê thẻ (Stat Cards)
-                var stats = _danhMucBUS.GetStatistics(userId);
                 tbTongDanhMuc.Text = stats.TongDanhMuc.ToString();
                 tbDangHoatDong.Text = stats.DangHoatDong.ToString();
                 tbDanhMucCoDinh.Text = stats.DanhMucCoDinh.ToString();

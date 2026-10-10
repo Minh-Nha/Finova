@@ -76,7 +76,7 @@ namespace GUI.Views
             }
         }
 
-        public void LoadData()
+        public async void LoadData()
         {
             int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (currentUserId <= 0)
@@ -103,9 +103,9 @@ namespace GUI.Views
                     DenNgay = _denNgay
                 };
 
-                // 2. Lấy dữ liệu từ BUS
-                var result = _giaoDichBUS.GetByUser(currentUserId, filter);
-                var overview = _giaoDichBUS.GetOverview(currentUserId);
+                // 2. Lấy dữ liệu từ BUS trên background thread để UI mượt mà
+                var (result, overview) = await System.Threading.Tasks.Task.Run(() => 
+                    (_giaoDichBUS.GetByUser(currentUserId, filter), _giaoDichBUS.GetOverview(currentUserId)));
 
                 _totalPages = result.TotalPages;
                 _totalRecords = result.TotalRecords;

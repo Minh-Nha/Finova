@@ -8,7 +8,7 @@ namespace GUI.Views
 {
     public partial class DashboardView
     {
-        public void LoadDashboardData()
+        public async void LoadDashboardData()
         {
             try
             {
@@ -18,8 +18,9 @@ namespace GUI.Views
                 int currentMonth = DateTime.Now.Month;
                 int currentYear = DateTime.Now.Year;
 
-                // Lấy toàn bộ dữ liệu qua BUS
-                _currentData = _dashboardBUS.GetDashboardData(userId, currentMonth, currentYear, _currentPeriodMonths);
+                // Lấy toàn bộ dữ liệu qua BUS trên background thread để không chặn UI thread
+                _currentData = await System.Threading.Tasks.Task.Run(() => 
+                    _dashboardBUS.GetDashboardData(userId, currentMonth, currentYear, _currentPeriodMonths));
 
                 // 1. Cập nhật Banner
                 UpdateWelcomeBanner();
