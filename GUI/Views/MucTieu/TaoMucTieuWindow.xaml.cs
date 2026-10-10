@@ -16,9 +16,9 @@ namespace GUI.Views
             InitializeComponent();
             _mucTieuBUS = new MucTieuBUS();
 
-            Helpers.InputValidationHelper.AttachNumericOnly(txtSoTienMucTieu);
-            Helpers.InputValidationHelper.AttachNumericOnly(txtDaTietKiem);
-            Helpers.InputValidationHelper.AttachNumericOnly(txtDuKienNap);
+            Helpers.CurrencyInputHelper.Attach(txtSoTienMucTieu);
+            Helpers.CurrencyInputHelper.Attach(txtDaTietKiem);
+            Helpers.CurrencyInputHelper.Attach(txtDuKienNap);
 
             dpHanHoanThanh.SelectedDate = DateTime.Today.AddMonths(6);
 
@@ -46,7 +46,7 @@ namespace GUI.Views
         {
             if (lblTargetPreview != null)
             {
-                if (decimal.TryParse(txtSoTienMucTieu.Text, out decimal target) && target > 0)
+                if (Helpers.CurrencyInputHelper.TryParse(txtSoTienMucTieu.Text, out decimal target) && target > 0)
                     lblTargetPreview.Text = $"({MucTieuDTO.FormatShortMoney(target)})";
                 else
                     lblTargetPreview.Text = string.Empty;
@@ -54,7 +54,7 @@ namespace GUI.Views
 
             if (lblSavedPreview != null)
             {
-                if (decimal.TryParse(txtDaTietKiem.Text, out decimal saved) && saved > 0)
+                if (Helpers.CurrencyInputHelper.TryParse(txtDaTietKiem.Text, out decimal saved) && saved > 0)
                     lblSavedPreview.Text = $"({MucTieuDTO.FormatShortMoney(saved)})";
                 else
                     lblSavedPreview.Text = string.Empty;
@@ -65,8 +65,8 @@ namespace GUI.Views
         {
             if (borderLiveDailyRate == null || lblLiveDailyRate == null) return;
 
-            decimal.TryParse(txtSoTienMucTieu.Text, out decimal target);
-            decimal.TryParse(txtDaTietKiem.Text, out decimal saved);
+            Helpers.CurrencyInputHelper.TryParse(txtSoTienMucTieu.Text, out decimal target);
+            Helpers.CurrencyInputHelper.TryParse(txtDaTietKiem.Text, out decimal saved);
 
             DateTime deadline = dpHanHoanThanh.SelectedDate ?? DateTime.Today.AddMonths(6);
             int days = (deadline - DateTime.Today).Days;
@@ -80,9 +80,9 @@ namespace GUI.Views
                 borderLiveDailyRate.Visibility = Visibility.Visible;
 
                 // Tự động gợi ý vào ô dự kiến nạp mỗi tháng nếu ô này đang bằng 0 hoặc rỗng
-                if (string.IsNullOrWhiteSpace(txtDuKienNap.Text) || txtDuKienNap.Text == "0")
+                if (string.IsNullOrWhiteSpace(txtDuKienNap.Text) || txtDuKienNap.Text == "0" || txtDuKienNap.Text == "0 đ")
                 {
-                    txtDuKienNap.Text = ((long)monthly).ToString();
+                    Helpers.CurrencyInputHelper.SetAmount(txtDuKienNap, (long)monthly);
                 }
             }
             else
@@ -121,28 +121,23 @@ namespace GUI.Views
                 return;
             }
 
-            var valTarget = Helpers.InputValidationHelper.ValidatePositiveNumber(txtSoTienMucTieu.Text, "Số tiền mục tiêu");
-            if (!valTarget.IsValid)
+            if (!Helpers.InputValidationHelper.ValidatePositiveNumber(txtSoTienMucTieu.Text, "Số tiền mục tiêu", out decimal targetAmount, out string errTarget))
             {
-                ShowError(valTarget.ErrorMessage);
+                ShowError(errTarget);
                 txtSoTienMucTieu.Focus();
                 return;
             }
 
-            decimal targetAmount = decimal.Parse(txtSoTienMucTieu.Text);
             decimal savedAmount = 0;
-
             if (!string.IsNullOrWhiteSpace(txtDaTietKiem.Text))
             {
-                var valSaved = Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDaTietKiem.Text, "Số tiền đã tiết kiệm");
-                if (!valSaved.IsValid)
+                if (!Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDaTietKiem.Text, "Số tiền đã tiết kiệm", out savedAmount, out string errSaved))
                 {
-                    ShowError(valSaved.ErrorMessage);
+                    ShowError(errSaved);
                     txtDaTietKiem.Focus();
                     return;
                 }
 
-                savedAmount = decimal.Parse(txtDaTietKiem.Text);
                 if (savedAmount > targetAmount)
                 {
                     ShowError("Số tiền đã có sẵn không được vượt quá số tiền mục tiêu cần đạt.");
@@ -154,14 +149,12 @@ namespace GUI.Views
             decimal monthlyAmount = 0;
             if (!string.IsNullOrWhiteSpace(txtDuKienNap.Text))
             {
-                var valMonthly = Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDuKienNap.Text, "Số tiền dự kiến nạp");
-                if (!valMonthly.IsValid)
+                if (!Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDuKienNap.Text, "Số tiền dự kiến nạp", out monthlyAmount, out string errMonthly))
                 {
-                    ShowError(valMonthly.ErrorMessage);
+                    ShowError(errMonthly);
                     txtDuKienNap.Focus();
                     return;
                 }
-                monthlyAmount = decimal.Parse(txtDuKienNap.Text);
             }
 
             DateTime deadline = dpHanHoanThanh.SelectedDate ?? DateTime.Today.AddMonths(6);

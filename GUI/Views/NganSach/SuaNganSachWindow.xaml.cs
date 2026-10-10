@@ -25,7 +25,7 @@ namespace GUI.Views
             _danhMucBUS = new DanhMucBUS();
             _nganSach = nganSach;
 
-            InputValidationHelper.AttachNumericOnly(txtHanMuc);
+            CurrencyInputHelper.Attach(txtHanMuc);
 
             Loaded += SuaNganSachWindow_Loaded;
 
@@ -89,7 +89,7 @@ namespace GUI.Views
             cboDanhMuc.SelectedValue = dto.MaDanhMuc;
             dpNgayBatDau.SelectedDate = dto.NgayBatDau;
             dpNgayKetThuc.SelectedDate = dto.NgayKetThuc;
-            txtHanMuc.Text = Convert.ToInt64(dto.TongNganSach).ToString();
+            CurrencyInputHelper.SetAmount(txtHanMuc, dto.TongNganSach);
 
             tbDaChi.Text = dto.DaChiFormatted;
             tbTyLe.Text = dto.TyLeSuDungFormatted;

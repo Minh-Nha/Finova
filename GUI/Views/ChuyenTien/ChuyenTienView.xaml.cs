@@ -21,7 +21,7 @@ namespace GUI.Views
             InitializeComponent();
             _bus = new ChuyenTienBUS();
 
-            Helpers.InputValidationHelper.AttachNumericOnly(txtSoTien);
+            Helpers.CurrencyInputHelper.Attach(txtSoTien);
 
             txtSoTien.TextChanged += (s, e) => {
                 UpdatePreview();
@@ -148,12 +148,7 @@ namespace GUI.Views
         private decimal GetEnteredAmount()
         {
             if (string.IsNullOrWhiteSpace(txtSoTien.Text)) return 0;
-            string clean = txtSoTien.Text.Replace(",", "").Replace(".", "").Replace(" ", "").Trim();
-            if (decimal.TryParse(clean, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal val))
-            {
-                return val;
-            }
-            return 0;
+            return Helpers.CurrencyInputHelper.TryParse(txtSoTien.Text, out decimal val) ? val : 0;
         }
 
         private void CboTaiKhoanNguon_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -366,16 +361,16 @@ namespace GUI.Views
                     var src = GetSelectedSourceAccount();
                     if (src != null)
                     {
-                        txtSoTien.Text = src.SoDu.ToString("N0");
+                        Helpers.CurrencyInputHelper.SetAmount(txtSoTien, src.SoDu);
                     }
                     else
                     {
-                        txtSoTien.Text = "0";
+                        Helpers.CurrencyInputHelper.SetAmount(txtSoTien, 0);
                     }
                 }
                 else if (long.TryParse(tag, out long val))
                 {
-                    txtSoTien.Text = val.ToString("N0");
+                    Helpers.CurrencyInputHelper.SetAmount(txtSoTien, val);
                 }
             }
         }

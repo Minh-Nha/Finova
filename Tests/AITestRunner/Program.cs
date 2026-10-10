@@ -18,6 +18,9 @@ namespace Tests.AITestRunner
             {
                 Console.WriteLine($"[{tc.TrangThai}] {tc.Id}: {tc.TieuDe} -> {tc.KetQuaThucTe}");
             }
+            // Chạy bộ kiểm thử định dạng tiền tệ tự động cho toàn bộ Finova
+            CurrencyFormattingTestSuite.RunAllTests();
+
             Console.WriteLine("=== HOÀN TẤT KIỂM THỬ ===");
         }
     }

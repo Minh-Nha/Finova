@@ -21,8 +21,8 @@ namespace GUI.Views
             tbTenTaiKhoan.Text = _taiKhoan.TenTaiKhoan;
             txtSoTien.Text = "";
 
-            // Gắn validation số và clipboard paste
-            InputValidationHelper.AttachNumericOnly(txtSoTien);
+            // Gắn validation tiền tệ và clipboard paste
+            CurrencyInputHelper.Attach(txtSoTien);
         }
 
         public NapTienWindow() : this(new TaiKhoanDTO { MaTaiKhoan = 0, TenTaiKhoan = "Tài khoản" })

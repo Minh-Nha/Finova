@@ -49,7 +49,7 @@ namespace GUI.Views
                 txtTenTaiKhoan.Text = _currentAccount.TenTaiKhoan;
                 txtTenNganHang.Text = _currentAccount.TenNganHang ?? "";
                 txtSoTaiKhoan.Text = _currentAccount.SoTaiKhoan ?? "";
-                txtSoDu.Text = _currentAccount.SoDuFormatted;
+                txtSoDu.Text = CurrencyInputHelper.Format(_currentAccount.SoDu);
 
                 // Chọn loại tài khoản
                 string loai = (_currentAccount.LoaiTaiKhoan ?? "").ToLowerInvariant();

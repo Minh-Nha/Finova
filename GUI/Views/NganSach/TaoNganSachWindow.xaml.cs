@@ -24,7 +24,7 @@ namespace GUI.Views
             _nganSachBUS = new NganSachBUS();
             _danhMucBUS = new DanhMucBUS();
 
-            InputValidationHelper.AttachNumericOnly(txtHanMuc);
+            CurrencyInputHelper.Attach(txtHanMuc);
 
             Loaded += TaoNganSachWindow_Loaded;
 

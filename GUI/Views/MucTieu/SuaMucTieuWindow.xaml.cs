@@ -19,8 +19,8 @@ namespace GUI.Views
             _mucTieuBUS = new MucTieuBUS();
             _goal = goal ?? throw new ArgumentNullException(nameof(goal));
 
-            Helpers.InputValidationHelper.AttachNumericOnly(txtSoTienMucTieu);
-            Helpers.InputValidationHelper.AttachNumericOnly(txtDuKienNap);
+            Helpers.CurrencyInputHelper.Attach(txtSoTienMucTieu);
+            Helpers.CurrencyInputHelper.Attach(txtDuKienNap);
 
             txtTenMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
             txtSoTienMucTieu.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
@@ -80,8 +80,8 @@ namespace GUI.Views
 
             // Điền dữ liệu vào form nhập liệu
             txtTenMucTieu.Text = _goal.TenMucTieu;
-            txtSoTienMucTieu.Text = ((long)_goal.SoTienMucTieu).ToString();
-            txtDuKienNap.Text = ((long)_goal.SoTienMoiThang).ToString();
+            Helpers.CurrencyInputHelper.SetAmount(txtSoTienMucTieu, _goal.SoTienMucTieu);
+            Helpers.CurrencyInputHelper.SetAmount(txtDuKienNap, _goal.SoTienMoiThang);
             txtMoTa.Text = _goal.MoTa ?? string.Empty;
             dpHanHoanThanh.SelectedDate = _goal.HanHoanThanh;
 
@@ -156,15 +156,13 @@ namespace GUI.Views
                 return;
             }
 
-            var valTarget = Helpers.InputValidationHelper.ValidatePositiveNumber(txtSoTienMucTieu.Text, "Số tiền mục tiêu");
-            if (!valTarget.IsValid)
+            if (!Helpers.InputValidationHelper.ValidatePositiveNumber(txtSoTienMucTieu.Text, "Số tiền mục tiêu", out decimal targetAmount, out string errTarget))
             {
-                ShowError(valTarget.ErrorMessage);
+                ShowError(errTarget);
                 txtSoTienMucTieu.Focus();
                 return;
             }
 
-            decimal targetAmount = decimal.Parse(txtSoTienMucTieu.Text);
             if (targetAmount < _goal.SoTienHienTai)
             {
                 ShowError($"Số tiền mục tiêu mới không được nhỏ hơn số tiền đã tích lũy hiện tại ({_goal.SoTienHienTai:N0} ₫).");
@@ -175,14 +173,12 @@ namespace GUI.Views
             decimal monthlyAmount = 0;
             if (!string.IsNullOrWhiteSpace(txtDuKienNap.Text))
             {
-                var valMonthly = Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDuKienNap.Text, "Số tiền dự kiến nạp");
-                if (!valMonthly.IsValid)
+                if (!Helpers.InputValidationHelper.ValidateNonNegativeNumber(txtDuKienNap.Text, "Số tiền dự kiến nạp", out monthlyAmount, out string errMonthly))
                 {
-                    ShowError(valMonthly.ErrorMessage);
+                    ShowError(errMonthly);
                     txtDuKienNap.Focus();
                     return;
                 }
-                monthlyAmount = decimal.Parse(txtDuKienNap.Text);
             }
 
             DateTime deadline = dpHanHoanThanh.SelectedDate ?? _goal.HanHoanThanh;

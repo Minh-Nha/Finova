@@ -446,8 +446,7 @@ namespace GUI.Helpers
                 return ValidationResult.Fail($"Vui lòng nhập {fieldName.ToLower()}.");
             }
 
-            string cleanText = text.Replace("đ", "").Replace(" ", "").Replace(",", ".").Trim();
-            if (!decimal.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal value))
+            if (!CurrencyInputHelper.TryParse(text, out decimal value))
             {
                 return ValidationResult.Fail($"{fieldName} không phải là số hợp lệ.");
             }
@@ -469,8 +468,7 @@ namespace GUI.Helpers
                 return false;
             }
 
-            string cleanText = text.Replace("đ", "").Replace(" ", "").Replace(",", ".").Trim();
-            if (!decimal.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out value))
+            if (!CurrencyInputHelper.TryParse(text, out value))
             {
                 errorMessage = $"{fieldName} không phải là số hợp lệ.";
                 return false;
@@ -496,8 +494,7 @@ namespace GUI.Helpers
                 return ValidationResult.Fail($"Vui lòng nhập {fieldName.ToLower()}.");
             }
 
-            string cleanText = text.Replace("đ", "").Replace(" ", "").Replace(",", ".").Trim();
-            if (!decimal.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal value))
+            if (!CurrencyInputHelper.TryParse(text, out decimal value))
             {
                 return ValidationResult.Fail($"{fieldName} không phải là số hợp lệ.");
             }
@@ -519,8 +516,7 @@ namespace GUI.Helpers
                 return false;
             }
 
-            string cleanText = text.Replace("đ", "").Replace(" ", "").Replace(",", ".").Trim();
-            if (!decimal.TryParse(cleanText, NumberStyles.Any, CultureInfo.InvariantCulture, out value))
+            if (!CurrencyInputHelper.TryParse(text, out value))
             {
                 errorMessage = $"{fieldName} không phải là số hợp lệ.";
                 return false;

@@ -18,7 +18,7 @@ namespace GUI.Views
             _mucTieuBUS = new MucTieuBUS();
             _goal = goal ?? throw new ArgumentNullException(nameof(goal));
 
-            Helpers.InputValidationHelper.AttachNumericOnly(txtSoTienNap);
+            Helpers.CurrencyInputHelper.Attach(txtSoTienNap);
 
             dpNgayNap.SelectedDate = DateTime.Today;
 
@@ -36,7 +36,7 @@ namespace GUI.Views
         {
             if (lblPreviewNap != null)
             {
-                if (decimal.TryParse(txtSoTienNap.Text, out decimal val) && val > 0)
+                if (Helpers.CurrencyInputHelper.TryParse(txtSoTienNap.Text, out decimal val) && val > 0)
                     lblPreviewNap.Text = $"(+{MucTieuDTO.FormatShortMoney(val)})";
                 else
                     lblPreviewNap.Text = string.Empty;
@@ -47,9 +47,12 @@ namespace GUI.Views
         {
             if (sender is Button btn && btn.Tag != null)
             {
-                txtSoTienNap.Text = btn.Tag.ToString();
-                txtSoTienNap.Focus();
-                txtSoTienNap.SelectAll();
+                if (decimal.TryParse(btn.Tag.ToString(), out decimal val))
+                {
+                    Helpers.CurrencyInputHelper.SetAmount(txtSoTienNap, val);
+                    txtSoTienNap.Focus();
+                    txtSoTienNap.SelectAll();
+                }
             }
         }
 
@@ -57,7 +60,7 @@ namespace GUI.Views
         {
             if (_goal.SoTienConThieu > 0)
             {
-                txtSoTienNap.Text = ((long)_goal.SoTienConThieu).ToString();
+                Helpers.CurrencyInputHelper.SetAmount(txtSoTienNap, _goal.SoTienConThieu);
                 txtSoTienNap.Focus();
                 txtSoTienNap.SelectAll();
             }
@@ -71,11 +74,11 @@ namespace GUI.Views
 
             if (_goal.SoTienMoiThang > 0)
             {
-                txtSoTienNap.Text = ((long)_goal.SoTienMoiThang).ToString();
+                Helpers.CurrencyInputHelper.SetAmount(txtSoTienNap, _goal.SoTienMoiThang);
             }
             else
             {
-                txtSoTienNap.Text = "1000000";
+                Helpers.CurrencyInputHelper.SetAmount(txtSoTienNap, 1000000m);
             }
             txtSoTienNap.SelectAll();
         }
@@ -101,15 +104,12 @@ namespace GUI.Views
                 return;
             }
 
-            var valAmount = Helpers.InputValidationHelper.ValidatePositiveNumber(txtSoTienNap.Text, "Số tiền nạp");
-            if (!valAmount.IsValid)
+            if (!Helpers.InputValidationHelper.ValidatePositiveNumber(txtSoTienNap.Text, "Số tiền nạp", out decimal amount, out string errAmount))
             {
-                ShowError(valAmount.ErrorMessage);
+                ShowError(errAmount);
                 txtSoTienNap.Focus();
                 return;
             }
-
-            decimal amount = decimal.Parse(txtSoTienNap.Text);
             string note = string.IsNullOrWhiteSpace(txtGhiChu.Text) ? "Tiết kiệm nạp vào mục tiêu" : txtGhiChu.Text.Trim();
 
             btnSave.IsEnabled = false;

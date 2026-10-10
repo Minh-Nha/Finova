@@ -18,7 +18,7 @@ namespace GUI.Views
 
             // Gắn realtime validation & paste handling
             InputValidationHelper.AttachNumericOnly(txtSoTaiKhoan, 20);
-            InputValidationHelper.AttachNumericOnly(txtSoDu);
+            CurrencyInputHelper.Attach(txtSoDu);
         }
 
         private void btnClose_Click(object sender, RoutedEventArgs e)

@@ -26,7 +26,7 @@ namespace GUI.Views
             _taiKhoanBUS = new TaiKhoanBUS();
             _danhMucBUS = new DanhMucBUS();
 
-            Helpers.InputValidationHelper.AttachDecimalOnly(txtSoTien);
+            Helpers.CurrencyInputHelper.Attach(txtSoTien);
             Helpers.InputValidationHelper.AttachNumericOnly(txtTongSoLanLap);
 
             Loaded += SuaDinhKyWindow_Loaded;
@@ -64,7 +64,7 @@ namespace GUI.Views
 
             // Fill basic info
             txtTenGiaoDich.Text = _currentDinhKy.TenGiaoDich;
-            txtSoTien.Text = _currentDinhKy.SoTien.ToString("N0");
+            Helpers.CurrencyInputHelper.SetAmount(txtSoTien, _currentDinhKy.SoTien);
 
             // Set TanSuat
             foreach (ComboBoxItem item in cbTanSuat.Items)
@@ -167,9 +167,7 @@ namespace GUI.Views
                 return;
             }
 
-            string soTienStr = txtSoTien.Text?.Trim() ?? "";
-            soTienStr = soTienStr.Replace(".", "").Replace(",", "");
-            if (!decimal.TryParse(soTienStr, out decimal soTien) || soTien <= 0)
+            if (!Helpers.CurrencyInputHelper.TryParse(txtSoTien.Text, out decimal soTien) || soTien <= 0)
             {
                 ShowError("Số tiền phải lớn hơn 0.");
                 txtSoTien.Focus();

@@ -40,7 +40,7 @@ namespace GUI.Views
             }
 
             // Gắn realtime validation & paste handling cho ô số tiền
-            InputValidationHelper.AttachNumericOnly(txtSoTien);
+            CurrencyInputHelper.Attach(txtSoTien);
 
             InitFormData();
         }
@@ -84,7 +84,7 @@ namespace GUI.Views
                     txtGhiChu.Text = string.Empty;
                 }
 
-                txtSoTien.Text = _editingItem.SoTien.ToString("N0");
+                CurrencyInputHelper.SetAmount(txtSoTien, _editingItem.SoTien);
                 dpNgayGiaoDich.SelectedDate = _editingItem.NgayGiaoDich;
 
                 // Chọn tài khoản và danh mục tương ứng
@@ -220,7 +220,7 @@ namespace GUI.Views
             {
                 if (decimal.TryParse(btn.Tag.ToString(), out decimal val))
                 {
-                    txtSoTien.Text = val.ToString("N0");
+                    CurrencyInputHelper.SetAmount(txtSoTien, val);
                     txtSoTien.Focus();
                     txtSoTien.SelectAll();
                 }
