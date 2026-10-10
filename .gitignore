@@ -365,3 +365,6 @@ FodyWeavers.xsd
 # Generated Test Case files
 TestCases_*.xlsx
 *.xlsx
+
+# Local sensitive configs
+appsettings.local.json

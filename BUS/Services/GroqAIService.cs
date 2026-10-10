@@ -1,0 +1,377 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Tasks;
+using BUS.Services.AI;
+using DTO;
+
+namespace BUS.Services
+{
+    public class GroqAIService : IGroqAIService
+    {
+        private const string GroqEndpoint = "https://api.groq.com/openai/v1/chat/completions";
+        private const string ModelId = "openai/gpt-oss-120b";
+        private const int MaxTokens = 1024;
+        private const int MaxHistoryMessages = 10;
+
+        // Tái sử dụng HttpClient để tối ưu kết nối và tránh cạn kiệt socket
+        private static readonly HttpClient _httpClient = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(60)
+        };
+
+        private readonly AIFinancialContextService _contextService = new AIFinancialContextService();
+
+        /// <summary>
+        /// Đọc khóa API từ file cấu hình (appsettings.local.json, appsettings.json) hoặc biến môi trường Windows
+        /// </summary>
+        public static string? GetApiKey()
+        {
+            // 1. Kiểm tra trong file cấu hình JSON (tiện lợi khi phát triển trong Solution)
+            string? fileKey = TryReadApiKeyFromConfigFiles();
+            if (!string.IsNullOrWhiteSpace(fileKey))
+                return fileKey;
+
+            // 2. Kiểm tra trong biến môi trường Windows
+            return Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.Process)
+                ?? Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.User)
+                ?? Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.Machine);
+        }
+
+        private static string? TryReadApiKeyFromConfigFiles()
+        {
+            string[] fileNames = new[] { "appsettings.local.json", "appsettings.json" };
+            var searchDirs = new List<string>
+            {
+                AppDomain.CurrentDomain.BaseDirectory,
+                Directory.GetCurrentDirectory()
+            };
+
+            try
+            {
+                var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                for (int i = 0; i < 4 && dir != null; i++)
+                {
+                    searchDirs.Add(dir.FullName);
+                    string guiDir = Path.Combine(dir.FullName, "GUI");
+                    if (Directory.Exists(guiDir)) searchDirs.Add(guiDir);
+                    dir = dir.Parent;
+                }
+            }
+            catch { }
+
+            foreach (var baseDir in searchDirs.Distinct())
+            {
+                foreach (var fileName in fileNames)
+                {
+                    string filePath = Path.Combine(baseDir, fileName);
+                    if (File.Exists(filePath))
+                    {
+                        try
+                        {
+                            string json = File.ReadAllText(filePath);
+                            using var doc = JsonDocument.Parse(json);
+                            var root = doc.RootElement;
+
+                            if (root.TryGetProperty("Groq", out var groqObj) &&
+                                groqObj.TryGetProperty("ApiKey", out var keyProp))
+                            {
+                                string? k = keyProp.GetString();
+                                if (!string.IsNullOrWhiteSpace(k)) return k.Trim();
+                            }
+
+                            if (root.TryGetProperty("GROQ_API_KEY", out var directKey) && directKey.ValueKind == JsonValueKind.String)
+                            {
+                                string? k = directKey.GetString();
+                                if (!string.IsNullOrWhiteSpace(k)) return k.Trim();
+                            }
+
+                            if (root.TryGetProperty("ApiKey", out var simpleKey) && simpleKey.ValueKind == JsonValueKind.String)
+                            {
+                                string? k = simpleKey.GetString();
+                                if (!string.IsNullOrWhiteSpace(k)) return k.Trim();
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Gửi hội thoại đến Groq API và nhận câu trả lời từ model openai/gpt-oss-120b
+        /// Hỗ trợ OpenAI-compatible Function Calling (Tools) tự động truy vấn dữ liệu tài chính từ C# BUS/DAL
+        /// </summary>
+        public async Task<GroqChatResult> SendMessageAsync(
+            IEnumerable<ChatMessageDTO> conversationHistory,
+            string? customSystemPrompt = null,
+            CancellationToken cancellationToken = default)
+        {
+            // 1. Kiểm tra API Key
+            string? apiKey = GetApiKey();
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                return GroqChatResult.Fail(
+                    "Chưa tìm thấy Groq API Key trên hệ thống.\n\n" +
+                    "Bạn có thể cấu hình bằng 1 trong 2 cách:\n" +
+                    "👉 Cách 1 (Dễ nhất): Mở file 'GUI/appsettings.json' trong solution và dán key vào:\n" +
+                    "   {\n" +
+                    "     \"Groq\": {\n" +
+                    "       \"ApiKey\": \"gsk_your_key_here\"\n" +
+                    "     }\n" +
+                    "   }\n\n" +
+                    "👉 Cách 2: Chạy lệnh PowerShell để lưu vào biến môi trường:\n" +
+                    "   [System.Environment]::SetEnvironmentVariable('GROQ_API_KEY', 'gsk_your_key_here', 'User')",
+                    "MissingApiKey");
+            }
+
+            // 2. Chuẩn bị prompt với dữ liệu tài chính hiện tại
+            string currentSnapshot = _contextService.BuildFinancialContextSnapshot();
+            string effectiveSystemPrompt = customSystemPrompt ??
+                FinancialAISystemPrompt.BuildSystemPrompt(_contextService.CurrentUserName, currentSnapshot);
+
+            var messagesPayload = new List<object>
+            {
+                new { role = "system", content = effectiveSystemPrompt }
+            };
+
+            // Lấy tối đa N tin nhắn gần nhất để tối ưu token
+            var recentMessages = conversationHistory
+                .Where(m => !m.IsError && !string.IsNullOrWhiteSpace(m.Content) && !m.IsSystem)
+                .TakeLast(MaxHistoryMessages)
+                .ToList();
+
+            foreach (var msg in recentMessages)
+            {
+                messagesPayload.Add(new
+                {
+                    role = msg.Role.ToLowerInvariant(),
+                    content = msg.Content.Trim()
+                });
+            }
+
+            // 3. Thực hiện gọi Groq API kèm Tools (Function Calling)
+            try
+            {
+                var requestBody = new Dictionary<string, object>
+                {
+                    { "model", ModelId },
+                    { "messages", messagesPayload },
+                    { "tools", AIToolDefinitions.GetGroqToolsSchema() },
+                    { "tool_choice", "auto" },
+                    { "max_tokens", MaxTokens },
+                    { "temperature", 0.6 },
+                    { "stream", false }
+                };
+
+                var initialResult = await ExecuteGroqRequestAsync(requestBody, apiKey, cancellationToken).ConfigureAwait(false);
+                if (!initialResult.IsSuccess)
+                {
+                    return initialResult.Result!;
+                }
+
+                using var doc = JsonDocument.Parse(initialResult.ResponseBody!);
+                var root = doc.RootElement;
+                if (!root.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
+                {
+                    return GroqChatResult.Fail("API trả về phản hồi rỗng hoặc định dạng không đúng kỳ vọng.", "InvalidResponse");
+                }
+
+                var firstChoice = choices[0];
+                var messageElem = firstChoice.GetProperty("message");
+
+                // Kiểm tra xem model có yêu cầu gọi Tool (Function Calling) không
+                if (messageElem.TryGetProperty("tool_calls", out var toolCalls) &&
+                    toolCalls.ValueKind == JsonValueKind.Array &&
+                    toolCalls.GetArrayLength() > 0)
+                {
+                    // Model muốn gọi một hoặc nhiều công cụ C# để lấy dữ liệu thực tế
+                    var mutableMessages = new List<object>(messagesPayload);
+
+                    // Thêm tin nhắn của assistant chứa tool_calls vào lịch sử
+                    var rawMessageObj = JsonSerializer.Deserialize<object>(messageElem.GetRawText());
+                    if (rawMessageObj != null)
+                    {
+                        mutableMessages.Add(rawMessageObj);
+                    }
+
+                    // Thực thi từng công cụ và thêm kết quả dạng role: tool
+                    foreach (var tc in toolCalls.EnumerateArray())
+                    {
+                        string toolCallId = tc.GetProperty("id").GetString() ?? Guid.NewGuid().ToString();
+                        var funcElem = tc.GetProperty("function");
+                        string funcName = funcElem.GetProperty("name").GetString() ?? "";
+                        string argsJson = funcElem.TryGetProperty("arguments", out var pArgs) ? pArgs.GetString() ?? "{}" : "{}";
+
+                        // Thực thi nghiệp vụ C# có kiểm soát
+                        string toolResultJson = _contextService.ExecuteTool(funcName, argsJson);
+
+                        mutableMessages.Add(new
+                        {
+                            role = "tool",
+                            tool_call_id = toolCallId,
+                            name = funcName,
+                            content = toolResultJson
+                        });
+                    }
+
+                    // Gửi vòng 2 lên Groq để nhận câu trả lời tổng hợp cuối cùng
+                    var followUpRequestBody = new Dictionary<string, object>
+                    {
+                        { "model", ModelId },
+                        { "messages", mutableMessages },
+                        { "max_tokens", MaxTokens },
+                        { "temperature", 0.6 },
+                        { "stream", false }
+                    };
+
+                    var followUpResult = await ExecuteGroqRequestAsync(followUpRequestBody, apiKey, cancellationToken).ConfigureAwait(false);
+                    if (!followUpResult.IsSuccess)
+                    {
+                        return followUpResult.Result!;
+                    }
+
+                    using var followUpDoc = JsonDocument.Parse(followUpResult.ResponseBody!);
+                    var finalChoice = followUpDoc.RootElement.GetProperty("choices")[0];
+                    string finalContent = finalChoice.GetProperty("message").GetProperty("content").GetString() ?? "";
+
+                    return GroqChatResult.Ok(finalContent);
+                }
+
+                // Nếu model trả lời trực tiếp bằng text không gọi tool
+                if (messageElem.TryGetProperty("content", out var contentElem) && contentElem.ValueKind == JsonValueKind.String)
+                {
+                    string content = contentElem.GetString() ?? "";
+                    if (!string.IsNullOrWhiteSpace(content))
+                    {
+                        return GroqChatResult.Ok(content);
+                    }
+                }
+
+                return GroqChatResult.Fail("API trả về phản hồi rỗng hoặc định dạng không đúng kỳ vọng.", "InvalidResponse");
+            }
+            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return GroqChatResult.Fail("Yêu cầu đến Groq API đã hết thời gian chờ (Timeout). Vui lòng kiểm tra đường truyền và thử lại.", "Timeout");
+            }
+            catch (HttpRequestException)
+            {
+                return GroqChatResult.Fail("Không thể kết nối đến máy chủ Groq. Vui lòng kiểm tra lại kết nối mạng Internet của bạn.", "NetworkError");
+            }
+            catch (Exception ex)
+            {
+                return GroqChatResult.Fail($"Đã xảy ra lỗi khi gửi tin nhắn: {ex.Message}", "Unknown");
+            }
+        }
+
+        private class HttpRequestExecResult
+        {
+            public bool IsSuccess { get; set; }
+            public string? ResponseBody { get; set; }
+            public GroqChatResult? Result { get; set; }
+        }
+
+        private async Task<HttpRequestExecResult> ExecuteGroqRequestAsync(
+            object requestBody,
+            string apiKey,
+            CancellationToken cancellationToken)
+        {
+            string jsonContent = JsonSerializer.Serialize(requestBody);
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, GroqEndpoint)
+            {
+                Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
+            };
+
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
+
+            using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+
+            if (response.IsSuccessStatusCode)
+            {
+                string responseBody = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                return new HttpRequestExecResult
+                {
+                    IsSuccess = true,
+                    ResponseBody = responseBody
+                };
+            }
+
+            // Xử lý các mã lỗi cụ thể
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                return new HttpRequestExecResult
+                {
+                    IsSuccess = false,
+                    Result = GroqChatResult.Fail("Khóa API Groq (GROQ_API_KEY) không hợp lệ hoặc đã bị vô hiệu hóa. Vui lòng kiểm tra lại key tại console.groq.com.", "AuthError")
+                };
+            }
+
+            if ((int)response.StatusCode == 429)
+            {
+                int? retryAfter = null;
+                if (response.Headers.RetryAfter != null && response.Headers.RetryAfter.Delta.HasValue)
+                {
+                    retryAfter = (int)response.Headers.RetryAfter.Delta.Value.TotalSeconds;
+                }
+
+                string waitHint = retryAfter.HasValue ? $" Vui lòng thử lại sau khoảng {retryAfter.Value} giây." : " Vui lòng thử lại sau giây lát.";
+                return new HttpRequestExecResult
+                {
+                    IsSuccess = false,
+                    Result = GroqChatResult.Fail($"Đã vượt quá giới hạn lượt yêu cầu của Groq API (Rate Limit 429).{waitHint}", "RateLimit", retryAfter)
+                };
+            }
+
+            if (response.StatusCode >= HttpStatusCode.InternalServerError)
+            {
+                return new HttpRequestExecResult
+                {
+                    IsSuccess = false,
+                    Result = GroqChatResult.Fail($"Máy chủ Groq đang gặp sự cố tạm thời (Mã lỗi {(int)response.StatusCode}). Vui lòng thử lại sau giây lát.", "ServerError")
+                };
+            }
+
+            string errorBody = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            string? parsedErrorMessage = ExtractErrorMessage(errorBody);
+
+            string detail = !string.IsNullOrWhiteSpace(parsedErrorMessage)
+                ? parsedErrorMessage
+                : $"Mã lỗi {(int)response.StatusCode} ({response.ReasonPhrase})";
+
+            return new HttpRequestExecResult
+            {
+                IsSuccess = false,
+                Result = GroqChatResult.Fail($"Lỗi từ Groq API: {detail}", "ApiError")
+            };
+        }
+
+        private static string? ExtractErrorMessage(string json)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+                if (root.TryGetProperty("error", out var errorObj) &&
+                    errorObj.TryGetProperty("message", out var msg))
+                {
+                    return msg.GetString();
+                }
+            }
+            catch
+            {
+                // Bỏ qua nếu body không phải JSON
+            }
+            return null;
+        }
+    }
+}

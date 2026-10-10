@@ -4,4 +4,5 @@
   <Project Path="DAL/DAL.csproj" />
   <Project Path="DTO/DTO.csproj" />
   <Project Path="GUI/GUI.csproj" />
+  <Project Path="Tests/AITestRunner/AITestRunner.csproj" />
 </Solution>
