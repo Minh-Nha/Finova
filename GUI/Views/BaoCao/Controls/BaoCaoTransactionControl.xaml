@@ -1,6 +1,7 @@
 <UserControl x:Class="GUI.Views.BaoCao.Controls.BaoCaoTransactionControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:GUI.Controls"
              TextOptions.TextFormattingMode="Display"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
@@ -9,7 +10,7 @@
         <Style x:Key="TransactionCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
             <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
             <Setter Property="Padding" Value="22"/>
-            <Setter Property="Margin" Value="0,0,16,16"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
         </Style>
 
         <Style x:Key="TabToggleBtnStyle" TargetType="RadioButton">
@@ -26,6 +27,10 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#15E8472A"/>
+                                <Setter Property="Foreground" Value="#E8472A"/>
+                            </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
                                 <Setter Property="Foreground" Value="#E8472A"/>
@@ -36,9 +41,11 @@
             </Setter>
         </Style>
 
-        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox">
+        <Style x:Key="FilterComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBoxStyle}">
             <Setter Property="Height" Value="36"/>
-            <Setter Property="Margin" Value="6,0,0,0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="10,0,28,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
 
         <ControlTemplate x:Key="RoundedProgressBar" TargetType="ProgressBar">
@@ -77,7 +84,17 @@
                         <ComboBoxItem Content="Thu nhập"/>
                         <ComboBoxItem Content="Chi tiêu"/>
                     </ComboBox>
-                    <TextBox x:Name="txtSearchTx" Width="170" Height="34" Style="{StaticResource ModernTextBoxStyle}" VerticalContentAlignment="Center" TextChanged="TxtSearchTx_TextChanged"/>
+                    
+                    <Border Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="12" Height="36" Padding="10,0" VerticalAlignment="Center">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <controls:LucideIcon Kind="Search" Size="14" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBox x:Name="txtSearchTx" Grid.Column="1" Width="150" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" VerticalContentAlignment="Center" TextChanged="TxtSearchTx_TextChanged"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Grid>
 
@@ -121,11 +138,11 @@
                                 </Grid.ColumnDefinitions>
                                 
                                 <!-- Danh mục -->
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Ellipse Width="9" Height="9" Fill="{Binding MauSacHex}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{Binding BieuTuong}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
-                                </StackPanel>
+                                <DockPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <Ellipse DockPanel.Dock="Left" Width="9" Height="9" Fill="{Binding MauSacHex}" Margin="0,0,8,0"/>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding BieuTuong}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
 
                                 <!-- Tổng chi -->
                                 <TextBlock Grid.Column="1" Text="{Binding TongChiFormatted}" Foreground="#E6513A" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -197,12 +214,12 @@
                                     <TextBlock Text="{Binding LoaiGiaoDichText}" Foreground="White" FontSize="10" FontWeight="Bold"/>
                                 </Border>
 
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding BieuTuongDanhMuc}" FontSize="12" Margin="0,0,6,0"/>
-                                    <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="SemiBold" FontSize="12.5"/>
-                                </StackPanel>
+                                <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,6,0">
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding BieuTuongDanhMuc}" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
 
-                                <TextBlock Grid.Column="3" Text="{Binding TenTaiKhoan}" Foreground="#666" FontSize="12" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding TenTaiKhoan}" Foreground="#666" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
 
                                 <TextBlock Grid.Column="4" Text="{Binding SoTienFormatted}" Foreground="{Binding SoTienColor}" FontWeight="Bold" FontSize="13" HorizontalAlignment="Right" VerticalAlignment="Center"/>
 

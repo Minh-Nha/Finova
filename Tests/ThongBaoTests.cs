@@ -186,6 +186,9 @@ namespace Finova.Tests
             Assert.True(userADeleted);
         }
 
+        private static readonly object _themeLock = new object();
+        private static bool _themeInitialized = false;
+
         [Fact]
         public void Test_ThongBaoView_CanBeConstructed_OnSTAThread()
         {
@@ -194,14 +197,46 @@ namespace Finova.Tests
             {
                 try
                 {
-                    if (Application.Current == null)
+                    if (!_themeInitialized)
                     {
-                        var app = new Application();
-                        var theme = new ResourceDictionary
+                        lock (_themeLock)
                         {
-                            Source = new Uri("/GUI;component/Themes/FinovaTheme.xaml", UriKind.RelativeOrAbsolute)
-                        };
-                        app.Resources.MergedDictionaries.Add(theme);
+                            if (!_themeInitialized)
+                            {
+                                if (Application.Current == null)
+                                {
+                                    try
+                                    {
+                                        new Application();
+                                    }
+                                    catch (InvalidOperationException)
+                                    {
+                                    }
+                                }
+
+                                if (Application.Current != null)
+                                {
+                                    bool hasTheme = false;
+                                    foreach (var d in Application.Current.Resources.MergedDictionaries)
+                                    {
+                                        if (d.Source?.OriginalString.Contains("FinovaTheme.xaml") == true)
+                                        {
+                                            hasTheme = true;
+                                            break;
+                                        }
+                                    }
+
+                                    if (!hasTheme)
+                                    {
+                                        Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
+                                        {
+                                            Source = new Uri("/GUI;component/Themes/FinovaTheme.xaml", UriKind.RelativeOrAbsolute)
+                                        });
+                                    }
+                                }
+                                _themeInitialized = true;
+                            }
+                        }
                     }
 
                     var view = new GUI.Views.ThongBaoView();

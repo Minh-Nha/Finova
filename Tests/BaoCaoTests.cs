@@ -415,6 +415,50 @@ namespace Finova.Tests
             Assert.Equal("0 đ", GUI.Views.BaoCao.Helpers.BaoCaoChartHelper.FormatShortMoney(0m));
         }
 
+        private static readonly object _initLock = new object();
+        private static bool _themeLoaded = false;
+
+        private static void EnsureThemeLoaded()
+        {
+            if (_themeLoaded) return;
+            lock (_initLock)
+            {
+                if (_themeLoaded) return;
+                if (System.Windows.Application.Current == null)
+                {
+                    try
+                    {
+                        new System.Windows.Application();
+                    }
+                    catch (InvalidOperationException)
+                    {
+                    }
+                }
+
+                if (System.Windows.Application.Current != null)
+                {
+                    bool hasTheme = false;
+                    foreach (var d in System.Windows.Application.Current.Resources.MergedDictionaries)
+                    {
+                        if (d.Source?.OriginalString.Contains("FinovaTheme.xaml") == true)
+                        {
+                            hasTheme = true;
+                            break;
+                        }
+                    }
+
+                    if (!hasTheme)
+                    {
+                        System.Windows.Application.Current.Resources.MergedDictionaries.Add(new System.Windows.ResourceDictionary
+                        {
+                            Source = new Uri("/GUI;component/Themes/FinovaTheme.xaml", UriKind.RelativeOrAbsolute)
+                        });
+                    }
+                }
+                _themeLoaded = true;
+            }
+        }
+
         [Fact]
         public void Test_BaoCaoView_CanBeConstructed()
         {
@@ -423,16 +467,7 @@ namespace Finova.Tests
             {
                 try
                 {
-                    // Đảm bảo Application context tồn tại để load resources từ App.xaml / FinovaTheme.xaml
-                    if (System.Windows.Application.Current == null)
-                    {
-                        var app = new System.Windows.Application();
-                        var theme = new System.Windows.ResourceDictionary
-                        {
-                            Source = new Uri("/GUI;component/Themes/FinovaTheme.xaml", UriKind.RelativeOrAbsolute)
-                        };
-                        app.Resources.MergedDictionaries.Add(theme);
-                    }
+                    EnsureThemeLoaded();
 
                     var view = new GUI.Views.BaoCaoView();
                     Assert.NotNull(view);
@@ -453,6 +488,43 @@ namespace Finova.Tests
             }
         }
 
+        [Theory]
+        [InlineData(1024, 768)]
+        [InlineData(1280, 800)]
+        [InlineData(1366, 768)]
+        [InlineData(1920, 1080)]
+        public void Test_BaoCaoView_Layout_MeasureAndArrange_AtMultipleResolutions(double width, double height)
+        {
+            Exception? exception = null;
+            var thread = new System.Threading.Thread(() =>
+            {
+                try
+                {
+                    EnsureThemeLoaded();
+
+                    var view = new GUI.Views.BaoCaoView();
+                    view.Measure(new System.Windows.Size(width, height));
+                    view.Arrange(new System.Windows.Rect(0, 0, width, height));
+
+                    Assert.True(!double.IsNaN(view.DesiredSize.Width) && !double.IsInfinity(view.DesiredSize.Width));
+                    Assert.True(!double.IsNaN(view.DesiredSize.Height) && !double.IsInfinity(view.DesiredSize.Height));
+                }
+                catch (Exception ex)
+                {
+                    exception = ex;
+                }
+            });
+
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            if (exception != null)
+            {
+                throw new Exception($"BaoCaoView layout failed at resolution {width}x{height}: {exception.Message}\nStack: {exception.StackTrace}", exception);
+            }
+        }
+
         [Fact]
         public void Test_Refactored_UserControls_CanBeConstructed_And_Bound()
         {
@@ -461,15 +533,7 @@ namespace Finova.Tests
             {
                 try
                 {
-                    if (System.Windows.Application.Current == null)
-                    {
-                        var app = new System.Windows.Application();
-                        var theme = new System.Windows.ResourceDictionary
-                        {
-                            Source = new Uri("/GUI;component/Themes/FinovaTheme.xaml", UriKind.RelativeOrAbsolute)
-                        };
-                        app.Resources.MergedDictionaries.Add(theme);
-                    }
+                    EnsureThemeLoaded();
 
                     // 1. FilterControl
                     var filterControl = new GUI.Views.BaoCao.Controls.BaoCaoFilterControl();

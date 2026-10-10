@@ -9,7 +9,7 @@
              Loaded="UserControl_Loaded">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="0,0,16,24">
+        <StackPanel Margin="0,0,0,24">
             <!-- 1. Top Filters & Actions Control -->
             <bc:BaoCaoFilterControl x:Name="filterControl"
                                      FilterChanged="FilterControl_FilterChanged"
@@ -26,8 +26,8 @@
                     <ColumnDefinition Width="1*"/>
                 </Grid.ColumnDefinitions>
 
-                <bc:BaoCaoThuChiChartControl x:Name="thuChiChartControl" Grid.Column="0"/>
-                <bc:BaoCaoDanhMucChartControl x:Name="danhMucChartControl" Grid.Column="1"/>
+                <bc:BaoCaoThuChiChartControl x:Name="thuChiChartControl" Grid.Column="0" Margin="0,0,8,0"/>
+                <bc:BaoCaoDanhMucChartControl x:Name="danhMucChartControl" Grid.Column="1" Margin="8,0,0,0"/>
             </Grid>
 
             <!-- 4. Trend & Weekly Distribution Charts -->

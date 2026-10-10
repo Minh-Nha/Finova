@@ -10,7 +10,7 @@
         <Style x:Key="SummaryCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
             <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
             <Setter Property="Padding" Value="22"/>
-            <Setter Property="Margin" Value="0,0,16,16"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
         </Style>
     </UserControl.Resources>
 
@@ -24,7 +24,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Card 1: Tổng thu -->
-        <Border Grid.Column="0" Style="{StaticResource SummaryCardStyle}">
+        <Border Grid.Column="0" Style="{StaticResource SummaryCardStyle}" Margin="0,0,8,16">
             <Grid>
                 <StackPanel>
                     <TextBlock Text="Tổng thu nhập" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
@@ -38,7 +38,7 @@
         </Border>
 
         <!-- Card 2: Tổng chi -->
-        <Border Grid.Column="1" Style="{StaticResource SummaryCardStyle}">
+        <Border Grid.Column="1" Style="{StaticResource SummaryCardStyle}" Margin="8,0,8,16">
             <Grid>
                 <StackPanel>
                     <TextBlock Text="Tổng chi tiêu" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
@@ -52,7 +52,7 @@
         </Border>
 
         <!-- Card 3: Tiết kiệm / Chênh lệch -->
-        <Border Grid.Column="2" Style="{StaticResource SummaryCardStyle}">
+        <Border Grid.Column="2" Style="{StaticResource SummaryCardStyle}" Margin="8,0,8,16">
             <Grid>
                 <StackPanel>
                     <TextBlock Text="Số tiền tiết kiệm" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
@@ -66,7 +66,7 @@
         </Border>
 
         <!-- Card 4: Tỷ lệ chi tiêu & tiết kiệm -->
-        <Border Grid.Column="3" Style="{StaticResource SummaryCardStyle}">
+        <Border Grid.Column="3" Style="{StaticResource SummaryCardStyle}" Margin="8,0,0,16">
             <Grid>
                 <StackPanel>
                     <TextBlock Text="Tỷ lệ chi tiêu" Foreground="#888" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>

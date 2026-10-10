@@ -9,7 +9,7 @@
         <Style x:Key="ChartCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
             <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
             <Setter Property="Padding" Value="22"/>
-            <Setter Property="Margin" Value="0,0,16,16"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
         </Style>
     </UserControl.Resources>
 
@@ -33,25 +33,33 @@
             </Grid>
             
             <!-- Line chart container -->
-            <Grid Grid.Row="1" Height="200" Margin="0,16,0,0">
-                <!-- Empty Overlay -->
-                <TextBlock x:Name="txtChartEmpty" Text="Chưa có dữ liệu giao dịch trong kỳ này" Foreground="#BBB" FontSize="12.5" FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Panel.ZIndex="10"/>
+            <Grid Grid.Row="1" Margin="0,8,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="180"/>
+                    <RowDefinition Height="24"/>
+                </Grid.RowDefinitions>
 
-                <!-- Y-Axis labels -->
-                <Grid HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="0,0,8,0" Width="40">
-                    <TextBlock x:Name="txtYLabel4" Text="18M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top"/>
-                    <TextBlock x:Name="txtYLabel3" Text="14M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top" Margin="0,40,0,0"/>
-                    <TextBlock x:Name="txtYLabel2" Text="9M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top" Margin="0,85,0,0"/>
-                    <TextBlock x:Name="txtYLabel1" Text="5M" Foreground="#AAA" FontSize="9" VerticalAlignment="Top" Margin="0,130,0,0"/>
-                    <TextBlock x:Name="txtYLabel0" Text="0 đ" Foreground="#AAA" FontSize="9" VerticalAlignment="Bottom"/>
+                <!-- Chart Canvas & Y-Axis Labels -->
+                <Grid Grid.Row="0">
+                    <!-- Empty Overlay -->
+                    <TextBlock x:Name="txtChartEmpty" Text="Chưa có dữ liệu giao dịch trong kỳ này" Foreground="#BBB" FontSize="12.5" FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Panel.ZIndex="10"/>
+
+                    <!-- Y-Axis labels (Right-aligned against vertical grid line) -->
+                    <Grid HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="0,0,8,0" Width="42">
+                        <TextBlock x:Name="txtYLabel4" Text="18M" Foreground="#AAA" FontSize="9.5" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                        <TextBlock x:Name="txtYLabel3" Text="14M" Foreground="#AAA" FontSize="9.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,42,0,0"/>
+                        <TextBlock x:Name="txtYLabel2" Text="9M" Foreground="#AAA" FontSize="9.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,84,0,0"/>
+                        <TextBlock x:Name="txtYLabel1" Text="5M" Foreground="#AAA" FontSize="9.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,126,0,0"/>
+                        <TextBlock x:Name="txtYLabel0" Text="0 đ" Foreground="#AAA" FontSize="9.5" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                    </Grid>
+                    
+                    <Canvas x:Name="canvasChartLines" Margin="48,0,0,0" ClipToBounds="True" SizeChanged="CanvasChartLines_SizeChanged">
+                        <!-- Grid Lines and curve paths drawn dynamically in code-behind -->
+                    </Canvas>
                 </Grid>
                 
-                <Canvas x:Name="canvasChartLines" Margin="45,0,0,0" ClipToBounds="True" SizeChanged="CanvasChartLines_SizeChanged">
-                    <!-- Grid Lines and curve paths drawn dynamically in code-behind -->
-                </Canvas>
-                
-                <!-- X-Axis Labels -->
-                <UniformGrid x:Name="gridXLabels" VerticalAlignment="Bottom" Margin="45,0,0,-20" Rows="1">
+                <!-- X-Axis Labels (Dedicated row, no negative margins) -->
+                <UniformGrid x:Name="gridXLabels" Grid.Row="1" Margin="48,4,0,0" Rows="1" VerticalAlignment="Center">
                     <!-- Dynamic X Labels -->
                 </UniformGrid>
             </Grid>
