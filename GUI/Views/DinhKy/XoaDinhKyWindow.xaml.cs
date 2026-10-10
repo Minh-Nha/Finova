@@ -42,7 +42,13 @@ namespace GUI.Views
 
         private void BtnDelete_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                lblError.Text = "Phiên đăng nhập không hợp lệ.";
+                lblError.Visibility = Visibility.Visible;
+                return;
+            }
 
             bool success = _dinhKyBUS.XoaDinhKy(userId, _dinhKy.MaDinhKy, out string error);
             if (!success)

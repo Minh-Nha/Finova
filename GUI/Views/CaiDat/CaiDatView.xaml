@@ -241,15 +241,15 @@
                                 <!-- Form Fields -->
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="HỌ VÀ TÊN *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox x:Name="txtHoTen" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtHoTen" MaxLength="100" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="EMAIL *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox x:Name="txtEmail" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtEmail" MaxLength="100" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="SỐ ĐIỆN THOẠI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <TextBox x:Name="txtSoDienThoai" Style="{StaticResource InputStyle}" />
+                                    <TextBox x:Name="txtSoDienThoai" MaxLength="10" Style="{StaticResource InputStyle}" />
                                 </StackPanel>
 
                                 <TextBlock x:Name="lblErrorHoSo" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" HorizontalAlignment="Center" />
@@ -306,15 +306,15 @@
 
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="MẬT KHẨU HIỆN TẠI *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox x:Name="txtMatKhauHienTai" Style="{StaticResource PasswordInputStyle}" />
+                                    <PasswordBox x:Name="txtMatKhauHienTai" MaxLength="50" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="MẬT KHẨU MỚI (TỐI THIỂU 6 KÝ TỰ) *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox x:Name="txtMatKhauMoi" Style="{StaticResource PasswordInputStyle}" />
+                                    <PasswordBox x:Name="txtMatKhauMoi" MaxLength="50" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
                                 <StackPanel Margin="0,0,0,16">
                                     <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI *" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                                    <PasswordBox x:Name="txtXacNhanMatKhauMoi" Style="{StaticResource PasswordInputStyle}" />
+                                    <PasswordBox x:Name="txtXacNhanMatKhauMoi" MaxLength="50" Style="{StaticResource PasswordInputStyle}" />
                                 </StackPanel>
 
                                 <TextBlock x:Name="lblErrorBaoMat" Foreground="#E8472A" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" HorizontalAlignment="Center" />

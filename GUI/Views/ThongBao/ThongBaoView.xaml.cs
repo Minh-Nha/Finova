@@ -26,14 +26,17 @@ namespace GUI.Views
         {
             if (_isLoaded) return;
 
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
 
-            // Quét tự động các phân hệ để tạo thông báo nếu có sự kiện thực tế mới
-            try
+            if (userId > 0)
             {
-                _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(userId);
+                // Quét tự động các phân hệ để tạo thông báo nếu có sự kiện thực tế mới
+                try
+                {
+                    _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(userId);
+                }
+                catch { /* Tránh crash UI nếu DB bận */ }
             }
-            catch { /* Tránh crash UI nếu DB bận */ }
 
             _isLoaded = true;
             LoadNotifications();
@@ -41,7 +44,14 @@ namespace GUI.Views
 
         public void LoadNotifications()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                icNotifications.ItemsSource = null;
+                borderEmptyState.Visibility = Visibility.Visible;
+                UpdateBadges(new ThongBaoCountDTO());
+                return;
+            }
 
             try
             {
@@ -134,7 +144,8 @@ namespace GUI.Views
 
         private void BtnRefresh_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
             try
             {
                 int newItems = _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(userId);
@@ -152,7 +163,8 @@ namespace GUI.Views
 
         private void BtnMarkAllRead_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
             string? cat = _currentCategory == "TAT_CA" ? null : _currentCategory;
 
             int updated = _thongBaoBUS.MarkAllAsRead(userId, cat);
@@ -163,7 +175,8 @@ namespace GUI.Views
         {
             if (sender is not Button btn || btn.Tag == null) return;
             long notifId = Convert.ToInt64(btn.Tag);
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
 
             var result = MessageBox.Show(
                 "Bạn có chắc chắn muốn xóa thông báo này?",
@@ -199,7 +212,8 @@ namespace GUI.Views
 
             if (sender is not FrameworkElement el || el.DataContext is not ThongBaoDTO dto) return;
 
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
 
             // Đánh dấu đã đọc nếu chưa đọc
             if (!dto.DaDoc)

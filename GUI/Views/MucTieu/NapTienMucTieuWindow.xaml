@@ -99,7 +99,7 @@
 
                         <!-- Ghi chú -->
                         <TextBlock Text="Ghi chú" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="txtGhiChu" Text="Tiết kiệm tháng này" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="txtGhiChu" MaxLength="255" Text="Tiết kiệm tháng này" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,4"/>
                     </StackPanel>
                 </ScrollViewer>
 

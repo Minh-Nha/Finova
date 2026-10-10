@@ -261,7 +261,7 @@
 
                         <!-- STEP 4: NOTE / CONTENT -->
                         <TextBlock Text="NỘI DUNG CHUYỂN TIỀN" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="txtNoiDung" Style="{StaticResource ModernTextBoxStyle}" Height="44" Margin="0,0,0,6" TextChanged="TxtNoiDung_TextChanged"/>
+                        <TextBox x:Name="txtNoiDung" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}" Height="44" Margin="0,0,0,6" TextChanged="TxtNoiDung_TextChanged"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
                             <Button Content="Nạp ví" Tag="Nạp ví MoMo" Style="{StaticResource ContentTagChipStyle}" Click="BtnContentTag_Click"/>
                             <Button Content="Tiết kiệm" Tag="Gửi tiết kiệm" Style="{StaticResource ContentTagChipStyle}" Click="BtnContentTag_Click"/>

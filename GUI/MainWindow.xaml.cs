@@ -34,12 +34,15 @@ namespace GUI
             BUS.ThongBaoBUS.NotificationStateChanged += (s, e) => Dispatcher.Invoke(UpdateNotificationBadge);
 
             // Kiểm tra và tự động sinh thông báo khi mở ứng dụng
-            int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 1;
-            try
+            int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (currentUserId > 0)
             {
-                _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(currentUserId);
+                try
+                {
+                    _thongBaoBUS.KiemTraVaTaoThongBaoTuDong(currentUserId);
+                }
+                catch { /* Không làm gián đoạn UI nếu DB bận */ }
             }
-            catch { /* Không làm gián đoạn UI nếu DB bận */ }
 
             UpdateNotificationBadge();
         }
@@ -70,7 +73,14 @@ namespace GUI
 
         public void UpdateNotificationBadge()
         {
-            int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int currentUserId = DTO.UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (currentUserId <= 0)
+            {
+                if (badgeSidebarThongBao != null) badgeSidebarThongBao.Visibility = Visibility.Collapsed;
+                if (badgeHeaderThongBao != null) badgeHeaderThongBao.Visibility = Visibility.Collapsed;
+                return;
+            }
+
             int unreadCount = _thongBaoBUS.GetSoLuongChuaDoc(currentUserId);
             string badgeText = unreadCount > 99 ? "99+" : unreadCount.ToString();
 

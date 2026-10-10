@@ -113,23 +113,31 @@ namespace GUI.Views
 
             HideError();
 
-            // 6. Gọi tầng BUS để đăng ký tài khoản
-            bool success = _nguoiDungBus.DangKy(hoTen, email, matKhau, string.IsNullOrEmpty(soDt) ? null : soDt, out string errorMessage);
-            if (!success)
+            btnDangKy.IsEnabled = false;
+            try
             {
-                ShowError(errorMessage);
-                return;
+                // 6. Gọi tầng BUS để đăng ký tài khoản
+                bool success = _nguoiDungBus.DangKy(hoTen, email, matKhau, string.IsNullOrEmpty(soDt) ? null : soDt, out string errorMessage);
+                if (!success)
+                {
+                    ShowError(errorMessage);
+                    return;
+                }
+
+                // 7. Đăng ký thành công -> Thông báo và chuyển về màn hình đăng nhập
+                Controls.CustomMessageBox.ShowSuccess(
+                    $"Chào mừng {hoTen} đến với Finova!\nTài khoản của bạn đã được đăng ký thành công. Vui lòng đăng nhập để bắt đầu.",
+                    "Đăng ký thành công",
+                    this);
+
+                var loginWin = new DangNhapWindow();
+                loginWin.Show();
+                this.Close();
             }
-
-            // 7. Đăng ký thành công -> Thông báo và chuyển về màn hình đăng nhập
-            Controls.CustomMessageBox.ShowSuccess(
-                $"Chào mừng {hoTen} đến với Finova!\nTài khoản của bạn đã được đăng ký thành công. Vui lòng đăng nhập để bắt đầu.",
-                "Đăng ký thành công",
-                this);
-
-            var loginWin = new DangNhapWindow();
-            loginWin.Show();
-            this.Close();
+            finally
+            {
+                btnDangKy.IsEnabled = true;
+            }
         }
 
         private void BtnDangNhap_Click(object sender, RoutedEventArgs e)

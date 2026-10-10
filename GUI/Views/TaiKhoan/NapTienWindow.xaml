@@ -170,7 +170,8 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Click="btnClose_Click"/>
 
-                    <Button Grid.Column="2"
+                    <Button x:Name="btnSubmit"
+                            Grid.Column="2"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Click="btnSubmit_Click">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

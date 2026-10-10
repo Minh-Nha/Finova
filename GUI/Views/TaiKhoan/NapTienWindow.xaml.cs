@@ -65,6 +65,7 @@ namespace GUI.Views
                 return;
             }
 
+            btnSubmit.IsEnabled = false;
             try
             {
                 _taiKhoanBUS.NapTien(userId, _taiKhoan.MaTaiKhoan, soTien, $"Nạp tiền vào tài khoản {_taiKhoan.TenTaiKhoan}");
@@ -75,6 +76,10 @@ namespace GUI.Views
             catch (Exception ex)
             {
                 Controls.CustomMessageBox.ShowError(ex.Message, "Lỗi nạp tiền", this);
+            }
+            finally
+            {
+                btnSubmit.IsEnabled = true;
             }
         }
     }

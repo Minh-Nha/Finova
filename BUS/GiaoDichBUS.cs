@@ -96,6 +96,10 @@ namespace BUS
             }
 
             dto.NoiDung = dto.NoiDung.Trim();
+            if (dto.NoiDung.Length > 255)
+            {
+                throw new ArgumentException("Nội dung giao dịch không được vượt quá 255 ký tự.");
+            }
         }
     }
 }

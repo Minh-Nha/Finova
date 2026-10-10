@@ -21,7 +21,10 @@ namespace Tests.AITestRunner
             // Chạy bộ kiểm thử định dạng tiền tệ tự động cho toàn bộ Finova
             CurrencyFormattingTestSuite.RunAllTests();
 
-            Console.WriteLine("=== HOÀN TẤT KIỂM THỬ ===");
+            // Chạy bộ kiểm thử toàn diện toàn bộ Finova và xuất Excel
+            FinovaComprehensiveTestSuite.RunAll();
+
+            Console.WriteLine("=== HOÀN TẤT TOÀN DIỆN TẤT CẢ BỘ KIỂM THỬ ===");
         }
     }
 }

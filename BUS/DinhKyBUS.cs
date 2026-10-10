@@ -324,6 +324,12 @@ namespace BUS
                 return false;
             }
 
+            if (!string.IsNullOrWhiteSpace(dto.GhiChu) && dto.GhiChu.Trim().Length > 255)
+            {
+                errorMessage = "Ghi chú không được vượt quá 255 ký tự.";
+                return false;
+            }
+
             return true;
         }
     }

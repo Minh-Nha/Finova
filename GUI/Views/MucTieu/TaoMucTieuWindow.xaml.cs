@@ -113,11 +113,18 @@ namespace GUI.Views
                 return;
             }
 
-            var valName = Helpers.InputValidationHelper.ValidateRequiredText(txtTenMucTieu.Text, "Tên mục tiêu");
+            var valName = Helpers.InputValidationHelper.ValidateRequiredText(txtTenMucTieu.Text, "Tên mục tiêu", maxLength: 100);
             if (!valName.IsValid)
             {
                 ShowError(valName.ErrorMessage);
                 txtTenMucTieu.Focus();
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtMoTa.Text) && txtMoTa.Text.Trim().Length > 255)
+            {
+                ShowError("Ghi chú không được vượt quá 255 ký tự.");
+                txtMoTa.Focus();
                 return;
             }
 

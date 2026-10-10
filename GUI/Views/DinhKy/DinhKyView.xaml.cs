@@ -29,8 +29,11 @@ namespace GUI.Views
             {
                 _isLoaded = true;
                 // Kiểm tra và thực thi ngầm các lịch đã đến hạn hôm nay
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
-                await _dinhKyBUS.KiemTraVaThucThiLichDenHanAsync(userId);
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId > 0)
+                {
+                    await _dinhKyBUS.KiemTraVaThucThiLichDenHanAsync(userId);
+                }
             }
 
             LoadData();
@@ -42,7 +45,17 @@ namespace GUI.Views
             {
                 loadingOverlay.Visibility = Visibility.Visible;
 
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0)
+                {
+                    txtTongChi.Text = "0 ₫";
+                    txtTongThu.Text = "0 ₫";
+                    txtSoHoatDong.Text = "0 lịch";
+                    txtSapDenHan.Text = "0 lịch";
+                    icRecurringList.ItemsSource = null;
+                    pnlEmptyState.Visibility = Visibility.Visible;
+                    return;
+                }
 
                 // 1. Tải số liệu thống kê
                 var thongKe = _dinhKyBUS.GetThongKe(userId);
@@ -121,7 +134,8 @@ namespace GUI.Views
 
         private async void BtnRunDue_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
             loadingOverlay.Visibility = Visibility.Visible;
 
             try
@@ -199,7 +213,8 @@ namespace GUI.Views
         {
             if (sender is Button btn && btn.Tag is DinhKyDTO item)
             {
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0) return;
                 var mainWindow = Window.GetWindow(this);
 
                 bool confirm = Controls.CustomMessageBox.ShowConfirm(
@@ -229,7 +244,8 @@ namespace GUI.Views
         {
             if (sender is Button btn && btn.Tag is DinhKyDTO item)
             {
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0) return;
                 var mainWindow = Window.GetWindow(this);
                 bool success;
                 string error;

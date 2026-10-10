@@ -171,7 +171,7 @@
                     <!-- ROW 0: Tên mục tiêu -->
                     <StackPanel Grid.Row="0" Margin="0,0,0,11">
                         <TextBlock Text="Tên mục tiêu *" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
-                        <TextBox x:Name="txtTenMucTieu" Style="{StaticResource ModernTextBoxStyle}" Height="38"/>
+                        <TextBox x:Name="txtTenMucTieu" MaxLength="100" Style="{StaticResource ModernTextBoxStyle}" Height="38"/>
                     </StackPanel>
 
                     <!-- ROW 1: Số tiền mục tiêu & Đã có sẵn ban đầu (Core financial targets) -->
@@ -286,7 +286,7 @@
                     <!-- ROW 5: Ghi chú / Mô tả -->
                     <StackPanel Grid.Row="5" Margin="0,0,0,2">
                         <TextBlock Text="Ghi chú thêm (không bắt buộc)" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
-                        <TextBox x:Name="txtMoTa" Style="{StaticResource ModernTextBoxStyle}" Height="36"/>
+                        <TextBox x:Name="txtMoTa" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}" Height="36"/>
                     </StackPanel>
                 </Grid>
 

@@ -90,18 +90,21 @@
                     <!-- Tên tài khoản -->
                     <TextBlock Text="Tên tài khoản" Style="{StaticResource FieldLabelStyle}"/>
                     <TextBox x:Name="txtTenTaiKhoan"
+                             MaxLength="100"
                              Style="{StaticResource ModernTextBoxStyle}"
                              Margin="0,0,0,16"/>
 
                     <!-- Tên ngân hàng / ví -->
                     <TextBlock Text="Tên ngân hàng / ví" Style="{StaticResource FieldLabelStyle}"/>
                     <TextBox x:Name="txtTenNganHang"
+                             MaxLength="100"
                              Style="{StaticResource ModernTextBoxStyle}"
                              Margin="0,0,0,16"/>
 
                     <!-- Số tài khoản (nếu có) -->
                     <TextBlock Text="Số tài khoản (nếu có)" Style="{StaticResource FieldLabelStyle}"/>
                     <TextBox x:Name="txtSoTaiKhoan"
+                             MaxLength="30"
                              Style="{StaticResource ModernTextBoxStyle}"
                              Margin="0,0,0,16"/>
 
@@ -157,7 +160,8 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Click="btnClose_Click"/>
 
-                    <Button Grid.Column="2"
+                    <Button x:Name="btnSave"
+                            Grid.Column="2"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Click="btnSave_Click">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

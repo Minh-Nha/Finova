@@ -42,7 +42,8 @@ namespace GUI.Views
 
         private void LoadDataAndBind()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
 
             _taiKhoanList = _taiKhoanBUS.GetByUser(userId).Where(t => t.TrangThai).ToList();
             cbTaiKhoanNguon.ItemsSource = _taiKhoanList;
@@ -107,7 +108,8 @@ namespace GUI.Views
 
         private void ReloadCategories()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
             string loai = rbThuNhap.IsChecked == true ? "THU" : "CHI";
 
             _danhMucList = _danhMucBUS.GetByUser(userId, loai).Where(d => d.TrangThai).ToList();
@@ -157,12 +159,24 @@ namespace GUI.Views
         {
             ClearError();
 
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                ShowError("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+                return;
+            }
 
             string ten = txtTenGiaoDich.Text?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(ten))
             {
                 ShowError("Vui lòng nhập tên giao dịch định kỳ.");
+                txtTenGiaoDich.Focus();
+                return;
+            }
+
+            if (ten.Length > 100)
+            {
+                ShowError("Tên giao dịch định kỳ không được vượt quá 100 ký tự.");
                 txtTenGiaoDich.Focus();
                 return;
             }
@@ -252,6 +266,14 @@ namespace GUI.Views
                 }
             }
 
+            string ghiChu = txtGhiChu.Text?.Trim() ?? string.Empty;
+            if (ghiChu.Length > 255)
+            {
+                ShowError("Ghi chú không được vượt quá 255 ký tự.");
+                txtGhiChu.Focus();
+                return;
+            }
+
             _currentDinhKy.TenGiaoDich = ten;
             _currentDinhKy.Loai = loai;
             _currentDinhKy.SoTien = soTien;
@@ -263,17 +285,25 @@ namespace GUI.Views
             _currentDinhKy.NgayTiepTheo = ngayTiepTheo;
             _currentDinhKy.NgayKetThuc = ngayKetThuc;
             _currentDinhKy.TongSoLanLap = tongSoLan;
-            _currentDinhKy.GhiChu = txtGhiChu.Text?.Trim() ?? string.Empty;
+            _currentDinhKy.GhiChu = ghiChu;
 
-            bool success = _dinhKyBUS.CapNhatDinhKy(_currentDinhKy, out string error);
-            if (!success)
+            btnSave.IsEnabled = false;
+            try
             {
-                ShowError(error);
-                return;
-            }
+                bool success = _dinhKyBUS.CapNhatDinhKy(_currentDinhKy, out string error);
+                if (!success)
+                {
+                    ShowError(error);
+                    return;
+                }
 
-            this.DialogResult = true;
-            this.Close();
+                this.DialogResult = true;
+                this.Close();
+            }
+            finally
+            {
+                btnSave.IsEnabled = true;
+            }
         }
 
         private void ShowError(string message)

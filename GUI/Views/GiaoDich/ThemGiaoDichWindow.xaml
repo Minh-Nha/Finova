@@ -139,7 +139,7 @@
 
                     <!-- Nội dung giao dịch -->
                     <TextBlock Text="Nội dung giao dịch" Style="{StaticResource FieldLabelStyle}"/>
-                    <TextBox x:Name="txtNoiDung" Style="{StaticResource ModernTextBoxStyle}" Height="44" Margin="0,0,0,14"/>
+                    <TextBox x:Name="txtNoiDung" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}" Height="44" Margin="0,0,0,14"/>
 
                     <!-- Số tiền (đ) -->
                     <TextBlock Text="Số tiền (đ)" Style="{StaticResource FieldLabelStyle}"/>
@@ -182,6 +182,7 @@
                     <StackPanel Margin="0,0,0,10">
                         <TextBlock Text="Ghi chú (tùy chọn)" Style="{StaticResource FieldLabelStyle}"/>
                         <TextBox x:Name="txtGhiChu"
+                                 MaxLength="255"
                                  Style="{StaticResource ModernTextBoxStyle}"
                                  Height="66"
                                  TextWrapping="Wrap"

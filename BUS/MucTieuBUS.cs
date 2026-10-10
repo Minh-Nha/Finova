@@ -46,6 +46,17 @@ namespace BUS
             if (string.IsNullOrWhiteSpace(dto.TenMucTieu))
                 throw new ArgumentException("Tên mục tiêu không được để trống.");
 
+            dto.TenMucTieu = dto.TenMucTieu.Trim();
+            if (dto.TenMucTieu.Length > 100)
+                throw new ArgumentException("Tên mục tiêu không được vượt quá 100 ký tự.");
+
+            if (!string.IsNullOrWhiteSpace(dto.MoTa))
+            {
+                dto.MoTa = dto.MoTa.Trim();
+                if (dto.MoTa.Length > 255)
+                    throw new ArgumentException("Ghi chú mô tả không được vượt quá 255 ký tự.");
+            }
+
             if (dto.SoTienMucTieu <= 0)
                 throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");
 
@@ -71,6 +82,17 @@ namespace BUS
 
             if (string.IsNullOrWhiteSpace(dto.TenMucTieu))
                 throw new ArgumentException("Tên mục tiêu không được để trống.");
+
+            dto.TenMucTieu = dto.TenMucTieu.Trim();
+            if (dto.TenMucTieu.Length > 100)
+                throw new ArgumentException("Tên mục tiêu không được vượt quá 100 ký tự.");
+
+            if (!string.IsNullOrWhiteSpace(dto.MoTa))
+            {
+                dto.MoTa = dto.MoTa.Trim();
+                if (dto.MoTa.Length > 255)
+                    throw new ArgumentException("Ghi chú mô tả không được vượt quá 255 ký tự.");
+            }
 
             if (dto.SoTienMucTieu <= 0)
                 throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");

@@ -26,8 +26,11 @@ namespace GUI.Views
         {
             if (_isLoaded) return;
 
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
-            filterControl.InitializeControl(userId);
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId > 0)
+            {
+                filterControl.InitializeControl(userId);
+            }
 
             _isLoaded = true;
             LoadBaoCaoData();
@@ -61,7 +64,9 @@ namespace GUI.Views
 
         private void LoadBaoCaoData()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
+
             var filter = filterControl.CurrentFilter;
             filter.MaNguoiDung = userId;
 

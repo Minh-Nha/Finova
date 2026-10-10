@@ -74,6 +74,7 @@ namespace GUI.Views
                 return;
             }
 
+            btnSubmit.IsEnabled = false;
             try
             {
                 _taiKhoanBUS.RutTien(userId, _taiKhoan.MaTaiKhoan, soTien, $"Rút tiền từ tài khoản {_taiKhoan.TenTaiKhoan}");
@@ -84,6 +85,10 @@ namespace GUI.Views
             catch (Exception ex)
             {
                 Controls.CustomMessageBox.ShowError(ex.Message, "Lỗi rút tiền", this);
+            }
+            finally
+            {
+                btnSubmit.IsEnabled = true;
             }
         }
     }

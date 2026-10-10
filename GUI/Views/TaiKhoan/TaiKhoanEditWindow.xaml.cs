@@ -111,10 +111,24 @@ namespace GUI.Views
             }
 
             // Kiểm tra tên tài khoản
-            if (!InputValidationHelper.ValidateRequiredText(txtTenTaiKhoan.Text, "Tên tài khoản", out string errTen))
+            if (!InputValidationHelper.ValidateRequiredText(txtTenTaiKhoan.Text, "Tên tài khoản", out string errTen, minLength: 1, maxLength: 100))
             {
                 Controls.CustomMessageBox.ShowWarning(errTen, "Cảnh báo", this);
                 txtTenTaiKhoan.Focus();
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtTenNganHang.Text) && txtTenNganHang.Text.Trim().Length > 100)
+            {
+                Controls.CustomMessageBox.ShowWarning("Tên ngân hàng không được vượt quá 100 ký tự.", "Cảnh báo", this);
+                txtTenNganHang.Focus();
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(txtSoTaiKhoan.Text) && txtSoTaiKhoan.Text.Trim().Length > 30)
+            {
+                Controls.CustomMessageBox.ShowWarning("Số tài khoản không được vượt quá 30 ký tự.", "Cảnh báo", this);
+                txtSoTaiKhoan.Focus();
                 return;
             }
 
@@ -134,6 +148,7 @@ namespace GUI.Views
             _currentAccount.SoTaiKhoan = string.IsNullOrWhiteSpace(txtSoTaiKhoan.Text) ? null : txtSoTaiKhoan.Text.Trim();
             _currentAccount.TrangThai = trangThai;
 
+            btnSave.IsEnabled = false;
             try
             {
                 _taiKhoanBUS.Update(_currentAccount);
@@ -144,6 +159,10 @@ namespace GUI.Views
             catch (Exception ex)
             {
                 Controls.CustomMessageBox.ShowError(ex.Message, "Không thể cập nhật", this);
+            }
+            finally
+            {
+                btnSave.IsEnabled = true;
             }
         }
     }

@@ -55,7 +55,12 @@ namespace GUI.Views
         {
             try
             {
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.", "Cảnh báo", this);
+                    return;
+                }
                 string userName = UserSession.CurrentUser?.HoTen ?? "Người dùng Finova";
 
                 // 1. Xác định khoảng thời gian xuất

@@ -181,6 +181,7 @@
                                 <TextBlock Text="Email" Style="{StaticResource FieldLabelStyle}"/>
                                 <Grid Margin="0,0,0,14">
                                     <TextBox x:Name="txtEmail"
+                                             MaxLength="100"
                                              Style="{StaticResource ModernTextBoxStyle}"
                                              Padding="36,0,14,0"/>
                                     <controls:LucideIcon Kind="Mail" Size="14"
@@ -209,6 +210,7 @@
                                 <TextBlock Text="Mật khẩu" Style="{StaticResource FieldLabelStyle}"/>
                                 <Grid Margin="0,0,0,14">
                                     <PasswordBox x:Name="pbMatKhau"
+                                                 MaxLength="50"
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
                                                  Padding="36,0,14,0"/>
                                     <controls:LucideIcon Kind="Lock" Size="14"
@@ -223,6 +225,7 @@
                                 <TextBlock Text="Xác nhận mật khẩu" Style="{StaticResource FieldLabelStyle}"/>
                                 <Grid Margin="0,0,0,14">
                                     <PasswordBox x:Name="pbXacNhan"
+                                                 MaxLength="50"
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
                                                  Padding="36,0,14,0"/>
                                     <controls:LucideIcon Kind="ShieldCheck" Size="14"
@@ -259,7 +262,8 @@
                                            Margin="0,0,0,10"/>
 
                                 <!-- Register Button -->
-                                <Button Style="{StaticResource PrimaryButtonStyle}"
+                                <Button x:Name="btnDangKy"
+                                        Style="{StaticResource PrimaryButtonStyle}"
                                         Click="BtnDangKy_Click"
                                         Margin="0,0,0,16">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

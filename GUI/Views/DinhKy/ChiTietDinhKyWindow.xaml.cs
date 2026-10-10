@@ -30,7 +30,8 @@ namespace GUI.Views
 
         private void RefreshData()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
 
             // Lấy lại thông tin mới nhất từ database
             var latest = _dinhKyBUS.GetById(userId, _dinhKy.MaDinhKy);
@@ -121,7 +122,8 @@ namespace GUI.Views
 
         private void BtnExecuteNow_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
 
             var result = _dinhKyBUS.ThucThiLichThuCong(userId, _dinhKy.MaDinhKy);
             HasChanges = true;
@@ -147,7 +149,8 @@ namespace GUI.Views
 
         private void BtnToggleStatus_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
             bool success;
             string error;
 

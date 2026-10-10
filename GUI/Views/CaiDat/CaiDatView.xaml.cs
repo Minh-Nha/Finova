@@ -105,7 +105,8 @@ namespace GUI.Views
         /// </summary>
         public void LoadUserPreferences()
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
             var pref = _preferencesBus.GetPreferences(userId);
 
             chkThongBaoDay.IsChecked = pref.ThongBaoDay;
@@ -232,7 +233,12 @@ namespace GUI.Views
 
         private void BtnSaveTuyChon_Click(object sender, RoutedEventArgs e)
         {
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.", "Cảnh báo", Window.GetWindow(this));
+                return;
+            }
 
             var pref = new UserPreferencesDTO
             {
@@ -258,7 +264,12 @@ namespace GUI.Views
         {
             try
             {
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.", "Cảnh báo", Window.GetWindow(this));
+                    return;
+                }
                 string fullName = UserSession.CurrentUser?.HoTen ?? "Người dùng Finova";
 
                 var filter = new BaoCaoFilterDTO
@@ -306,7 +317,12 @@ namespace GUI.Views
         {
             try
             {
-                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 1;
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                if (userId <= 0)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.", "Cảnh báo", Window.GetWindow(this));
+                    return;
+                }
                 string fullName = UserSession.CurrentUser?.HoTen ?? "Người dùng Finova";
 
                 var filter = new BaoCaoFilterDTO

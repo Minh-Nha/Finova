@@ -284,7 +284,12 @@ namespace GUI.Views
             {
                 noiDung = $"{noiDung} ({ghiChu})";
             }
+            if (noiDung.Length > 255)
+            {
+                noiDung = noiDung.Substring(0, 255);
+            }
 
+            btnSubmit.IsEnabled = false;
             try
             {
                 if (_editingItem != null)
@@ -325,6 +330,10 @@ namespace GUI.Views
             catch (Exception ex)
             {
                 Controls.CustomMessageBox.ShowError(ex.Message, "Lỗi thực hiện", this);
+            }
+            finally
+            {
+                btnSubmit.IsEnabled = true;
             }
         }
 

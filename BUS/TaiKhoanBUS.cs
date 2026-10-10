@@ -62,6 +62,24 @@ namespace BUS
             if (string.IsNullOrWhiteSpace(dto.TenTaiKhoan))
                 throw new ArgumentException("Tên tài khoản không được để trống.");
 
+            dto.TenTaiKhoan = dto.TenTaiKhoan.Trim();
+            if (dto.TenTaiKhoan.Length > 100)
+                throw new ArgumentException("Tên tài khoản không được vượt quá 100 ký tự.");
+
+            if (!string.IsNullOrWhiteSpace(dto.TenNganHang))
+            {
+                dto.TenNganHang = dto.TenNganHang.Trim();
+                if (dto.TenNganHang.Length > 100)
+                    throw new ArgumentException("Tên ngân hàng không được vượt quá 100 ký tự.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.SoTaiKhoan))
+            {
+                dto.SoTaiKhoan = dto.SoTaiKhoan.Trim();
+                if (dto.SoTaiKhoan.Length > 30)
+                    throw new ArgumentException("Số tài khoản không được vượt quá 30 ký tự.");
+            }
+
             if (string.IsNullOrWhiteSpace(dto.LoaiTaiKhoan))
                 throw new ArgumentException("Vui lòng chọn loại tài khoản.");
 
@@ -84,6 +102,24 @@ namespace BUS
 
             if (string.IsNullOrWhiteSpace(dto.TenTaiKhoan))
                 throw new ArgumentException("Tên tài khoản không được để trống.");
+
+            dto.TenTaiKhoan = dto.TenTaiKhoan.Trim();
+            if (dto.TenTaiKhoan.Length > 100)
+                throw new ArgumentException("Tên tài khoản không được vượt quá 100 ký tự.");
+
+            if (!string.IsNullOrWhiteSpace(dto.TenNganHang))
+            {
+                dto.TenNganHang = dto.TenNganHang.Trim();
+                if (dto.TenNganHang.Length > 100)
+                    throw new ArgumentException("Tên ngân hàng không được vượt quá 100 ký tự.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.SoTaiKhoan))
+            {
+                dto.SoTaiKhoan = dto.SoTaiKhoan.Trim();
+                if (dto.SoTaiKhoan.Length > 30)
+                    throw new ArgumentException("Số tài khoản không được vượt quá 30 ký tự.");
+            }
 
             if (string.IsNullOrWhiteSpace(dto.LoaiTaiKhoan))
                 throw new ArgumentException("Vui lòng chọn loại tài khoản.");

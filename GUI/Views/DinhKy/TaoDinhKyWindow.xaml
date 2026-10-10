@@ -126,7 +126,7 @@
 
                         <!-- Tên giao dịch -->
                         <TextBlock Text="Tên giao dịch định kỳ *" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBox x:Name="txtTenGiaoDich" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14" ToolTip="Ví dụ: Tiền thuê nhà, Tiền lương, Tiền mạng..."/>
+                        <TextBox x:Name="txtTenGiaoDich" MaxLength="100" Style="{StaticResource ModernTextBoxStyle}" Margin="0,0,0,14" ToolTip="Ví dụ: Tiền thuê nhà, Tiền lương, Tiền mạng..."/>
 
                         <!-- Số tiền & Tần suất -->
                         <Grid Margin="0,0,0,14">
@@ -196,7 +196,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Ghi chú" Style="{StaticResource FieldLabelStyle}"/>
-                                <TextBox x:Name="txtGhiChu" Style="{StaticResource ModernTextBoxStyle}"/>
+                                <TextBox x:Name="txtGhiChu" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -212,7 +212,7 @@
                             <ColumnDefinition Width="1.5*"/>
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                        <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click">
+                        <Button x:Name="btnSave" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnSave_Click">
                             <StackPanel Orientation="Horizontal">
                                 <controls:LucideIcon Kind="Check" Size="16" Foreground="White" Margin="0,0,8,0"/>
                                 <TextBlock Text="Lưu lịch định kỳ" VerticalAlignment="Center"/>
