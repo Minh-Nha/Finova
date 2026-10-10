@@ -62,7 +62,7 @@
         <Border Grid.Column="0"
                 Background="{StaticResource GlassBgBrush}"
                 BorderBrush="{StaticResource GlassBorderBrush}"
-                BorderThickness="1"
+                BorderThickness="1.5"
                 CornerRadius="{StaticResource FinovaCardRadius}"
                 Effect="{StaticResource CardShadow}"
                 Margin="16,16,8,16">

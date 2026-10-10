@@ -98,78 +98,126 @@
                     <!-- 4 Stat Cards (Horizontal) -->
                     <UniformGrid Columns="4" Rows="1">
                         
-                        <!-- Tổng số dư -->
-                        <Border Style="{StaticResource StatCardStyle}" Margin="0,0,10,0">
+                        <!-- Tổng số dư (Finova Warm Coral) -->
+                        <Border Margin="0,0,10,0"
+                                CornerRadius="{StaticResource FinovaCardRadius}"
+                                BorderThickness="0"
+                                Padding="20,18">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.16"/>
+                            </Border.Effect>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FFF8F5" Offset="0"/>
+                                    <GradientStop Color="#FFECE5" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock Text="Tổng số dư" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                    <Border Width="38" Height="38" CornerRadius="12" Background="#FFF1EE" HorizontalAlignment="Right">
+                                    <TextBlock Text="Tổng số dư" Foreground="#9C4436" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Border Width="38" Height="38" CornerRadius="12" Background="#FFE4DC" HorizontalAlignment="Right">
                                         <controls:LucideIcon Kind="Landmark" Size="20" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="#E8472A" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeSoDu" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeSoDu" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="#9C4436" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Thu nhập tháng -->
-                        <Border Style="{StaticResource StatCardStyle}" Margin="5,0,5,0">
+                        <!-- Thu nhập tháng (Emerald Green) -->
+                        <Border Margin="5,0,5,0"
+                                CornerRadius="{StaticResource FinovaCardRadius}"
+                                BorderThickness="0"
+                                Padding="20,18">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#10B981" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.18"/>
+                            </Border.Effect>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#F0FDF5" Offset="0"/>
+                                    <GradientStop Color="#E1F9EB" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock x:Name="txtTitleThuNhap" Text="Thu nhập tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                    <Border Width="38" Height="38" CornerRadius="12" Background="#E8F9F3" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="txtTitleThuNhap" Text="Thu nhập tháng" Foreground="#1E6B47" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Border Width="38" Height="38" CornerRadius="12" Background="#D1F7E5" HorizontalAlignment="Right">
                                         <controls:LucideIcon Kind="TrendingUp" Size="20" Stroke="#00C48C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="#00C48C" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeThu" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeThu" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="#1E6B47" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Chi tiêu tháng -->
-                        <Border Style="{StaticResource StatCardStyle}" Margin="5,0,5,0">
+                        <!-- Chi tiêu tháng (Rose / Coral Red) -->
+                        <Border Margin="5,0,5,0"
+                                CornerRadius="{StaticResource FinovaCardRadius}"
+                                BorderThickness="0"
+                                Padding="20,18">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#FF4B6E" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.16"/>
+                            </Border.Effect>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#FFF5F5" Offset="0"/>
+                                    <GradientStop Color="#FFEAEA" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock x:Name="txtTitleChiTieu" Text="Chi tiêu tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="txtTitleChiTieu" Text="Chi tiêu tháng" Foreground="#9E2A2B" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     <Border Width="38" Height="38" CornerRadius="12" Background="#FEE2E2" HorizontalAlignment="Right">
                                         <controls:LucideIcon Kind="TrendingDown" Size="20" Stroke="#FF4B6E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="#FF4B6E" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeChi" Background="#FEE2E2" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeChi" Text="—" Foreground="#FF4B6E" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="#9E2A2B" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <!-- Tiết kiệm tháng -->
-                        <Border Style="{StaticResource StatCardStyle}" Margin="10,0,0,0">
+                        <!-- Tiết kiệm tháng (Indigo / Purple) -->
+                        <Border Margin="10,0,0,0"
+                                CornerRadius="{StaticResource FinovaCardRadius}"
+                                BorderThickness="0"
+                                Padding="20,18">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#7C6AF7" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.18"/>
+                            </Border.Effect>
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#F6F4FE" Offset="0"/>
+                                    <GradientStop Color="#ECE7FD" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <StackPanel>
                                 <Grid Margin="0,0,0,12">
-                                    <TextBlock x:Name="txtTitleTietKiem" Text="Tiết kiệm tháng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                    <Border Width="38" Height="38" CornerRadius="12" Background="#EEF0FF" HorizontalAlignment="Right">
+                                    <TextBlock x:Name="txtTitleTietKiem" Text="Tiết kiệm tháng" Foreground="#5521B5" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Border Width="38" Height="38" CornerRadius="12" Background="#EDE9FE" HorizontalAlignment="Right">
                                         <controls:LucideIcon Kind="Target" Size="20" Stroke="#7C6AF7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="{StaticResource TextPrimaryBrush}" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="#7C6AF7" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeTietKiem" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeTietKiem" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
                                     </Border>
-                                    <TextBlock Text="so với tháng trước" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" VerticalAlignment="Center"/>
+                                    <TextBlock Text="so với tháng trước" Foreground="#5521B5" FontSize="12.5" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>

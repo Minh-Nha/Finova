@@ -125,15 +125,15 @@
     <CornerRadius x:Key="FinovaRadiusSmall">8</CornerRadius>
     <CornerRadius x:Key="FinovaRadiusPill">20</CornerRadius>
 
-    <!-- Soft Fine Orange Diffuse Shadows matching DangNhapWindow.xaml (Color="#E8472A") -->
-    <DropShadowEffect x:Key="CardShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
-    <DropShadowEffect x:Key="PopupCardShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaCardShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#E8472A" BlurRadius="50" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="30" ShadowDepth="0" Opacity="0.4" options:Freeze="True"/>
-    <DropShadowEffect x:Key="GlowEffect" Color="#E8472A" BlurRadius="30" ShadowDepth="0" Opacity="0.4" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaSoftShadow" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.12" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaPillShadow" Color="#E8472A" BlurRadius="12" ShadowDepth="0" Opacity="0.10" options:Freeze="True"/>
+    <!-- Refined Luminous Elevation Shadows (Visible, soft 3D depth without dirty dark halos) -->
+    <DropShadowEffect x:Key="CardShadow" Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.10" options:Freeze="True"/>
+    <DropShadowEffect x:Key="PopupCardShadow" Color="#E8472A" BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.14" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaCardShadow" Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.10" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#E8472A" BlurRadius="32" ShadowDepth="10" Direction="270" Opacity="0.16" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.30" options:Freeze="True"/>
+    <DropShadowEffect x:Key="GlowEffect" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.30" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaSoftShadow" Color="#E8472A" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.08" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaPillShadow" Color="#E8472A" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.06" options:Freeze="True"/>
 
     <!-- 2. TYPOGRAPHY (SEGOE UI EXCLUSIVE) -->
     <FontFamily x:Key="FinovaFontFamily">Segoe UI</FontFamily>
