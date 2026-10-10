@@ -11,8 +11,8 @@
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
     <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="18" CornerRadius="22" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
-        <Border CornerRadius="22"
+    <Border Margin="18" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"

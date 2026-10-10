@@ -31,7 +31,7 @@
                 <!-- ROW 0: Welcome banner + 4 stat cards -->
                 <StackPanel Grid.Row="0">
                     <!-- Welcome Banner (Full width) -->
-                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="22" Effect="{StaticResource CardShadow}" ClipToBounds="True" Margin="0,0,0,16">
+                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" ClipToBounds="True" Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="65*"/>

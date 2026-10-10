@@ -27,6 +27,32 @@
 
     <!-- ROOT GRID -->
     <Grid ClipToBounds="True">
+        <!-- Decorative blobs (matching login background ambiance) -->
+        <Ellipse Width="550" Height="550"
+                 HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-120,-140,0,0"
+                 Opacity="0.12" IsHitTestVisible="False"
+                 Grid.ColumnSpan="2">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#E8472A" Offset="0"/>
+                    <GradientStop Color="Transparent" Offset="1"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Width="450" Height="450"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Margin="0,0,-100,-100"
+                 Opacity="0.10" IsHitTestVisible="False"
+                 Grid.ColumnSpan="2">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#FF7A4D" Offset="0"/>
+                    <GradientStop Color="Transparent" Offset="1"/>
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>

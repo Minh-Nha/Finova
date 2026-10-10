@@ -26,7 +26,7 @@
                                 <Setter Property="Foreground" Value="#333"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#E6513A"/>
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource PrimaryAccentBrush}"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                             <MultiTrigger>
@@ -34,7 +34,7 @@
                                     <Condition Property="IsChecked" Value="True"/>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="border" Property="Background" Value="#D4422C"/>
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
@@ -52,7 +52,7 @@
 
         <Style x:Key="ExportBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource GlassBgBrush}"/>
-            <Setter Property="Foreground" Value="#E6513A"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
