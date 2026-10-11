@@ -13,7 +13,7 @@
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
+        SnapsToDevicePixels="False">
 
     <Window.Background>
         <StaticResource ResourceKey="FinovaBackgroundGradient"/>
@@ -37,6 +37,7 @@
                  HorizontalAlignment="Left" VerticalAlignment="Top"
                  Margin="-120,-140,0,0"
                  Opacity="0.12" IsHitTestVisible="False"
+                 RenderOptions.EdgeMode="Unspecified"
                  Grid.ColumnSpan="2">
             <Ellipse.Fill>
                 <RadialGradientBrush>
@@ -49,6 +50,7 @@
                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
                  Margin="0,0,-100,-100"
                  Opacity="0.10" IsHitTestVisible="False"
+                 RenderOptions.EdgeMode="Unspecified"
                  Grid.ColumnSpan="2">
             <Ellipse.Fill>
                 <RadialGradientBrush>

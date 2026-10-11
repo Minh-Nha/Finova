@@ -3,8 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:GUI.Controls"
              TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True"
+             SnapsToDevicePixels="False"
              Background="Transparent">
     
     <UserControl.Resources>

@@ -6,15 +6,18 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        TextOptions.TextRenderingMode="Auto"
+        UseLayoutRounding="True" SnapsToDevicePixels="False">
 
     <!-- Near-Opaque Card Container (97%) -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown" SnapsToDevicePixels="False">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
-                Padding="32,24">
+                Padding="32,24"
+                SnapsToDevicePixels="False"
+                UseLayoutRounding="True">
             <Grid>
                 <Grid.RowDefinitions>
                     <!-- Row 0: Header & Close -->

@@ -8,9 +8,8 @@
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
-        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextRenderingMode="Auto"
+        UseLayoutRounding="True" SnapsToDevicePixels="False"
         KeyDown="Window_KeyDown">
 
     <Window.Resources>
@@ -21,11 +20,13 @@
     </Window.Resources>
 
     <!-- Flat Modal Card -->
-    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}">
+    <Border Margin="24" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" SnapsToDevicePixels="False">
         <Border Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="24"
+                SnapsToDevicePixels="False"
+                UseLayoutRounding="True"
                 MouseLeftButtonDown="Border_MouseLeftButtonDown">
             <Grid Margin="28,24,28,28">
                 <Grid.RowDefinitions>

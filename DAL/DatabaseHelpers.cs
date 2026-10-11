@@ -11,7 +11,15 @@ namespace DAL
     public class DatabaseHelpers
     {
         public static string ConnectionString { get; set; } =
-            @"Data Source=PCMINHNHA1511\SQLEXPRESS;Initial Catalog=QuanLyTaiChinhAI;Integrated Security=True;Trust Server Certificate=True";
+     "Server=tcp:pyrex.database.windows.net,1433;" +
+     "Initial Catalog=QuanLyTaiChinhAI;" +
+     "Persist Security Info=False;" +
+     "User ID=pyrexadmin;" +
+     "Password=Nha0333119742.;" +
+     "MultipleActiveResultSets=False;" +
+     "Encrypt=True;" +
+     "TrustServerCertificate=False;" +
+     "Connection Timeout=30;";
 
         public static DataTable GetData(string storeProcedureName, params SqlParameter[] parameters)
         {

@@ -10,8 +10,9 @@
         AllowsTransparency="True"
         Background="Transparent"
         TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="Auto"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
+        SnapsToDevicePixels="False">
 
     <Window.Resources>
         <Style x:Key="DetailValueTextStyle" TargetType="TextBlock">
@@ -156,7 +157,8 @@
                                 <!-- Middle: Balance -->
                                 <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,4,0,4">
                                     <TextBlock Text="SỐ DƯ KHẢ DỤNG" Foreground="#A0FFFFFF" FontSize="10" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="tbSoDu" Text="0 đ" Foreground="White" FontSize="23" FontWeight="Black" Margin="0,2,0,0"/>
+                                    <TextBlock x:Name="tbSoDu" Text="0 đ" Foreground="White" FontSize="23" FontWeight="Bold" Margin="0,2,0,0"
+                                               TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
                                 </StackPanel>
 
                                 <!-- Bottom: Masked number & Holder -->

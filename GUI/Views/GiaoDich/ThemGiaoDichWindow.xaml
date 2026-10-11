@@ -6,7 +6,8 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        TextOptions.TextRenderingMode="Auto"
+        UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <Window.Resources>
         <!-- Segmented Tab Button Base Style -->
@@ -61,12 +62,14 @@
     </Window.Resources>
 
     <!-- Solid Opaque Card Container (Non-Transparent) -->
-    <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}">
+    <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" SnapsToDevicePixels="False">
         <Border CornerRadius="24"
                 Background="#FFFFFF"
                 BorderBrush="#E2E8F0"
                 BorderThickness="1"
-                Padding="32,24">
+                Padding="32,24"
+                SnapsToDevicePixels="False"
+                UseLayoutRounding="True">
             <Grid>
                 <Grid.RowDefinitions>
                     <!-- Row 0: Header & Accent Line -->

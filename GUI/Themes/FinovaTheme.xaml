@@ -143,22 +143,38 @@
     <CornerRadius x:Key="FinovaRadiusSmall">8</CornerRadius>
     <CornerRadius x:Key="FinovaRadiusPill">20</CornerRadius>
 
-    <!-- Refined Luminous Elevation Shadows (Visible, soft 3D depth without dirty dark halos) -->
-    <DropShadowEffect x:Key="CardShadow" Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.10" options:Freeze="True"/>
-    <DropShadowEffect x:Key="PopupCardShadow" Color="#E8472A" BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.14" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaCardShadow" Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.10" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#E8472A" BlurRadius="32" ShadowDepth="10" Direction="270" Opacity="0.16" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.30" options:Freeze="True"/>
-    <DropShadowEffect x:Key="GlowEffect" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.30" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaSoftShadow" Color="#E8472A" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.08" options:Freeze="True"/>
-    <DropShadowEffect x:Key="FinovaPillShadow" Color="#E8472A" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.06" options:Freeze="True"/>
+    <!-- Refined Luminous Elevation Shadows (Quality GPU Gaussian blur for silky-smooth edges) -->
+    <DropShadowEffect x:Key="CardShadow" Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.10" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="PopupCardShadow" Color="#E8472A" BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.14" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaCardShadow" Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.10" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaDialogShadow" Color="#E8472A" BlurRadius="32" ShadowDepth="10" Direction="270" Opacity="0.16" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaAccentGlow" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.30" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="GlowEffect" Color="#E8472A" BlurRadius="24" ShadowDepth="0" Opacity="0.30" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaSoftShadow" Color="#E8472A" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.08" RenderingBias="Quality" options:Freeze="True"/>
+    <DropShadowEffect x:Key="FinovaPillShadow" Color="#E8472A" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.06" RenderingBias="Quality" options:Freeze="True"/>
 
     <!-- 2. TYPOGRAPHY (SEGOE UI EXCLUSIVE) -->
     <FontFamily x:Key="FinovaFontFamily">Segoe UI</FontFamily>
     <FontFamily x:Key="AppFontFamily">Segoe UI</FontFamily>
 
-    <Style x:Key="LabelStyle" TargetType="TextBlock">
+    <!-- Global High-Fidelity Text Smoothing Styles -->
+    <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
+        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
+        <Setter Property="UseLayoutRounding" Value="True"/>
+    </Style>
+
+    <Style x:Key="LabelStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
         <Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="Margin" Value="0,0,0,6"/>
@@ -173,7 +189,7 @@
         <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
         <Setter Property="Padding" Value="24"/>
         <Setter Property="Effect" Value="{StaticResource CardShadow}"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
     <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}"><Setter Property="Margin" Value="0,0,0,16"/></Style>
@@ -187,7 +203,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}"/>
         <Setter Property="Padding" Value="18,14"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
@@ -459,7 +475,9 @@
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
+        <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Validation.ErrorTemplate">
             <Setter.Value>
@@ -483,7 +501,8 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="12"
-                            SnapsToDevicePixels="True">
+                            SnapsToDevicePixels="False"
+                            UseLayoutRounding="True">
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Background="Transparent"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -542,7 +561,9 @@
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+        <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
+        <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -552,7 +573,8 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="12"
-                            SnapsToDevicePixels="True">
+                            SnapsToDevicePixels="False"
+                            UseLayoutRounding="True">
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Background="Transparent"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -907,29 +929,6 @@
 
     <Style x:Key="FinovaDialogOverlayStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource FinovaOverlayBrush}"/><Setter Property="IsHitTestVisible" Value="True"/>
-    </Style>
-
-    <!-- 9. IMPLICIT GLOBAL STYLES (CRISP TEXT RENDERING & SEGOE UI) -->
-    <Style TargetType="{x:Type Window}">
-        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
-        <Setter Property="UseLayoutRounding" Value="True"/><Setter Property="SnapsToDevicePixels" Value="True"/>
-    </Style>
-
-    <Style TargetType="{x:Type UserControl}">
-        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
-        <Setter Property="UseLayoutRounding" Value="True"/><Setter Property="SnapsToDevicePixels" Value="True"/>
-    </Style>
-
-    <Style TargetType="{x:Type TextBlock}">
-        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
-        <Setter Property="UseLayoutRounding" Value="True"/><Setter Property="SnapsToDevicePixels" Value="True"/>
-    </Style>
-
-    <Style TargetType="{x:Type Image}">
-        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/><Setter Property="SnapsToDevicePixels" Value="True"/><Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
 </ResourceDictionary>

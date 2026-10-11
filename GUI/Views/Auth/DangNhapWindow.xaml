@@ -10,10 +10,9 @@
         AllowsTransparency="True"
         Background="Transparent"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
+        TextOptions.TextRenderingMode="Auto"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
+        SnapsToDevicePixels="False">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -25,26 +24,32 @@
                               Color="#E8472A"
                               BlurRadius="60"
                               ShadowDepth="0"
-                              Opacity="0.25"/>
+                              Opacity="0.25"
+                              RenderingBias="Quality"/>
             <DropShadowEffect x:Key="GlowEffect"
                               Color="#E8472A"
                               BlurRadius="30"
                               ShadowDepth="0"
-                              Opacity="0.5"/>
+                              Opacity="0.5"
+                              RenderingBias="Quality"/>
         </ResourceDictionary>
     </Window.Resources>
 
     <!-- Root: gradient background -->
-    <Border CornerRadius="20" ClipToBounds="True">
+    <Border CornerRadius="20" Background="{StaticResource FinovaBackgroundGradient}"
+            RenderOptions.ClearTypeHint="Enabled"
+            TextOptions.TextFormattingMode="Display"
+            TextOptions.TextRenderingMode="ClearType"
+            UseLayoutRounding="True"
+            SnapsToDevicePixels="False">
         <Grid>
-            <!-- Background gradient -->
-            <Border Background="{StaticResource FinovaBackgroundGradient}"/>
 
             <!-- Decorative blobs -->
             <Ellipse Width="400" Height="400"
                      HorizontalAlignment="Left" VerticalAlignment="Top"
                      Margin="-100,-120,0,0"
-                     Opacity="0.12">
+                     Opacity="0.12"
+                     RenderOptions.EdgeMode="Unspecified">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
                         <GradientStop Color="#E8472A" Offset="0"/>
@@ -55,7 +60,8 @@
             <Ellipse Width="350" Height="350"
                      HorizontalAlignment="Right" VerticalAlignment="Bottom"
                      Margin="0,0,-80,-80"
-                     Opacity="0.10">
+                     Opacity="0.10"
+                     RenderOptions.EdgeMode="Unspecified">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
                         <GradientStop Color="#FF7A4D" Offset="0"/>
@@ -117,12 +123,15 @@
                 <Grid Grid.Column="1" Margin="0,20,30,20">
                     <Border CornerRadius="24"
                             Effect="{StaticResource CardShadow}"
-                            VerticalAlignment="Center">
+                            VerticalAlignment="Center"
+                            SnapsToDevicePixels="False">
                         <Border CornerRadius="24"
                                 Background="{StaticResource GlassBgBrush}"
                                 BorderBrush="{StaticResource GlassBorderBrush}"
                                 BorderThickness="1"
-                                Padding="40,36">
+                                Padding="40,36"
+                                SnapsToDevicePixels="False"
+                                UseLayoutRounding="True">
 
                             <StackPanel>
                                 <!-- Close button -->

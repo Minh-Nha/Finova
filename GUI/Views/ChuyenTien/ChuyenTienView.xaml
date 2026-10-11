@@ -7,8 +7,9 @@
              mc:Ignorable="d" 
              d:DesignWidth="1180" d:DesignHeight="950" 
              TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True"
+             SnapsToDevicePixels="False"
              Background="Transparent">
 
     <UserControl.Resources>

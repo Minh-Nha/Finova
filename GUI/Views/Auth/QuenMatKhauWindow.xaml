@@ -10,10 +10,9 @@
         AllowsTransparency="True"
         Background="Transparent"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
+        TextOptions.TextRenderingMode="Auto"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
+        SnapsToDevicePixels="False">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -24,19 +23,24 @@
                               Color="#E8472A"
                               BlurRadius="60"
                               ShadowDepth="0"
-                              Opacity="0.3"/>
+                              Opacity="0.3"
+                              RenderingBias="Quality"/>
         </ResourceDictionary>
     </Window.Resources>
 
-    <Border CornerRadius="20" ClipToBounds="True">
+    <Border CornerRadius="20" Background="{StaticResource FinovaBackgroundGradient}"
+            RenderOptions.ClearTypeHint="Enabled"
+            TextOptions.TextFormattingMode="Display"
+            TextOptions.TextRenderingMode="ClearType"
+            UseLayoutRounding="True"
+            SnapsToDevicePixels="False">
         <Grid>
-            <!-- Background -->
-            <Border Background="{StaticResource FinovaBackgroundGradient}"/>
 
             <!-- Blobs -->
             <Ellipse Width="300" Height="300"
                      HorizontalAlignment="Left" VerticalAlignment="Top"
-                     Margin="-80,-80,0,0" Opacity="0.12">
+                     Margin="-80,-80,0,0" Opacity="0.12"
+                     RenderOptions.EdgeMode="Unspecified">
                 <Ellipse.Fill>
                     <RadialGradientBrush>
                         <GradientStop Color="#E8472A" Offset="0"/>
@@ -48,12 +52,15 @@
             <!-- Card -->
             <Border CornerRadius="24"
                     Effect="{StaticResource CardShadow}"
-                    Margin="30">
+                    Margin="30"
+                    SnapsToDevicePixels="False">
                 <Border CornerRadius="24"
                         Background="{StaticResource GlassBgBrush}"
                         BorderBrush="{StaticResource GlassBorderBrush}"
                         BorderThickness="1"
-                        Padding="40,36">
+                        Padding="40,36"
+                        SnapsToDevicePixels="False"
+                        UseLayoutRounding="True">
                     <Grid>
 
                         <!-- =========================================== -->

@@ -6,7 +6,8 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        TextOptions.TextRenderingMode="Auto"
+        UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <Window.Resources>
         <!-- Format/Option Pill RadioButton -->
@@ -40,11 +41,13 @@
     </Window.Resources>
 
     <!-- Near-Opaque Card Container -->
-    <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
+    <Border Margin="20" CornerRadius="24" SnapsToDevicePixels="False" UseLayoutRounding="True" Effect="{StaticResource PopupCardShadow}" MouseLeftButtonDown="Border_MouseLeftButtonDown">
         <Border CornerRadius="24"
                 Background="{StaticResource PopupBgBrush}"
                 BorderBrush="{StaticResource PopupBorderBrush}"
                 BorderThickness="1"
+                SnapsToDevicePixels="False"
+                UseLayoutRounding="True"
                 Padding="30,22">
             <Grid>
                 <Grid.RowDefinitions>

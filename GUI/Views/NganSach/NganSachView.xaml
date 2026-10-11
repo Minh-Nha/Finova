@@ -4,9 +4,8 @@
              xmlns:controls="clr-namespace:GUI.Controls"
              Background="Transparent" Padding="24"
              TextOptions.TextFormattingMode="Display"
-             TextOptions.TextRenderingMode="ClearType"
-             RenderOptions.ClearTypeHint="Enabled"
-             UseLayoutRounding="True" SnapsToDevicePixels="True">
+             TextOptions.TextRenderingMode="Auto"
+             UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <UserControl.Resources>
         <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">

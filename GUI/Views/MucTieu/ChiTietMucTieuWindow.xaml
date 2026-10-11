@@ -6,9 +6,8 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        TextOptions.TextRenderingMode="Auto"
+        UseLayoutRounding="True" SnapsToDevicePixels="False">
 
     <Window.Resources>
         <ControlTemplate x:Key="RoundedProgressBar" TargetType="ProgressBar">
@@ -93,7 +92,8 @@
                                     </Border>
                                 </Grid>
 
-                                <TextBlock x:Name="txtSavedAmount" Text="0 ₫" FontSize="26" FontWeight="Black" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtSavedAmount" Text="0 ₫" FontSize="26" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"
+                                           TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
 
                                 <!-- Progress Bar -->
                                 <ProgressBar x:Name="pbProgress" Height="8" Background="#FFE6E0" Foreground="{StaticResource FinovaPrimaryBrush}" Value="0" Maximum="100" Template="{StaticResource RoundedProgressBar}" Margin="0,0,0,12"/>

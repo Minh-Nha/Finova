@@ -10,8 +10,9 @@
         AllowsTransparency="True"
         Background="Transparent"
         TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="Auto"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
+        SnapsToDevicePixels="False">
 
     <!-- Card Container with Finova Near-Opaque Popup Style (97%) -->
     <Border Margin="24"

@@ -7,8 +7,9 @@
              mc:Ignorable="d" 
              d:DesignHeight="720" d:DesignWidth="1080"
              TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True"
+             SnapsToDevicePixels="False"
              Loaded="UserControl_Loaded">
     
     <!-- MAIN CONTAINER -->
@@ -119,7 +120,8 @@
                                         <controls:LucideIcon Kind="Landmark" Size="20" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="#E8472A" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongSoDu" Text="0 ₫" Foreground="#E8472A" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"
+                                           TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeSoDu" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeSoDu" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
@@ -150,7 +152,8 @@
                                         <controls:LucideIcon Kind="TrendingUp" Size="20" Stroke="#00C48C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="#00C48C" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongThu" Text="0 ₫" Foreground="#00C48C" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"
+                                           TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeThu" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeThu" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>
@@ -181,7 +184,8 @@
                                         <controls:LucideIcon Kind="TrendingDown" Size="20" Stroke="#FF4B6E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="#FF4B6E" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTongChi" Text="0 ₫" Foreground="#FF4B6E" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"
+                                           TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeChi" Background="#FEE2E2" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeChi" Text="—" Foreground="#FF4B6E" FontSize="12.5" FontWeight="Bold"/>
@@ -212,7 +216,8 @@
                                         <controls:LucideIcon Kind="Target" Size="20" Stroke="#7C6AF7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="#7C6AF7" FontSize="26" FontWeight="Black" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="txtTietKiem" Text="0 ₫" Foreground="#7C6AF7" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"
+                                           TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Border x:Name="bdBadgeTietKiem" Background="#E8F9F3" CornerRadius="6" Padding="6,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="txtBadgeTietKiem" Text="—" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold"/>

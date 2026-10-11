@@ -7,8 +7,9 @@
              mc:Ignorable="d" 
              d:DesignHeight="950" d:DesignWidth="1100"
              TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True">
+             SnapsToDevicePixels="False">
     <UserControl.Resources>
         <!-- Fonts and Colors -->
         <Color x:Key="PrimaryOrange">#E8472A</Color>

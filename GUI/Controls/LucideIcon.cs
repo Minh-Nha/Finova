@@ -16,11 +16,16 @@ namespace GUI.Controls
             DefaultStyleKeyProperty.OverrideMetadata(typeof(LucideIcon), new FrameworkPropertyMetadata(typeof(LucideIcon)));
             FocusableProperty.OverrideMetadata(typeof(LucideIcon), new FrameworkPropertyMetadata(false));
             IsHitTestVisibleProperty.OverrideMetadata(typeof(LucideIcon), new FrameworkPropertyMetadata(false));
+            SnapsToDevicePixelsProperty.OverrideMetadata(typeof(LucideIcon), new FrameworkPropertyMetadata(false));
+            UseLayoutRoundingProperty.OverrideMetadata(typeof(LucideIcon), new FrameworkPropertyMetadata(true));
         }
 
         public LucideIcon()
         {
             ClipToBounds = true;
+            SnapsToDevicePixels = false;
+            UseLayoutRounding = true;
+            RenderOptions.SetEdgeMode(this, EdgeMode.Unspecified);
         }
 
         public static readonly DependencyProperty KindProperty =

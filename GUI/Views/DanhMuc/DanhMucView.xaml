@@ -4,8 +4,9 @@
              xmlns:dto="clr-namespace:DTO;assembly=DTO"
              xmlns:controls="clr-namespace:GUI.Controls"
              TextOptions.TextFormattingMode="Display"
+             TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True"
+             SnapsToDevicePixels="False"
              Background="Transparent" Padding="24">
     <UserControl.Resources>
         <!-- Stat Card -->

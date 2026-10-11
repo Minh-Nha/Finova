@@ -6,9 +6,9 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        RenderOptions.ClearTypeHint="Enabled"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
+        TextOptions.TextRenderingMode="Auto"
+
+        UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <Window.Resources>
         <!-- Segment RadioButton Style for Chu kỳ -->

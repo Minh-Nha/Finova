@@ -4,7 +4,7 @@
              xmlns:controls="clr-namespace:GUI.Controls"
              TextOptions.TextFormattingMode="Display"
              UseLayoutRounding="True"
-             SnapsToDevicePixels="True">
+             SnapsToDevicePixels="False">
 
     <UserControl.Resources>
         <Style x:Key="SummaryCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
