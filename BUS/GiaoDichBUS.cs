@@ -5,15 +5,29 @@ using DTO;
 
 namespace BUS
 {
+    /// <summary>
+    /// Lớp xử lý nghiệp vụ quản lý giao dịch thu chi cá nhân (Transaction):
+    /// Cung cấp các thao tác phân trang danh sách, thống kê tổng thu/chi,
+    /// thêm mới, cập nhật, xóa giao dịch và kiểm tra tính hợp lệ về mặt tài chính.
+    /// </summary>
     public class GiaoDichBUS
     {
         private readonly GiaoDichDAL _giaoDichDAL;
 
+        /// <summary>
+        /// Khởi tạo đối tượng GiaoDichBUS với thể hiện DAL tương ứng.
+        /// </summary>
         public GiaoDichBUS()
         {
             _giaoDichDAL = new GiaoDichDAL();
         }
 
+        /// <summary>
+        /// Lấy danh sách giao dịch có phân trang theo người dùng và bộ lọc tìm kiếm.
+        /// </summary>
+        /// <param name="maNguoiDung">Mã định danh người dùng</param>
+        /// <param name="filter">Đối tượng chứa các tiêu chí lọc: từ khóa, loại, tài khoản, danh mục, thời gian, trang</param>
+        /// <returns>Đối tượng GiaoDichPagingResultDTO chứa danh sách giao dịch và thông tin phân trang</returns>
         public GiaoDichPagingResultDTO GetByUser(int maNguoiDung, GiaoDichFilterDTO? filter = null)
         {
             if (maNguoiDung <= 0)
@@ -21,13 +35,20 @@ namespace BUS
 
             filter ??= new GiaoDichFilterDTO();
 
-            // Đảm bảo số trang và kích thước trang hợp lệ
+            // Đảm bảo số trang và kích thước trang luôn hợp lệ
             if (filter.Page < 1) filter.Page = 1;
             if (filter.PageSize < 1) filter.PageSize = 10;
 
             return _giaoDichDAL.GetByUser(maNguoiDung, filter);
         }
 
+        /// <summary>
+        /// Lấy số liệu tổng quan về tình hình thu chi của người dùng (tổng thu, số giao dịch thu, tổng chi, số giao dịch chi, chênh lệch).
+        /// </summary>
+        /// <param name="maNguoiDung">Mã người dùng</param>
+        /// <param name="thang">Tháng cần thống kê (0: tất cả các tháng)</param>
+        /// <param name="nam">Năm cần thống kê (0: tất cả các năm)</param>
+        /// <returns>Đối tượng GiaoDichOverviewDTO</returns>
         public GiaoDichOverviewDTO GetOverview(int maNguoiDung, int thang = 0, int nam = 0)
         {
             if (maNguoiDung <= 0)
@@ -36,6 +57,12 @@ namespace BUS
             return _giaoDichDAL.GetOverview(maNguoiDung, thang, nam);
         }
 
+        /// <summary>
+        /// Lấy chi tiết thông tin của một giao dịch theo mã giao dịch và mã người dùng sở hữu.
+        /// </summary>
+        /// <param name="maNguoiDung">Mã người dùng</param>
+        /// <param name="maGiaoDich">Mã giao dịch cần lấy</param>
+        /// <returns>Đối tượng GiaoDichDTO nếu tìm thấy; ngược lại null</returns>
         public GiaoDichDTO? GetById(int maNguoiDung, long maGiaoDich)
         {
             if (maNguoiDung <= 0 || maGiaoDich <= 0)
@@ -44,12 +71,23 @@ namespace BUS
             return _giaoDichDAL.GetById(maNguoiDung, maGiaoDich);
         }
 
+        /// <summary>
+        /// Thêm mới một giao dịch tài chính: kiểm tra tính hợp lệ dữ liệu,
+        /// tự động cập nhật số dư tài khoản tương ứng thông qua Stored Procedure.
+        /// </summary>
+        /// <param name="dto">Dữ liệu giao dịch cần thêm</param>
+        /// <returns>Đối tượng GiaoDichDTO sau khi thêm thành công</returns>
         public GiaoDichDTO Insert(GiaoDichDTO dto)
         {
             ValidateGiaoDich(dto);
             return _giaoDichDAL.Insert(dto);
         }
 
+        /// <summary>
+        /// Cập nhật thông tin giao dịch đã có: kiểm tra dữ liệu và đồng bộ điều chỉnh lại số dư tài khoản.
+        /// </summary>
+        /// <param name="dto">Dữ liệu giao dịch cần cập nhật</param>
+        /// <returns>Đối tượng GiaoDichDTO sau khi cập nhật thành công</returns>
         public GiaoDichDTO Update(GiaoDichDTO dto)
         {
             if (dto.MaGiaoDich <= 0)
@@ -59,6 +97,12 @@ namespace BUS
             return _giaoDichDAL.Update(dto);
         }
 
+        /// <summary>
+        /// Xóa giao dịch: hoàn trả lại số dư tài khoản về trạng thái trước khi có giao dịch này.
+        /// </summary>
+        /// <param name="maNguoiDung">Mã người dùng sở hữu giao dịch</param>
+        /// <param name="maGiaoDich">Mã giao dịch cần xóa</param>
+        /// <returns>True nếu xóa thành công; ngược lại False</returns>
         public bool Delete(int maNguoiDung, long maGiaoDich)
         {
             if (maNguoiDung <= 0)
@@ -70,8 +114,15 @@ namespace BUS
             return _giaoDichDAL.Delete(maNguoiDung, maGiaoDich);
         }
 
+        /// <summary>
+        /// Kiểm tra tính hợp lệ của giao dịch trước khi thực thi thêm hoặc sửa.
+        /// </summary>
+        /// <param name="dto">Đối tượng giao dịch cần kiểm tra</param>
         private static void ValidateGiaoDich(GiaoDichDTO dto)
         {
+            if (dto == null)
+                throw new ArgumentNullException(nameof(dto), "Dữ liệu giao dịch không được để trống.");
+
             if (dto.MaNguoiDung <= 0)
                 throw new ArgumentException("Người dùng không hợp lệ. Vui lòng đăng nhập lại.");
 
@@ -84,11 +135,12 @@ namespace BUS
             if (dto.SoTien <= 0)
                 throw new ArgumentException("Số tiền giao dịch phải lớn hơn 0.");
 
-            if (string.IsNullOrWhiteSpace(dto.LoaiGiaoDich) || 
-                (dto.LoaiGiaoDich != "THU" && dto.LoaiGiaoDich != "CHI"))
+            string loai = (dto.LoaiGiaoDich ?? string.Empty).Trim().ToUpperInvariant();
+            if (loai != "THU" && loai != "CHI")
             {
                 throw new ArgumentException("Loại giao dịch không hợp lệ. Chỉ chấp nhận THU hoặc CHI.");
             }
+            dto.LoaiGiaoDich = loai;
 
             if (string.IsNullOrWhiteSpace(dto.NoiDung))
             {

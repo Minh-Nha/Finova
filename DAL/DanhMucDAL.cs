@@ -6,13 +6,30 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
+    /// <summary>
+    /// Lớp truy xuất cơ sở dữ liệu cho phân hệ Danh mục thu chi (Category).
+    /// Thực thi các Stored Procedure:
+    /// - sp_DanhMuc_GetByUser
+    /// - sp_DanhMuc_GetById
+    /// - sp_DanhMuc_Insert
+    /// - sp_DanhMuc_Update
+    /// - sp_DanhMuc_Delete
+    /// - sp_DanhMuc_ToggleStatus
+    /// - sp_DanhMuc_GetStatistics
+    /// </summary>
     public class DanhMucDAL
     {
+        /// <summary>
+        /// Truy vấn danh sách danh mục theo người dùng và loại giao dịch (THU/CHI).
+        /// </summary>
         public List<DanhMucDTO> GetByUser(int maNguoiDung, string? loai = null)
         {
             return GetList(maNguoiDung, null, loai, null, null, null);
         }
 
+        /// <summary>
+        /// Truy vấn danh sách danh mục theo bộ lọc tổng hợp gồm nhóm, loại, trạng thái, từ khóa và sắp xếp.
+        /// </summary>
         public List<DanhMucDTO> GetList(int maNguoiDung, string? nhomDanhMuc = null, string? loai = null, bool? trangThai = null, string? keyword = null, string? sortBy = null)
         {
             var list = new List<DanhMucDTO>();
@@ -35,6 +52,9 @@ namespace DAL
             return list;
         }
 
+        /// <summary>
+        /// Truy vấn chi tiết một danh mục theo mã danh mục và mã người dùng.
+        /// </summary>
         public DanhMucDTO? GetById(int maDanhMuc, int maNguoiDung)
         {
             SqlParameter[] parameters = {
@@ -51,6 +71,9 @@ namespace DAL
             return null;
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure thêm mới danh mục cá nhân và trả về ID vừa sinh.
+        /// </summary>
         public int Insert(DanhMucDTO dto)
         {
             var pNewId = new SqlParameter("@NewMaDanhMuc", SqlDbType.Int)
@@ -78,6 +101,9 @@ namespace DAL
             return 0;
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure cập nhật thông tin danh mục.
+        /// </summary>
         public bool Update(DanhMucDTO dto)
         {
             SqlParameter[] parameters = {
@@ -94,6 +120,9 @@ namespace DAL
             return rows > 0 || rows == -1;
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure xóa danh mục cá nhân.
+        /// </summary>
         public bool Delete(int maDanhMuc, int maNguoiDung)
         {
             SqlParameter[] parameters = {
@@ -105,6 +134,9 @@ namespace DAL
             return rows > 0 || rows == -1;
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure bật/tắt trạng thái hoạt động của danh mục.
+        /// </summary>
         public bool ToggleStatus(int maDanhMuc, int maNguoiDung, bool trangThai)
         {
             SqlParameter[] parameters = {
@@ -117,6 +149,9 @@ namespace DAL
             return rows > 0 || rows == -1;
         }
 
+        /// <summary>
+        /// Truy vấn dữ liệu thống kê danh mục của người dùng.
+        /// </summary>
         public DanhMucThongKeDTO GetStatistics(int maNguoiDung)
         {
             SqlParameter[] parameters = {
@@ -139,6 +174,9 @@ namespace DAL
             return new DanhMucThongKeDTO();
         }
 
+        /// <summary>
+        /// Ánh xạ từ một DataRow sang đối tượng DanhMucDTO an toàn.
+        /// </summary>
         private static DanhMucDTO MapDataRowToDTO(DataRow row)
         {
             return new DanhMucDTO

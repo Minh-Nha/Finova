@@ -168,7 +168,7 @@
                                 <Grid Margin="0,0,0,14">
                                     <TextBox x:Name="txtHoTen"
                                              Style="{StaticResource ModernTextBoxStyle}"
-                                             Padding="36,0,14,0"/>
+                                             Padding="34,0,14,0"/>
                                     <controls:LucideIcon Kind="User" Size="14"
                                                          Foreground="{StaticResource TextSecondaryBrush}"
                                                          HorizontalAlignment="Left"
@@ -183,7 +183,7 @@
                                     <TextBox x:Name="txtEmail"
                                              MaxLength="100"
                                              Style="{StaticResource ModernTextBoxStyle}"
-                                             Padding="36,0,14,0"/>
+                                             Padding="34,0,14,0"/>
                                     <controls:LucideIcon Kind="Mail" Size="14"
                                                          Foreground="{StaticResource TextSecondaryBrush}"
                                                          HorizontalAlignment="Left"
@@ -197,7 +197,7 @@
                                 <Grid Margin="0,0,0,14">
                                     <TextBox x:Name="txtSoDienThoai"
                                              Style="{StaticResource ModernTextBoxStyle}"
-                                             Padding="36,0,14,0"/>
+                                             Padding="34,0,14,0"/>
                                     <controls:LucideIcon Kind="Smartphone" Size="14"
                                                          Foreground="{StaticResource TextSecondaryBrush}"
                                                          HorizontalAlignment="Left"
@@ -212,7 +212,7 @@
                                     <PasswordBox x:Name="pbMatKhau"
                                                  MaxLength="50"
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
-                                                 Padding="36,0,14,0"/>
+                                                 Padding="34,0,14,0"/>
                                     <controls:LucideIcon Kind="Lock" Size="14"
                                                          Foreground="{StaticResource TextSecondaryBrush}"
                                                          HorizontalAlignment="Left"
@@ -227,7 +227,7 @@
                                     <PasswordBox x:Name="pbXacNhan"
                                                  MaxLength="50"
                                                  Style="{StaticResource ModernPasswordBoxStyle}"
-                                                 Padding="36,0,14,0"/>
+                                                 Padding="34,0,14,0"/>
                                     <controls:LucideIcon Kind="ShieldCheck" Size="14"
                                                          Foreground="{StaticResource TextSecondaryBrush}"
                                                          HorizontalAlignment="Left"

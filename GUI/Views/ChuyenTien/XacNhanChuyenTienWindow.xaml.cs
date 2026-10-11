@@ -5,6 +5,11 @@ using DTO;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Modal xác nhận giao dịch chuyển tiền nội bộ:
+    /// Hiển thị thông tin chi tiết trước khi thực hiện chuyển tiền (nguồn, đích, số tiền, biến động số dư, ghi chú, ngày chuyển)
+    /// và thực thi chuyển tiền thông qua ChuyenTienBUS.
+    /// </summary>
     public partial class XacNhanChuyenTienWindow : Window
     {
         public ChuyenTienDTO? TransferData { get; set; }
@@ -26,6 +31,9 @@ namespace GUI.Views
             this.Close();
         }
 
+        /// <summary>
+        /// Nạp các dữ liệu chi tiết của lệnh chuyển tiền vào giao diện modal xác nhận.
+        /// </summary>
         public void SetTransferDetails(
             string amount,
             string fromName,
@@ -53,7 +61,10 @@ namespace GUI.Views
             if (txtConfirmRecurring != null) txtConfirmRecurring.Text = isRecurring ? "Có (Định kỳ)" : "Không";
         }
 
-        private static string NormalizeIconKind(string icon)
+        /// <summary>
+        /// Chuẩn hóa biểu tượng tài khoản sang tên Lucide icon tương ứng.
+        /// </summary>
+        public static string NormalizeIconKind(string icon)
         {
             if (string.IsNullOrWhiteSpace(icon)) return "Landmark";
             if (icon.Contains("💵") || icon.Equals("Banknote", StringComparison.OrdinalIgnoreCase)) return "Banknote";
@@ -62,6 +73,10 @@ namespace GUI.Views
             return icon;
         }
 
+        /// <summary>
+        /// Thực thi giao dịch chuyển tiền: khóa nút bấm trong khi xử lý để chống click đúp,
+        /// gọi tầng BUS và đóng modal với DialogResult = true khi thành công.
+        /// </summary>
         private void BtnConfirm_Click(object sender, RoutedEventArgs e)
         {
             if (TransferData == null)

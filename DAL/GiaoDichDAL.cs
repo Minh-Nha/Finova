@@ -6,8 +6,21 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
+    /// <summary>
+    /// Lớp truy xuất cơ sở dữ liệu cho phân hệ Giao dịch thu chi (Transaction).
+    /// Thực thi các Stored Procedure:
+    /// - sp_GiaoDich_GetByUser (có phân trang và bộ lọc)
+    /// - sp_GiaoDich_GetOverview (thống kê tổng thu, tổng chi, chênh lệch)
+    /// - sp_GiaoDich_GetById
+    /// - sp_GiaoDich_Insert (kèm cập nhật số dư tài khoản)
+    /// - sp_GiaoDich_Update (kèm điều chỉnh lại số dư tài khoản)
+    /// - sp_GiaoDich_Delete (kèm hoàn trả số dư tài khoản)
+    /// </summary>
     public class GiaoDichDAL
     {
+        /// <summary>
+        /// Lấy danh sách giao dịch có phân trang theo người dùng và các điều kiện lọc.
+        /// </summary>
         public GiaoDichPagingResultDTO GetByUser(int maNguoiDung, GiaoDichFilterDTO filter)
         {
             var result = new GiaoDichPagingResultDTO
@@ -67,6 +80,9 @@ namespace DAL
             return result;
         }
 
+        /// <summary>
+        /// Lấy thống kê tổng thu, tổng chi và số lượng giao dịch của người dùng theo tháng và năm.
+        /// </summary>
         public GiaoDichOverviewDTO GetOverview(int maNguoiDung, int thang = 0, int nam = 0)
         {
             var overview = new GiaoDichOverviewDTO();
@@ -89,6 +105,9 @@ namespace DAL
             return overview;
         }
 
+        /// <summary>
+        /// Lấy chi tiết thông tin một giao dịch theo mã.
+        /// </summary>
         public GiaoDichDTO? GetById(int maNguoiDung, long maGiaoDich)
         {
             SqlParameter[] parameters = {
@@ -104,6 +123,9 @@ namespace DAL
             return null;
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure thêm giao dịch mới và nhận kết quả DTO sau khi cập nhật số dư.
+        /// </summary>
         public GiaoDichDTO Insert(GiaoDichDTO dto)
         {
             SqlParameter[] parameters = {
@@ -126,6 +148,9 @@ namespace DAL
             throw new Exception("Không thể lấy thông tin giao dịch sau khi thêm.");
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure cập nhật giao dịch và điều chỉnh số dư tài khoản tương ứng.
+        /// </summary>
         public GiaoDichDTO Update(GiaoDichDTO dto)
         {
             SqlParameter[] parameters = {
@@ -148,6 +173,9 @@ namespace DAL
             throw new Exception("Không thể cập nhật thông tin giao dịch.");
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure xóa giao dịch và hoàn trả số dư tài khoản.
+        /// </summary>
         public bool Delete(int maNguoiDung, long maGiaoDich)
         {
             SqlParameter[] parameters = {
@@ -159,6 +187,9 @@ namespace DAL
             return dt.Rows.Count > 0;
         }
 
+        /// <summary>
+        /// Ánh xạ từ một bản ghi DataRow sang đối tượng GiaoDichDTO an toàn.
+        /// </summary>
         private static GiaoDichDTO MapDataRowToDTO(DataRow row)
         {
             return new GiaoDichDTO

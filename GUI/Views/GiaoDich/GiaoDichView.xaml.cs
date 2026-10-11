@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -9,6 +9,13 @@ using DTO;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Giao diện quản lý danh sách giao dịch thu chi (GiaoDichView):
+    /// - Hiển thị thẻ KPI tổng quan (Tổng thu, Tổng chi, Chênh lệch).
+    /// - Bộ lọc đa chiều: Loại (Tất cả/Thu/Chi), Từ khóa, Tài khoản, Danh mục, Khoảng ngày.
+    /// - Phân trang dữ liệu máy chủ bất đồng bộ.
+    /// - Thêm mới, chỉnh sửa và xóa giao dịch kèm hoàn tác số dư.
+    /// </summary>
     public partial class GiaoDichView : UserControl
     {
         private readonly GiaoDichBUS _giaoDichBUS;
@@ -39,6 +46,9 @@ namespace GUI.Views
             LoadData();
         }
 
+        /// <summary>
+        /// Khởi tạo các danh sách dropdown bộ lọc tài khoản và danh mục cho người dùng hiện tại.
+        /// </summary>
         private void InitFilterControls()
         {
             int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
@@ -72,16 +82,18 @@ namespace GUI.Views
             }
             catch
             {
-                // Bỏ qua lỗi nạp bộ lọc ban đầu
+                // Bỏ qua lỗi nạp bộ lọc ban đầu nếu database chưa phản hồi
             }
         }
 
+        /// <summary>
+        /// Tải toàn bộ dữ liệu giao dịch và thẻ KPI tổng quan trên luồng phụ để đảm bảo giao diện phản hồi mượt mà.
+        /// </summary>
         public async void LoadData()
         {
             int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (currentUserId <= 0)
             {
-                // Chưa đăng nhập hoặc phiên hết hạn
                 ShowEmptyState(false);
                 return;
             }
@@ -90,60 +102,21 @@ namespace GUI.Views
 
             try
             {
-                // 1. Chuẩn bị filter DTO
-                var filter = new GiaoDichFilterDTO
-                {
-                    Page = _currentPage,
-                    PageSize = _pageSize,
-                    LoaiGiaoDich = _currentLoai,
-                    Keyword = _currentKeyword,
-                    MaTaiKhoan = _selectedTaiKhoanId,
-                    MaDanhMuc = _selectedDanhMucId,
-                    TuNgay = _tuNgay,
-                    DenNgay = _denNgay
-                };
+                // 1. Chuẩn bị tiêu chí lọc
+                var filter = BuildFilterCriteria();
 
-                // 2. Lấy dữ liệu từ BUS trên background thread để UI mượt mà
-                var (result, overview) = await System.Threading.Tasks.Task.Run(() => 
+                // 2. Truy vấn dữ liệu từ BUS trên background thread
+                var (result, overview) = await Task.Run(() => 
                     (_giaoDichBUS.GetByUser(currentUserId, filter), _giaoDichBUS.GetOverview(currentUserId)));
 
                 _totalPages = result.TotalPages;
                 _totalRecords = result.TotalRecords;
 
-                // 3. Cập nhật thẻ KPI Tổng quan
-                txtChenhLech.Text = overview.ChenhLech >= 0 
-                    ? $"+ {overview.ChenhLech:N0} đ" 
-                    : $"- {Math.Abs(overview.ChenhLech):N0} đ";
+                // 3. Cập nhật các thẻ KPI tổng quan
+                UpdateOverviewCards(overview);
 
-                txtChenhLechSub.Text = overview.ChenhLech >= 0
-                    ? "Đang quản lý tài chính rất tốt. Thu nhập cao hơn chi tiêu."
-                    : "Chi tiêu đang vượt quá thu nhập. Hãy cân nhắc điều chỉnh ngân sách.";
-
-                txtTongThu.Text = $"{overview.TongThu:N0} đ";
-                txtTongThuSub.Text = $"{overview.SoGiaoDichThu} giao dịch thu nhập";
-
-                txtTongChi.Text = $"{overview.TongChi:N0} đ";
-                txtTongChiSub.Text = $"{overview.SoGiaoDichChi} giao dịch chi tiêu";
-
-                // 4. Cập nhật DataGrid và Empty State
-                if (result.Items.Count == 0)
-                {
-                    bool isFiltering = !string.IsNullOrWhiteSpace(_currentKeyword) ||
-                                       !string.IsNullOrWhiteSpace(_currentLoai) ||
-                                       (_selectedTaiKhoanId != null && _selectedTaiKhoanId > 0) ||
-                                       (_selectedDanhMucId != null && _selectedDanhMucId > 0) ||
-                                       _tuNgay != null || _denNgay != null;
-
-                    ShowEmptyState(isFiltering);
-                }
-                else
-                {
-                    pnlEmptyState.Visibility = Visibility.Collapsed;
-                    dgTransactions.Visibility = Visibility.Visible;
-                    dgTransactions.ItemsSource = result.Items;
-                    pnlPagination.Visibility = Visibility.Visible;
-                    RenderPaginationUi();
-                }
+                // 4. Cập nhật bảng dữ liệu và phân trang
+                UpdateTransactionDataGrid(result);
             }
             catch (Exception ex)
             {
@@ -152,6 +125,69 @@ namespace GUI.Views
             finally
             {
                 pnlLoading.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>
+        /// Tạo đối tượng filter DTO từ các trạng thái bộ lọc trên form.
+        /// </summary>
+        private GiaoDichFilterDTO BuildFilterCriteria()
+        {
+            return new GiaoDichFilterDTO
+            {
+                Page = _currentPage,
+                PageSize = _pageSize,
+                LoaiGiaoDich = _currentLoai,
+                Keyword = _currentKeyword,
+                MaTaiKhoan = _selectedTaiKhoanId,
+                MaDanhMuc = _selectedDanhMucId,
+                TuNgay = _tuNgay,
+                DenNgay = _denNgay
+            };
+        }
+
+        /// <summary>
+        /// Cập nhật các số liệu trên thẻ KPI: tổng thu, tổng chi và mức chênh lệch tài chính.
+        /// </summary>
+        private void UpdateOverviewCards(GiaoDichOverviewDTO overview)
+        {
+            txtChenhLech.Text = overview.ChenhLech >= 0 
+                ? $"+ {overview.ChenhLech:N0} đ" 
+                : $"- {Math.Abs(overview.ChenhLech):N0} đ";
+
+            txtChenhLechSub.Text = overview.ChenhLech >= 0
+                ? "Đang quản lý tài chính rất tốt. Thu nhập cao hơn chi tiêu."
+                : "Chi tiêu đang vượt quá thu nhập. Hãy cân nhắc điều chỉnh ngân sách.";
+
+            txtTongThu.Text = $"{overview.TongThu:N0} đ";
+            txtTongThuSub.Text = $"{overview.SoGiaoDichThu} giao dịch thu nhập";
+
+            txtTongChi.Text = $"{overview.TongChi:N0} đ";
+            txtTongChiSub.Text = $"{overview.SoGiaoDichChi} giao dịch chi tiêu";
+        }
+
+        /// <summary>
+        /// Cập nhật bảng DataGrid hoặc hiển thị màn hình rỗng nếu không có dữ liệu phù hợp.
+        /// </summary>
+        private void UpdateTransactionDataGrid(GiaoDichPagingResultDTO result)
+        {
+            if (result.Items.Count == 0)
+            {
+                bool isFiltering = !string.IsNullOrWhiteSpace(_currentKeyword) ||
+                                   !string.IsNullOrWhiteSpace(_currentLoai) ||
+                                   (_selectedTaiKhoanId != null && _selectedTaiKhoanId > 0) ||
+                                   (_selectedDanhMucId != null && _selectedDanhMucId > 0) ||
+                                   _tuNgay != null || _denNgay != null;
+
+                ShowEmptyState(isFiltering);
+            }
+            else
+            {
+                pnlEmptyState.Visibility = Visibility.Collapsed;
+                dgTransactions.Visibility = Visibility.Visible;
+                dgTransactions.ItemsSource = result.Items;
+                pnlPagination.Visibility = Visibility.Visible;
+                RenderPaginationUi();
             }
         }
 
@@ -313,6 +349,16 @@ namespace GUI.Views
             LoadData();
         }
 
+        private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                _currentKeyword = string.IsNullOrWhiteSpace(txtSearch.Text) ? null : txtSearch.Text.Trim();
+                _currentPage = 1;
+                LoadData();
+            }
+        }
+
         private void TxtSearch_GotFocus(object sender, RoutedEventArgs e)
         {
             txtSearchPlaceholder.Visibility = Visibility.Collapsed;
@@ -325,25 +371,19 @@ namespace GUI.Views
                 txtSearchPlaceholder.Visibility = Visibility.Visible;
                 btnClearSearch.Visibility = Visibility.Collapsed;
             }
-        }
-
-        private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
+            else
             {
-                _currentKeyword = txtSearch.Text.Trim();
-                btnClearSearch.Visibility = string.IsNullOrWhiteSpace(_currentKeyword) ? Visibility.Collapsed : Visibility.Visible;
-                _currentPage = 1;
-                LoadData();
+                txtSearchPlaceholder.Visibility = Visibility.Collapsed;
+                btnClearSearch.Visibility = Visibility.Visible;
             }
         }
 
         private void BtnClearSearch_Click(object sender, RoutedEventArgs e)
         {
             txtSearch.Text = string.Empty;
-            _currentKeyword = null;
-            btnClearSearch.Visibility = Visibility.Collapsed;
             txtSearchPlaceholder.Visibility = Visibility.Visible;
+            btnClearSearch.Visibility = Visibility.Collapsed;
+            _currentKeyword = null;
             _currentPage = 1;
             LoadData();
         }
@@ -357,11 +397,16 @@ namespace GUI.Views
         {
             var mainWindow = Window.GetWindow(this) as MainWindow;
             mainWindow?.ShowOverlay();
+
             try
             {
-                var wd = new ThemGiaoDichWindow();
-                wd.Owner = mainWindow ?? Window.GetWindow(this);
-                if (wd.ShowDialog() == true)
+                var addDialog = new ThemGiaoDichWindow();
+                if (mainWindow != null)
+                {
+                    addDialog.Owner = mainWindow;
+                }
+
+                if (addDialog.ShowDialog() == true)
                 {
                     LoadData();
                 }
@@ -374,17 +419,20 @@ namespace GUI.Views
 
         private void BtnSuaGiaoDich_Click(object sender, RoutedEventArgs e)
         {
-            var button = sender as Button;
-            var item = button?.DataContext as GiaoDichDTO;
-            if (item != null)
+            if (sender is FrameworkElement element && element.Tag is GiaoDichDTO item)
             {
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 mainWindow?.ShowOverlay();
+
                 try
                 {
-                    var wd = new ThemGiaoDichWindow(item);
-                    wd.Owner = mainWindow ?? Window.GetWindow(this);
-                    if (wd.ShowDialog() == true)
+                    var editDialog = new ThemGiaoDichWindow(item);
+                    if (mainWindow != null)
+                    {
+                        editDialog.Owner = mainWindow;
+                    }
+
+                    if (editDialog.ShowDialog() == true)
                     {
                         LoadData();
                     }
@@ -398,39 +446,45 @@ namespace GUI.Views
 
         private void BtnXoaGiaoDich_Click(object sender, RoutedEventArgs e)
         {
-            var button = sender as Button;
-            var item = button?.DataContext as GiaoDichDTO;
-            if (item != null)
+            if (sender is not FrameworkElement element || element.Tag is not GiaoDichDTO item)
+                return;
+
+            var mainWindow = Window.GetWindow(this) as MainWindow;
+            int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (currentUserId <= 0)
             {
-                int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-                if (currentUserId <= 0)
+                Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập đã hết hạn.", "Cảnh báo", mainWindow);
+                return;
+            }
+
+            string loaiText = item.LoaiGiaoDich == "THU" ? "thu nhập" : "chi tiêu";
+            string msg = $"Bạn có chắc chắn muốn xóa giao dịch {loaiText} \"{item.NoiDung}\" với số tiền {item.SoTien:N0} đ?\n\nSố dư tài khoản tương ứng sẽ tự động được hoàn trả và điều chỉnh lại.";
+
+            bool confirmed = Controls.CustomMessageBox.ShowConfirm(
+                msg,
+                "Xác nhận xóa giao dịch",
+                "Xóa giao dịch",
+                mainWindow,
+                isDanger: true);
+
+            if (confirmed)
+            {
+                try
                 {
-                    Controls.CustomMessageBox.ShowWarning("Phiên đăng nhập không hợp lệ.", "Cảnh báo", Window.GetWindow(this));
-                    return;
+                    bool success = _giaoDichBUS.Delete(currentUserId, item.MaGiaoDich);
+                    if (success)
+                    {
+                        Controls.CustomMessageBox.ShowSuccess("Đã xóa giao dịch và hoàn trả số dư tài khoản thành công!", "Thông báo", mainWindow);
+                        LoadData();
+                    }
+                    else
+                    {
+                        Controls.CustomMessageBox.ShowWarning("Không thể xóa giao dịch. Vui lòng thử lại sau.", "Cảnh báo", mainWindow);
+                    }
                 }
-
-                var parentWindow = Window.GetWindow(this);
-                bool confirmed = Controls.CustomMessageBox.ShowConfirm(
-                    $"Bạn có chắc chắn muốn xóa giao dịch:\n\"{item.NoiDung}\" ({item.SoTienFormatted})?\n\nSố dư tài khoản liên quan sẽ được tự động hoàn tác.",
-                    "Xác nhận xóa giao dịch",
-                    "Xóa giao dịch",
-                    parentWindow);
-
-                if (confirmed)
+                catch (Exception ex)
                 {
-                    try
-                    {
-                        bool success = _giaoDichBUS.Delete(currentUserId, item.MaGiaoDich);
-                        if (success)
-                        {
-                            Controls.CustomMessageBox.ShowSuccess("Đã xóa giao dịch và hoàn tác số dư tài khoản thành công!", "Thông báo", parentWindow);
-                            LoadData();
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Controls.CustomMessageBox.ShowError("Lỗi khi xóa giao dịch: " + ex.Message, "Lỗi thực hiện", parentWindow);
-                    }
+                    Controls.CustomMessageBox.ShowError("Lỗi xóa giao dịch: " + ex.Message, "Lỗi thực thi", mainWindow);
                 }
             }
         }

@@ -1,5 +1,7 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using BUS;
@@ -8,9 +10,15 @@ using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Cửa sổ xử lý quy trình khôi phục mật khẩu gồm 3 bước:
+    /// 1. Nhập email và gửi mã xác thực OTP
+    /// 2. Nhập và kiểm tra mã xác thực OTP 6 số (kèm bộ đếm ngược 2 phút và gửi lại mã)
+    /// 3. Thiết lập mật khẩu mới an toàn
+    /// </summary>
     public partial class QuenMatKhauWindow : Window
     {
-        private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
+        private readonly NguoiDungBUS _nguoiDungBus = new();
         private readonly IEmailService _emailService = new EmailService();
 
         private string _emailReset = string.Empty;
@@ -22,10 +30,10 @@ namespace GUI.Views
         {
             InitializeComponent();
 
-            // 1. Gắn kiểm soát realtime cho ô OTP (chỉ số, tối đa 6 chữ số)
+            // Gắn kiểm soát realtime cho ô OTP (chỉ số, tối đa 6 chữ số)
             InputValidationHelper.AttachOtp(txtOTP, 6);
 
-            // 2. Tự động ẩn lỗi khi người dùng bắt đầu sửa nội dung
+            // Tự động ẩn thông báo lỗi khi người dùng chỉnh sửa input
             txtEmailStep1.TextChanged += (s, e) => HideError(tbErrorStep1);
             txtOTP.TextChanged += (s, e) => HideError(tbErrorStep2);
             pbMatKhauMoi.PasswordChanged += (s, e) => HideError(tbErrorStep3);
@@ -46,12 +54,13 @@ namespace GUI.Views
             this.Close();
         }
 
-        // ─── STEP 1: Gửi OTP ──────────────────────────────────────────
+        // ─── BƯỚC 1: XÁC THỰC EMAIL & GỬI OTP ─────────────────────────────
+
         private async void BtnGuiOTP_Click(object sender, RoutedEventArgs e)
         {
             string email = txtEmailStep1.Text.Trim();
 
-            // Kiểm tra Email bằng Helper dùng chung
+            // Kiểm tra Email bằng InputValidationHelper dùng chung
             if (!InputValidationHelper.ValidateEmail(email, out string emailError))
             {
                 ShowError(tbErrorStep1, emailError);
@@ -61,36 +70,13 @@ namespace GUI.Views
 
             HideError(tbErrorStep1);
 
-            // 1. Gọi BUS tạo mã OTP và lưu mã băm xuống SQL Server
-            bool success = _nguoiDungBus.TaoMaDatLaiMatKhau(email, out string plainOtp, out string errorMessage);
-            if (!success)
-            {
-                ShowError(tbErrorStep1, errorMessage);
-                return;
-            }
+            bool sent = await SendOtpWorkflowAsync(email, tbErrorStep1);
+            if (!sent) return;
 
             _emailReset = email;
-
-            // 2. Gửi email qua EmailService
-            if (EmailService.IsSmtpConfigured)
-            {
-                var sendResult = await _emailService.SendOtpEmailAsync(email, "Người dùng Finova", plainOtp);
-                if (!sendResult.Success)
-                {
-                    Controls.CustomMessageBox.ShowWarning(sendResult.Message, "Thông báo Email", this);
-                }
-            }
-            else
-            {
-                Controls.CustomMessageBox.ShowInfo(
-                    $"[Chế độ phát triển - Dev Mode]\nMã OTP đặt lại mật khẩu: {plainOtp}\n(Khi cấu hình SMTP tại BUS/Services/EmailService.cs, mã sẽ được tự động gửi vào hòm thư {email})",
-                    "Mã OTP (Dev Mode)",
-                    this);
-            }
-
             tbOTPSentTo.Text = $"Mã OTP đã được gửi đến: {email}\nMã có hiệu lực trong 2 phút.";
 
-            // 3. Chuyển sang Bước 2
+            // Chuyển sang Bước 2
             panelStep1.Visibility = Visibility.Collapsed;
             panelStep2.Visibility = Visibility.Visible;
             txtOTP.Focus();
@@ -98,7 +84,8 @@ namespace GUI.Views
             StartCountdown();
         }
 
-        // ─── STEP 2: Xác thực OTP ────────────────────────────────────────
+        // ─── BƯỚC 2: XÁC THỰC MÃ OTP ──────────────────────────────────────
+
         private void BtnXacNhanOTP_Click(object sender, RoutedEventArgs e)
         {
             string otp = txtOTP.Text.Trim();
@@ -140,32 +127,16 @@ namespace GUI.Views
         {
             HideError(tbErrorStep2);
 
-            bool success = _nguoiDungBus.TaoMaDatLaiMatKhau(_emailReset, out string plainOtp, out string errorMessage);
-            if (!success)
-            {
-                ShowError(tbErrorStep2, errorMessage);
-                return;
-            }
+            bool sent = await SendOtpWorkflowAsync(_emailReset, tbErrorStep2);
+            if (!sent) return;
 
-            if (EmailService.IsSmtpConfigured)
-            {
-                await _emailService.SendOtpEmailAsync(_emailReset, "Người dùng Finova", plainOtp);
-            }
-            else
-            {
-                Controls.CustomMessageBox.ShowInfo(
-                    $"[Chế độ phát triển - Dev Mode]\nMã OTP mới: {plainOtp}",
-                    "Mã OTP (Dev Mode)",
-                    this);
-            }
-
-            _countdownSeconds = 120;
-            StartCountdown();
             txtOTP.Text = string.Empty;
             txtOTP.Focus();
+            StartCountdown();
         }
 
-        // ─── STEP 3: Đặt lại mật khẩu mới ──────────────────────────────────
+        // ─── BƯỚC 3: THIẾT LẬP MẬT KHẨU MỚI ──────────────────────────────
+
         private void BtnDatLaiMatKhau_Click(object sender, RoutedEventArgs e)
         {
             string matKhauMoi = pbMatKhauMoi.Password;
@@ -202,24 +173,63 @@ namespace GUI.Views
             panelSuccess.Visibility = Visibility.Visible;
         }
 
-        // ─── SUCCESS & NAVIGATION ──────────────────────────────────────────
+        // ─── ĐIỀU HƯỚNG VỀ MÀN HÌNH ĐĂNG NHẬP ────────────────────────────
+
         private void BtnVeDangNhap_Click(object sender, RoutedEventArgs e)
         {
-            _countdownTimer?.Stop();
-            var loginWin = new DangNhapWindow();
-            loginWin.Show();
-            this.Close();
+            NavigateToLogin();
         }
 
         private void BtnDangNhap_Click(object sender, RoutedEventArgs e)
         {
+            NavigateToLogin();
+        }
+
+        private void NavigateToLogin()
+        {
             _countdownTimer?.Stop();
             var loginWin = new DangNhapWindow();
             loginWin.Show();
             this.Close();
         }
 
-        // ─── HELPERS ──────────────────────────────────────────────────
+        // ─── PHƯƠNG THỨC TIỆN ÍCH DÙNG CHUNG ─────────────────────────────
+
+        /// <summary>
+        /// Tạo và phát hành mã OTP mới, sau đó gửi qua email hoặc hiển thị dev dialog.
+        /// Tái sử dụng đồng nhất cho cả lần gửi đầu tiên và các lần bấm 'Gửi lại mã'.
+        /// </summary>
+        private async Task<bool> SendOtpWorkflowAsync(string email, TextBlock errorBlock)
+        {
+            bool success = _nguoiDungBus.TaoMaDatLaiMatKhau(email, out string plainOtp, out string errorMessage);
+            if (!success)
+            {
+                ShowError(errorBlock, errorMessage);
+                return false;
+            }
+
+            if (EmailService.IsSmtpConfigured)
+            {
+                var sendResult = await _emailService.SendOtpEmailAsync(email, "Người dùng Finova", plainOtp);
+                if (!sendResult.Success)
+                {
+                    Controls.CustomMessageBox.ShowWarning(sendResult.Message, "Thông báo Email", this);
+                }
+            }
+            else
+            {
+                Controls.CustomMessageBox.ShowInfo(
+                    $"[Chế độ phát triển - Dev Mode]\nMã OTP đặt lại mật khẩu: {plainOtp}\n(Khi cấu hình SMTP tại BUS/Services/EmailService.cs, mã sẽ được tự động gửi vào hòm thư {email})",
+                    "Mã OTP (Dev Mode)",
+                    this);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Khởi chạy bộ đếm ngược 120 giây có hiệu lực của mã OTP và cập nhật giao diện người dùng.
+        /// </summary>
         private void StartCountdown()
         {
             _countdownTimer?.Stop();
@@ -243,15 +253,15 @@ namespace GUI.Views
             _countdownTimer.Start();
         }
 
-        private void ShowError(System.Windows.Controls.TextBlock tb, string msg)
+        private static void ShowError(TextBlock textBlock, string message)
         {
-            tb.Text = msg;
-            tb.Visibility = string.IsNullOrEmpty(msg) ? Visibility.Collapsed : Visibility.Visible;
+            textBlock.Text = message;
+            textBlock.Visibility = string.IsNullOrEmpty(message) ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private void HideError(System.Windows.Controls.TextBlock tb)
+        private static void HideError(TextBlock textBlock)
         {
-            tb.Visibility = Visibility.Collapsed;
+            textBlock.Visibility = Visibility.Collapsed;
         }
     }
 }

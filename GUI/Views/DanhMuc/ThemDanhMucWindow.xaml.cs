@@ -1,4 +1,3 @@
-using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -8,10 +7,18 @@ using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Cửa sổ thêm mới danh mục thu chi cá nhân:
+    /// Thu thập tên, loại (Thu/Chi), nhóm (Cố định/Khác) và biểu tượng danh mục,
+    /// xác thực tính hợp lệ và gọi DanhMucBUS để thêm vào cơ sở dữ liệu.
+    /// </summary>
     public partial class ThemDanhMucWindow : Window
     {
         private readonly DanhMucBUS _danhMucBUS;
 
+        /// <summary>
+        /// Đánh dấu danh mục đã được thêm thành công để View cha biết và nạp lại dữ liệu.
+        /// </summary>
         public bool IsAdded { get; private set; } = false;
 
         public ThemDanhMucWindow()
@@ -56,6 +63,9 @@ namespace GUI.Views
             this.Close();
         }
 
+        /// <summary>
+        /// Xử lý sự kiện lưu danh mục mới: xác thực đầu vào, tạo đối tượng DanhMucDTO và gọi BUS.
+        /// </summary>
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
             lblError.Visibility = Visibility.Collapsed;
@@ -70,7 +80,7 @@ namespace GUI.Views
                 return;
             }
 
-            // 1. Validate Tên danh mục
+            // 1. Validate Tên danh mục (tối thiểu 2, tối đa 100 ký tự)
             string tenDanhMuc = txtTenDanhMuc.Text?.Trim() ?? string.Empty;
             if (!InputValidationHelper.ValidateRequiredText(tenDanhMuc, "Tên danh mục", out string err, minLength: 2, maxLength: 100))
             {
@@ -86,7 +96,7 @@ namespace GUI.Views
             // 3. Lấy Nhóm danh mục (CỐ ĐỊNH / KHÁC)
             string nhom = (rbNhomCoDinh.IsChecked == true) ? "CO_DINH" : "KHAC";
 
-            // 4. Lấy Biểu tượng
+            // 4. Lấy Biểu tượng đã chọn
             string bieuTuong = "KHAC";
             if (cboBieuTuong.SelectedItem is ComboBoxItem item && item.Tag != null)
             {

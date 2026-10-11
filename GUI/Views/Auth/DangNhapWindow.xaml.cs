@@ -6,9 +6,13 @@ using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Cửa sổ đăng nhập tài khoản ứng dụng Finova:
+    /// Xử lý xác thực người dùng, hiển thị/ẩn mật khẩu, kiểm tra đầu vào và chuyển sang Dashboard chính.
+    /// </summary>
     public partial class DangNhapWindow : Window
     {
-        private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
+        private readonly NguoiDungBUS _nguoiDungBus = new();
         private bool _isPasswordVisible = false;
 
         public DangNhapWindow()
@@ -19,7 +23,7 @@ namespace GUI.Views
             pbMatKhau.KeyDown += Input_KeyDown;
             txtMatKhau.KeyDown += Input_KeyDown;
 
-            // Tự động ẩn thông báo lỗi khi người dùng bắt đầu sửa input
+            // Tự động ẩn thông báo lỗi khi người dùng bắt đầu chỉnh sửa nội dung
             txtEmail.TextChanged += (s, e) => HideError();
             pbMatKhau.PasswordChanged += (s, e) => HideError();
             txtMatKhau.TextChanged += (s, e) => HideError();
@@ -33,7 +37,6 @@ namespace GUI.Views
             }
         }
 
-        // Drag window
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ButtonState == MouseButtonState.Pressed)
@@ -45,6 +48,9 @@ namespace GUI.Views
             Application.Current.Shutdown();
         }
 
+        /// <summary>
+        /// Bật/tắt chế độ hiển thị mật khẩu dạng văn bản thuần hoặc ký tự che giấu.
+        /// </summary>
         private void BtnShowPassword_Click(object sender, RoutedEventArgs e)
         {
             _isPasswordVisible = !_isPasswordVisible;
@@ -69,6 +75,10 @@ namespace GUI.Views
             }
         }
 
+        /// <summary>
+        /// Xử lý sự kiện bấm nút đăng nhập: kiểm tra tính hợp lệ của email và mật khẩu,
+        /// gọi tầng nghiệp vụ NguoiDungBUS và điều hướng sang MainWindow khi thành công.
+        /// </summary>
         private void BtnDangNhap_Click(object sender, RoutedEventArgs e)
         {
             HideError();

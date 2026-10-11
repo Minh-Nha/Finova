@@ -6,8 +6,18 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL
 {
+    /// <summary>
+    /// Lớp truy xuất cơ sở dữ liệu cho phân hệ Chuyển tiền nội bộ (Internal Transfer).
+    /// Thực thi các Stored Procedure:
+    /// - sp_ChuyenTien_GetAccounts: Lấy danh sách tài khoản hợp lệ (không chứa Tiền mặt).
+    /// - sp_ChuyenTien_GetByUser: Lấy lịch sử chuyển tiền gần nhất.
+    /// - sp_ChuyenTien_ThucHien: Thực hiện giao dịch chuyển tiền nguyên tử (atomic transaction) với UPDLOCK/ROWLOCK.
+    /// </summary>
     public class ChuyenTienDAL
     {
+        /// <summary>
+        /// Lấy danh sách tài khoản khả dụng cho việc chuyển tiền của người dùng.
+        /// </summary>
         public List<TaiKhoanDTO> GetAccountsByUser(int maNguoiDung)
         {
             var list = new List<TaiKhoanDTO>();
@@ -37,6 +47,9 @@ namespace DAL
             return list;
         }
 
+        /// <summary>
+        /// Lấy lịch sử các lần chuyển tiền nội bộ của người dùng.
+        /// </summary>
         public List<ChuyenTienDTO> GetHistoryByUser(int maNguoiDung, int top = 20)
         {
             var list = new List<ChuyenTienDTO>();
@@ -69,6 +82,10 @@ namespace DAL
             return list;
         }
 
+        /// <summary>
+        /// Thực thi Stored Procedure sp_ChuyenTien_ThucHien trong một transaction nguyên tử ở database.
+        /// Trả về ID của bản ghi chuyển tiền vừa tạo.
+        /// </summary>
         public long ExecuteTransfer(ChuyenTienDTO dto)
         {
             var pOut = new SqlParameter("@MaChuyenTienMoi", SqlDbType.BigInt)

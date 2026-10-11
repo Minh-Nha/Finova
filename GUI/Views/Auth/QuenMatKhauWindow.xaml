@@ -139,7 +139,7 @@
                             <Grid Margin="0,0,0,24">
                                 <TextBox x:Name="txtEmailStep1"
                                          Style="{StaticResource ModernTextBoxStyle}"
-                                         Padding="36,0,14,0"/>
+                                         Padding="34,0,14,0"/>
                                 <controls:LucideIcon Kind="Mail" Size="14"
                                                      Foreground="{StaticResource TextSecondaryBrush}"
                                                      HorizontalAlignment="Left"
@@ -362,7 +362,7 @@
                             <Grid Margin="0,0,0,14">
                                 <PasswordBox x:Name="pbMatKhauMoi"
                                              Style="{StaticResource ModernPasswordBoxStyle}"
-                                             Padding="36,0,14,0"/>
+                                             Padding="34,0,14,0"/>
                                 <controls:LucideIcon Kind="Lock" Size="14"
                                                      Foreground="{StaticResource TextSecondaryBrush}"
                                                      HorizontalAlignment="Left"
@@ -375,7 +375,7 @@
                             <Grid Margin="0,0,0,24">
                                 <PasswordBox x:Name="pbXacNhanMoi"
                                              Style="{StaticResource ModernPasswordBoxStyle}"
-                                             Padding="36,0,14,0"/>
+                                             Padding="34,0,14,0"/>
                                 <controls:LucideIcon Kind="ShieldCheck" Size="14"
                                                      Foreground="{StaticResource TextSecondaryBrush}"
                                                      HorizontalAlignment="Left"

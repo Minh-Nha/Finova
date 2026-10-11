@@ -1,17 +1,22 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 using BUS;
 using DTO;
 using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Cửa sổ thêm mới hoặc chỉnh sửa giao dịch thu chi cá nhân:
+    /// - Cho phép chuyển đổi linh hoạt giữa Thu nhập (màu xanh lá) và Chi tiêu (màu cam đỏ).
+    /// - Hỗ trợ nhập số tiền nhanh qua các chip (50K, 100K, 200K, 500K) và định dạng tiền tệ realtime.
+    /// - Lựa chọn tài khoản nguồn/đích và danh mục tương ứng.
+    /// - Tự động cập nhật số dư sau khi lưu thành công.
+    /// </summary>
     public partial class ThemGiaoDichWindow : Window
     {
         private readonly GiaoDichDTO? _editingItem;
@@ -36,7 +41,7 @@ namespace GUI.Views
             }
             catch
             {
-                // Dự phòng nếu locale không hỗ trợ
+                // Dự phòng nếu hệ điều hành không hỗ trợ locale
             }
 
             // Gắn realtime validation & paste handling cho ô số tiền
@@ -45,6 +50,9 @@ namespace GUI.Views
             InitFormData();
         }
 
+        /// <summary>
+        /// Khởi tạo dữ liệu ban đầu cho form: nạp danh sách tài khoản, danh mục và điền thông tin nếu là chế độ Sửa.
+        /// </summary>
         private void InitFormData()
         {
             int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
@@ -55,7 +63,7 @@ namespace GUI.Views
                 return;
             }
 
-            // Nạp danh sách tài khoản
+            // Nạp danh sách tài khoản đang hoạt động
             LoadAccounts(currentUserId);
 
             if (_editingItem != null)
@@ -87,13 +95,12 @@ namespace GUI.Views
                 CurrencyInputHelper.SetAmount(txtSoTien, _editingItem.SoTien);
                 dpNgayGiaoDich.SelectedDate = _editingItem.NgayGiaoDich;
 
-                // Chọn tài khoản và danh mục tương ứng
                 cboTaiKhoan.SelectedValue = _editingItem.MaTaiKhoan;
                 cboDanhMuc.SelectedValue = _editingItem.MaDanhMuc;
             }
             else
             {
-                // Chế độ THÊM GIAO DỊCH
+                // Chế độ THÊM GIAO DỊCH MỚI
                 txtHeader.Text = "Thêm giao dịch mới";
                 txtSubHeader.Text = "Ghi nhận thu chi cá nhân chính xác và nhanh chóng";
                 txtSubmit.Text = "Lưu giao dịch";
@@ -172,22 +179,24 @@ namespace GUI.Views
             }
         }
 
+        /// <summary>
+        /// Cập nhật màu sắc giao diện tương ứng với loại giao dịch:
+        /// - Thu nhập: Màu xanh lá hiện đại (#16A34A).
+        /// - Chi tiêu: Màu cam đỏ Finova (#E8472A).
+        /// </summary>
         private void UpdateTabUi(string loai)
         {
             if (loai == "THU")
             {
-                // THU: Theme XANH LÁ
-                btnTabThu.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74)); // #16A34A
+                // THU NHẬP: Theme Xanh Lá
+                btnTabThu.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                 btnTabThu.Foreground = Brushes.White;
                 btnTabThu.FontWeight = FontWeights.Bold;
-                btnTabThu.Effect = null;
 
                 btnTabChi.Background = Brushes.Transparent;
-                btnTabChi.Foreground = new SolidColorBrush(Color.FromRgb(220, 38, 38)); // #DC2626
+                btnTabChi.Foreground = new SolidColorBrush(Color.FromRgb(220, 38, 38));
                 btnTabChi.FontWeight = FontWeights.SemiBold;
-                btnTabChi.Effect = null;
 
-                // Cập nhật header icon & accent line sang xanh lá
                 borderHeaderIcon.Background = new SolidColorBrush(Color.FromRgb(235, 248, 240));
                 iconHeader.Stroke = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                 iconHeader.Kind = "TrendingUp";
@@ -195,18 +204,15 @@ namespace GUI.Views
             }
             else
             {
-                // CHI: Theme ĐỎ / CAM ĐỎ Finova
-                btnTabChi.Background = new SolidColorBrush(Color.FromRgb(232, 71, 42)); // #E8472A
+                // CHI TIÊU: Theme Cam Đỏ Finova
+                btnTabChi.Background = new SolidColorBrush(Color.FromRgb(232, 71, 42));
                 btnTabChi.Foreground = Brushes.White;
                 btnTabChi.FontWeight = FontWeights.Bold;
-                btnTabChi.Effect = null;
 
                 btnTabThu.Background = Brushes.Transparent;
-                btnTabThu.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74)); // #16A34A
+                btnTabThu.Foreground = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                 btnTabThu.FontWeight = FontWeights.SemiBold;
-                btnTabThu.Effect = null;
 
-                // Cập nhật header icon & accent line sang đỏ/cam Finova
                 borderHeaderIcon.Background = new SolidColorBrush(Color.FromRgb(255, 240, 237));
                 iconHeader.Stroke = new SolidColorBrush(Color.FromRgb(232, 71, 42));
                 iconHeader.Kind = "TrendingDown";
@@ -233,6 +239,10 @@ namespace GUI.Views
             this.Close();
         }
 
+        /// <summary>
+        /// Xử lý lưu giao dịch: kiểm tra hợp lệ dữ liệu form và thực thi lưu dữ liệu vào cơ sở dữ liệu.
+        /// Nút lưu được vô hiệu hóa tạm thời để ngăn ngừa tạo giao dịch trùng lặp khi nhấn liên tục.
+        /// </summary>
         private void BtnSubmit_Click(object sender, RoutedEventArgs e)
         {
             int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
@@ -242,88 +252,17 @@ namespace GUI.Views
                 return;
             }
 
-            // 1. Kiểm tra nội dung giao dịch bắt buộc
-            if (!InputValidationHelper.ValidateRequiredText(txtNoiDung.Text, "Nội dung giao dịch", out string errNoiDung))
+            // 1. Kiểm tra toàn bộ dữ liệu nhập trên form
+            if (!ValidateFormData(out int maTaiKhoan, out int maDanhMuc, out decimal soTien, out DateTime ngayGiaoDich, out string noiDungCombined))
             {
-                Controls.CustomMessageBox.ShowWarning(errNoiDung, "Cảnh báo", this);
-                txtNoiDung.Focus();
                 return;
             }
 
-            // 2. Kiểm tra số tiền phải lớn hơn 0
-            if (!InputValidationHelper.ValidatePositiveNumber(txtSoTien.Text, "Số tiền", out decimal soTien, out string errSoTien))
-            {
-                Controls.CustomMessageBox.ShowWarning(errSoTien, "Cảnh báo", this);
-                txtSoTien.Focus();
-                return;
-            }
-
-            // 3. Kiểm tra tài khoản
-            if (cboTaiKhoan.SelectedValue == null || !int.TryParse(cboTaiKhoan.SelectedValue.ToString(), out int maTaiKhoan) || maTaiKhoan <= 0)
-            {
-                Controls.CustomMessageBox.ShowWarning("Vui lòng chọn tài khoản giao dịch hợp lệ.", "Cảnh báo", this);
-                cboTaiKhoan.Focus();
-                return;
-            }
-
-            // 4. Kiểm tra danh mục
-            if (cboDanhMuc.SelectedValue == null || !int.TryParse(cboDanhMuc.SelectedValue.ToString(), out int maDanhMuc) || maDanhMuc <= 0)
-            {
-                Controls.CustomMessageBox.ShowWarning("Vui lòng chọn danh mục cho giao dịch.", "Cảnh báo", this);
-                cboDanhMuc.Focus();
-                return;
-            }
-
-            // 5. Kiểm tra ngày giao dịch
-            DateTime ngayGiaoDich = dpNgayGiaoDich.SelectedDate ?? DateTime.Today;
-
-            // Xử lý nội dung kèm ghi chú nếu có
-            string noiDung = txtNoiDung.Text.Trim();
-            string ghiChu = txtGhiChu.Text?.Trim() ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(ghiChu) && !noiDung.Contains(ghiChu))
-            {
-                noiDung = $"{noiDung} ({ghiChu})";
-            }
-            if (noiDung.Length > 255)
-            {
-                noiDung = noiDung.Substring(0, 255);
-            }
-
+            // 2. Thực thi lưu giao dịch (với khóa nút chống double-submit)
             btnSubmit.IsEnabled = false;
             try
             {
-                if (_editingItem != null)
-                {
-                    // Update
-                    _editingItem.MaTaiKhoan = maTaiKhoan;
-                    _editingItem.MaDanhMuc = maDanhMuc;
-                    _editingItem.SoTien = soTien;
-                    _editingItem.LoaiGiaoDich = _currentLoai;
-                    _editingItem.NoiDung = noiDung;
-                    _editingItem.NgayGiaoDich = ngayGiaoDich;
-
-                    _giaoDichBUS.Update(_editingItem);
-                    Controls.CustomMessageBox.ShowSuccess("Đã cập nhật giao dịch và đồng bộ số dư thành công!", "Thông báo", this);
-                }
-                else
-                {
-                    // Insert
-                    var newGiaoDich = new GiaoDichDTO
-                    {
-                        MaNguoiDung = currentUserId,
-                        MaTaiKhoan = maTaiKhoan,
-                        MaDanhMuc = maDanhMuc,
-                        SoTien = soTien,
-                        LoaiGiaoDich = _currentLoai,
-                        NoiDung = noiDung,
-                        NgayGiaoDich = ngayGiaoDich,
-                        Nguon = "NHAP_TAY"
-                    };
-
-                    _giaoDichBUS.Insert(newGiaoDich);
-                    Controls.CustomMessageBox.ShowSuccess("Đã thêm giao dịch và cập nhật số dư thành công!", "Thông báo", this);
-                }
-
+                ExecuteSaveTransaction(currentUserId, maTaiKhoan, maDanhMuc, soTien, ngayGiaoDich, noiDungCombined);
                 this.DialogResult = true;
                 this.Close();
             }
@@ -334,6 +273,107 @@ namespace GUI.Views
             finally
             {
                 btnSubmit.IsEnabled = true;
+            }
+        }
+
+        /// <summary>
+        /// Kiểm tra tính hợp lệ của các trường trên form: nội dung, số tiền, tài khoản, danh mục và ngày giao dịch.
+        /// </summary>
+        private bool ValidateFormData(out int maTaiKhoan, out int maDanhMuc, out decimal soTien, out DateTime ngayGiaoDich, out string noiDungCombined)
+        {
+            maTaiKhoan = 0;
+            maDanhMuc = 0;
+            soTien = 0;
+            ngayGiaoDich = DateTime.Today;
+            noiDungCombined = string.Empty;
+
+            // Kiểm tra nội dung giao dịch bắt buộc
+            if (!InputValidationHelper.ValidateRequiredText(txtNoiDung.Text, "Nội dung giao dịch", out string errNoiDung))
+            {
+                Controls.CustomMessageBox.ShowWarning(errNoiDung, "Cảnh báo", this);
+                txtNoiDung.Focus();
+                return false;
+            }
+
+            // Kiểm tra số tiền phải lớn hơn 0
+            if (!InputValidationHelper.ValidatePositiveNumber(txtSoTien.Text, "Số tiền", out decimal parsedSoTien, out string errSoTien))
+            {
+                Controls.CustomMessageBox.ShowWarning(errSoTien, "Cảnh báo", this);
+                txtSoTien.Focus();
+                return false;
+            }
+            soTien = parsedSoTien;
+
+            // Kiểm tra tài khoản
+            if (cboTaiKhoan.SelectedValue == null || !int.TryParse(cboTaiKhoan.SelectedValue.ToString(), out int parsedTk) || parsedTk <= 0)
+            {
+                Controls.CustomMessageBox.ShowWarning("Vui lòng chọn tài khoản giao dịch hợp lệ.", "Cảnh báo", this);
+                cboTaiKhoan.Focus();
+                return false;
+            }
+            maTaiKhoan = parsedTk;
+
+            // Kiểm tra danh mục
+            if (cboDanhMuc.SelectedValue == null || !int.TryParse(cboDanhMuc.SelectedValue.ToString(), out int parsedDm) || parsedDm <= 0)
+            {
+                Controls.CustomMessageBox.ShowWarning("Vui lòng chọn danh mục cho giao dịch.", "Cảnh báo", this);
+                cboDanhMuc.Focus();
+                return false;
+            }
+            maDanhMuc = parsedDm;
+
+            // Kiểm tra ngày giao dịch
+            ngayGiaoDich = dpNgayGiaoDich.SelectedDate ?? DateTime.Today;
+
+            // Ghép nội dung kèm ghi chú nếu có
+            string baseNoiDung = txtNoiDung.Text.Trim();
+            string ghiChu = txtGhiChu.Text?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(ghiChu) && !baseNoiDung.Contains(ghiChu))
+            {
+                baseNoiDung = $"{baseNoiDung} ({ghiChu})";
+            }
+            if (baseNoiDung.Length > 255)
+            {
+                baseNoiDung = baseNoiDung.Substring(0, 255);
+            }
+            noiDungCombined = baseNoiDung;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Thực thi cập nhật hoặc thêm mới đối tượng giao dịch thông qua GiaoDichBUS.
+        /// </summary>
+        private void ExecuteSaveTransaction(int currentUserId, int maTaiKhoan, int maDanhMuc, decimal soTien, DateTime ngayGiaoDich, string noiDung)
+        {
+            if (_editingItem != null)
+            {
+                _editingItem.MaTaiKhoan = maTaiKhoan;
+                _editingItem.MaDanhMuc = maDanhMuc;
+                _editingItem.SoTien = soTien;
+                _editingItem.LoaiGiaoDich = _currentLoai;
+                _editingItem.NoiDung = noiDung;
+                _editingItem.NgayGiaoDich = ngayGiaoDich;
+
+                _giaoDichBUS.Update(_editingItem);
+                Controls.CustomMessageBox.ShowSuccess("Đã cập nhật giao dịch và đồng bộ số dư thành công!", "Thông báo", this);
+            }
+            else
+            {
+                var newGiaoDich = new GiaoDichDTO
+                {
+                    MaNguoiDung = currentUserId,
+                    MaTaiKhoan = maTaiKhoan,
+                    MaDanhMuc = maDanhMuc,
+                    SoTien = soTien,
+                    LoaiGiaoDich = _currentLoai,
+                    NoiDung = noiDung,
+                    NgayGiaoDich = ngayGiaoDich,
+                    Nguon = "NHAP_TAY"
+                };
+
+                _giaoDichBUS.Insert(newGiaoDich);
+                Controls.CustomMessageBox.ShowSuccess("Đã thêm giao dịch và cập nhật số dư thành công!", "Thông báo", this);
             }
         }
 

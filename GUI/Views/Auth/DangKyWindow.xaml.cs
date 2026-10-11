@@ -7,9 +7,13 @@ using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Cửa sổ đăng ký tài khoản người dùng mới:
+    /// Kiểm soát nhập liệu họ tên tiếng Việt, số điện thoại, đánh giá độ mạnh mật khẩu và đăng ký tài khoản.
+    /// </summary>
     public partial class DangKyWindow : Window
     {
-        private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
+        private readonly NguoiDungBUS _nguoiDungBus = new();
 
         public DangKyWindow()
         {
@@ -44,6 +48,10 @@ namespace GUI.Views
             UpdatePasswordStrength(pbMatKhau.Password);
         }
 
+        /// <summary>
+        /// Đánh giá độ mạnh của mật khẩu theo 4 tiêu chí (độ dài >= 6, độ dài >= 10, chữ hoa/số, ký tự đặc biệt)
+        /// và cập nhật màu sắc các thanh hiển thị độ mạnh.
+        /// </summary>
         private void UpdatePasswordStrength(string password)
         {
             int score = 0;
@@ -52,10 +60,10 @@ namespace GUI.Views
             if (Regex.IsMatch(password, @"[A-Z]") || Regex.IsMatch(password, @"\d")) score++;
             if (Regex.IsMatch(password, @"[^a-zA-Z0-9]")) score++;
 
-            var weakColor = new SolidColorBrush(Color.FromRgb(0xFF, 0x4B, 0x6E));      // red
-            var medColor = new SolidColorBrush(Color.FromRgb(0xFF, 0xA5, 0x00));       // orange
-            var goodColor = new SolidColorBrush(Color.FromRgb(0x00, 0xE5, 0xA0));      // green
-            var emptyColor = new SolidColorBrush(Color.FromRgb(0x2A, 0x28, 0x50));
+            var weakColor = new SolidColorBrush(Color.FromRgb(0xFF, 0x4B, 0x6E));      // đỏ
+            var medColor = new SolidColorBrush(Color.FromRgb(0xFF, 0xA5, 0x00));       // cam
+            var goodColor = new SolidColorBrush(Color.FromRgb(0x00, 0xE5, 0xA0));      // xanh lá
+            var emptyColor = new SolidColorBrush(Color.FromRgb(0x2A, 0x28, 0x50));     // xám nền
 
             strengthBar1.Background = score >= 1 ? weakColor : emptyColor;
             strengthBar2.Background = score >= 2 ? medColor : emptyColor;
@@ -63,6 +71,10 @@ namespace GUI.Views
             strengthBar4.Background = score >= 4 ? goodColor : emptyColor;
         }
 
+        /// <summary>
+        /// Xử lý sự kiện đăng ký: kiểm tra họ tên, email, số điện thoại, mật khẩu và xác nhận mật khẩu,
+        /// sau đó gọi NguoiDungBUS để tạo tài khoản mới.
+        /// </summary>
         private void BtnDangKy_Click(object sender, RoutedEventArgs e)
         {
             string hoTen = txtHoTen.Text.Trim();

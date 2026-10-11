@@ -6,9 +6,16 @@ using System.Windows;
 using System.Windows.Controls;
 using BUS;
 using DTO;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Giao diện Chuyển tiền nội bộ giữa các tài khoản ngân hàng và ví điện tử:
+    /// - Quản lý việc chọn tài khoản nguồn và đích (tự động loại trừ nguồn khỏi đích).
+    /// - Hiển thị số dư hiện tại và dự kiến sau chuyển tiền.
+    /// - Xác thực tính hợp lệ dữ liệu và mở modal xác nhận chuyển tiền.
+    /// </summary>
     public partial class ChuyenTienView : UserControl
     {
         private readonly ChuyenTienBUS _bus;
@@ -21,7 +28,7 @@ namespace GUI.Views
             InitializeComponent();
             _bus = new ChuyenTienBUS();
 
-            Helpers.CurrencyInputHelper.Attach(txtSoTien);
+            CurrencyInputHelper.Attach(txtSoTien);
 
             txtSoTien.TextChanged += (s, e) => {
                 UpdatePreview();
@@ -36,11 +43,14 @@ namespace GUI.Views
             this.Loaded += (s, e) => LoadAllData();
         }
 
-        private int GetCurrentUserId()
+        private static int GetCurrentUserId()
         {
             return UserSession.CurrentUser?.MaNguoiDung ?? 0;
         }
 
+        /// <summary>
+        /// Nạp toàn bộ dữ liệu tài khoản, lịch sử và khởi tạo lại trạng thái form.
+        /// </summary>
         public void LoadAllData()
         {
             int userId = GetCurrentUserId();
@@ -64,13 +74,16 @@ namespace GUI.Views
             ValidateFormAndToggleButton();
         }
 
+        /// <summary>
+        /// Nạp danh sách tài khoản hợp lệ (đang hoạt động và không phải Tiền mặt).
+        /// </summary>
         private void LoadAccounts()
         {
             int userId = GetCurrentUserId();
             if (userId <= 0) return;
+
             try
             {
-                // Quy tắc I.1: Lọc bỏ hoàn toàn tài khoản Tiền mặt và chỉ lấy tài khoản đang hoạt động
                 var accountsFromDb = _bus.GetAccounts(userId);
                 _allAccounts = accountsFromDb.Where(a => a.TrangThai && !a.IsCash).ToList();
 
@@ -103,12 +116,15 @@ namespace GUI.Views
             }
         }
 
+        /// <summary>
+        /// Tự động cập nhật danh sách tài khoản đích dựa trên tài khoản nguồn đang chọn.
+        /// Loại bỏ tài khoản nguồn để tránh chuyển tiền cho chính nó.
+        /// </summary>
         private void RefreshDestinationAccountsInternal()
         {
             var selectedSrc = cboTaiKhoanNguon.SelectedItem as TaiKhoanDTO;
             int prevDestId = (cboTaiKhoanDich.SelectedItem as TaiKhoanDTO)?.MaTaiKhoan ?? 0;
 
-            // Quy tắc I.2 & I.3: Tự động loại tài khoản nguồn khỏi danh sách tài khoản đích
             _destinationAccounts = _allAccounts
                 .Where(a => selectedSrc == null || a.MaTaiKhoan != selectedSrc.MaTaiKhoan)
                 .ToList();
@@ -123,7 +139,6 @@ namespace GUI.Views
             }
             else if (_destinationAccounts.Count > 0)
             {
-                // Ngược lại nếu trùng với nguồn hoặc chưa chọn, tự động reset chọn mục đầu tiên hợp lệ
                 cboTaiKhoanDich.SelectedIndex = 0;
             }
             else
@@ -132,10 +147,14 @@ namespace GUI.Views
             }
         }
 
+        /// <summary>
+        /// Nạp lịch sử 5 giao dịch chuyển tiền gần nhất.
+        /// </summary>
         private void LoadHistory()
         {
             int userId = GetCurrentUserId();
             if (userId <= 0) return;
+
             try
             {
                 var history = _bus.GetHistory(userId, 5);
@@ -162,7 +181,7 @@ namespace GUI.Views
         private decimal GetEnteredAmount()
         {
             if (string.IsNullOrWhiteSpace(txtSoTien.Text)) return 0;
-            return Helpers.CurrencyInputHelper.TryParse(txtSoTien.Text, out decimal val) ? val : 0;
+            return CurrencyInputHelper.TryParse(txtSoTien.Text, out decimal val) ? val : 0;
         }
 
         private void CboTaiKhoanNguon_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -170,7 +189,6 @@ namespace GUI.Views
             if (_isUpdatingSelection) return;
 
             _isUpdatingSelection = true;
-            // Quy tắc I.4: Khi đổi nguồn, danh sách đích phải tự động cập nhật
             RefreshDestinationAccountsInternal();
             _isUpdatingSelection = false;
 
@@ -183,7 +201,6 @@ namespace GUI.Views
         {
             if (_isUpdatingSelection) return;
 
-            // Quy tắc I.5: Kiểm tra nếu bằng cách nào đó nguồn == đích thì reset lựa chọn
             var src = GetSelectedSourceAccount();
             var dst = GetSelectedDestinationAccount();
             if (src != null && dst != null && src.MaTaiKhoan == dst.MaTaiKhoan)
@@ -208,163 +225,6 @@ namespace GUI.Views
             ValidateFormAndToggleButton();
         }
 
-        private void UpdateAccountCards()
-        {
-            var src = GetSelectedSourceAccount();
-            if (src != null && !src.IsCash)
-            {
-                if (iconCardFrom != null) iconCardFrom.Kind = src.LucideIconKind;
-                txtCardFromName.Text = src.TenTaiKhoan;
-                txtCardFromType.Text = $"{src.LoaiTaiKhoanFormatted} • Nguồn trích xuất";
-                txtCardFromBalance.Text = src.SoDuFormatted;
-            }
-            else
-            {
-                if (iconCardFrom != null) iconCardFrom.Kind = "Landmark";
-                txtCardFromName.Text = "Chưa chọn tài khoản nguồn";
-                txtCardFromType.Text = "Nguồn tiền trích xuất";
-                txtCardFromBalance.Text = "0 ₫";
-            }
-
-            var dst = GetSelectedDestinationAccount();
-            if (dst != null && !dst.IsCash && (src == null || dst.MaTaiKhoan != src.MaTaiKhoan))
-            {
-                if (iconCardTo != null) iconCardTo.Kind = dst.LucideIconKind;
-                txtCardToName.Text = dst.TenTaiKhoan;
-                txtCardToType.Text = $"{dst.LoaiTaiKhoanFormatted} • Đích thụ hưởng";
-                txtCardToBalance.Text = dst.SoDuFormatted;
-            }
-            else
-            {
-                if (iconCardTo != null) iconCardTo.Kind = "Wallet";
-                txtCardToName.Text = "Chưa chọn tài khoản đích";
-                txtCardToType.Text = "Tài khoản thụ hưởng";
-                txtCardToBalance.Text = "0 ₫";
-            }
-        }
-
-        private void UpdatePreview()
-        {
-            var src = GetSelectedSourceAccount();
-            var dst = GetSelectedDestinationAccount();
-            decimal amount = GetEnteredAmount();
-
-            // Quy tắc VII: Không hiển thị preview hợp lệ nếu nguồn và đích trùng nhau hoặc là Tiền mặt
-            if (src == null || dst == null || src.MaTaiKhoan == dst.MaTaiKhoan || src.IsCash || dst.IsCash)
-            {
-                if (lblPreviewFromName != null)
-                {
-                    if (iconPreviewFrom != null) iconPreviewFrom.Kind = src?.LucideIconKind ?? "Landmark";
-                    lblPreviewFromName.Text = (src != null && !src.IsCash) ? src.TenTaiKhoan : "Chưa chọn";
-                    lblPreviewFromBal.Text = (src != null && !src.IsCash) ? src.SoDuFormatted : "0 ₫";
-                }
-                if (lblPreviewToName != null)
-                {
-                    if (iconPreviewTo != null) iconPreviewTo.Kind = dst?.LucideIconKind ?? "Wallet";
-                    lblPreviewToName.Text = (dst != null && !dst.IsCash && (src == null || dst.MaTaiKhoan != src.MaTaiKhoan)) ? dst.TenTaiKhoan : "Chưa chọn";
-                    lblPreviewToBal.Text = (dst != null && !dst.IsCash && (src == null || dst.MaTaiKhoan != src.MaTaiKhoan)) ? dst.SoDuFormatted : "0 ₫";
-                }
-                if (lblPreviewAmount != null)
-                {
-                    lblPreviewAmount.Text = "0 ₫";
-                }
-                return;
-            }
-
-            if (lblPreviewAmount != null)
-            {
-                lblPreviewAmount.Text = amount > 0 ? amount.ToString("N0") + " ₫" : "0 ₫";
-            }
-
-            if (lblPreviewFromName != null)
-            {
-                if (iconPreviewFrom != null) iconPreviewFrom.Kind = src.LucideIconKind;
-                lblPreviewFromName.Text = src.TenTaiKhoan;
-                decimal remain = src.SoDu - amount;
-                lblPreviewFromBal.Text = (remain >= 0 ? remain.ToString("N0") : "0") + " ₫";
-            }
-
-            if (lblPreviewToName != null)
-            {
-                if (iconPreviewTo != null) iconPreviewTo.Kind = dst.LucideIconKind;
-                lblPreviewToName.Text = dst.TenTaiKhoan;
-                decimal after = dst.SoDu + amount;
-                lblPreviewToBal.Text = after.ToString("N0") + " ₫";
-            }
-        }
-
-        private void ValidateFormAndToggleButton()
-        {
-            var src = GetSelectedSourceAccount();
-            var dst = GetSelectedDestinationAccount();
-            decimal amount = GetEnteredAmount();
-            string noiDung = (txtNoiDung?.Text ?? "").Trim();
-            bool hasDate = dpNgayChuyen?.SelectedDate != null;
-
-            bool isValid = true;
-            string? errorMessage = null;
-
-            // Quy tắc III & V: Kiểm tra tất cả điều kiện để bật/tắt nút Tiếp tục xác nhận
-            if (src == null)
-            {
-                isValid = false;
-                errorMessage = "Vui lòng chọn tài khoản nguồn.";
-            }
-            else if (src.IsCash)
-            {
-                isValid = false;
-                errorMessage = "Tài khoản Tiền mặt không hỗ trợ chuyển tiền nội bộ.";
-            }
-            else if (dst == null)
-            {
-                isValid = false;
-                errorMessage = "Vui lòng chọn tài khoản đích.";
-            }
-            else if (dst.IsCash)
-            {
-                isValid = false;
-                errorMessage = "Tài khoản Tiền mặt không hỗ trợ chuyển tiền nội bộ.";
-            }
-            else if (src.MaTaiKhoan == dst.MaTaiKhoan)
-            {
-                isValid = false;
-                errorMessage = "Tài khoản nguồn và tài khoản đích không được trùng nhau.";
-            }
-            else if (amount <= 0)
-            {
-                isValid = false;
-                // Nếu chưa nhập số tiền thì không hiển thị lỗi đỏ dồn dập
-            }
-            else if (amount > src.SoDu)
-            {
-                isValid = false;
-                errorMessage = $"Số dư khả dụng của {src.TenTaiKhoan} không đủ ({src.SoDu:N0} ₫) để chuyển {amount:N0} ₫.";
-            }
-            else if (!hasDate)
-            {
-                isValid = false;
-                errorMessage = "Vui lòng chọn ngày chuyển.";
-            }
-
-            if (btnXacNhan != null)
-            {
-                btnXacNhan.IsEnabled = isValid;
-            }
-
-            if (lblError != null)
-            {
-                if (!string.IsNullOrEmpty(errorMessage))
-                {
-                    lblError.Text = errorMessage;
-                    lblError.Visibility = Visibility.Visible;
-                }
-                else
-                {
-                    lblError.Visibility = Visibility.Collapsed;
-                }
-            }
-        }
-
         private void BtnQuickAmount_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Button btn && btn.Tag != null)
@@ -373,18 +233,11 @@ namespace GUI.Views
                 if (tag == "ALL")
                 {
                     var src = GetSelectedSourceAccount();
-                    if (src != null)
-                    {
-                        Helpers.CurrencyInputHelper.SetAmount(txtSoTien, src.SoDu);
-                    }
-                    else
-                    {
-                        Helpers.CurrencyInputHelper.SetAmount(txtSoTien, 0);
-                    }
+                    CurrencyInputHelper.SetAmount(txtSoTien, src?.SoDu ?? 0);
                 }
                 else if (long.TryParse(tag, out long val))
                 {
-                    Helpers.CurrencyInputHelper.SetAmount(txtSoTien, val);
+                    CurrencyInputHelper.SetAmount(txtSoTien, val);
                 }
             }
         }
@@ -402,6 +255,9 @@ namespace GUI.Views
             LoadAllData();
         }
 
+        /// <summary>
+        /// Xử lý bấm nút Tiếp tục xác nhận: mở modal xác nhận giao dịch XacNhanChuyenTienWindow.
+        /// </summary>
         private void BtnXacNhan_Click(object sender, RoutedEventArgs e)
         {
             if (lblError != null) lblError.Visibility = Visibility.Collapsed;
@@ -410,7 +266,6 @@ namespace GUI.Views
             var dst = GetSelectedDestinationAccount();
             decimal amount = GetEnteredAmount();
 
-            // Bảo vệ đa tầng (IV): Kiểm tra lại trước khi thực hiện
             if (src == null || dst == null)
             {
                 Controls.CustomMessageBox.ShowWarning("Vui lòng chọn đầy đủ tài khoản nguồn và tài khoản đích.", "Chưa chọn tài khoản", Window.GetWindow(this));
@@ -470,13 +325,20 @@ namespace GUI.Views
                 LoaiTaiKhoanDich = dst.LoaiTaiKhoan
             };
 
+            OpenTransferConfirmDialog(src, dst, amount, noiDung, transferDto);
+        }
+
+        /// <summary>
+        /// Mở dialog xác nhận chuyển tiền và hiển thị màn hình chúc mừng khi thành công.
+        /// </summary>
+        private void OpenTransferConfirmDialog(TaiKhoanDTO src, TaiKhoanDTO dst, decimal amount, string noiDung, ChuyenTienDTO transferDto)
+        {
             var mainWindow = (MainWindow)Window.GetWindow(this);
             mainWindow?.ShowOverlay();
 
             try
             {
-                var confirmWindow = new XacNhanChuyenTienWindow();
-                confirmWindow.Owner = mainWindow;
+                var confirmWindow = new XacNhanChuyenTienWindow { Owner = mainWindow };
 
                 string formattedAmount = amount.ToString("N0", new CultureInfo("vi-VN"));
                 string transDate = (dpNgayChuyen.SelectedDate ?? DateTime.Today).ToString("dd/MM/yyyy");
@@ -503,8 +365,7 @@ namespace GUI.Views
                     long transId = confirmWindow.CreatedTransferId;
                     string transCode = "TX" + (transId > 0 ? transId.ToString("D8") : DateTime.Now.ToString("yyMMddHHmmss"));
 
-                    var successWindow = new ThanhCongWindow();
-                    successWindow.Owner = mainWindow;
+                    var successWindow = new ThanhCongWindow { Owner = mainWindow };
                     successWindow.SetSuccessDetails(
                         formattedAmount,
                         src.TenTaiKhoan,

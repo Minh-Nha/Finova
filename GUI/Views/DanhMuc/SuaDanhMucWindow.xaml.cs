@@ -8,6 +8,11 @@ using GUI.Helpers;
 
 namespace GUI.Views
 {
+    /// <summary>
+    /// Cửa sổ chỉnh sửa danh mục thu chi:
+    /// - Đối với danh mục hệ thống mặc định: chỉ cho phép bật/tắt trạng thái hoạt động để bảo vệ cấu trúc chuẩn.
+    /// - Đối với danh mục cá nhân do người dùng tạo: cho phép chỉnh sửa toàn diện tên, loại thu/chi, nhóm và biểu tượng.
+    /// </summary>
     public partial class SuaDanhMucWindow : Window
     {
         private readonly DanhMucBUS _danhMucBUS;
@@ -55,6 +60,9 @@ namespace GUI.Views
             BindData(danhMuc);
         }
 
+        /// <summary>
+        /// Điền dữ liệu từ đối tượng DanhMucDTO vào các điều khiển trên form và kiểm soát quyền chỉnh sửa theo loại danh mục.
+        /// </summary>
         private void BindData(DanhMucDTO dto)
         {
             txtTenDanhMuc.Text = dto.TenDanhMuc;
@@ -81,7 +89,7 @@ namespace GUI.Views
             else
             {
                 rbNhomKhac.IsChecked = true;
-                rbNhomCoDinh.IsChecked = false;
+                rbNhomKhac.IsChecked = false;
             }
 
             // 3. Chọn Biểu tượng tương ứng trong ComboBox
@@ -164,37 +172,51 @@ namespace GUI.Views
                 return;
             }
 
-            // Nếu là danh mục hệ thống: chỉ cho phép cập nhật trạng thái bật/tắt
+            // Phân nhánh rõ ràng: Danh mục hệ thống vs Danh mục cá nhân
             if (_danhMuc.IsSystem)
             {
-                bool newStatus = chkTrangThai.IsChecked == true;
-                if (newStatus == _danhMuc.TrangThai)
-                {
-                    // Trạng thái không thay đổi
-                    this.DialogResult = false;
-                    this.Close();
-                    return;
-                }
+                SaveSystemCategoryStatus(userId);
+            }
+            else
+            {
+                SaveCustomCategory(userId);
+            }
+        }
 
-                bool toggleOk = _danhMucBUS.ToggleStatus(_danhMuc.MaDanhMuc, userId, newStatus, out string toggleErr);
-                if (!toggleOk)
-                {
-                    lblError.Text = toggleErr;
-                    lblError.Visibility = Visibility.Visible;
-                    Controls.CustomMessageBox.ShowWarning(toggleErr, "Cảnh báo", this);
-                    return;
-                }
-
-                _danhMuc.TrangThai = newStatus;
-                IsUpdated = true;
-                Controls.CustomMessageBox.ShowSuccess("Cập nhật trạng thái danh mục thành công!", "Thông báo", this);
-                this.DialogResult = true;
+        /// <summary>
+        /// Xử lý cập nhật trạng thái bật/tắt đối với danh mục hệ thống.
+        /// </summary>
+        private void SaveSystemCategoryStatus(int userId)
+        {
+            bool newStatus = chkTrangThai.IsChecked == true;
+            if (newStatus == _danhMuc!.TrangThai)
+            {
+                this.DialogResult = false;
                 this.Close();
                 return;
             }
 
-            // Danh mục người dùng tự tạo: cập nhật toàn bộ
-            // 1. Validate Tên danh mục
+            bool toggleOk = _danhMucBUS.ToggleStatus(_danhMuc.MaDanhMuc, userId, newStatus, out string toggleErr);
+            if (!toggleOk)
+            {
+                lblError.Text = toggleErr;
+                lblError.Visibility = Visibility.Visible;
+                Controls.CustomMessageBox.ShowWarning(toggleErr, "Cảnh báo", this);
+                return;
+            }
+
+            _danhMuc.TrangThai = newStatus;
+            IsUpdated = true;
+            Controls.CustomMessageBox.ShowSuccess("Cập nhật trạng thái danh mục thành công!", "Thông báo", this);
+            this.DialogResult = true;
+            this.Close();
+        }
+
+        /// <summary>
+        /// Xử lý xác thực và cập nhật thông tin đối với danh mục người dùng tự tạo.
+        /// </summary>
+        private void SaveCustomCategory(int userId)
+        {
             string tenDanhMuc = txtTenDanhMuc.Text?.Trim() ?? string.Empty;
             if (!InputValidationHelper.ValidateRequiredText(tenDanhMuc, "Tên danh mục", out string err, minLength: 2, maxLength: 100))
             {
@@ -204,20 +226,16 @@ namespace GUI.Views
                 return;
             }
 
-            // 2. Lấy Loại giao dịch (THU / CHI)
             string loai = (rbLoaiThu.IsChecked == true) ? "THU" : "CHI";
-
-            // 3. Lấy Nhóm danh mục (CỐ ĐỊNH / KHÁC)
             string nhom = (rbNhomCoDinh.IsChecked == true) ? "CO_DINH" : "KHAC";
 
-            // 4. Lấy Biểu tượng
             string bieuTuong = "KHAC";
             if (cboBieuTuong.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
                 bieuTuong = item.Tag.ToString()!;
             }
 
-            _danhMuc.TenDanhMuc = tenDanhMuc;
+            _danhMuc!.TenDanhMuc = tenDanhMuc;
             _danhMuc.Loai = loai;
             _danhMuc.NhomDanhMuc = nhom;
             _danhMuc.BieuTuong = bieuTuong;
