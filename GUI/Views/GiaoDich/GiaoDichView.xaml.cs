@@ -53,9 +53,9 @@ namespace GUI.Views
                     new TaiKhoanDTO { MaTaiKhoan = 0, TenTaiKhoan = "-- Tất cả tài khoản --" }
                 };
                 filterAccountList.AddRange(accounts);
-                cboFilterTaiKhoan.ItemsSource = filterAccountList;
                 cboFilterTaiKhoan.DisplayMemberPath = "TenTaiKhoan";
                 cboFilterTaiKhoan.SelectedValuePath = "MaTaiKhoan";
+                cboFilterTaiKhoan.ItemsSource = filterAccountList;
                 cboFilterTaiKhoan.SelectedIndex = 0;
 
                 // Nạp danh mục cho bộ lọc
@@ -65,9 +65,9 @@ namespace GUI.Views
                     new DanhMucDTO { MaDanhMuc = 0, TenDanhMuc = "-- Tất cả danh mục --", BieuTuong = "" }
                 };
                 filterCategoryList.AddRange(categories);
-                cboFilterDanhMuc.ItemsSource = filterCategoryList;
                 cboFilterDanhMuc.DisplayMemberPath = "TenHienThi";
                 cboFilterDanhMuc.SelectedValuePath = "MaDanhMuc";
+                cboFilterDanhMuc.ItemsSource = filterCategoryList;
                 cboFilterDanhMuc.SelectedIndex = 0;
             }
             catch

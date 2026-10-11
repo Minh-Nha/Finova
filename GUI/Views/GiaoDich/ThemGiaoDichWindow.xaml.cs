@@ -113,9 +113,9 @@ namespace GUI.Views
             try
             {
                 var accounts = _taiKhoanBUS.GetByUser(userId).Where(a => a.TrangThai).ToList();
-                cboTaiKhoan.ItemsSource = accounts;
                 cboTaiKhoan.DisplayMemberPath = "TenTaiKhoan";
                 cboTaiKhoan.SelectedValuePath = "MaTaiKhoan";
+                cboTaiKhoan.ItemsSource = accounts;
 
                 if (accounts.Count > 0)
                 {
@@ -133,9 +133,9 @@ namespace GUI.Views
             try
             {
                 var categories = _danhMucBUS.GetByUser(userId, loai);
-                cboDanhMuc.ItemsSource = categories;
                 cboDanhMuc.DisplayMemberPath = "TenHienThi";
                 cboDanhMuc.SelectedValuePath = "MaDanhMuc";
+                cboDanhMuc.ItemsSource = categories;
 
                 if (categories.Count > 0)
                 {

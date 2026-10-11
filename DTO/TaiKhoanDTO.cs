@@ -201,6 +201,11 @@ namespace DTO
                 return loai.Contains("tien mat") || loai.Contains("tiền mặt");
             }
         }
+
+        public override string ToString()
+        {
+            return TenTaiKhoan;
+        }
     }
 
     public class TaiKhoanOverviewDTO

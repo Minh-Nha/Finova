@@ -338,13 +338,21 @@
                     <!-- Lọc Tài khoản -->
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Tài khoản" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                        <ComboBox x:Name="cboFilterTaiKhoan" Style="{StaticResource ModernComboBoxStyle}" Height="38"/>
+                        <ComboBox x:Name="cboFilterTaiKhoan"
+                                  DisplayMemberPath="TenTaiKhoan"
+                                  SelectedValuePath="MaTaiKhoan"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Height="38"/>
                     </StackPanel>
 
                     <!-- Lọc Danh mục -->
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Danh mục" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                        <ComboBox x:Name="cboFilterDanhMuc" Style="{StaticResource ModernComboBoxStyle}" Height="38"/>
+                        <ComboBox x:Name="cboFilterDanhMuc"
+                                  DisplayMemberPath="TenHienThi"
+                                  SelectedValuePath="MaDanhMuc"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Height="38"/>
                     </StackPanel>
 
                     <!-- Khoảng ngày -->

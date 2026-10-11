@@ -32,12 +32,12 @@
 
         <!-- Quick Amount Chip Style -->
         <Style x:Key="QuickAmountChipStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource GlassBgSubtleBrush}"/>
+            <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Height" Value="34"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -49,7 +49,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#15E8472A"/>
+                                <Setter TargetName="border" Property="Background" Value="#FFF0ED"/>
                                 <Setter TargetName="border" Property="BorderBrush" Value="#E8472A"/>
                                 <Setter Property="Foreground" Value="#E8472A"/>
                             </Trigger>
@@ -60,11 +60,11 @@
         </Style>
     </Window.Resources>
 
-    <!-- Near-Opaque Card Container (98%) -->
+    <!-- Solid Opaque Card Container (Non-Transparent) -->
     <Border Margin="20" CornerRadius="24" Effect="{StaticResource PopupCardShadow}">
         <Border CornerRadius="24"
-                Background="{StaticResource PopupBgBrush}"
-                BorderBrush="{StaticResource PopupBorderBrush}"
+                Background="#FFFFFF"
+                BorderBrush="#E2E8F0"
                 BorderThickness="1"
                 Padding="32,24">
             <Grid>
@@ -115,7 +115,7 @@
                 <!-- BODY -->
                 <StackPanel Grid.Row="1" VerticalAlignment="Top">
                     <!-- Segmented Control: Thu nhập vs Chi tiêu -->
-                    <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="4" Height="48" Margin="0,0,0,14">
+                    <Border Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="4" Height="48" Margin="0,0,0,14">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -163,12 +163,20 @@
 
                         <StackPanel Grid.Column="0">
                             <TextBlock Text="Tài khoản" Style="{StaticResource FieldLabelStyle}"/>
-                            <ComboBox x:Name="cboTaiKhoan" Style="{StaticResource ModernComboBoxStyle}" Height="44"/>
+                            <ComboBox x:Name="cboTaiKhoan"
+                                      DisplayMemberPath="TenTaiKhoan"
+                                      SelectedValuePath="MaTaiKhoan"
+                                      Style="{StaticResource ModernComboBoxStyle}"
+                                      Height="44"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Danh mục" Style="{StaticResource FieldLabelStyle}"/>
-                            <ComboBox x:Name="cboDanhMuc" Style="{StaticResource ModernComboBoxStyle}" Height="44"/>
+                            <ComboBox x:Name="cboDanhMuc"
+                                      DisplayMemberPath="TenHienThi"
+                                      SelectedValuePath="MaDanhMuc"
+                                      Style="{StaticResource ModernComboBoxStyle}"
+                                      Height="44"/>
                         </StackPanel>
                     </Grid>
 

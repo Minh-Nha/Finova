@@ -70,15 +70,9 @@
     <SolidColorBrush x:Key="GlassHoverBgBrush" Color="#E6FFFFFF" options:Freeze="True"/>
     <SolidColorBrush x:Key="GlassSelectedBgBrush" Color="#FFFFFF" options:Freeze="True"/>
 
-    <!-- Popup & Modal Glass Brushes -->
-    <LinearGradientBrush x:Key="PopupBgBrush" StartPoint="0,0" EndPoint="0,1" options:Freeze="True">
-        <GradientStop Color="#F0FFFFFF" Offset="0"/>
-        <GradientStop Color="#D9FFFFFF" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="PopupBorderBrush" StartPoint="0,0" EndPoint="1,1" options:Freeze="True">
-        <GradientStop Color="#CCFFFFFF" Offset="0"/>
-        <GradientStop Color="#80FFFFFF" Offset="1"/>
-    </LinearGradientBrush>
+    <!-- Popup & Modal Solid Card Brushes (Non-transparent) -->
+    <SolidColorBrush x:Key="PopupBgBrush" Color="#FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="#E2E8F0" options:Freeze="True"/>
     <SolidColorBrush x:Key="FinovaOverlayBrush" Color="#300F172A" options:Freeze="True"/>
 
     <!-- Border Brushes: Delicate Luminous Pure Glass Rim from LoginTheme.xaml -->
@@ -97,19 +91,43 @@
     <SolidColorBrush x:Key="BorderMutedBrush" Color="#50E2E8F0" options:Freeze="True"/>
 
     <!-- Typography Brushes -->
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A" options:Freeze="True"/>
-    <SolidColorBrush x:Key="FinovaTextPrimaryBrush" Color="#0F172A" options:Freeze="True"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#172033" options:Freeze="True"/>
+    <SolidColorBrush x:Key="FinovaTextPrimaryBrush" Color="#172033" options:Freeze="True"/>
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#64748B" options:Freeze="True"/>
     <SolidColorBrush x:Key="FinovaTextSecondaryBrush" Color="#64748B" options:Freeze="True"/>
-    <SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8" options:Freeze="True"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8A94A6" options:Freeze="True"/>
     <SolidColorBrush x:Key="FinovaTextOnPrimaryBrush" Color="#FFFFFF" options:Freeze="True"/>
 
-    <!-- Input & Secondary Brushes (InputBgBrush = #80FFFFFF matching LoginTheme) -->
-    <SolidColorBrush x:Key="InputBgBrush" Color="#80FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="GlassInputBrush" Color="#80FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="InputBorderBrush" Color="#80CBD5E1" options:Freeze="True"/>
-    <SolidColorBrush x:Key="SecondaryBgBrush" Color="#66FFFFFF" options:Freeze="True"/>
-    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#99FFFFFF" options:Freeze="True"/>
+    <!-- Unified Finova Input Palette -->
+    <!-- Backgrounds -->
+    <SolidColorBrush x:Key="InputBgBrush" Color="#F6F8FB" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputHoverBgBrush" Color="#FFFDFC" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputFocusBgBrush" Color="#FFFFFF" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputDisabledBgBrush" Color="#EEF2F7" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputReadOnlyBgBrush" Color="#F1F5F9" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputErrorBgBrush" Color="#FFF5F5" options:Freeze="True"/>
+    <SolidColorBrush x:Key="GlassInputBrush" Color="#F6F8FB" options:Freeze="True"/>
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#D5DDE8" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputHoverBorderBrush" Color="#FDBA9E" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputFocusBorderBrush" Color="#E8472A" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputDisabledBorderBrush" Color="#E2E8F0" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputReadOnlyBorderBrush" Color="#E2E8F0" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputErrorBorderBrush" Color="#DC2626" options:Freeze="True"/>
+
+    <!-- Text / Foreground in Inputs -->
+    <SolidColorBrush x:Key="InputForegroundBrush" Color="#172033" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#8A94A6" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputDisabledForegroundBrush" Color="#94A3B8" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputReadOnlyForegroundBrush" Color="#334155" options:Freeze="True"/>
+    <SolidColorBrush x:Key="InputErrorForegroundBrush" Color="#B91C1C" options:Freeze="True"/>
+
+    <!-- Focus Glow Effect -->
+    <DropShadowEffect x:Key="InputFocusGlow" Color="#E8472A" BlurRadius="6" ShadowDepth="0" Opacity="0.18" options:Freeze="True"/>
+
+    <SolidColorBrush x:Key="SecondaryBgBrush" Color="#F1F5F9" options:Freeze="True"/>
+    <SolidColorBrush x:Key="SecondaryHoverBrush" Color="#E2E8F0" options:Freeze="True"/>
 
     <!-- Status & Feedback Brushes -->
     <SolidColorBrush x:Key="ErrorBrush" Color="#FF4B6E" options:Freeze="True"/>
@@ -427,22 +445,36 @@
         </Setter>
     </Style>
 
-    <!-- 6. FORM INPUTS (TRANSLUCENT MODERN DESIGN - 100% MATCHED WITH LOGINTHEME.XAML) -->
+    <!-- 6. FORM INPUTS (UNIFIED FINOVA INPUT SYSTEM - CRISP, HIGH-CONTRAST, ACCESSIBLE) -->
     <!-- Modern TextBox Style -->
     <Style x:Key="ModernTextBoxStyle" TargetType="TextBox">
         <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource InputForegroundBrush}"/>
         <Setter Property="CaretBrush" Value="{StaticResource PrimaryAccentBrush}"/>
-        <Setter Property="BorderThickness" Value="1.5"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Height" Value="46"/>
+        <Setter Property="Height" Value="44"/>
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
+        <Setter Property="Validation.ErrorTemplate">
+            <Setter.Value>
+                <ControlTemplate>
+                    <StackPanel Orientation="Vertical">
+                        <AdornedElementPlaceholder x:Name="placeholder"/>
+                        <TextBlock Text="{Binding [0].ErrorContent}" 
+                                   Foreground="{StaticResource InputErrorForegroundBrush}" 
+                                   FontSize="11.5" 
+                                   FontWeight="SemiBold" 
+                                   Margin="2,4,0,0"/>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
@@ -451,35 +483,63 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}"
-                            CornerRadius="14">
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center" Background="Transparent"/>
+                            CornerRadius="12"
+                            SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Background="Transparent"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}"/>
-                            <Setter TargetName="border" Property="Background" Value="White"/>
-                        </Trigger>
+                        <!-- 1. Hover state -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#A6FFFFFF"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputHoverBorderBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputHoverBgBrush}"/>
+                        </Trigger>
+                        <!-- 2. Focus state (Overrides Hover) -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputFocusBorderBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputFocusBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="border" Property="Effect" Value="{StaticResource InputFocusGlow}"/>
+                        </Trigger>
+                        <!-- 3. ReadOnly state -->
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputReadOnlyBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputReadOnlyBorderBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource InputReadOnlyForegroundBrush}"/>
+                            <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
+                        </Trigger>
+                        <!-- 4. Validation Error state -->
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputErrorBorderBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputErrorBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
+                        </Trigger>
+                        <!-- 5. Disabled state (Highest Priority) -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputDisabledBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputDisabledBorderBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource InputDisabledForegroundBrush}"/>
+                            <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
     <Style x:Key="InputStyle" TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
     <Style x:Key="FinovaTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ModernTextBoxStyle}"/>
 
     <!-- Modern PasswordBox Style -->
     <Style x:Key="ModernPasswordBoxStyle" TargetType="PasswordBox">
         <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource InputForegroundBrush}"/>
         <Setter Property="CaretBrush" Value="{StaticResource PrimaryAccentBrush}"/>
-        <Setter Property="BorderThickness" Value="1.5"/>
-        <Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Height" Value="46"/>
+        <Setter Property="Height" Value="44"/>
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -493,40 +553,67 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}"
-                            CornerRadius="14">
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center" Background="Transparent"/>
+                            CornerRadius="12"
+                            SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Background="Transparent"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}"/>
-                            <Setter TargetName="border" Property="Background" Value="White"/>
-                        </Trigger>
+                        <!-- 1. Hover state -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#A6FFFFFF"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputHoverBorderBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputHoverBgBrush}"/>
+                        </Trigger>
+                        <!-- 2. Focus state (Overrides Hover) -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputFocusBorderBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputFocusBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="border" Property="Effect" Value="{StaticResource InputFocusGlow}"/>
+                        </Trigger>
+                        <!-- 3. Validation Error state -->
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputErrorBorderBrush}"/>
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputErrorBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
+                        </Trigger>
+                        <!-- 4. Disabled state -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="border" Property="Background" Value="{StaticResource InputDisabledBgBrush}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource InputDisabledBorderBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource InputDisabledForegroundBrush}"/>
+                            <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource ModernPasswordBoxStyle}"/>
     <Style x:Key="PasswordInputStyle" TargetType="PasswordBox" BasedOn="{StaticResource ModernPasswordBoxStyle}"/>
 
     <!-- ComboBox Items -->
     <Style x:Key="FinovaComboBoxItemStyle" TargetType="ComboBoxItem">
-        <Setter Property="Padding" Value="12,9"/><Setter Property="FontSize" Value="13"/>
-        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="itemBorder" Background="Transparent" CornerRadius="{StaticResource FinovaRadiusSmall}" Margin="2,1" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="itemBorder" Background="Transparent" CornerRadius="8" Margin="2,1" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="itemBorder" Property="Background" Value="{StaticResource SecondaryBgBrush}"/></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="itemBorder" Property="Background" Value="{StaticResource PrimaryTintBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
+                        </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="itemBorder" Property="Background" Value="{StaticResource PrimaryTintBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -537,40 +624,101 @@
 
     <!-- Modern ComboBox Style -->
     <Style x:Key="ModernComboBoxStyle" TargetType="ComboBox">
-        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderThickness" Value="1.5"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
-        <Setter Property="FontSize" Value="13.5"/><Setter Property="Height" Value="46"/>
-        <Setter Property="Padding" Value="14,0,36,0"/><Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="MaxDropDownHeight" Value="240"/>
-        <Setter Property="ItemContainerStyle" Value="{StaticResource FinovaComboBoxItemStyle}"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource InputForegroundBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Padding" Value="14,0,36,0"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="MaxDropDownHeight" Value="240"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource FinovaComboBoxItemStyle}"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid x:Name="MainGrid" SnapsToDevicePixels="True">
-                        <ToggleButton x:Name="toggleButton" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                        <ToggleButton x:Name="toggleButton" 
+                                      Background="{TemplateBinding Background}" 
+                                      BorderBrush="{TemplateBinding BorderBrush}" 
+                                      BorderThickness="{TemplateBinding BorderThickness}" 
+                                      Focusable="False" 
+                                      ClickMode="Press" 
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border x:Name="templateBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" SnapsToDevicePixels="True">
+                                    <Border x:Name="templateBorder" 
+                                            Background="{TemplateBinding Background}" 
+                                            BorderBrush="{TemplateBinding BorderBrush}" 
+                                            BorderThickness="{TemplateBinding BorderThickness}" 
+                                            CornerRadius="12" 
+                                            SnapsToDevicePixels="True">
                                         <Border Width="36" HorizontalAlignment="Right" Background="Transparent">
                                             <Path x:Name="arrow" Data="M 1 1 L 5 5 L 9 1" Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Width="9" Height="5" Stretch="Uniform" Margin="0,0,4,0"/>
                                         </Border>
                                     </Border>
                                     <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="templateBorder" Property="Background" Value="#A6FFFFFF"/><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource PrimaryAccentBrush}"/></Trigger>
-                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}"/><Setter TargetName="templateBorder" Property="Background" Value="White"/><Setter TargetName="arrow" Property="Stroke" Value="{StaticResource PrimaryAccentBrush}"/></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource InputHoverBorderBrush}"/>
+                                            <Setter TargetName="templateBorder" Property="Background" Value="{StaticResource InputHoverBgBrush}"/>
+                                            <Setter TargetName="arrow" Property="Stroke" Value="{StaticResource PrimaryAccentBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource InputFocusBorderBrush}"/>
+                                            <Setter TargetName="templateBorder" Property="Background" Value="{StaticResource InputFocusBgBrush}"/>
+                                            <Setter TargetName="templateBorder" Property="BorderThickness" Value="1.5"/>
+                                            <Setter TargetName="templateBorder" Property="Effect" Value="{StaticResource InputFocusGlow}"/>
+                                            <Setter TargetName="arrow" Property="Stroke" Value="{StaticResource PrimaryAccentBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="templateBorder" Property="Background" Value="{StaticResource InputDisabledBgBrush}"/>
+                                            <Setter TargetName="templateBorder" Property="BorderBrush" Value="{StaticResource InputDisabledBorderBrush}"/>
+                                            <Setter TargetName="arrow" Property="Stroke" Value="{StaticResource InputDisabledForegroundBrush}"/>
+                                        </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <ContentPresenter x:Name="contentPresenter" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}" IsHitTestVisible="False"/>
-                        <Popup x:Name="PART_Popup" AllowsTransparency="True" IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" Focusable="False">
+                        <ContentPresenter x:Name="contentPresenter" 
+                                          Content="{TemplateBinding SelectionBoxItem}" 
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" 
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" 
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" 
+                                          Margin="{TemplateBinding Padding}" 
+                                          IsHitTestVisible="False"/>
+                        <Popup x:Name="PART_Popup" 
+                               AllowsTransparency="True" 
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" 
+                               Placement="Bottom" 
+                               Focusable="False">
                             <Grid x:Name="DropDown" SnapsToDevicePixels="True" MinWidth="{Binding ActualWidth, ElementName=MainGrid}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                <Border Background="White" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="4" Margin="0,4,0,8" Effect="{StaticResource FinovaSoftShadow}">
-                                    <ScrollViewer x:Name="DropDownScrollViewer" CanContentScroll="True"><ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/></ScrollViewer>
+                                <Border Background="White" 
+                                        BorderBrush="{StaticResource InputBorderBrush}" 
+                                        BorderThickness="1" 
+                                        CornerRadius="12" 
+                                        Padding="4" 
+                                        Margin="0,4,0,8" 
+                                        Effect="{StaticResource FinovaSoftShadow}">
+                                    <ScrollViewer x:Name="DropDownScrollViewer" CanContentScroll="True">
+                                        <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                    </ScrollViewer>
                                 </Border>
                             </Grid>
                         </Popup>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- Focus state when navigating via keyboard -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="toggleButton" Property="BorderBrush" Value="{StaticResource InputFocusBorderBrush}"/>
+                            <Setter TargetName="toggleButton" Property="Background" Value="{StaticResource InputFocusBgBrush}"/>
+                        </Trigger>
+                        <!-- Disabled state -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource InputDisabledForegroundBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -581,23 +729,67 @@
 
     <!-- Modern DatePicker Style -->
     <Style x:Key="ModernDatePickerStyle" TargetType="DatePicker">
-        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/><Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderThickness" Value="1.5"/><Setter Property="BorderBrush" Value="{StaticResource GlassBorderBrush}"/>
-        <Setter Property="Height" Value="46"/><Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
-        <Setter Property="FontSize" Value="13.5"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Background" Value="{StaticResource InputBgBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource InputForegroundBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
+        <Setter Property="FontSize" Value="13.5"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DatePicker">
-                    <Border x:Name="PART_Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" SnapsToDevicePixels="True">
+                    <Border x:Name="PART_Root" 
+                            Background="{TemplateBinding Background}" 
+                            BorderBrush="{TemplateBinding BorderBrush}" 
+                            BorderThickness="{TemplateBinding BorderThickness}" 
+                            CornerRadius="12" 
+                            SnapsToDevicePixels="True">
                         <Grid x:Name="PART_LayoutGrid">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                            <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Focusable="{TemplateBinding Focusable}" Background="Transparent" BorderThickness="0" Foreground="{TemplateBinding Foreground}" Padding="14,0"/>
-                            <Button x:Name="PART_Button" Grid.Column="1" Focusable="False" VerticalAlignment="Center" Width="30" Height="30" Margin="0,0,6,0" Cursor="Hand">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <DatePickerTextBox x:Name="PART_TextBox" 
+                                               Grid.Column="0" 
+                                               HorizontalContentAlignment="Stretch" 
+                                               VerticalContentAlignment="Center" 
+                                               Focusable="{TemplateBinding Focusable}" 
+                                               Background="Transparent" 
+                                               BorderThickness="0" 
+                                               Foreground="{TemplateBinding Foreground}" 
+                                               Padding="14,0"/>
+                            <Button x:Name="PART_Button" 
+                                    Grid.Column="1" 
+                                    Focusable="False" 
+                                    VerticalAlignment="Center" 
+                                    Width="32" 
+                                    Height="32" 
+                                    Margin="0,0,6,0" 
+                                    Cursor="Hand">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border Background="Transparent" CornerRadius="{StaticResource FinovaRadiusSmall}">
-                                            <Path HorizontalAlignment="Center" VerticalAlignment="Center" Width="15" Height="15" Stretch="Uniform" Fill="Transparent" Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 3 6 C 3 4.34 4.34 3 6 3 L 18 3 C 19.66 3 21 4.34 21 6 L 21 19 C 21 20.66 19.66 22 18 22 L 6 22 C 4.34 22 3 20.66 3 19 Z M 3 9 L 21 9 M 7 1 L 7 5 M 17 1 L 17 5"/>
+                                        <Border x:Name="btnBorder" Background="Transparent" CornerRadius="8">
+                                            <Path x:Name="calIcon" 
+                                                  HorizontalAlignment="Center" 
+                                                  VerticalAlignment="Center" 
+                                                  Width="15" 
+                                                  Height="15" 
+                                                  Stretch="Uniform" 
+                                                  Fill="Transparent" 
+                                                  Stroke="{StaticResource TextSecondaryBrush}" 
+                                                  StrokeThickness="1.5" 
+                                                  StrokeStartLineCap="Round" 
+                                                  StrokeEndLineCap="Round" 
+                                                  Data="M 3 6 C 3 4.34 4.34 3 6 3 L 18 3 C 19.66 3 21 4.34 21 6 L 21 19 C 21 20.66 19.66 22 18 22 L 6 22 C 4.34 22 3 20.66 3 19 Z M 3 9 L 21 9 M 7 1 L 7 5 M 17 1 L 17 5"/>
                                         </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="btnBorder" Property="Background" Value="{StaticResource PrimaryTintBrush}"/>
+                                                <Setter TargetName="calIcon" Property="Stroke" Value="{StaticResource PrimaryAccentBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Button.Template>
                             </Button>
@@ -605,8 +797,30 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}"/><Setter TargetName="PART_Root" Property="Background" Value="White"/></Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="PART_Root" Property="Background" Value="#A6FFFFFF"/></Trigger>
+                        <!-- 1. Hover state -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource InputHoverBorderBrush}"/>
+                            <Setter TargetName="PART_Root" Property="Background" Value="{StaticResource InputHoverBgBrush}"/>
+                        </Trigger>
+                        <!-- 2. Focus state -->
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource InputFocusBorderBrush}"/>
+                            <Setter TargetName="PART_Root" Property="Background" Value="{StaticResource InputFocusBgBrush}"/>
+                            <Setter TargetName="PART_Root" Property="BorderThickness" Value="1.5"/>
+                            <Setter TargetName="PART_Root" Property="Effect" Value="{StaticResource InputFocusGlow}"/>
+                        </Trigger>
+                        <!-- 3. Validation Error state -->
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource InputErrorBorderBrush}"/>
+                            <Setter TargetName="PART_Root" Property="Background" Value="{StaticResource InputErrorBgBrush}"/>
+                            <Setter TargetName="PART_Root" Property="BorderThickness" Value="1.5"/>
+                        </Trigger>
+                        <!-- 4. Disabled state -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Background" Value="{StaticResource InputDisabledBgBrush}"/>
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{StaticResource InputDisabledBorderBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource InputDisabledForegroundBrush}"/>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
