@@ -464,12 +464,12 @@ namespace GUI.Views
             }
 
             string loaiText = item.LoaiGiaoDich == "THU" ? "thu nhập" : "chi tiêu";
-            string msg = $"Bạn có chắc chắn muốn xóa giao dịch {loaiText} \"{item.NoiDung}\" với số tiền {item.SoTien:N0} đ?\n\nSố dư tài khoản tương ứng sẽ tự động được hoàn trả và điều chỉnh lại.";
+            string msg = $"Bạn có chắc chắn muốn hủy giao dịch {loaiText} \"{item.NoiDung}\" với số tiền {item.SoTien:N0} đ?\n\n• Số dư tài khoản sẽ tự động được hoàn tác.\n• Giao dịch sẽ được chuyển sang trạng thái ĐÃ HỦY (không xóa hẳn khỏi cơ sở dữ liệu).";
 
             bool confirmed = Controls.CustomMessageBox.ShowConfirm(
                 msg,
-                "Xác nhận xóa giao dịch",
-                "Xóa giao dịch",
+                "Xác nhận hủy giao dịch",
+                "Hủy giao dịch",
                 mainWindow,
                 isDanger: true);
 
@@ -480,17 +480,17 @@ namespace GUI.Views
                     bool success = _giaoDichBUS.Delete(currentUserId, item.MaGiaoDich);
                     if (success)
                     {
-                        Controls.CustomMessageBox.ShowSuccess("Đã xóa giao dịch và hoàn trả số dư tài khoản thành công!", "Thông báo", mainWindow);
+                        Controls.CustomMessageBox.ShowSuccess("Đã hủy giao dịch và hoàn tác số dư tài khoản thành công!", "Thông báo", mainWindow);
                         LoadData();
                     }
                     else
                     {
-                        Controls.CustomMessageBox.ShowWarning("Không thể xóa giao dịch. Vui lòng thử lại sau.", "Cảnh báo", mainWindow);
+                        Controls.CustomMessageBox.ShowWarning("Không thể hủy giao dịch. Vui lòng thử lại sau.", "Cảnh báo", mainWindow);
                     }
                 }
                 catch (Exception ex)
                 {
-                    Controls.CustomMessageBox.ShowError("Lỗi xóa giao dịch: " + ex.Message, "Lỗi thực thi", mainWindow);
+                    Controls.CustomMessageBox.ShowError("Lỗi hủy giao dịch: " + ex.Message, "Lỗi thực thi", mainWindow);
                 }
             }
         }

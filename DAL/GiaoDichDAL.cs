@@ -174,17 +174,105 @@ namespace DAL
         }
 
         /// <summary>
-        /// Thực thi Stored Procedure xóa giao dịch và hoàn trả số dư tài khoản.
+        /// Thực thi hủy giao dịch và hoàn trả số dư tài khoản:
+        /// - Chuyển trạng thái giao dịch sang đã hủy (TrangThai = 0), KHÔNG xóa hẳn khỏi cơ sở dữ liệu.
+        /// - Hoàn tác lại số dư tài khoản tương ứng trong một giao dịch nguyên tử (SQL Transaction).
         /// </summary>
         public bool Delete(int maNguoiDung, long maGiaoDich)
         {
-            SqlParameter[] parameters = {
-                new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung },
-                new SqlParameter("@MaGiaoDich", SqlDbType.BigInt) { Value = maGiaoDich }
-            };
+            if (maNguoiDung <= 0 || maGiaoDich <= 0)
+                return false;
 
-            DataTable dt = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Delete", parameters);
-            return dt.Rows.Count > 0;
+            using (SqlConnection conn = new SqlConnection(DatabaseHelpers.ConnectionString))
+            {
+                conn.Open();
+                using (SqlTransaction trans = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        // 1. Kiểm tra thông tin giao dịch hiện tại
+                        const string selectSql = @"
+                            SELECT MaTaiKhoan, SoTien, LoaiGiaoDich, TrangThai
+                            FROM dbo.GiaoDich WITH (UPDLOCK)
+                            WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung;";
+
+                        int maTaiKhoan = 0;
+                        decimal soTien = 0;
+                        string loaiGiaoDich = string.Empty;
+                        bool trangThai = false;
+                        bool exists = false;
+
+                        using (SqlCommand selectCmd = new SqlCommand(selectSql, conn, trans))
+                        {
+                            selectCmd.Parameters.Add(new SqlParameter("@MaGiaoDich", SqlDbType.BigInt) { Value = maGiaoDich });
+                            selectCmd.Parameters.Add(new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung });
+
+                            using (SqlDataReader reader = selectCmd.ExecuteReader())
+                            {
+                                if (reader.Read())
+                                {
+                                    exists = true;
+                                    maTaiKhoan = reader.GetInt32(0);
+                                    soTien = reader.GetDecimal(1);
+                                    loaiGiaoDich = reader.GetString(2);
+                                    trangThai = reader.GetBoolean(3);
+                                }
+                            }
+                        }
+
+                        if (!exists)
+                        {
+                            throw new Exception("Giao dịch không tồn tại hoặc bạn không có quyền hủy.");
+                        }
+
+                        if (!trangThai)
+                        {
+                            throw new Exception("Giao dịch này đã được hủy trước đó.");
+                        }
+
+                        // 2. Hoàn tác số dư tài khoản
+                        string updateBalanceSql = loaiGiaoDich == "THU"
+                            ? "UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu - @SoTien WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;"
+                            : "UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu + @SoTien WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;";
+
+                        using (SqlCommand balanceCmd = new SqlCommand(updateBalanceSql, conn, trans))
+                        {
+                            balanceCmd.Parameters.Add(new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = soTien });
+                            balanceCmd.Parameters.Add(new SqlParameter("@MaTaiKhoan", SqlDbType.Int) { Value = maTaiKhoan });
+                            balanceCmd.Parameters.Add(new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung });
+                            balanceCmd.ExecuteNonQuery();
+                        }
+
+                        // 3. Đổi trạng thái giao dịch sang HỦY (TrangThai = 0), không xóa hẳn khỏi database
+                        const string cancelSql = @"
+                            UPDATE dbo.GiaoDich
+                            SET TrangThai = 0,
+                                NgayCapNhat = GETDATE()
+                            WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung;";
+
+                        using (SqlCommand cancelCmd = new SqlCommand(cancelSql, conn, trans))
+                        {
+                            cancelCmd.Parameters.Add(new SqlParameter("@MaGiaoDich", SqlDbType.BigInt) { Value = maGiaoDich });
+                            cancelCmd.Parameters.Add(new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung });
+                            int rows = cancelCmd.ExecuteNonQuery();
+
+                            if (rows <= 0)
+                            {
+                                trans.Rollback();
+                                return false;
+                            }
+                        }
+
+                        trans.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        trans.Rollback();
+                        throw;
+                    }
+                }
+            }
         }
 
         /// <summary>

@@ -454,8 +454,10 @@ BEGIN
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
 
-        -- 2. Xóa bản ghi giao dịch
-        DELETE FROM dbo.GiaoDich
+        -- 2. Đổi trạng thái sang HỦY (TrangThai = 0), không xóa hẳn khỏi cơ sở dữ liệu
+        UPDATE dbo.GiaoDich
+        SET TrangThai = 0,
+            NgayCapNhat = GETDATE()
         WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung;
 
         COMMIT TRANSACTION;

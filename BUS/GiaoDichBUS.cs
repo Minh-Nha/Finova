@@ -98,11 +98,12 @@ namespace BUS
         }
 
         /// <summary>
-        /// Xóa giao dịch: hoàn trả lại số dư tài khoản về trạng thái trước khi có giao dịch này.
+        /// Hủy giao dịch: hoàn trả lại số dư tài khoản về trạng thái trước khi có giao dịch này,
+        /// chuyển trạng thái sang đã hủy (TrangThai = false) chứ không xóa hẳn khỏi cơ sở dữ liệu.
         /// </summary>
         /// <param name="maNguoiDung">Mã người dùng sở hữu giao dịch</param>
-        /// <param name="maGiaoDich">Mã giao dịch cần xóa</param>
-        /// <returns>True nếu xóa thành công; ngược lại False</returns>
+        /// <param name="maGiaoDich">Mã giao dịch cần hủy</param>
+        /// <returns>True nếu hủy thành công; ngược lại False</returns>
         public bool Delete(int maNguoiDung, long maGiaoDich)
         {
             if (maNguoiDung <= 0)
@@ -112,6 +113,14 @@ namespace BUS
                 throw new ArgumentException("Mã giao dịch không hợp lệ.");
 
             return _giaoDichDAL.Delete(maNguoiDung, maGiaoDich);
+        }
+
+        /// <summary>
+        /// Bí danh cho Delete: Hủy giao dịch mà không xóa bản ghi khỏi cơ sở dữ liệu.
+        /// </summary>
+        public bool HuyGiaoDich(int maNguoiDung, long maGiaoDich)
+        {
+            return Delete(maNguoiDung, maGiaoDich);
         }
 
         /// <summary>

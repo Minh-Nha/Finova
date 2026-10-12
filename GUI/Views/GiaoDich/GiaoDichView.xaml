@@ -437,10 +437,10 @@
                                                         <TextBlock Text="Sửa" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
-                                                <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Tag="{Binding}" Margin="0" ToolTip="Xóa giao dịch">
+                                                <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Tag="{Binding}" Margin="0" ToolTip="Hủy giao dịch (hoàn tác số dư)">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <controls:LucideIcon Kind="Trash2" Size="12" Margin="0,0,4,0" Foreground="#DC2626" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="Xóa" VerticalAlignment="Center"/>
+                                                        <controls:LucideIcon Kind="Ban" Size="12" Margin="0,0,4,0" Foreground="#DC2626" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Hủy" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
                                             </StackPanel>
