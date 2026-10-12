@@ -72,13 +72,29 @@ namespace GUI.Views
             {
                 // Chế độ SỬA GIAO DỊCH
                 txtHeader.Text = "✦ Sửa giao dịch";
-                txtSubHeader.Text = "Cập nhật chi tiết giao dịch và đồng bộ số dư";
+                txtSubHeader.Text = "Cập nhật chi tiết giao dịch (số tiền được cố định)";
                 txtSubmit.Text = "Cập nhật";
                 iconSubmit.Kind = "Check";
 
                 _currentLoai = _editingItem.LoaiGiaoDich == "THU" ? "THU" : "CHI";
                 UpdateTabUi(_currentLoai);
                 LoadCategories(currentUserId, _currentLoai);
+
+                // Khóa chuyển đổi Thu / Chi khi sửa giao dịch
+                btnTabThu.IsEnabled = false;
+                btnTabChi.IsEnabled = false;
+                btnTabThu.Cursor = Cursors.No;
+                btnTabChi.Cursor = Cursors.No;
+                if (_currentLoai == "THU")
+                {
+                    btnTabThu.Opacity = 1.0;
+                    btnTabChi.Opacity = 0.35;
+                }
+                else
+                {
+                    btnTabChi.Opacity = 1.0;
+                    btnTabThu.Opacity = 0.35;
+                }
 
                 // Tách nội dung và ghi chú nếu có dạng "NoiDung (GhiChu)"
                 string rawNoiDung = _editingItem.NoiDung ?? string.Empty;
@@ -99,6 +115,19 @@ namespace GUI.Views
 
                 cboTaiKhoan.SelectedValue = _editingItem.MaTaiKhoan;
                 cboDanhMuc.SelectedValue = _editingItem.MaDanhMuc;
+
+                // KHÓA SỐ TIỀN: Không cho phép chỉnh sửa số tiền khi sửa giao dịch
+                txtSoTien.IsReadOnly = true;
+                txtSoTien.Focusable = false;
+                txtSoTien.IsHitTestVisible = false;
+                txtSoTien.Cursor = Cursors.No;
+                txtSoTien.Opacity = 0.75;
+                txtSoTien.ToolTip = "Số tiền được giữ cố định, không thể chỉnh sửa khi sửa giao dịch.";
+                lblSoTien.Text = "Số tiền (đ) — Cố định (không cho phép sửa)";
+                lblSoTien.Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139));
+                gridQuickAmounts.Visibility = Visibility.Collapsed;
+
+                UpdateAccountBalanceHint();
             }
             else
             {
@@ -114,6 +143,26 @@ namespace GUI.Views
 
                 dpNgayGiaoDich.SelectedDate = DateTime.Today;
                 txtGhiChu.Text = string.Empty;
+
+                // Mở ô số tiền và chip nạp nhanh
+                txtSoTien.IsReadOnly = false;
+                txtSoTien.Focusable = true;
+                txtSoTien.IsHitTestVisible = true;
+                txtSoTien.Cursor = Cursors.IBeam;
+                txtSoTien.Opacity = 1.0;
+                txtSoTien.ToolTip = null;
+                lblSoTien.Text = "Số tiền (đ)";
+                lblSoTien.Foreground = (Brush)FindResource("TextPrimaryBrush");
+                gridQuickAmounts.Visibility = Visibility.Visible;
+
+                btnTabThu.IsEnabled = true;
+                btnTabChi.IsEnabled = true;
+                btnTabThu.Cursor = Cursors.Hand;
+                btnTabChi.Cursor = Cursors.Hand;
+                btnTabThu.Opacity = 1.0;
+                btnTabChi.Opacity = 1.0;
+
+                UpdateAccountBalanceHint();
             }
         }
 
@@ -130,10 +179,33 @@ namespace GUI.Views
                 {
                     cboTaiKhoan.SelectedIndex = 0;
                 }
+                UpdateAccountBalanceHint();
             }
             catch (Exception ex)
             {
                 Controls.CustomMessageBox.ShowError("Lỗi khi tải danh sách tài khoản: " + ex.Message, "Lỗi", this);
+            }
+        }
+
+        private void CboTaiKhoan_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateAccountBalanceHint();
+        }
+
+        private void UpdateAccountBalanceHint()
+        {
+            if (txtSoDuTaiKhoanHint == null) return;
+
+            if (cboTaiKhoan.SelectedItem is TaiKhoanDTO acc)
+            {
+                txtSoDuTaiKhoanHint.Text = $"Số dư hiện tại: {acc.SoDu:N0} đ";
+                txtSoDuTaiKhoanHint.Foreground = acc.SoDu > 0
+                    ? (Brush)FindResource("TextSecondaryBrush")
+                    : new SolidColorBrush(Color.FromRgb(220, 38, 38));
+            }
+            else
+            {
+                txtSoDuTaiKhoanHint.Text = string.Empty;
             }
         }
 
@@ -224,6 +296,8 @@ namespace GUI.Views
 
         private void BtnQuickAmount_Click(object sender, RoutedEventArgs e)
         {
+            if (_editingItem != null) return;
+
             if (sender is Button btn && btn.Tag != null)
             {
                 if (decimal.TryParse(btn.Tag.ToString(), out decimal val))
@@ -254,7 +328,7 @@ namespace GUI.Views
                 return;
             }
 
-            // 1. Kiểm tra toàn bộ dữ liệu nhập trên form
+            // 1. Kiểm tra toàn bộ dữ liệu nhập trên form (bao gồm số dư tài khoản khả dụng)
             if (!ValidateFormData(out int maTaiKhoan, out int maDanhMuc, out decimal soTien, out DateTime ngayGiaoDich, out string noiDungCombined))
             {
                 return;
@@ -270,7 +344,31 @@ namespace GUI.Views
             }
             catch (Exception ex)
             {
-                Controls.CustomMessageBox.ShowError(ex.Message, "Lỗi thực hiện", this);
+                string msg = ex.Message ?? string.Empty;
+                if (msg.Contains("50016") ||
+                    msg.IndexOf("số dư", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    msg.IndexOf("không đủ", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    msg.IndexOf("balance", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    var selectedAcc = cboTaiKhoan.SelectedItem as TaiKhoanDTO;
+                    string tenTk = selectedAcc?.TenTaiKhoan ?? "được chọn";
+                    decimal soDuHienCo = selectedAcc?.SoDu ?? 0;
+                    decimal thieu = soTien > soDuHienCo ? (soTien - soDuHienCo) : 0;
+
+                    string chiTiet =
+                        $"Số dư tài khoản không đủ để hoàn tất giao dịch!\n\n" +
+                        $"• Tài khoản nguồn: {tenTk}\n" +
+                        $"• Số dư hiện tại: {soDuHienCo:N0} đ\n" +
+                        $"• Số tiền giao dịch: {soTien:N0} đ" +
+                        (thieu > 0 ? $"\n• Còn thiếu: {thieu:N0} đ" : "") + "\n\n" +
+                        $"Vui lòng kiểm tra lại số dư hoặc chọn tài khoản khác có đủ số dư.";
+
+                    Controls.CustomMessageBox.ShowWarning(chiTiet, "Số dư tài khoản không đủ", this);
+                }
+                else
+                {
+                    Controls.CustomMessageBox.ShowError(ex.Message ?? "Đã xảy ra lỗi không xác định trong quá trình thực hiện.", "Lỗi thực hiện", this);
+                }
             }
             finally
             {
@@ -280,6 +378,7 @@ namespace GUI.Views
 
         /// <summary>
         /// Kiểm tra tính hợp lệ của các trường trên form: nội dung, số tiền, tài khoản, danh mục và ngày giao dịch.
+        /// Đồng thời kiểm tra kỹ số dư khả dụng khi là giao dịch Chi tiêu.
         /// </summary>
         private bool ValidateFormData(out int maTaiKhoan, out int maDanhMuc, out decimal soTien, out DateTime ngayGiaoDich, out string noiDungCombined)
         {
@@ -326,6 +425,54 @@ namespace GUI.Views
             }
             maTaiKhoan = parsedTk;
 
+            // Kiểm tra số dư tài khoản chi tiết nếu là giao dịch CHI TIÊU
+            if (_currentLoai == "CHI")
+            {
+                var selectedAcc = cboTaiKhoan.SelectedItem as TaiKhoanDTO;
+                if (selectedAcc == null && maTaiKhoan > 0)
+                {
+                    int currentUserId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                    selectedAcc = _taiKhoanBUS.GetById(currentUserId, maTaiKhoan);
+                }
+
+                if (selectedAcc != null)
+                {
+                    decimal soDuHienTai = selectedAcc.SoDu;
+                    decimal soDuKhaDung = soDuHienTai;
+
+                    // Nếu đang sửa giao dịch CHI trên cùng tài khoản nguồn,
+                    // số dư khả dụng thực tế trước giao dịch là số dư hiện tại cộng lại số tiền của giao dịch đang sửa
+                    if (_editingItem != null && _editingItem.LoaiGiaoDich == "CHI" && _editingItem.MaTaiKhoan == maTaiKhoan)
+                    {
+                        soDuKhaDung += _editingItem.SoTien;
+                    }
+
+                    if (soTien > soDuKhaDung)
+                    {
+                        decimal soTienThieu = soTien - soDuKhaDung;
+                        string chiTietLoi =
+                            $"Số dư tài khoản không đủ để thực hiện giao dịch chi tiêu này!\n\n" +
+                            $"• Tài khoản nguồn: {selectedAcc.TenTaiKhoan}\n" +
+                            $"• Số dư khả dụng: {soDuKhaDung:N0} đ\n" +
+                            $"• Số tiền cần chi: {soTien:N0} đ\n" +
+                            $"• Số tiền còn thiếu: {soTienThieu:N0} đ\n\n" +
+                            $"Vui lòng kiểm tra lại số tiền, nạp thêm tiền hoặc chọn tài khoản khác có đủ số dư.";
+
+                        Controls.CustomMessageBox.ShowWarning(chiTietLoi, "Số dư tài khoản không đủ", this);
+                        if (_editingItem == null)
+                        {
+                            txtSoTien.Focus();
+                            txtSoTien.SelectAll();
+                        }
+                        else
+                        {
+                            cboTaiKhoan.Focus();
+                        }
+                        return false;
+                    }
+                }
+            }
+
             // Kiểm tra danh mục
             if (cboDanhMuc.SelectedValue == null || !int.TryParse(cboDanhMuc.SelectedValue.ToString(), out int parsedDm) || parsedDm <= 0)
             {
@@ -363,13 +510,13 @@ namespace GUI.Views
             {
                 _editingItem.MaTaiKhoan = maTaiKhoan;
                 _editingItem.MaDanhMuc = maDanhMuc;
-                _editingItem.SoTien = soTien;
+                // Cố định số tiền ban đầu của giao dịch khi sửa: không cho phép thay đổi số tiền
                 _editingItem.LoaiGiaoDich = _currentLoai;
                 _editingItem.NoiDung = noiDung;
                 _editingItem.NgayGiaoDich = ngayGiaoDich;
 
                 _giaoDichBUS.Update(_editingItem);
-                Controls.CustomMessageBox.ShowSuccess("Đã cập nhật giao dịch và đồng bộ số dư thành công!", "Thông báo", this);
+                Controls.CustomMessageBox.ShowSuccess("Đã cập nhật giao dịch thành công!", "Thông báo", this);
             }
             else
             {

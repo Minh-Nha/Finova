@@ -145,11 +145,11 @@
                     <TextBox x:Name="txtNoiDung" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}" Height="44" Margin="0,0,0,14"/>
 
                     <!-- Số tiền (đ) -->
-                    <TextBlock Text="Số tiền (đ)" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBlock x:Name="lblSoTien" Text="Số tiền (đ)" Style="{StaticResource FieldLabelStyle}"/>
                     <TextBox x:Name="txtSoTien" Text="0" Style="{StaticResource ModernTextBoxStyle}" FontWeight="Bold" FontSize="16" Height="46" Margin="0,0,0,8"/>
 
                     <!-- Quick Amount Chips -->
-                    <UniformGrid Columns="4" Margin="0,0,0,14">
+                    <UniformGrid x:Name="gridQuickAmounts" Columns="4" Margin="0,0,0,14">
                         <Button Content="50K" Tag="50000" Style="{StaticResource QuickAmountChipStyle}" Margin="0,0,6,0" Click="BtnQuickAmount_Click"/>
                         <Button Content="100K" Tag="100000" Style="{StaticResource QuickAmountChipStyle}" Margin="0,0,6,0" Click="BtnQuickAmount_Click"/>
                         <Button Content="200K" Tag="200000" Style="{StaticResource QuickAmountChipStyle}" Margin="0,0,6,0" Click="BtnQuickAmount_Click"/>
@@ -170,7 +170,9 @@
                                       DisplayMemberPath="TenTaiKhoan"
                                       SelectedValuePath="MaTaiKhoan"
                                       Style="{StaticResource ModernComboBoxStyle}"
-                                      Height="44"/>
+                                      Height="44"
+                                      SelectionChanged="CboTaiKhoan_SelectionChanged"/>
+                            <TextBlock x:Name="txtSoDuTaiKhoanHint" Text="" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="2,4,0,0"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
