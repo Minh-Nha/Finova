@@ -16,8 +16,10 @@ namespace GUI.Views
             InitializeComponent();
             _taiKhoanBUS = new TaiKhoanBUS();
 
-            // Gắn realtime validation & paste handling
-            InputValidationHelper.AttachNumericOnly(txtSoTaiKhoan, 20);
+            // Gắn realtime validation & paste handling (ràng buộc giống kiểu họ tên & số)
+            InputValidationHelper.AttachVietnameseName(txtTenTaiKhoan, 100);
+            InputValidationHelper.AttachVietnameseName(txtTenNganHang, 100);
+            InputValidationHelper.AttachNumericOnly(txtSoTaiKhoan, 30);
             CurrencyInputHelper.Attach(txtSoDu);
         }
 
@@ -61,26 +63,33 @@ namespace GUI.Views
                 return;
             }
 
-            // Kiểm tra tên tài khoản
-            if (!InputValidationHelper.ValidateRequiredText(txtTenTaiKhoan.Text, "Tên tài khoản", out string errTen, minLength: 1, maxLength: 100))
+            // 1. Kiểm tra Tên tài khoản (bắt buộc, chỉ chữ cái và khoảng trắng - giống quy tắc họ tên)
+            if (!InputValidationHelper.ValidateVietnameseName(txtTenTaiKhoan.Text, out string errTen, "Tên tài khoản"))
             {
                 Controls.CustomMessageBox.ShowWarning(errTen, "Cảnh báo", this);
                 txtTenTaiKhoan.Focus();
                 return;
             }
 
-            if (!string.IsNullOrWhiteSpace(txtTenNganHang.Text) && txtTenNganHang.Text.Trim().Length > 100)
+            // 2. Kiểm tra Tên ngân hàng và Số tài khoản (bắt buộc với Ngân hàng / Ví điện tử)
+            bool isTienMat = cboLoaiTaiKhoan.SelectedIndex == 1; // Tiền mặt
+            if (!isTienMat)
             {
-                Controls.CustomMessageBox.ShowWarning("Tên ngân hàng không được vượt quá 100 ký tự.", "Cảnh báo", this);
-                txtTenNganHang.Focus();
-                return;
-            }
+                // Tên ngân hàng / ví: bắt buộc, chỉ chữ cái và khoảng trắng (giống quy tắc họ tên)
+                if (!InputValidationHelper.ValidateVietnameseName(txtTenNganHang.Text, out string errNganHang, "Tên ngân hàng / ví"))
+                {
+                    Controls.CustomMessageBox.ShowWarning(errNganHang, "Cảnh báo", this);
+                    txtTenNganHang.Focus();
+                    return;
+                }
 
-            if (!string.IsNullOrWhiteSpace(txtSoTaiKhoan.Text) && txtSoTaiKhoan.Text.Trim().Length > 30)
-            {
-                Controls.CustomMessageBox.ShowWarning("Số tài khoản không được vượt quá 30 ký tự.", "Cảnh báo", this);
-                txtSoTaiKhoan.Focus();
-                return;
+                // Số tài khoản: bắt buộc, chỉ gồm chữ số (0-9)
+                if (!InputValidationHelper.ValidateAccountNumber(txtSoTaiKhoan.Text, out string errSTK, isRequired: true))
+                {
+                    Controls.CustomMessageBox.ShowWarning(errSTK, "Cảnh báo", this);
+                    txtSoTaiKhoan.Focus();
+                    return;
+                }
             }
 
             // Kiểm tra số dư (nếu có nhập thì phải >= 0)

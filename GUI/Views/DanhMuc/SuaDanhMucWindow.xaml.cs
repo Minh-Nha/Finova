@@ -26,6 +26,9 @@ namespace GUI.Views
             _danhMucBUS = new DanhMucBUS();
             _danhMuc = danhMuc;
 
+            // Gắn realtime validation: chặn ký tự đặc biệt, cho phép chữ cái, số và khoảng trắng
+            InputValidationHelper.AttachAlphaNumericWithSpace(txtTenDanhMuc, 100);
+
             Loaded += SuaDanhMucWindow_Loaded;
 
             txtTenDanhMuc.TextChanged += (s, e) =>
@@ -217,8 +220,9 @@ namespace GUI.Views
         /// </summary>
         private void SaveCustomCategory(int userId)
         {
+            // Validate Tên danh mục (bắt buộc, không được chứa ký tự đặc biệt, 2-100 ký tự)
             string tenDanhMuc = txtTenDanhMuc.Text?.Trim() ?? string.Empty;
-            if (!InputValidationHelper.ValidateRequiredText(tenDanhMuc, "Tên danh mục", out string err, minLength: 2, maxLength: 100))
+            if (!InputValidationHelper.ValidateAlphaNumericText(tenDanhMuc, out string err, "Tên danh mục", minLength: 2, maxLength: 100))
             {
                 lblError.Text = err;
                 lblError.Visibility = Visibility.Visible;

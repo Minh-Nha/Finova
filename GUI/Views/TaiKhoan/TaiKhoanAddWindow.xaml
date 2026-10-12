@@ -102,8 +102,8 @@
                              Style="{StaticResource ModernTextBoxStyle}"
                              Margin="0,0,0,16"/>
 
-                    <!-- Số tài khoản (nếu có) -->
-                    <TextBlock Text="Số tài khoản (nếu có)" Style="{StaticResource FieldLabelStyle}"/>
+                    <!-- Số tài khoản -->
+                    <TextBlock Text="Số tài khoản" Style="{StaticResource FieldLabelStyle}"/>
                     <TextBox x:Name="txtSoTaiKhoan"
                              MaxLength="30"
                              Style="{StaticResource ModernTextBoxStyle}"

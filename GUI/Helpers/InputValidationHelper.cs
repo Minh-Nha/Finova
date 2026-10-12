@@ -102,6 +102,24 @@ namespace GUI.Helpers
             DataObject.AddPastingHandler(textBox, Otp_Pasting);
         }
 
+        /// <summary>
+        /// Gắn quy tắc NỘI DUNG (CHỈ CHỮ CÁI, SỐ VÀ KHOẢNG TRẮNG):
+        /// - Realtime: Chỉ cho phép chữ (tiếng Việt/tiếng Anh), chữ số (0-9) và khoảng trắng.
+        /// - Chặn hoàn toàn ký tự đặc biệt, emoji kể cả khi gõ hoặc Paste.
+        /// </summary>
+        public static void AttachAlphaNumericWithSpace(TextBox? textBox, int maxLength = 255)
+        {
+            if (textBox == null) return;
+
+            textBox.MaxLength = maxLength;
+
+            textBox.PreviewTextInput -= AlphaNumeric_PreviewTextInput;
+            textBox.PreviewTextInput += AlphaNumeric_PreviewTextInput;
+
+            DataObject.RemovePastingHandler(textBox, AlphaNumeric_Pasting);
+            DataObject.AddPastingHandler(textBox, AlphaNumeric_Pasting);
+        }
+
         // =========================================================================
         // 2. XỬ LÝ SỰ KIỆN PREVIEWTEXTINPUT (REALTIME TYPING)
         // =========================================================================
@@ -175,6 +193,15 @@ namespace GUI.Helpers
 
             string proposed = GetProposedText(textBox, e.Text);
             if (!ValidationRegex.IsDigitsOnly(proposed) || proposed.Length > textBox.MaxLength)
+            {
+                e.Handled = true;
+            }
+        }
+
+        private static void AlphaNumeric_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            // Chỉ cho phép chữ cái, chữ số và khoảng trắng (chặn ký tự đặc biệt)
+            if (!ValidationRegex.IsAlphaNumericChar(e.Text))
             {
                 e.Handled = true;
             }
@@ -273,6 +300,24 @@ namespace GUI.Helpers
                 string proposed = GetProposedText(textBox, pasteText);
 
                 if (!ValidationRegex.IsDigitsOnly(proposed) || proposed.Length > textBox.MaxLength)
+                {
+                    e.CancelCommand();
+                }
+            }
+            else
+            {
+                e.CancelCommand();
+            }
+        }
+
+        private static void AlphaNumeric_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            if (sender is not TextBox textBox) return;
+
+            if (e.DataObject.GetDataPresent(DataFormats.UnicodeText))
+            {
+                string pasteText = (string)e.DataObject.GetData(DataFormats.UnicodeText);
+                if (!ValidationRegex.IsAlphaNumericChar(pasteText))
                 {
                     e.CancelCommand();
                 }
@@ -386,26 +431,67 @@ namespace GUI.Helpers
         }
 
         /// <summary>
-        /// Kiểm tra tính hợp lệ của Họ và tên khi Submit
+        /// Kiểm tra tính hợp lệ của Họ và tên / Tên (chỉ chữ cái và khoảng trắng) khi Submit
         /// </summary>
-        public static ValidationResult ValidateVietnameseName(string? name)
+        public static ValidationResult ValidateVietnameseName(string? name, string fieldName = "Họ và tên")
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                return ValidationResult.Fail("Vui lòng nhập họ và tên.");
+                return ValidationResult.Fail($"Vui lòng nhập {fieldName.ToLower()}.");
             }
 
             if (!ValidationRegex.IsVietnameseName(name))
             {
-                return ValidationResult.Fail("Họ tên chỉ được chứa chữ cái và khoảng trắng.");
+                return ValidationResult.Fail($"{fieldName} chỉ được chứa chữ cái và khoảng trắng.");
             }
 
             return ValidationResult.Success();
         }
 
-        public static bool ValidateVietnameseName(string? name, out string errorMessage)
+        public static bool ValidateVietnameseName(string? name, out string errorMessage, string fieldName = "Họ và tên")
         {
-            var res = ValidateVietnameseName(name);
+            var res = ValidateVietnameseName(name, fieldName);
+            errorMessage = res.ErrorMessage;
+            return res.IsValid;
+        }
+
+        /// <summary>
+        /// Kiểm tra tính hợp lệ của Số tài khoản ngân hàng khi Submit:
+        /// Bắt buộc nhập (khi isRequired = true), chỉ chứa chữ số, độ dài từ minLength đến maxLength.
+        /// </summary>
+        public static ValidationResult ValidateAccountNumber(string? accountNumber, bool isRequired = true, int minLength = 4, int maxLength = 30)
+        {
+            if (string.IsNullOrWhiteSpace(accountNumber))
+            {
+                if (isRequired)
+                {
+                    return ValidationResult.Fail("Vui lòng nhập số tài khoản.");
+                }
+                return ValidationResult.Success();
+            }
+
+            string clean = accountNumber.Trim();
+            if (!ValidationRegex.IsDigitsOnly(clean))
+            {
+                return ValidationResult.Fail("Số tài khoản chỉ được chứa chữ số (0-9).");
+            }
+
+            if (clean.Length < minLength)
+            {
+                return ValidationResult.Fail($"Số tài khoản phải có ít nhất {minLength} chữ số.");
+            }
+
+            if (clean.Length > maxLength)
+            {
+                return ValidationResult.Fail($"Số tài khoản không được vượt quá {maxLength} chữ số.");
+            }
+
+            return ValidationResult.Success();
+        }
+
+        public static bool ValidateAccountNumber(string? accountNumber, out string errorMessage, bool isRequired = true, int minLength = 4, int maxLength = 30)
+        {
+            var res = ValidateAccountNumber(accountNumber, isRequired, minLength, maxLength);
             errorMessage = res.ErrorMessage;
             return res.IsValid;
         }
@@ -609,6 +695,43 @@ namespace GUI.Helpers
         public static bool ValidateComboBoxSelected(ComboBox? comboBox, string fieldName, out string errorMessage)
         {
             var res = ValidateComboBoxSelected(comboBox, fieldName);
+            errorMessage = res.ErrorMessage;
+            return res.IsValid;
+        }
+
+        /// <summary>
+        /// Kiểm tra tính hợp lệ của Nội dung khi Submit:
+        /// Bắt buộc nhập, không được chứa ký tự đặc biệt (chỉ cho phép chữ cái, số và khoảng trắng).
+        /// </summary>
+        public static ValidationResult ValidateAlphaNumericText(string? text, string fieldName = "Nội dung", int minLength = 1, int maxLength = 255)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return ValidationResult.Fail($"Vui lòng nhập {fieldName.ToLower()}.");
+            }
+
+            string trimmed = text.Trim();
+            if (trimmed.Length < minLength)
+            {
+                return ValidationResult.Fail($"{fieldName} phải có ít nhất {minLength} ký tự.");
+            }
+
+            if (trimmed.Length > maxLength)
+            {
+                return ValidationResult.Fail($"{fieldName} không được vượt quá {maxLength} ký tự.");
+            }
+
+            if (!ValidationRegex.IsAlphaNumericWithSpace(trimmed))
+            {
+                return ValidationResult.Fail($"{fieldName} không được chứa ký tự đặc biệt (chỉ cho phép chữ cái, số và khoảng trắng).");
+            }
+
+            return ValidationResult.Success();
+        }
+
+        public static bool ValidateAlphaNumericText(string? text, out string errorMessage, string fieldName = "Nội dung", int minLength = 1, int maxLength = 255)
+        {
+            var res = ValidateAlphaNumericText(text, fieldName, minLength, maxLength);
             errorMessage = res.ErrorMessage;
             return res.IsValid;
         }

@@ -269,7 +269,7 @@
 
                     <!-- 3. Tên danh mục -->
                     <TextBlock Text="3. Tên danh mục *" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,4"/>
-                    <TextBox x:Name="txtTenDanhMuc" Style="{StaticResource ModernTextBoxStyle}" Height="38" Margin="0,0,0,10"/>
+                    <TextBox x:Name="txtTenDanhMuc" MaxLength="100" Style="{StaticResource ModernTextBoxStyle}" Height="38" Margin="0,0,0,10"/>
 
                     <!-- 4. Biểu tượng đại diện -->
                     <TextBlock Text="4. Biểu tượng đại diện" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,4"/>

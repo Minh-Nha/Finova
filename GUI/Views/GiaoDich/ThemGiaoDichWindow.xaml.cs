@@ -44,8 +44,10 @@ namespace GUI.Views
                 // Dự phòng nếu hệ điều hành không hỗ trợ locale
             }
 
-            // Gắn realtime validation & paste handling cho ô số tiền
+            // Gắn realtime validation & paste handling cho ô số tiền và nội dung
             CurrencyInputHelper.Attach(txtSoTien);
+            InputValidationHelper.AttachAlphaNumericWithSpace(txtNoiDung, 255);
+            InputValidationHelper.AttachAlphaNumericWithSpace(txtGhiChu, 255);
 
             InitFormData();
         }
@@ -287,12 +289,23 @@ namespace GUI.Views
             ngayGiaoDich = DateTime.Today;
             noiDungCombined = string.Empty;
 
-            // Kiểm tra nội dung giao dịch bắt buộc
-            if (!InputValidationHelper.ValidateRequiredText(txtNoiDung.Text, "Nội dung giao dịch", out string errNoiDung))
+            // Kiểm tra nội dung giao dịch: bắt buộc, chặn ký tự đặc biệt nhưng cho phép chữ, số và khoảng trắng
+            if (!InputValidationHelper.ValidateAlphaNumericText(txtNoiDung.Text, out string errNoiDung, "Nội dung giao dịch", minLength: 1, maxLength: 255))
             {
                 Controls.CustomMessageBox.ShowWarning(errNoiDung, "Cảnh báo", this);
                 txtNoiDung.Focus();
                 return false;
+            }
+
+            // Kiểm tra ghi chú (nếu có nhập): chặn ký tự đặc biệt
+            if (!string.IsNullOrWhiteSpace(txtGhiChu.Text))
+            {
+                if (!ValidationRegex.IsAlphaNumericWithSpace(txtGhiChu.Text.Trim()))
+                {
+                    Controls.CustomMessageBox.ShowWarning("Ghi chú không được chứa ký tự đặc biệt (chỉ cho phép chữ cái, số và khoảng trắng).", "Cảnh báo", this);
+                    txtGhiChu.Focus();
+                    return false;
+                }
             }
 
             // Kiểm tra số tiền phải lớn hơn 0

@@ -431,13 +431,13 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click">
+                                                <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click" Tag="{Binding}" Margin="0,0,6,0" ToolTip="Chỉnh sửa giao dịch">
                                                     <StackPanel Orientation="Horizontal">
                                                         <controls:LucideIcon Kind="Pencil" Size="12" Margin="0,0,4,0" Foreground="White" VerticalAlignment="Center"/>
                                                         <TextBlock Text="Sửa" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
-                                                <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Margin="0">
+                                                <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Tag="{Binding}" Margin="0" ToolTip="Xóa giao dịch">
                                                     <StackPanel Orientation="Horizontal">
                                                         <controls:LucideIcon Kind="Trash2" Size="12" Margin="0,0,4,0" Foreground="#DC2626" VerticalAlignment="Center"/>
                                                         <TextBlock Text="Xóa" VerticalAlignment="Center"/>

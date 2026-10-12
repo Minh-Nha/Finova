@@ -488,8 +488,10 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="*"/>
+                                            <!-- Mở comment 2 cột bên dưới khi muốn bật lại Sửa và Xóa:
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="*"/>
+                                            -->
                                         </Grid.ColumnDefinitions>
 
                                         <!-- Chi tiết -->
@@ -509,14 +511,18 @@
                                         </Button>
 
                                         <!-- Rút -->
-                                        <Button Grid.Column="2" Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Rút tiền từ tài khoản">
+                                        <Button Grid.Column="2" Style="{StaticResource CardActionBtnStyle}" Click="btnRutTien_Click" Tag="{Binding MaTaiKhoan}" Margin="0" ToolTip="Rút tiền từ tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <controls:LucideIcon Kind="ArrowUpRight" Size="13" Stroke="#E8472A" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Rút" Foreground="#E8472A" FontWeight="Bold" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
 
-                                        <!-- Sửa -->
+                                        <!-- ================================================================================================ -->
+                                        <!-- TẠM THỜI DISABLE (COMMENT) NÚT SỬA VÀ XÓA - KHI NÀO CẦN THÌ BỎ COMMENT KHỐI NÀY ĐỂ BẬT LẠI      -->
+                                        <!-- (Lưu ý khi bật lại: Bỏ comment 2 cột ColumnDefinition ở trên và chỉnh Margin nút Rút = "0,0,4,0")-->
+                                        <!-- ================================================================================================ -->
+                                        <!--
                                         <Button Grid.Column="3" Style="{StaticResource CardActionBtnStyle}" Click="btnEdit_Click" Tag="{Binding MaTaiKhoan}" Margin="0,0,4,0" ToolTip="Chỉnh sửa thông tin tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <controls:LucideIcon Kind="Pencil" Size="12" Foreground="#71717A" Margin="0,0,5,0" VerticalAlignment="Center"/>
@@ -524,13 +530,13 @@
                                             </StackPanel>
                                         </Button>
 
-                                        <!-- Xóa -->
                                         <Button Grid.Column="4" Style="{StaticResource CardActionRedBtnStyle}" Click="btnDelete_Click" Tag="{Binding MaTaiKhoan}" Margin="0" ToolTip="Xóa tài khoản">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <controls:LucideIcon Kind="Trash2" Size="12" Foreground="#E8472A" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="Xóa" FontSize="11.5"/>
                                             </StackPanel>
                                         </Button>
+                                        -->
                                     </Grid>
                                 </Border>
                             </StackPanel>

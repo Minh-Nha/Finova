@@ -419,7 +419,10 @@ namespace GUI.Views
 
         private void BtnSuaGiaoDich_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is FrameworkElement element && element.Tag is GiaoDichDTO item)
+            var item = (sender as FrameworkElement)?.Tag as GiaoDichDTO
+                    ?? (sender as FrameworkElement)?.DataContext as GiaoDichDTO;
+
+            if (item != null)
             {
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 mainWindow?.ShowOverlay();
@@ -446,7 +449,10 @@ namespace GUI.Views
 
         private void BtnXoaGiaoDich_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not FrameworkElement element || element.Tag is not GiaoDichDTO item)
+            var item = (sender as FrameworkElement)?.Tag as GiaoDichDTO
+                    ?? (sender as FrameworkElement)?.DataContext as GiaoDichDTO;
+
+            if (item == null)
                 return;
 
             var mainWindow = Window.GetWindow(this) as MainWindow;

@@ -58,6 +58,14 @@ namespace GUI.Helpers
         private static readonly Regex _entityNameRegex = new Regex(EntityNamePattern, RegexOptions.Compiled);
 
         // -------------------------------------------------------------
+        // G. NỘI DUNG (CHỈ CHỮ CÁI, SỐ VÀ KHOẢNG TRẮNG - CHẶN KÝ TỰ ĐẶC BIỆT)
+        // -------------------------------------------------------------
+        // Cho phép: chữ cái Latin/tiếng Việt có dấu, chữ số 0-9, khoảng trắng
+        // Chặn: toàn bộ ký tự đặc biệt (!, @, #, $, %, ^, &, *, emoji...)
+        public const string AlphaNumericPattern = @"^[\p{L}0-9\s]+$";
+        private static readonly Regex _alphaNumericRegex = new Regex(AlphaNumericPattern, RegexOptions.Compiled);
+
+        // -------------------------------------------------------------
         // CÁC HÀM KIỂM TRA CHUỖI (VALIDATION METHODS)
         // -------------------------------------------------------------
 
@@ -193,6 +201,37 @@ namespace GUI.Helpers
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra ký tự đơn khi gõ realtime cho nội dung: cho phép chữ cái, chữ số và khoảng trắng; chặn ký tự đặc biệt
+        /// </summary>
+        public static bool IsAlphaNumericChar(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return true;
+
+            foreach (char c in text)
+            {
+                if (!char.IsLetterOrDigit(c) && c != ' ')
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra chuỗi chỉ chứa chữ cái, chữ số và khoảng trắng (không chứa ký tự đặc biệt)
+        /// </summary>
+        public static bool IsAlphaNumericWithSpace(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+
+            string trimmed = text.Trim();
+            if (trimmed.Length < 1 || trimmed.Length > 255)
+                return false;
+
+            return _alphaNumericRegex.IsMatch(trimmed);
         }
     }
 }
