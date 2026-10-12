@@ -127,11 +127,9 @@
                                 <TextBlock Text="Phí giao dịch" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="txtConfirmFee" Text="Miễn phí" Foreground="#00C48C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
                             </Grid>
-                            <Border Height="1" Background="{StaticResource InputBorderBrush}" Margin="0,6"/>
-
-                            <Grid Margin="0,4">
-                                <TextBlock Text="Tự động lặp" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="txtConfirmRecurring" Text="Không" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                            <!-- Tự động lặp ẩn khi tính năng định kỳ bị tắt -->
+                            <Grid Margin="0,0" Visibility="Collapsed">
+                                <TextBlock x:Name="txtConfirmRecurring" Text="Không"/>
                             </Grid>
                         </StackPanel>
                     </Border>

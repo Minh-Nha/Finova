@@ -143,11 +143,6 @@ namespace GUI.Views
                 isValid = false;
                 errorMessage = $"Số dư khả dụng của {src.TenTaiKhoan} không đủ ({src.SoDu:N0} ₫) để chuyển {amount:N0} ₫.";
             }
-            else if (!hasDate)
-            {
-                isValid = false;
-                errorMessage = "Vui lòng chọn ngày chuyển.";
-            }
 
             if (btnXacNhan != null)
             {

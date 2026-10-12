@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using BUS;
 using DTO;
 using GUI.Helpers;
@@ -38,6 +39,11 @@ namespace GUI.Views
             if (dpNgayChuyen != null)
             {
                 dpNgayChuyen.SelectedDate = DateTime.Today;
+            }
+
+            if (txtNgayChuyenHienThi != null)
+            {
+                txtNgayChuyenHienThi.Text = $"Hôm nay ({DateTime.Today:dd/MM/yyyy}) • Tức thì";
             }
 
             this.Loaded += (s, e) => LoadAllData();
@@ -148,7 +154,7 @@ namespace GUI.Views
         }
 
         /// <summary>
-        /// Nạp lịch sử 5 giao dịch chuyển tiền gần nhất.
+        /// Nạp danh sách các giao dịch chuyển tiền gần nhất để người dùng cuộn xem.
         /// </summary>
         private void LoadHistory()
         {
@@ -157,14 +163,30 @@ namespace GUI.Views
 
             try
             {
-                var history = _bus.GetHistory(userId, 5);
+                var history = _bus.GetHistory(userId, 50);
                 icHistory.ItemsSource = null;
                 icHistory.ItemsSource = history;
                 txtEmptyHistory.Visibility = history.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+                if (txtHistoryCount != null)
+                {
+                    txtHistoryCount.Text = history.Count > 0 ? $"({history.Count})" : string.Empty;
+                }
             }
             catch (Exception ex)
             {
                 ShowError("Không thể tải lịch sử chuyển tiền: " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Xử lý lăn chuột cuộn mượt mà danh sách lịch sử chuyển tiền.
+        /// </summary>
+        private void SvHistory_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (sender is ScrollViewer scv)
+            {
+                scv.ScrollToVerticalOffset(scv.VerticalOffset - (e.Delta / 3.0));
+                e.Handled = true;
             }
         }
 
@@ -317,7 +339,7 @@ namespace GUI.Views
                 TaiKhoanNguon = src.MaTaiKhoan,
                 TaiKhoanDich = dst.MaTaiKhoan,
                 SoTien = amount,
-                NgayChuyen = dpNgayChuyen.SelectedDate ?? DateTime.Today,
+                NgayChuyen = DateTime.Now,
                 NoiDung = noiDung,
                 TenTaiKhoanNguon = src.TenTaiKhoan,
                 LoaiTaiKhoanNguon = src.LoaiTaiKhoan,
@@ -341,8 +363,8 @@ namespace GUI.Views
                 var confirmWindow = new XacNhanChuyenTienWindow { Owner = mainWindow };
 
                 string formattedAmount = amount.ToString("N0", new CultureInfo("vi-VN"));
-                string transDate = (dpNgayChuyen.SelectedDate ?? DateTime.Today).ToString("dd/MM/yyyy");
-                bool isRecurring = tglDinhKy.IsChecked == true;
+                string transDate = DateTime.Today.ToString("dd/MM/yyyy") + " (Tức thì)";
+                bool isRecurring = false; // Tắt hoàn toàn định kỳ
                 decimal sourceRemaining = src.SoDu - amount;
                 decimal destAfter = dst.SoDu + amount;
 
