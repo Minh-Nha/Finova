@@ -316,7 +316,7 @@
 
                                 <!-- Progress Bar + Percentage -->
                                 <Grid Margin="0,0,0,14">
-                                    <ProgressBar Value="{Binding TyLeSuDungClamped}" Maximum="100" Height="8" 
+                                    <ProgressBar Value="{Binding TyLeSuDungClamped, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Foreground="{Binding ProgressBarColor}" 
                                                  Background="#F1EFEA" BorderThickness="0">
                                         <ProgressBar.Template>

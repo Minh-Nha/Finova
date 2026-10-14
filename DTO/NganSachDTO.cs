@@ -23,7 +23,11 @@ namespace DTO
         public decimal SoTienVuot => DaChiTieu > TongNganSach ? (DaChiTieu - TongNganSach) : 0;
 
         public double TyLeSuDung => TongNganSach > 0 ? (double)(DaChiTieu / TongNganSach * 100) : 0;
-        public double TyLeSuDungClamped => Math.Min(100.0, Math.Max(0.0, TyLeSuDung));
+        public double TyLeSuDungClamped
+        {
+            get => Math.Min(100.0, Math.Max(0.0, TyLeSuDung));
+            set { }
+        }
         public string TyLeSuDungFormatted => $"{TyLeSuDung:0.#}%";
 
         public int SoNgayConLai => Math.Max(0, (NgayKetThuc.Date - DateTime.Today).Days);

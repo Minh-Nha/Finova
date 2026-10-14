@@ -149,7 +149,7 @@
                                 
                                 <!-- % Chi tiêu -->
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <ProgressBar Value="{Binding PhanTram}" Width="55" Height="6" Foreground="{Binding MauSacHex}" Background="#F3EFE9" BorderThickness="0" Template="{StaticResource RoundedProgressBar}" Margin="0,0,8,0"/>
+                                    <ProgressBar Value="{Binding PhanTram, Mode=OneWay}" Width="55" Height="6" Foreground="{Binding MauSacHex}" Background="#F3EFE9" BorderThickness="0" Template="{StaticResource RoundedProgressBar}" Margin="0,0,8,0"/>
                                     <TextBlock Text="{Binding PhanTramFormatted}" Foreground="#888" FontSize="11" FontWeight="SemiBold"/>
                                 </StackPanel>
 

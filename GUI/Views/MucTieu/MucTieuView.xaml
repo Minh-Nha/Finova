@@ -298,7 +298,7 @@
                                     </Grid>
 
                                     <!-- Progress Bar -->
-                                    <ProgressBar Value="{Binding PhanTramHoanThanh}" Maximum="100" Height="8" 
+                                    <ProgressBar Value="{Binding PhanTramHoanThanh, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Foreground="{StaticResource FinovaPrimaryBrush}" 
                                                  Background="#FFF0ED" BorderThickness="0" 
                                                  Template="{StaticResource RoundedProgressBar}" 
