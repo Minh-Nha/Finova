@@ -1207,16 +1207,22 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT
+    SELECT 
         g.MaDinhKy,
         g.MaNguoiDung,
-        g.MaTaiKhoan,
+        g.MaTaiKhoan AS TaiKhoanNguon,
         ISNULL(tNguon.TenTaiKhoan, N'Tài khoản nguồn') AS TenTaiKhoanNguon,
+        ISNULL(tNguon.LoaiTaiKhoan, N'TIEN_MAT') AS LoaiTaiKhoanNguon,
+        tNguon.SoDu AS SoDuNguon,
         g.TaiKhoanDich,
-        tDich.TenTaiKhoan AS TenTaiKhoanDich,
+        ISNULL(tDich.TenTaiKhoan, N'') AS TenTaiKhoanDich,
+        ISNULL(tDich.LoaiTaiKhoan, N'') AS LoaiTaiKhoanDich,
         g.MaDanhMuc,
-        d.TenDanhMuc,
-        ISNULL(d.BieuTuong, CASE WHEN g.Loai = 'CHUYEN_TIEN' THEN '🔁' WHEN g.Loai = 'THU' THEN '💰' ELSE '📅' END) AS BieuTuong,
+        ISNULL(d.TenDanhMuc, CASE WHEN g.Loai = 'CHUYEN_TIEN' THEN N'Chuyển tiền nội bộ' ELSE N'Chung' END) AS TenDanhMuc,
+        ISNULL(d.BieuTuong, CASE 
+            WHEN g.Loai = 'CHUYEN_TIEN' THEN '🔁'
+            WHEN g.Loai = 'THU' THEN '💰'
+            ELSE '💸' END) AS BieuTuongDanhMuc,
         g.TenGiaoDich,
         g.SoTien,
         g.Loai,
@@ -1224,11 +1230,14 @@ BEGIN
         g.NgayBatDau,
         g.NgayTiepTheo,
         g.NgayKetThuc,
-        g.TongSoLanLap,
         g.SoLanDaThucHien,
-        g.GhiChu,
+        g.TongSoLanLap,
+        ISNULL(g.GhiChu, '') AS GhiChu,
         g.TrangThaiText,
-        g.TrangThai
+        g.TrangThai,
+        DATEDIFF(DAY, CAST(GETDATE() AS DATE), g.NgayTiepTheo) AS SoNgayConLai,
+        (SELECT COUNT(1) FROM dbo.LichSuThucHienDinhKy ls 
+         WHERE ls.MaDinhKy = g.MaDinhKy AND ls.TrangThai = 'THAT_BAI') AS SoLanThatBai
     FROM dbo.GiaoDichDinhKy g
     LEFT JOIN dbo.TaiKhoanTaiChinh tNguon ON g.MaTaiKhoan = tNguon.MaTaiKhoan
     LEFT JOIN dbo.TaiKhoanTaiChinh tDich ON g.TaiKhoanDich = tDich.MaTaiKhoan
@@ -1240,28 +1249,36 @@ GO
 -- 4.7. dbo.sp_DinhKy_GetByUser
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetByUser
     @MaNguoiDung INT,
-    @TrangThaiText VARCHAR(20) = NULL,
-    @Loai VARCHAR(20) = NULL,
-    @Keyword NVARCHAR(100) = NULL
+    @Keyword NVARCHAR(100) = NULL,
+    @Loai VARCHAR(20) = NULL,             -- 'THU', 'CHI', 'CHUYEN_TIEN', hoặc 'ALL'/NULL
+    @TrangThaiText VARCHAR(20) = NULL,     -- 'HOAT_DONG', 'TAM_DUNG', 'DA_KET_THUC', hoặc 'ALL'/NULL
+    @TanSuat VARCHAR(30) = NULL            -- 'HANG_NGAY', 'HANG_TUAN', 'HANG_THANG', 'HANG_NAM', hoặc 'ALL'/NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF @TrangThaiText = 'ALL' SET @TrangThaiText = NULL;
-    IF @Loai = 'ALL' SET @Loai = NULL;
+    IF @Loai = 'ALL' OR @Loai = '' SET @Loai = NULL;
+    IF @TrangThaiText = 'ALL' OR @TrangThaiText = '' SET @TrangThaiText = NULL;
+    IF @TanSuat = 'ALL' OR @TanSuat = '' SET @TanSuat = NULL;
     IF @Keyword IS NOT NULL SET @Keyword = RTRIM(LTRIM(@Keyword));
     IF @Keyword = '' SET @Keyword = NULL;
 
-    SELECT
+    SELECT 
         g.MaDinhKy,
         g.MaNguoiDung,
-        g.MaTaiKhoan,
+        g.MaTaiKhoan AS TaiKhoanNguon,
         ISNULL(tNguon.TenTaiKhoan, N'Tài khoản nguồn') AS TenTaiKhoanNguon,
+        ISNULL(tNguon.LoaiTaiKhoan, N'TIEN_MAT') AS LoaiTaiKhoanNguon,
+        tNguon.SoDu AS SoDuNguon,
         g.TaiKhoanDich,
-        tDich.TenTaiKhoan AS TenTaiKhoanDich,
+        ISNULL(tDich.TenTaiKhoan, N'') AS TenTaiKhoanDich,
+        ISNULL(tDich.LoaiTaiKhoan, N'') AS LoaiTaiKhoanDich,
         g.MaDanhMuc,
-        d.TenDanhMuc,
-        ISNULL(d.BieuTuong, CASE WHEN g.Loai = 'CHUYEN_TIEN' THEN '🔁' WHEN g.Loai = 'THU' THEN '💰' ELSE '📅' END) AS BieuTuong,
+        ISNULL(d.TenDanhMuc, CASE WHEN g.Loai = 'CHUYEN_TIEN' THEN N'Chuyển tiền nội bộ' ELSE N'Chung' END) AS TenDanhMuc,
+        ISNULL(d.BieuTuong, CASE 
+            WHEN g.Loai = 'CHUYEN_TIEN' THEN '🔁'
+            WHEN g.Loai = 'THU' THEN '💰'
+            ELSE '💸' END) AS BieuTuongDanhMuc,
         g.TenGiaoDich,
         g.SoTien,
         g.Loai,
@@ -1269,22 +1286,97 @@ BEGIN
         g.NgayBatDau,
         g.NgayTiepTheo,
         g.NgayKetThuc,
-        g.TongSoLanLap,
         g.SoLanDaThucHien,
-        g.GhiChu,
+        g.TongSoLanLap,
+        ISNULL(g.GhiChu, '') AS GhiChu,
         g.TrangThaiText,
         g.TrangThai,
-        DATEDIFF(DAY, CAST(GETDATE() AS DATE), g.NgayTiepTheo) AS SoNgayConLai
+        DATEDIFF(DAY, CAST(GETDATE() AS DATE), g.NgayTiepTheo) AS SoNgayConLai,
+        (SELECT COUNT(1) FROM dbo.LichSuThucHienDinhKy ls 
+         WHERE ls.MaDinhKy = g.MaDinhKy AND ls.TrangThai = 'THAT_BAI') AS SoLanThatBai
     FROM dbo.GiaoDichDinhKy g
     LEFT JOIN dbo.TaiKhoanTaiChinh tNguon ON g.MaTaiKhoan = tNguon.MaTaiKhoan
     LEFT JOIN dbo.TaiKhoanTaiChinh tDich ON g.TaiKhoanDich = tDich.MaTaiKhoan
     LEFT JOIN dbo.DanhMuc d ON g.MaDanhMuc = d.MaDanhMuc
     WHERE g.MaNguoiDung = @MaNguoiDung
-      AND g.TrangThai = 1
-      AND (@TrangThaiText IS NULL OR g.TrangThaiText = @TrangThaiText)
       AND (@Loai IS NULL OR g.Loai = @Loai)
-      AND (@Keyword IS NULL OR g.TenGiaoDich LIKE N'%' + @Keyword + N'%' OR d.TenDanhMuc LIKE N'%' + @Keyword + N'%')
-    ORDER BY g.NgayTiepTheo ASC, g.MaDinhKy DESC;
+      AND (@TrangThaiText IS NULL OR g.TrangThaiText = @TrangThaiText)
+      AND (@TanSuat IS NULL OR g.TanSuat = @TanSuat)
+      AND (@Keyword IS NULL OR (
+            g.TenGiaoDich LIKE N'%' + @Keyword + N'%' OR
+            ISNULL(g.GhiChu, '') LIKE N'%' + @Keyword + N'%' OR
+            tNguon.TenTaiKhoan LIKE N'%' + @Keyword + N'%' OR
+            ISNULL(tDich.TenTaiKhoan, '') LIKE N'%' + @Keyword + N'%' OR
+            ISNULL(d.TenDanhMuc, '') LIKE N'%' + @Keyword + N'%'
+          ))
+    ORDER BY 
+        CASE g.TrangThaiText 
+            WHEN 'HOAT_DONG' THEN 1 
+            WHEN 'TAM_DUNG' THEN 2 
+            ELSE 3 
+        END ASC,
+        g.NgayTiepTheo ASC,
+        g.MaDinhKy DESC;
+END;
+GO
+
+-- 4.8. dbo.sp_DinhKy_GetThongKe
+CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetThongKe
+    @MaNguoiDung INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @TongChiThang DECIMAL(18,2) = 0;
+    DECLARE @TongThuThang DECIMAL(18,2) = 0;
+    DECLARE @SoLichHoatDong INT = 0;
+    DECLARE @SoLichSapDenHan INT = 0;
+    DECLARE @SoLichTamDung INT = 0;
+    DECLARE @SoLichDaKetThuc INT = 0;
+
+    SELECT @TongChiThang = ISNULL(SUM(
+        CASE g.TanSuat
+            WHEN 'HANG_NGAY' THEN g.SoTien * 30.0
+            WHEN 'HANG_TUAN' THEN g.SoTien * 4.33
+            WHEN 'HANG_THANG' THEN g.SoTien
+            WHEN 'HANG_NAM' THEN g.SoTien / 12.0
+            ELSE g.SoTien
+        END
+    ), 0)
+    FROM dbo.GiaoDichDinhKy g
+    WHERE g.MaNguoiDung = @MaNguoiDung 
+      AND g.Loai = 'CHI' 
+      AND g.TrangThaiText = 'HOAT_DONG';
+
+    SELECT @TongThuThang = ISNULL(SUM(
+        CASE g.TanSuat
+            WHEN 'HANG_NGAY' THEN g.SoTien * 30.0
+            WHEN 'HANG_TUAN' THEN g.SoTien * 4.33
+            WHEN 'HANG_THANG' THEN g.SoTien
+            WHEN 'HANG_NAM' THEN g.SoTien / 12.0
+            ELSE g.SoTien
+        END
+    ), 0)
+    FROM dbo.GiaoDichDinhKy g
+    WHERE g.MaNguoiDung = @MaNguoiDung 
+      AND g.Loai = 'THU' 
+      AND g.TrangThaiText = 'HOAT_DONG';
+
+    SELECT 
+        @SoLichHoatDong = COUNT(CASE WHEN TrangThaiText = 'HOAT_DONG' THEN 1 END),
+        @SoLichTamDung = COUNT(CASE WHEN TrangThaiText = 'TAM_DUNG' THEN 1 END),
+        @SoLichDaKetThuc = COUNT(CASE WHEN TrangThaiText = 'DA_KET_THUC' THEN 1 END),
+        @SoLichSapDenHan = COUNT(CASE WHEN TrangThaiText = 'HOAT_DONG' AND NgayTiepTheo <= DATEADD(DAY, 7, CAST(GETDATE() AS DATE)) THEN 1 END)
+    FROM dbo.GiaoDichDinhKy
+    WHERE MaNguoiDung = @MaNguoiDung;
+
+    SELECT 
+        @TongChiThang AS TongChiThang,
+        @TongThuThang AS TongThuThang,
+        @SoLichHoatDong AS SoLichHoatDong,
+        @SoLichSapDenHan AS SoLichSapDenHan,
+        @SoLichTamDung AS SoLichTamDung,
+        @SoLichDaKetThuc AS SoLichDaKetThuc;
 END;
 GO
 
