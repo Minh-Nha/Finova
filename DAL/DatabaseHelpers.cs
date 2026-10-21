@@ -37,7 +37,7 @@ namespace DAL
             }
             catch (Exception ex)
             { 
-                throw new Exception("Database error: " + ex.Message);
+                throw new Exception(ex.Message);
             }
             return dt;
         }
@@ -63,7 +63,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database error: " + ex.Message);
+                throw new Exception(ex.Message);
             }
         }
 
@@ -91,7 +91,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database query error: " + ex.Message);
+                throw new Exception(ex.Message);
             }
             return dt;
         }
@@ -117,7 +117,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database raw execution error: " + ex.Message, ex);
+                throw new Exception(ex.Message, ex);
             }
         }
 
@@ -146,7 +146,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database error: " + ex.Message, ex);
+                throw new Exception(ex.Message, ex);
             }
             return dt;
         }
@@ -172,7 +172,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database error: " + ex.Message, ex);
+                throw new Exception(ex.Message, ex);
             }
         }
 
@@ -201,7 +201,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database query error: " + ex.Message, ex);
+                throw new Exception(ex.Message, ex);
             }
             return dt;
         }
@@ -227,7 +227,7 @@ namespace DAL
             }
             catch (Exception ex)
             {
-                throw new Exception("Database raw execution error: " + ex.Message, ex);
+                throw new Exception(ex.Message, ex);
             }
         }
     }
