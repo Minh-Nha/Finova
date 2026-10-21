@@ -198,5 +198,134 @@ namespace DAL
                     : 0
             };
         }
+        /// <summary>
+        /// Tự động kiểm tra và khởi tạo bộ danh mục mặc định chuẩn theo hai nhóm CO_DINH và KHAC (idempotent).
+        /// </summary>
+        public void EnsureDefaultCategories()
+        {
+            try
+            {
+                string sql = @"
+                IF NOT EXISTS (
+                    SELECT 1 FROM dbo.DanhMuc 
+                    WHERE MaNguoiDung IS NULL 
+                      AND TenDanhMuc IN (N'Tiền nhà', N'Tiền điện', N'Tiền nước', N'Internet', N'Điện thoại',
+                                         N'Học phí', N'Bảo hiểm', N'Trả góp', N'Gửi xe', N'Phí dịch vụ',
+                                         N'Ăn uống', N'Cà phê', N'Đi chợ', N'Mua sắm', N'Đi lại',
+                                         N'Xăng xe', N'Sức khỏe', N'Thuốc men', N'Giải trí', N'Du lịch',
+                                         N'Làm đẹp', N'Quần áo', N'Hiếu hỉ, quà tặng', N'Thú cưng', N'Khác')
+                    HAVING COUNT(DISTINCT TenDanhMuc) >= 25
+                )
+                BEGIN
+                    -- 1. CỐ ĐỊNH (CO_DINH)
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Tiền nhà')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Tiền nhà', 'CHI', 'CO_DINH', 'house', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'house', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Tiền nhà';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Tiền điện')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Tiền điện', 'CHI', 'CO_DINH', 'zap', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'zap', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Tiền điện';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Tiền nước')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Tiền nước', 'CHI', 'CO_DINH', 'droplets', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'droplets', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Tiền nước';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Internet')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Internet', 'CHI', 'CO_DINH', 'wifi', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'wifi', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Internet';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Điện thoại')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Điện thoại', 'CHI', 'CO_DINH', 'smartphone', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'smartphone', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Điện thoại';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Học phí')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Học phí', 'CHI', 'CO_DINH', 'graduation-cap', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'graduation-cap', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Học phí';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Bảo hiểm')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Bảo hiểm', 'CHI', 'CO_DINH', 'shield-check', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'shield-check', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Bảo hiểm';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Trả góp')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Trả góp', 'CHI', 'CO_DINH', 'calendar-clock', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'calendar-clock', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Trả góp';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Gửi xe')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Gửi xe', 'CHI', 'CO_DINH', 'parking-circle', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'parking-circle', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Gửi xe';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Phí dịch vụ')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Phí dịch vụ', 'CHI', 'CO_DINH', 'receipt', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'CO_DINH', BieuTuong = 'receipt', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Phí dịch vụ';
+
+                    -- 2. KHÁC (KHAC)
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Ăn uống')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Ăn uống', 'CHI', 'KHAC', 'utensils', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'utensils', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Ăn uống';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Cà phê')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Cà phê', 'CHI', 'KHAC', 'coffee', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'coffee', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Cà phê';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Đi chợ')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Đi chợ', 'CHI', 'KHAC', 'shopping-basket', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'shopping-basket', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Đi chợ';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Mua sắm')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Mua sắm', 'CHI', 'KHAC', 'shopping-bag', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'shopping-bag', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Mua sắm';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Đi lại')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Đi lại', 'CHI', 'KHAC', 'car', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'car', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Đi lại';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Xăng xe')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Xăng xe', 'CHI', 'KHAC', 'fuel', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'fuel', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Xăng xe';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Sức khỏe')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Sức khỏe', 'CHI', 'KHAC', 'heart-pulse', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'heart-pulse', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Sức khỏe';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Thuốc men')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Thuốc men', 'CHI', 'KHAC', 'pill', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'pill', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Thuốc men';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Giải trí')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Giải trí', 'CHI', 'KHAC', 'gamepad-2', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'gamepad-2', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Giải trí';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Du lịch')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Du lịch', 'CHI', 'KHAC', 'plane', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'plane', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Du lịch';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Làm đẹp')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Làm đẹp', 'CHI', 'KHAC', 'sparkles', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'sparkles', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Làm đẹp';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Quần áo')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Quần áo', 'CHI', 'KHAC', 'shirt', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'shirt', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Quần áo';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Hiếu hỉ, quà tặng')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Hiếu hỉ, quà tặng', 'CHI', 'KHAC', 'gift', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'gift', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Hiếu hỉ, quà tặng';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Thú cưng')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Thú cưng', 'CHI', 'KHAC', 'paw-print', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'paw-print', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Thú cưng';
+
+                    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Khác')
+                        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai) VALUES (NULL, N'Khác', 'CHI', 'KHAC', 'ellipsis', 1);
+                    ELSE UPDATE dbo.DanhMuc SET NhomDanhMuc = 'KHAC', BieuTuong = 'ellipsis', Loai = 'CHI', TrangThai = 1 WHERE MaNguoiDung IS NULL AND TenDanhMuc = N'Khác';
+                END";
+
+                DatabaseHelpers.ExecuteNonQueryRaw(sql);
+            }
+            catch
+            {
+                // Không làm gián đoạn ứng dụng nếu kết nối database tạm bận
+            }
+        }
     }
 }

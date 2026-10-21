@@ -28,13 +28,36 @@ namespace DTO
             get
             {
                 string name = (TenDanhMuc ?? "").ToLowerInvariant();
+
+                // Cố định
+                if (name.Contains("nhà") || name.Contains("nha")) return "🏠";
+                if (name.Contains("điện") || name.Contains("dien")) return "⚡";
+                if (name.Contains("nước") || name.Contains("nuoc")) return "💧";
+                if (name.Contains("mạng") || name.Contains("internet")) return "🌐";
+                if (name.Contains("thoại") || name.Contains("phone")) return "📱";
+                if (name.Contains("học") || name.Contains("hoc phi")) return "🎓";
+                if (name.Contains("bảo hiểm") || name.Contains("bao hiem")) return "🛡️";
+                if (name.Contains("trả góp") || name.Contains("tra gop")) return "📆";
+                if (name.Contains("xe") || name.Contains("gửi xe")) return "🅿️";
+                if (name.Contains("dịch vụ") || name.Contains("hóa đơn") || name.Contains("hoa don")) return "🧾";
+
+                // Khác
                 if (name.Contains("ăn uống") || name.Contains("an uong")) return "🍜";
-                if (name.Contains("mua sắm") || name.Contains("mua sam")) return "🛒";
+                if (name.Contains("cà phê") || name.Contains("ca phe")) return "☕";
+                if (name.Contains("chợ") || name.Contains("cho")) return "🧺";
+                if (name.Contains("mua sắm") || name.Contains("mua sam")) return "🛍️";
+                if (name.Contains("xăng") || name.Contains("fuel")) return "⛽";
                 if (name.Contains("đi lại") || name.Contains("di lai")) return "🚗";
-                if (name.Contains("hóa đơn") || name.Contains("hoa don")) return "💡";
-                if (name.Contains("giải trí") || name.Contains("giai tri")) return "🎬";
-                if (name.Contains("nhà cửa") || name.Contains("nha cua")) return "🏠";
-                if (name.Contains("y tế") || name.Contains("sức khỏe") || name.Contains("y te")) return "💊";
+                if (name.Contains("sức khỏe") || name.Contains("suc khoe")) return "❤️‍🩹";
+                if (name.Contains("thuốc") || name.Contains("y tế") || name.Contains("y te")) return "💊";
+                if (name.Contains("giải trí") || name.Contains("giai tri")) return "🎮";
+                if (name.Contains("du lịch") || name.Contains("du lich")) return "✈️";
+                if (name.Contains("làm đẹp") || name.Contains("lam dep")) return "✨";
+                if (name.Contains("quần áo") || name.Contains("quan ao")) return "👕";
+                if (name.Contains("quà") || name.Contains("hiếu hỉ")) return "🎁";
+                if (name.Contains("thú cưng") || name.Contains("thu cung")) return "🐾";
+
+                // Thu nhập & Tiện ích
                 if (name.Contains("lương") || name.Contains("luong")) return "💼";
                 if (name.Contains("thưởng") || name.Contains("thuong")) return "🎁";
                 if (name.Contains("số dư") || name.Contains("so du")) return "💰";

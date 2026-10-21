@@ -13,13 +13,26 @@ namespace BUS
     public class DanhMucBUS
     {
         private readonly DanhMucDAL _danhMucDAL;
+        private static bool _initialized = false;
+        private static readonly object _initLock = new object();
 
         /// <summary>
-        /// Khởi tạo đối tượng DanhMucBUS với thể hiện DAL tương ứng.
+        /// Khởi tạo đối tượng DanhMucBUS với thể hiện DAL tương ứng, đồng thời đảm bảo bộ danh mục mặc định đã sẵn sàng.
         /// </summary>
         public DanhMucBUS()
         {
             _danhMucDAL = new DanhMucDAL();
+            if (!_initialized)
+            {
+                lock (_initLock)
+                {
+                    if (!_initialized)
+                    {
+                        _danhMucDAL.EnsureDefaultCategories();
+                        _initialized = true;
+                    }
+                }
+            }
         }
 
         /// <summary>

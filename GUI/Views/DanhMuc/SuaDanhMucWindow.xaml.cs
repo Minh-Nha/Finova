@@ -92,7 +92,7 @@ namespace GUI.Views
             else
             {
                 rbNhomKhac.IsChecked = true;
-                rbNhomKhac.IsChecked = false;
+                rbNhomCoDinh.IsChecked = false;
             }
 
             // 3. Chọn Biểu tượng tương ứng trong ComboBox

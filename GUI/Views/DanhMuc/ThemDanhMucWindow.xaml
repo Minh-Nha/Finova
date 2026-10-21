@@ -245,21 +245,44 @@
                     <!-- 4. Biểu tượng đại diện -->
                     <TextBlock Text="4. Biểu tượng đại diện" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
                     <ComboBox x:Name="cboBieuTuong" Style="{StaticResource ModernComboBoxStyle}" Height="40" Margin="0,0,0,6">
-                        <ComboBoxItem Content="🍜 Ăn uống / Nhà hàng" Tag="AN_UONG" IsSelected="True"/>
-                        <ComboBoxItem Content="🛒 Mua sắm / Tiêu dùng" Tag="MUA_SAM"/>
-                        <ComboBoxItem Content="🚗 Đi lại / Xăng xe" Tag="DI_LAI"/>
-                        <ComboBoxItem Content="⚡ Tiền điện sinh hoạt" Tag="HOA_DON"/>
-                        <ComboBoxItem Content="💧 Tiền nước sinh hoạt" Tag="HOA_DON"/>
-                        <ComboBoxItem Content="🏠 Tiền nhà / Nhà cửa" Tag="NHA_CUA"/>
-                        <ComboBoxItem Content="🌐 Tiền mạng / Internet" Tag="HOA_DON"/>
-                        <ComboBoxItem Content="💡 Hóa đơn &amp; Dịch vụ" Tag="HOA_DON"/>
-                        <ComboBoxItem Content="💊 Y tế / Sức khỏe" Tag="Y_TE"/>
-                        <ComboBoxItem Content="🎮 Giải trí / Phim ảnh" Tag="GIAI_TRI"/>
+                        <ComboBoxItem Content="🏠 Tiền nhà / Thuê trọ" Tag="house" IsSelected="True"/>
+                        <ComboBoxItem Content="⚡ Tiền điện sinh hoạt" Tag="zap"/>
+                        <ComboBoxItem Content="💧 Tiền nước sinh hoạt" Tag="droplets"/>
+                        <ComboBoxItem Content="🌐 Internet / Cáp quang" Tag="wifi"/>
+                        <ComboBoxItem Content="📱 Điện thoại / Viễn thông" Tag="smartphone"/>
+                        <ComboBoxItem Content="🎓 Học phí / Đào tạo" Tag="graduation-cap"/>
+                        <ComboBoxItem Content="🛡️ Bảo hiểm" Tag="shield-check"/>
+                        <ComboBoxItem Content="📆 Trả góp / Định kỳ" Tag="calendar-clock"/>
+                        <ComboBoxItem Content="🅿️ Gửi xe" Tag="parking-circle"/>
+                        <ComboBoxItem Content="🧾 Phí dịch vụ" Tag="receipt"/>
+                        <ComboBoxItem Content="🍜 Ăn uống / Nhà hàng" Tag="utensils"/>
+                        <ComboBoxItem Content="☕ Cà phê / Thức uống" Tag="coffee"/>
+                        <ComboBoxItem Content="🧺 Đi chợ / Thực phẩm" Tag="shopping-basket"/>
+                        <ComboBoxItem Content="🛍️ Mua sắm / Tiêu dùng" Tag="shopping-bag"/>
+                        <ComboBoxItem Content="🚗 Đi lại / Phương tiện" Tag="car"/>
+                        <ComboBoxItem Content="⛽ Xăng xe" Tag="fuel"/>
+                        <ComboBoxItem Content="❤️‍🩹 Sức khỏe" Tag="heart-pulse"/>
+                        <ComboBoxItem Content="💊 Thuốc men / Khám bệnh" Tag="pill"/>
+                        <ComboBoxItem Content="🎮 Giải trí / Xem phim" Tag="gamepad-2"/>
+                        <ComboBoxItem Content="✈️ Du lịch / Nghỉ dưỡng" Tag="plane"/>
+                        <ComboBoxItem Content="✨ Làm đẹp / Chăm sóc" Tag="sparkles"/>
+                        <ComboBoxItem Content="👕 Quần áo / Thời trang" Tag="shirt"/>
+                        <ComboBoxItem Content="🎁 Hiếu hỉ / Quà biếu" Tag="gift"/>
+                        <ComboBoxItem Content="🐾 Thú cưng" Tag="paw-print"/>
+
+
+
+
+
+
+
+
+
                         <ComboBoxItem Content="💼 Tiền lương hàng tháng" Tag="LUONG"/>
                         <ComboBoxItem Content="🎁 Tiền thưởng / Quà biếu" Tag="THUONG"/>
                         <ComboBoxItem Content="💰 Thu nhập phụ / Freelance" Tag="PHU"/>
                         <ComboBoxItem Content="📈 Lợi nhuận đầu tư" Tag="DAU_TU"/>
-                        <ComboBoxItem Content="🏷️ Danh mục khác" Tag="KHAC"/>
+                        <ComboBoxItem Content="🏷️ Danh mục khác" Tag="ellipsis"/>
                     </ComboBox>
                 </StackPanel>
 
