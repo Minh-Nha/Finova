@@ -48,8 +48,8 @@ BEGIN
       AND (@LoaiGiaoDich IS NULL OR g.LoaiGiaoDich = @LoaiGiaoDich)
       AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR g.MaTaiKhoan = @MaTaiKhoan)
       AND (@MaDanhMuc IS NULL OR @MaDanhMuc = 0 OR g.MaDanhMuc = @MaDanhMuc)
-      AND (@TuNgay IS NULL OR g.NgayGiaoDich >= @TuNgay)
-      AND (@DenNgay IS NULL OR g.NgayGiaoDich <= @DenNgay)
+      AND (@TuNgay IS NULL OR g.NgayGiaoDich >= CAST(@TuNgay AS DATE))
+      AND (@DenNgay IS NULL OR g.NgayGiaoDich < DATEADD(DAY, 1, CAST(@DenNgay AS DATE)))
       AND (@Keyword IS NULL OR (
             g.NoiDung LIKE N'%' + @Keyword + N'%' OR
             d.TenDanhMuc LIKE N'%' + @Keyword + N'%' OR
@@ -81,8 +81,8 @@ BEGIN
       AND (@LoaiGiaoDich IS NULL OR g.LoaiGiaoDich = @LoaiGiaoDich)
       AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR g.MaTaiKhoan = @MaTaiKhoan)
       AND (@MaDanhMuc IS NULL OR @MaDanhMuc = 0 OR g.MaDanhMuc = @MaDanhMuc)
-      AND (@TuNgay IS NULL OR g.NgayGiaoDich >= @TuNgay)
-      AND (@DenNgay IS NULL OR g.NgayGiaoDich <= @DenNgay)
+      AND (@TuNgay IS NULL OR g.NgayGiaoDich >= CAST(@TuNgay AS DATE))
+      AND (@DenNgay IS NULL OR g.NgayGiaoDich < DATEADD(DAY, 1, CAST(@DenNgay AS DATE)))
       AND (@Keyword IS NULL OR (
             g.NoiDung LIKE N'%' + @Keyword + N'%' OR
             d.TenDanhMuc LIKE N'%' + @Keyword + N'%' OR
@@ -264,6 +264,16 @@ BEGIN
         END
         ELSE IF @LoaiGiaoDich = 'CHI'
         BEGIN
+            DECLARE @SoDuKhaDung DECIMAL(18, 2);
+            SELECT @SoDuKhaDung = SoDu
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+
+            IF @SoDuKhaDung < @SoTien
+            BEGIN
+                THROW 50016, N'Số dư tài khoản không đủ để thực hiện giao dịch chi tiêu.', 1;
+            END
+
             UPDATE dbo.TaiKhoanTaiChinh
             SET SoDu = SoDu - @SoTien
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
@@ -308,7 +318,7 @@ BEGIN
         @OldMaTaiKhoan = MaTaiKhoan,
         @OldSoTien = SoTien,
         @OldLoai = LoaiGiaoDich
-    FROM dbo.GiaoDich
+    FROM dbo.GiaoDich WITH (UPDLOCK, ROWLOCK)
     WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1;
 
     IF @OldMaTaiKhoan IS NULL
@@ -346,6 +356,7 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
+        -- 1. Hoàn tác số dư của giao dịch cũ
         IF @OldLoai = 'THU'
         BEGIN
             UPDATE dbo.TaiKhoanTaiChinh
@@ -359,6 +370,31 @@ BEGIN
             WHERE MaTaiKhoan = @OldMaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
 
+        -- 2. Kiểm tra số dư tài khoản mới nếu là giao dịch CHI
+        IF @LoaiGiaoDich = 'CHI'
+        BEGIN
+            DECLARE @SoDuHienCo DECIMAL(18, 2);
+            SELECT @SoDuHienCo = SoDu
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+
+            IF @SoDuHienCo < @SoTien
+            BEGIN
+                THROW 50016, N'Số dư tài khoản không đủ để thực hiện giao dịch chi tiêu.', 1;
+            END
+
+            UPDATE dbo.TaiKhoanTaiChinh
+            SET SoDu = SoDu - @SoTien
+            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+        END
+        ELSE IF @LoaiGiaoDich = 'THU'
+        BEGIN
+            UPDATE dbo.TaiKhoanTaiChinh
+            SET SoDu = SoDu + @SoTien
+            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+        END
+
+        -- 3. Cập nhật thông tin giao dịch
         UPDATE dbo.GiaoDich
         SET 
             MaTaiKhoan = @MaTaiKhoan,
@@ -369,19 +405,6 @@ BEGIN
             NgayGiaoDich = @NgayGiaoDich,
             NgayCapNhat = GETDATE()
         WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung;
-
-        IF @LoaiGiaoDich = 'THU'
-        BEGIN
-            UPDATE dbo.TaiKhoanTaiChinh
-            SET SoDu = SoDu + @SoTien
-            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-        END
-        ELSE IF @LoaiGiaoDich = 'CHI'
-        BEGIN
-            UPDATE dbo.TaiKhoanTaiChinh
-            SET SoDu = SoDu - @SoTien
-            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-        END
 
         COMMIT TRANSACTION;
 
@@ -396,7 +419,7 @@ END;
 GO
 
 -- 6. SP: sp_GiaoDich_Delete
--- Xóa giao dịch và hoàn tác số dư tài khoản trong SQL Transaction nguyên tử
+-- Hủy giao dịch và hoàn tác số dư tài khoản trong SQL Transaction nguyên tử
 IF OBJECT_ID('dbo.sp_GiaoDich_Delete', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_GiaoDich_Delete;
 GO
@@ -411,12 +434,14 @@ BEGIN
     DECLARE @MaTaiKhoan INT;
     DECLARE @SoTien DECIMAL(18, 2);
     DECLARE @LoaiGiaoDich VARCHAR(20);
+    DECLARE @TrangThai BIT;
 
     SELECT 
         @MaTaiKhoan = MaTaiKhoan,
         @SoTien = SoTien,
-        @LoaiGiaoDich = LoaiGiaoDich
-    FROM dbo.GiaoDich
+        @LoaiGiaoDich = LoaiGiaoDich,
+        @TrangThai = TrangThai
+    FROM dbo.GiaoDich WITH (UPDLOCK, ROWLOCK)
     WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung;
 
     IF @MaTaiKhoan IS NULL
@@ -425,9 +450,16 @@ BEGIN
         RETURN;
     END
 
+    IF @TrangThai = 0
+    BEGIN
+        THROW 50012, N'Giao dịch này đã được hủy trước đó.', 1;
+        RETURN;
+    END
+
     BEGIN TRY
         BEGIN TRANSACTION;
 
+        -- Hoàn tác số dư tài khoản
         IF @LoaiGiaoDich = 'THU'
         BEGIN
             UPDATE dbo.TaiKhoanTaiChinh
@@ -441,6 +473,7 @@ BEGIN
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
 
+        -- Chuyển trạng thái sang đã hủy (soft delete)
         UPDATE dbo.GiaoDich
         SET TrangThai = 0,
             NgayCapNhat = GETDATE()

@@ -144,6 +144,9 @@ namespace BUS
             if (dto.SoTien <= 0)
                 throw new ArgumentException("Số tiền giao dịch phải lớn hơn 0.");
 
+            if (dto.SoTien > 999_999_999_999m)
+                throw new ArgumentException("Số tiền giao dịch vượt quá giới hạn tối đa cho phép (999 tỷ đồng).");
+
             string loai = (dto.LoaiGiaoDich ?? string.Empty).Trim().ToUpperInvariant();
             if (loai != "THU" && loai != "CHI")
             {

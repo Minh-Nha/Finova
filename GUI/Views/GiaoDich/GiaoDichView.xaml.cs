@@ -26,6 +26,7 @@ namespace GUI.Views
         private int _pageSize = 10;
         private int _totalPages = 1;
         private int _totalRecords = 0;
+        private long _loadSequence = 0;
 
         private string? _currentLoai = null; // null: Tất cả, "THU", "CHI"
         private string? _currentKeyword = null;
@@ -98,6 +99,7 @@ namespace GUI.Views
                 return;
             }
 
+            long currentSeq = ++_loadSequence;
             pnlLoading.Visibility = Visibility.Visible;
 
             try
@@ -109,8 +111,22 @@ namespace GUI.Views
                 var (result, overview) = await Task.Run(() => 
                     (_giaoDichBUS.GetByUser(currentUserId, filter), _giaoDichBUS.GetOverview(currentUserId)));
 
+                // Kiểm tra chống race condition: nếu có yêu cầu tải mới hơn, hủy cập nhật kết quả cũ
+                if (currentSeq != _loadSequence)
+                {
+                    return;
+                }
+
                 _totalPages = result.TotalPages;
                 _totalRecords = result.TotalRecords;
+
+                // Tự động điều chỉnh trang nếu trang hiện tại vượt quá tổng số trang mới
+                if (_totalPages > 0 && _currentPage > _totalPages)
+                {
+                    _currentPage = _totalPages;
+                    LoadData();
+                    return;
+                }
 
                 // 3. Cập nhật các thẻ KPI tổng quan
                 UpdateOverviewCards(overview);
@@ -120,11 +136,17 @@ namespace GUI.Views
             }
             catch (Exception ex)
             {
-                Controls.CustomMessageBox.ShowError("Lỗi tải danh sách giao dịch: " + ex.Message, "Lỗi hệ thống", Window.GetWindow(this));
+                if (currentSeq == _loadSequence)
+                {
+                    Controls.CustomMessageBox.ShowError("Lỗi tải danh sách giao dịch: " + ex.Message, "Lỗi hệ thống", Window.GetWindow(this));
+                }
             }
             finally
             {
-                pnlLoading.Visibility = Visibility.Collapsed;
+                if (currentSeq == _loadSequence)
+                {
+                    pnlLoading.Visibility = Visibility.Collapsed;
+                }
             }
         }
 
@@ -133,6 +155,9 @@ namespace GUI.Views
         /// </summary>
         private GiaoDichFilterDTO BuildFilterCriteria()
         {
+            DateTime? tuNgayFilter = _tuNgay?.Date;
+            DateTime? denNgayFilter = _denNgay != null ? _denNgay.Value.Date.AddDays(1).AddTicks(-1) : null;
+
             return new GiaoDichFilterDTO
             {
                 Page = _currentPage,
@@ -141,8 +166,8 @@ namespace GUI.Views
                 Keyword = _currentKeyword,
                 MaTaiKhoan = _selectedTaiKhoanId,
                 MaDanhMuc = _selectedDanhMucId,
-                TuNgay = _tuNgay,
-                DenNgay = _denNgay
+                TuNgay = tuNgayFilter,
+                DenNgay = denNgayFilter
             };
         }
 
@@ -214,7 +239,8 @@ namespace GUI.Views
 
         private void RenderPaginationUi()
         {
-            txtPageSummary.Text = $"Hiển thị {Math.Min(_pageSize, _totalRecords - (_currentPage - 1) * _pageSize)} / {_totalRecords} giao dịch";
+            int itemsOnCurrentPage = Math.Max(0, Math.Min(_pageSize, _totalRecords - (_currentPage - 1) * _pageSize));
+            txtPageSummary.Text = $"Hiển thị {itemsOnCurrentPage} / {_totalRecords} giao dịch";
             txtPageInfo.Text = $"Trang {_currentPage} / {Math.Max(1, _totalPages)}";
 
             btnPrevPage.IsEnabled = _currentPage > 1;
