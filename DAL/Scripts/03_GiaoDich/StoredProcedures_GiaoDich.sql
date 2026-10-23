@@ -178,18 +178,24 @@ IF OBJECT_ID('dbo.sp_GiaoDich_Insert', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_GiaoDich_Insert;
 GO
 
-CREATE PROCEDURE dbo.sp_GiaoDich_Insert
+CREATE OR ALTER PROCEDURE dbo.sp_GiaoDich_Insert
     @MaNguoiDung INT,
     @MaTaiKhoan INT,
     @MaDanhMuc INT,
     @SoTien DECIMAL(18, 2),
     @LoaiGiaoDich VARCHAR(20),
     @NoiDung NVARCHAR(255) = NULL,
+    @GhiChu NVARCHAR(255) = NULL,
     @NgayGiaoDich DATETIME = NULL,
     @Nguon VARCHAR(20) = 'NHAP_TAY'
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- Đồng bộ hai chiều giữa @NoiDung và @GhiChu để tương thích 100% mọi phiên bản gọi
+    IF @NoiDung IS NULL AND @GhiChu IS NOT NULL SET @NoiDung = @GhiChu;
+    IF @GhiChu IS NULL AND @NoiDung IS NOT NULL SET @GhiChu = @NoiDung;
+    IF @NoiDung IS NULL OR LTRIM(RTRIM(@NoiDung)) = '' SET @NoiDung = N'Giao dịch ' + @LoaiGiaoDich;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
     BEGIN
@@ -297,7 +303,7 @@ IF OBJECT_ID('dbo.sp_GiaoDich_Update', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_GiaoDich_Update;
 GO
 
-CREATE PROCEDURE dbo.sp_GiaoDich_Update
+CREATE OR ALTER PROCEDURE dbo.sp_GiaoDich_Update
     @MaNguoiDung INT,
     @MaGiaoDich BIGINT,
     @MaTaiKhoan INT,
@@ -305,10 +311,16 @@ CREATE PROCEDURE dbo.sp_GiaoDich_Update
     @SoTien DECIMAL(18, 2),
     @LoaiGiaoDich VARCHAR(20),
     @NoiDung NVARCHAR(255) = NULL,
+    @GhiChu NVARCHAR(255) = NULL,
     @NgayGiaoDich DATETIME = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- Đồng bộ hai chiều giữa @NoiDung và @GhiChu để tương thích 100% mọi phiên bản gọi
+    IF @NoiDung IS NULL AND @GhiChu IS NOT NULL SET @NoiDung = @GhiChu;
+    IF @GhiChu IS NULL AND @NoiDung IS NOT NULL SET @GhiChu = @NoiDung;
+    IF @NoiDung IS NULL OR LTRIM(RTRIM(@NoiDung)) = '' SET @NoiDung = N'Giao dịch ' + @LoaiGiaoDich;
 
     DECLARE @OldMaTaiKhoan INT;
     DECLARE @OldSoTien DECIMAL(18, 2);

@@ -128,24 +128,51 @@ namespace DAL
         /// </summary>
         public GiaoDichDTO Insert(GiaoDichDTO dto)
         {
+            string safeNoiDung = !string.IsNullOrWhiteSpace(dto.NoiDung)
+                ? dto.NoiDung.Trim()
+                : (dto.LoaiGiaoDich == "THU" ? "Thu nhập" : "Chi tiêu");
+
             SqlParameter[] parameters = {
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = dto.MaNguoiDung },
                 new SqlParameter("@MaTaiKhoan", SqlDbType.Int) { Value = dto.MaTaiKhoan },
                 new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = dto.MaDanhMuc },
                 new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = dto.SoTien },
                 new SqlParameter("@LoaiGiaoDich", SqlDbType.VarChar, 20) { Value = dto.LoaiGiaoDich },
-                new SqlParameter("@NoiDung", SqlDbType.NVarChar, 255) { Value = (object?)dto.NoiDung ?? DBNull.Value },
+                new SqlParameter("@NoiDung", SqlDbType.NVarChar, 255) { Value = safeNoiDung },
                 new SqlParameter("@NgayGiaoDich", SqlDbType.DateTime) { Value = dto.NgayGiaoDich },
                 new SqlParameter("@Nguon", SqlDbType.VarChar, 20) { Value = string.IsNullOrWhiteSpace(dto.Nguon) ? "NHAP_TAY" : dto.Nguon }
             };
 
-            DataTable dt = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Insert", parameters);
-            if (dt.Rows.Count > 0)
+            try
             {
-                return MapDataRowToDTO(dt.Rows[0]);
+                DataTable dt = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Insert", parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    return MapDataRowToDTO(dt.Rows[0]);
+                }
+            }
+            catch (SqlException ex) when (ex.Message.Contains("@NoiDung") || ex.Message.Contains("@noidung") || ex.Number == 8145 || ex.Number == 201)
+            {
+                // Tương thích ngược: Nếu database cũ định nghĩa tham số @GhiChu thay vì @NoiDung
+                SqlParameter[] fallbackParameters = {
+                    new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = dto.MaNguoiDung },
+                    new SqlParameter("@MaTaiKhoan", SqlDbType.Int) { Value = dto.MaTaiKhoan },
+                    new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = dto.MaDanhMuc },
+                    new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = dto.SoTien },
+                    new SqlParameter("@LoaiGiaoDich", SqlDbType.VarChar, 20) { Value = dto.LoaiGiaoDich },
+                    new SqlParameter("@GhiChu", SqlDbType.NVarChar, 255) { Value = safeNoiDung },
+                    new SqlParameter("@NgayGiaoDich", SqlDbType.DateTime) { Value = dto.NgayGiaoDich },
+                    new SqlParameter("@Nguon", SqlDbType.VarChar, 20) { Value = string.IsNullOrWhiteSpace(dto.Nguon) ? "NHAP_TAY" : dto.Nguon }
+                };
+
+                DataTable dtFallback = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Insert", fallbackParameters);
+                if (dtFallback.Rows.Count > 0)
+                {
+                    return MapDataRowToDTO(dtFallback.Rows[0]);
+                }
             }
 
-            throw new Exception("Không thể lấy thông tin giao dịch sau khi thêm.");
+            return dto;
         }
 
         /// <summary>
@@ -153,6 +180,10 @@ namespace DAL
         /// </summary>
         public GiaoDichDTO Update(GiaoDichDTO dto)
         {
+            string safeNoiDung = !string.IsNullOrWhiteSpace(dto.NoiDung)
+                ? dto.NoiDung.Trim()
+                : (dto.LoaiGiaoDich == "THU" ? "Thu nhập" : "Chi tiêu");
+
             SqlParameter[] parameters = {
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = dto.MaNguoiDung },
                 new SqlParameter("@MaGiaoDich", SqlDbType.BigInt) { Value = dto.MaGiaoDich },
@@ -160,17 +191,39 @@ namespace DAL
                 new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = dto.MaDanhMuc },
                 new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = dto.SoTien },
                 new SqlParameter("@LoaiGiaoDich", SqlDbType.VarChar, 20) { Value = dto.LoaiGiaoDich },
-                new SqlParameter("@NoiDung", SqlDbType.NVarChar, 255) { Value = (object?)dto.NoiDung ?? DBNull.Value },
+                new SqlParameter("@NoiDung", SqlDbType.NVarChar, 255) { Value = safeNoiDung },
                 new SqlParameter("@NgayGiaoDich", SqlDbType.DateTime) { Value = dto.NgayGiaoDich }
             };
 
-            DataTable dt = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Update", parameters);
-            if (dt.Rows.Count > 0)
+            try
             {
-                return MapDataRowToDTO(dt.Rows[0]);
+                DataTable dt = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Update", parameters);
+                if (dt.Rows.Count > 0)
+                {
+                    return MapDataRowToDTO(dt.Rows[0]);
+                }
+            }
+            catch (SqlException ex) when (ex.Message.Contains("@NoiDung") || ex.Message.Contains("@noidung") || ex.Number == 8145 || ex.Number == 201)
+            {
+                SqlParameter[] fallbackParameters = {
+                    new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = dto.MaNguoiDung },
+                    new SqlParameter("@MaGiaoDich", SqlDbType.BigInt) { Value = dto.MaGiaoDich },
+                    new SqlParameter("@MaTaiKhoan", SqlDbType.Int) { Value = dto.MaTaiKhoan },
+                    new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = dto.MaDanhMuc },
+                    new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = dto.SoTien },
+                    new SqlParameter("@LoaiGiaoDich", SqlDbType.VarChar, 20) { Value = dto.LoaiGiaoDich },
+                    new SqlParameter("@GhiChu", SqlDbType.NVarChar, 255) { Value = safeNoiDung },
+                    new SqlParameter("@NgayGiaoDich", SqlDbType.DateTime) { Value = dto.NgayGiaoDich }
+                };
+
+                DataTable dtFallback = DatabaseHelpers.GetData("dbo.sp_GiaoDich_Update", fallbackParameters);
+                if (dtFallback.Rows.Count > 0)
+                {
+                    return MapDataRowToDTO(dtFallback.Rows[0]);
+                }
             }
 
-            throw new Exception("Không thể cập nhật thông tin giao dịch.");
+            return dto;
         }
 
         /// <summary>

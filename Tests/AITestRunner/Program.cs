@@ -7,6 +7,12 @@ namespace Tests.AITestRunner
     {
         static void Main(string[] args)
         {
+            if (args.Length > 0 && (args[0] == "--db-check" || args[0] == "-d"))
+            {
+                DatabaseMigrationHelper.CheckAndFixGiaoDichProcedures();
+                return;
+            }
+
             Console.WriteLine("=== BẮT ĐẦU CHẠY BỘ KIỂM THỬ ĐÁNH GIÁ CHẤT LƯỢNG FINOVA AI ===");
             string excelPath = @"d:\Project\TestCases_AI.xlsx";
             string generatedPath = AIEvaluationTestSuite.RunTestsAndExportExcel(excelPath);
