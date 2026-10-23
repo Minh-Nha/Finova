@@ -168,6 +168,7 @@ CREATE PROCEDURE dbo.sp_BaoCao_GetThuChiTheoThoiGian
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET DATEFIRST 7; -- Đảm bảo Chủ nhật = 1, Thứ 2 = 2 ... Thứ 7 = 7 không phụ thuộc ngôn ngữ Server
 
     DECLARE @SoNgay INT = DATEDIFF(DAY, @TuNgay, @DenNgay) + 1;
 
@@ -309,31 +310,44 @@ BEGIN
     WHERE MaNguoiDung = @MaNguoiDung
       AND TrangThai = 1
       AND LoaiGiaoDich = 'CHI'
-      AND MONTH(NgayGiaoDich) = @Thang
-      AND YEAR(NgayGiaoDich) = @Nam
+      AND NgayGiaoDich >= CAST(@FirstDay AS DATETIME)
+      AND NgayGiaoDich < DATEADD(DAY, 1, CAST(@LastDay AS DATETIME))
       AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR MaTaiKhoan = @MaTaiKhoan);
 
+    ;WITH WeekSpending AS (
+        SELECT 
+            w.Tuan,
+            w.NhanTuan,
+            w.TuNgay,
+            w.DenNgay,
+            ISNULL(SUM(g.SoTien), 0) AS TongChi,
+            COUNT(g.MaGiaoDich) AS SoGiaoDich
+        FROM @Weeks w
+        LEFT JOIN dbo.GiaoDich g ON g.MaNguoiDung = @MaNguoiDung
+                                AND g.TrangThai = 1
+                                AND g.LoaiGiaoDich = 'CHI'
+                                AND g.NgayGiaoDich >= w.TuNgay
+                                AND g.NgayGiaoDich <= w.DenNgay
+                                AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR g.MaTaiKhoan = @MaTaiKhoan)
+        GROUP BY w.Tuan, w.NhanTuan, w.TuNgay, w.DenNgay
+    )
     SELECT 
-        w.Tuan,
-        w.NhanTuan,
-        w.TuNgay,
-        w.DenNgay,
-        ISNULL(SUM(g.SoTien), 0) AS TongChi,
-        COUNT(g.MaGiaoDich) AS SoGiaoDich,
+        ws.Tuan,
+        ws.NhanTuan,
+        ws.TuNgay,
+        ws.DenNgay,
+        ws.TongChi,
+        ws.SoGiaoDich,
         CASE 
-            WHEN @TongChiThang > 0 THEN ROUND(ISNULL(SUM(g.SoTien), 0) / @TongChiThang * 100.0, 1)
+            WHEN @TongChiThang > 0 THEN ROUND(ws.TongChi / @TongChiThang * 100.0, 1)
             ELSE 0.0 
         END AS PhanTram,
-        CAST(0 AS BIT) AS IsHighest
-    FROM @Weeks w
-    LEFT JOIN dbo.GiaoDich g ON g.MaNguoiDung = @MaNguoiDung
-                            AND g.TrangThai = 1
-                            AND g.LoaiGiaoDich = 'CHI'
-                            AND g.NgayGiaoDich >= w.TuNgay
-                            AND g.NgayGiaoDich <= w.DenNgay
-                            AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR g.MaTaiKhoan = @MaTaiKhoan)
-    GROUP BY w.Tuan, w.NhanTuan, w.TuNgay, w.DenNgay
-    ORDER BY w.Tuan ASC;
+        CASE 
+            WHEN ws.TongChi > 0 AND ws.TongChi = MAX(ws.TongChi) OVER() THEN CAST(1 AS BIT)
+            ELSE CAST(0 AS BIT)
+        END AS IsHighest
+    FROM WeekSpending ws
+    ORDER BY ws.Tuan ASC;
 END;
 GO
 

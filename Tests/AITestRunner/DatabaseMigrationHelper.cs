@@ -1,7 +1,9 @@
 using System;
 using System.Data;
 using System.IO;
+using BUS;
 using DAL;
+using DTO;
 using Microsoft.Data.SqlClient;
 
 namespace Tests.AITestRunner
@@ -10,7 +12,172 @@ namespace Tests.AITestRunner
     {
         public static void CheckAndFixGiaoDichProcedures()
         {
-            CheckAndFixNganSachProcedures();
+            CheckAndFixBaoCaoProcedures();
+        }
+
+        public static void CheckAndFixBaoCaoProcedures()
+        {
+            Console.WriteLine("=== KẾT NỐI VÀ KIỂM TRA DATABASE FINOVA (PHÂN HỆ BÁO CÁO) ===");
+            Console.WriteLine($"Chuỗi kết nối: {DatabaseHelpers.ConnectionString}");
+
+            try
+            {
+                using (var conn = new SqlConnection(DatabaseHelpers.ConnectionString))
+                {
+                    conn.Open();
+                    Console.WriteLine("[KẾT NỐI THÀNH CÔNG] Đã kết nối đến SQL Server!");
+
+                    // 0. Kiểm tra cột của bảng GiaoDich
+                    Console.WriteLine("\n--- 0. CÁC CỘT CỦA BẢNG dbo.GiaoDich TRÊN LIVE DATABASE ---");
+                    using (var cmd = new SqlCommand("SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'GiaoDich' ORDER BY ORDINAL_POSITION", conn))
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Console.WriteLine($"  Col: {reader["COLUMN_NAME"]} ({reader["DATA_TYPE"]})");
+                        }
+                    }
+                    // 1. Thực thi cập nhật toàn bộ Stored Procedures Báo cáo từ StoredProcedures_BaoCao.sql
+                    Console.WriteLine("\n--- 1. CẬP NHẬT STORED PROCEDURES BÁO CÁO TỪ SCRIPT CHUẨN UNICODE ---");
+                    string sqlScriptPath = @"d:\TDC\CHUYEN DE UNG DUNG 2\Project\DAL\Scripts\07_BaoCao\StoredProcedures_BaoCao.sql";
+                    if (File.Exists(sqlScriptPath))
+                    {
+                        string fullScript = File.ReadAllText(sqlScriptPath, System.Text.Encoding.UTF8);
+                        string[] batches = fullScript.Split(new[] { "\nGO\r", "\nGO\n", "\r\nGO\r\n", "\nGO ", "\r\nGO " }, StringSplitOptions.RemoveEmptyEntries);
+
+                        int executedBatches = 0;
+                        foreach (var batch in batches)
+                        {
+                            string trimmed = batch.Trim();
+                            if (string.IsNullOrWhiteSpace(trimmed) || trimmed.StartsWith("USE [", StringComparison.OrdinalIgnoreCase))
+                                continue;
+
+                            try
+                            {
+                                using (var cmd = new SqlCommand(trimmed, conn))
+                                {
+                                    cmd.CommandTimeout = 30;
+                                    cmd.ExecuteNonQuery();
+                                    executedBatches++;
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"  [LỖI BATCH]: {ex.Message}");
+                            }
+                        }
+                        Console.WriteLine($"[HOÀN TẤT] Đã thực thi {executedBatches} khối lệnh SQL Báo cáo vào database!");
+                    }
+
+                    // 2. Chạy thử sp_BaoCao_GetChiTieuTheoTuan sau cập nhật để kiểm tra Unicode NhanTuan
+                    Console.WriteLine("\n--- 2. CHẠY THỬ sp_BaoCao_GetChiTieuTheoTuan SAU KHI CẬP NHẬT ---");
+                    using (var cmd = new SqlCommand("dbo.sp_BaoCao_GetChiTieuTheoTuan", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@MaNguoiDung", 3);
+                        cmd.Parameters.AddWithValue("@Thang", 10);
+                        cmd.Parameters.AddWithValue("@Nam", 2026);
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string nhanTuan = reader["NhanTuan"]?.ToString() ?? "";
+                                string hex = BitConverter.ToString(System.Text.Encoding.Unicode.GetBytes(nhanTuan));
+                                Console.WriteLine($"  Tuan: {reader["Tuan"]}, NhanTuan: '{nhanTuan}' (Hex: {hex}), TongChi: {reader["TongChi"]}, IsHighest: {reader["IsHighest"]}");
+                            }
+                        }
+                    }
+
+                    // 3. Chạy thử sp_BaoCao_GetThuChiTheoThoiGian sau khi thêm SET DATEFIRST 7
+                    Console.WriteLine("\n--- 3. CHẠY THỬ sp_BaoCao_GetThuChiTheoThoiGian SAU KHI CẬP NHẬT ---");
+                    using (var cmd = new SqlCommand("dbo.sp_BaoCao_GetThuChiTheoThoiGian", conn))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@MaNguoiDung", 3);
+                        cmd.Parameters.AddWithValue("@TuNgay", new DateTime(2026, 10, 1));
+                        cmd.Parameters.AddWithValue("@DenNgay", new DateTime(2026, 10, 7));
+                        using (var reader = cmd.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                string thu = reader["ThuTrongTuan"]?.ToString() ?? "";
+                                Console.WriteLine($"  Mốc: {reader["NhanThoiGian"]}, Thứ: '{thu}', Thu: {reader["TongThu"]}, Chi: {reader["TongChi"]}");
+                            }
+                        }
+                    }
+
+                    // 4. Kiểm thử toàn bộ qua tầng BUS (BaoCaoBUS.GetBaoCaoData)
+                    Console.WriteLine("\n--- 4. KIỂM THỬ TẦNG BUS (BaoCaoBUS.GetBaoCaoData) ---");
+                    var bus = new BaoCaoBUS();
+                    var filter = new BaoCaoFilterDTO
+                    {
+                        MaNguoiDung = 3,
+                        LoaiBoLoc = "THANG_NAY"
+                    };
+                    var data = bus.GetBaoCaoData(3, filter);
+                    Console.WriteLine($"  [TỔNG QUAN] Tổng thu: {data.TongQuan.TongThu:N0} đ, Tổng chi: {data.TongQuan.TongChi:N0} đ, Chênh lệch: {data.TongQuan.ChenhLech:N0} đ");
+                    Console.WriteLine($"  [DANH MỤC] Số danh mục: {data.DanhMucList.Count}");
+                    Console.WriteLine($"  [CHUỖI THỜI GIAN] Số mốc thời gian: {data.ThuChiTheoThoiGian.Count}");
+                    Console.WriteLine($"  [CHI TIÊU THEO TUẦN] Số tuần: {data.ChiTieuTheoTuan.Count}");
+                    foreach (var w in data.ChiTieuTheoTuan)
+                    {
+                        Console.WriteLine($"    -> {w.NhanTuan} ({w.TuNgay:dd/MM} - {w.DenNgay:dd/MM}): {w.TongChi:N0} đ ({w.PhanTram:0.#}%), IsHighest: {w.IsHighest}");
+                    }
+                    // 5. Kiểm thử trường hợp có chi tiêu thực tế (Test Transaction Rollback)
+                    Console.WriteLine("\n--- 5. KIỂM THỬ TRƯỜNG HỢP CÓ DỮ LIỆU CHI TIÊU THỰC TẾ ---");
+                    int validCatId = 0;
+                    int validAccId = 0;
+                    using (var cmd = new SqlCommand("SELECT TOP 1 MaDanhMuc FROM dbo.DanhMuc WHERE TrangThai = 1", conn))
+                    {
+                        var r = cmd.ExecuteScalar();
+                        if (r != null) validCatId = Convert.ToInt32(r);
+                    }
+                    using (var cmd = new SqlCommand("SELECT TOP 1 MaTaiKhoan FROM dbo.TaiKhoanTaiChinh WHERE MaNguoiDung = 3 AND TrangThai = 1", conn))
+                    {
+                        var r = cmd.ExecuteScalar();
+                        if (r != null) validAccId = Convert.ToInt32(r);
+                    }
+
+                    if (validCatId > 0 && validAccId > 0)
+                    {
+                        using (var trans = conn.BeginTransaction())
+                        {
+                            // Thêm 1 giao dịch chi tiêu 1,500,000 đ vào Tuần 2 (ngày 10/10/2026)
+                            using (var cmd = new SqlCommand(@"
+                                INSERT INTO dbo.GiaoDich (MaNguoiDung, MaTaiKhoan, MaDanhMuc, SoTien, LoaiGiaoDich, NoiDung, NgayGiaoDich, Nguon, NgayTao, TrangThai)
+                                VALUES (3, @MaTK, @MaDM, 1500000, 'CHI', N'Test chi tiêu tuần 2', '2026-10-10 14:00:00', 'NHAP_TAY', GETDATE(), 1)", conn, trans))
+                            {
+                                cmd.Parameters.AddWithValue("@MaTK", validAccId);
+                                cmd.Parameters.AddWithValue("@MaDM", validCatId);
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            // Gọi sp_BaoCao_GetChiTieuTheoTuan trong transaction
+                            using (var cmd = new SqlCommand("dbo.sp_BaoCao_GetChiTieuTheoTuan", conn, trans))
+                            {
+                                cmd.CommandType = CommandType.StoredProcedure;
+                                cmd.Parameters.AddWithValue("@MaNguoiDung", 3);
+                                cmd.Parameters.AddWithValue("@Thang", 10);
+                                cmd.Parameters.AddWithValue("@Nam", 2026);
+                                using (var reader = cmd.ExecuteReader())
+                                {
+                                    while (reader.Read())
+                                    {
+                                        Console.WriteLine($"  {reader["NhanTuan"]}: Chi={Convert.ToDecimal(reader["TongChi"]):N0} đ, %={reader["PhanTram"]}%, IsHighest={reader["IsHighest"]}");
+                                    }
+                                }
+                            }
+
+                            trans.Rollback();
+                            Console.WriteLine("  [XÁC NHẬN] Rollback an toàn, dữ liệu kiểm thử được dọn sạch.");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[LỖI]: {ex.Message}");
+            }
         }
 
         public static void CheckAndFixNganSachProcedures()

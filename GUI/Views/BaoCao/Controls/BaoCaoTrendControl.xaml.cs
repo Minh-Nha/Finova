@@ -139,6 +139,15 @@ namespace GUI.Views.BaoCao.Controls
             decimal totalWeekChi = weeks.Sum(w => w.TongChi);
             txtWeeklyTotal.Text = $"Tổng chi: {BaoCaoChartHelper.FormatShortMoney(totalWeekChi)}";
 
+            if (weeks.Count > 0 && weeks[0].TuNgay != DateTime.MinValue)
+            {
+                txtWeeklySubtitle.Text = $"Phân bổ chi tiêu theo tuần trong tháng {weeks[0].TuNgay.Month}/{weeks[0].TuNgay.Year}";
+            }
+            else
+            {
+                txtWeeklySubtitle.Text = "Phân bổ chi tiêu trong tháng";
+            }
+
             var highestWeek = weeks.FirstOrDefault(w => w.IsHighest && w.TongChi > 0);
             if (highestWeek != null)
             {
@@ -190,12 +199,16 @@ namespace GUI.Views.BaoCao.Controls
                 double barH = Math.Max(4, ratio * maxBarHeight);
                 double top = maxBarHeight - barH;
 
+                string dateRangeStr = (w.TuNgay != DateTime.MinValue && w.DenNgay != DateTime.MinValue)
+                    ? $" ({w.TuNgay:dd/MM} - {w.DenNgay:dd/MM})"
+                    : "";
+
                 var rect = new Border
                 {
                     Width = barWidth,
                     Height = barH,
                     CornerRadius = new CornerRadius(5, 5, 0, 0),
-                    ToolTip = $"{w.NhanTuan}: {w.TongChi:N0} đ ({w.PhanTram:0.#}%)"
+                    ToolTip = $"{w.NhanTuan}{dateRangeStr}: {w.TongChi:N0} đ ({w.PhanTram:0.#}%)"
                 };
 
                 if (w.IsHighest && w.TongChi > 0)

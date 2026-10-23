@@ -62,10 +62,14 @@ namespace GUI.Views
             }
         }
 
+        private int _loadSequence = 0;
+
         private async void LoadBaoCaoData()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0) return;
+
+            int currentSeq = System.Threading.Interlocked.Increment(ref _loadSequence);
 
             var filter = filterControl.CurrentFilter;
             filter.MaNguoiDung = userId;
@@ -73,7 +77,12 @@ namespace GUI.Views
             try
             {
                 // Tải dữ liệu báo cáo 5 nguồn trên background thread để không làm đơ giao diện
-                _currentData = await System.Threading.Tasks.Task.Run(() => _baoCaoBUS.GetBaoCaoData(userId, filter));
+                var data = await System.Threading.Tasks.Task.Run(() => _baoCaoBUS.GetBaoCaoData(userId, filter));
+
+                // Bỏ qua nếu có request mới hơn đã được phát đi trong lúc truy vấn
+                if (currentSeq != _loadSequence) return;
+
+                _currentData = data;
 
                 // 1. Phân phối số liệu KPI cho SummaryControl
                 summaryControl.BindData(_currentData.TongQuan);
@@ -92,6 +101,7 @@ namespace GUI.Views
             }
             catch (Exception ex)
             {
+                if (currentSeq != _loadSequence) return;
                 MessageBox.Show($"Không thể tải dữ liệu báo cáo: {ex.Message}", "Lỗi tải dữ liệu", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
