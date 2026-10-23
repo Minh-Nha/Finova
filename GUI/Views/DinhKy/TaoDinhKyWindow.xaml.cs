@@ -65,11 +65,10 @@ namespace GUI.Views
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0) return;
-            string loai = rbThuNhap.IsChecked == true ? "THU" : "CHI";
 
-            _danhMucList = _danhMucBUS.GetByUser(userId, loai).Where(d => d.TrangThai).ToList();
+            _danhMucList = _danhMucBUS.GetByUser(userId).Where(d => d.TrangThai).ToList();
             cbDanhMuc.ItemsSource = _danhMucList;
-            if (_danhMucList.Count > 0)
+            if (_danhMucList.Count > 0 && cbDanhMuc.SelectedIndex < 0)
             {
                 cbDanhMuc.SelectedIndex = 0;
             }

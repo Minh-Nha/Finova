@@ -8,11 +8,8 @@
 USE [QuanLyTaiChinhAI]
 GO
 
--- =========================================================================
 -- 1. SP: sp_ChuyenTien_GetAccounts
--- Mục đích: Lấy danh sách tài khoản tài chính đang hoạt động của người dùng
--- Quy tắc: LOẠI BỎ hoàn toàn tài khoản "Tiền mặt" (chỉ lấy Ngân hàng, Ví điện tử...)
--- =========================================================================
+-- Lấy danh sách tài khoản tài chính đang hoạt động (loại trừ Tiền mặt)
 IF OBJECT_ID('dbo.sp_ChuyenTien_GetAccounts', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_ChuyenTien_GetAccounts;
 GO
@@ -43,10 +40,8 @@ BEGIN
 END
 GO
 
--- =========================================================================
 -- 2. SP: sp_ChuyenTien_GetByUser
--- Mục đích: Lấy lịch sử chuyển tiền nội bộ của người dùng kèm tên tài khoản
--- =========================================================================
+-- Lấy lịch sử chuyển tiền nội bộ
 IF OBJECT_ID('dbo.sp_ChuyenTien_GetByUser', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_ChuyenTien_GetByUser;
 GO
@@ -81,20 +76,8 @@ BEGIN
 END
 GO
 
--- =========================================================================
 -- 3. SP: sp_ChuyenTien_ThucHien
--- Mục đích: Thực hiện chuyển tiền nội bộ giữa 2 tài khoản của cùng một người dùng
--- Nghiệp vụ giao dịch tài chính nguyên tử (Atomic Transaction):
---   - Kiểm tra người dùng tồn tại & hợp lệ
---   - Kiểm tra quyền sở hữu tài khoản nguồn & đích (bắt buộc thuộc @MaNguoiDung)
---   - Khóa bản ghi (UPDLOCK, ROWLOCK) tránh Race Condition / Double Spend
---   - Kiểm tra nguồn và đích KHÔNG PHẢI Tiền mặt
---   - Kiểm tra nguồn != đích (sourceAccountId != destinationAccountId)
---   - Kiểm tra số dư tài khoản nguồn đủ để chuyển
---   - Cập nhật số dư: Trừ nguồn, Cộng đích
---   - Ghi nhật ký vào bảng ChuyenTien
---   - Rollback toàn bộ nếu có bất kỳ lỗi nào xảy ra
--- =========================================================================
+-- Thực hiện chuyển tiền nội bộ nguyên tử (Atomic Transaction)
 IF OBJECT_ID('dbo.sp_ChuyenTien_ThucHien', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_ChuyenTien_ThucHien;
 GO
@@ -112,7 +95,6 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    -- 1. Kiểm tra tham số cơ bản
     IF @MaNguoiDung IS NULL OR @MaNguoiDung <= 0
     BEGIN
         RAISERROR(N'Mã người dùng không hợp lệ.', 16, 1);
@@ -148,11 +130,9 @@ BEGIN
         SET @NgayChuyen = GETDATE();
     END
 
-    -- BẮT ĐẦU TRANSACTION NGUYÊN TỬ
     BEGIN TRANSACTION;
 
     BEGIN TRY
-        -- 2. Kiểm tra tài khoản nguồn thuộc người dùng và đang hoạt động (kèm khóa UPDLOCK, ROWLOCK)
         DECLARE @SoDuNguonHienTai DECIMAL(18, 2);
         DECLARE @TrangThaiNguon BIT;
         DECLARE @LoaiNguon NVARCHAR(50);
@@ -175,13 +155,11 @@ BEGIN
             RAISERROR(N'Tài khoản nguồn hiện đang bị khóa.', 16, 1);
         END
 
-        -- Kiểm tra nguồn không phải Tiền mặt
         IF LOWER(@LoaiNguon) LIKE '%tien mat%' OR LOWER(@LoaiNguon) LIKE N'%tiền mặt%'
         BEGIN
             RAISERROR(N'Tài khoản Tiền mặt không hỗ trợ chuyển tiền nội bộ.', 16, 1);
         END
 
-        -- 3. Kiểm tra tài khoản đích thuộc người dùng và đang hoạt động (kèm khóa UPDLOCK, ROWLOCK)
         DECLARE @SoDuDichHienTai DECIMAL(18, 2);
         DECLARE @TrangThaiDich BIT;
         DECLARE @LoaiDich NVARCHAR(50);
@@ -204,31 +182,26 @@ BEGIN
             RAISERROR(N'Tài khoản đích hiện đang bị khóa.', 16, 1);
         END
 
-        -- Kiểm tra đích không phải Tiền mặt
         IF LOWER(@LoaiDich) LIKE '%tien mat%' OR LOWER(@LoaiDich) LIKE N'%tiền mặt%'
         BEGIN
             RAISERROR(N'Tài khoản Tiền mặt không hỗ trợ chuyển tiền nội bộ.', 16, 1);
         END
 
-        -- 4. Kiểm tra số dư tài khoản nguồn có đủ để chuyển hay không
         IF @SoDuNguonHienTai < @SoTien
         BEGIN
             RAISERROR(N'Số dư tài khoản nguồn không đủ để thực hiện chuyển tiền.', 16, 1);
         END
 
-        -- 5. Cập nhật số dư: TRỪ TÀI KHOẢN NGUỒN
         UPDATE dbo.TaiKhoanTaiChinh
         SET SoDu = SoDu - @SoTien
         WHERE MaTaiKhoan = @TaiKhoanNguon
           AND MaNguoiDung = @MaNguoiDung;
 
-        -- 6. Cập nhật số dư: CỘNG TÀI KHOẢN ĐÍCH
         UPDATE dbo.TaiKhoanTaiChinh
         SET SoDu = SoDu + @SoTien
         WHERE MaTaiKhoan = @TaiKhoanDich
           AND MaNguoiDung = @MaNguoiDung;
 
-        -- 7. Ghi nhận lịch sử chuyển tiền
         INSERT INTO dbo.ChuyenTien (
             MaNguoiDung,
             TaiKhoanNguon,
@@ -250,10 +223,8 @@ BEGIN
 
         SET @MaChuyenTienMoi = SCOPE_IDENTITY();
 
-        -- COMMIT TRANSACTION
         COMMIT TRANSACTION;
 
-        -- Trả về kết quả
         SELECT 
             @MaChuyenTienMoi AS MaChuyenTien,
             (@SoDuNguonHienTai - @SoTien) AS SoDuNguonMoi,

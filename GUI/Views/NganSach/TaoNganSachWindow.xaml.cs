@@ -57,8 +57,8 @@ namespace GUI.Views
         private void LoadCategories()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-            // Chỉ lấy danh mục CHI tiêu
-            var categories = _danhMucBUS.GetList(userId, null, "CHI", true, null, null);
+            // Lấy danh mục đang hoạt động (áp dụng theo mô hình danh mục mới không phân loại Thu/Chi)
+            var categories = _danhMucBUS.GetList(userId, null, true, null, null);
 
             cboDanhMuc.ItemsSource = categories;
             cboDanhMuc.DisplayMemberPath = "TenHienThi";
@@ -70,7 +70,7 @@ namespace GUI.Views
             }
             else
             {
-                ShowError("Bạn chưa có danh mục chi tiêu nào. Vui lòng tạo danh mục chi tiêu trước khi lập ngân sách.");
+                ShowError("Bạn chưa có danh mục nào đang hoạt động. Vui lòng tạo hoặc kích hoạt danh mục trước khi lập ngân sách.");
                 btnSave.IsEnabled = false;
             }
         }

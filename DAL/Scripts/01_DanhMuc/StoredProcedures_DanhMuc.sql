@@ -1,9 +1,8 @@
 -- =========================================================================================
 -- FINOVA - STORED PROCEDURES MODULE: DANH MỤC
--- Kiến trúc: GUI -> BUS -> DAL -> Stored Procedure -> SQL Server
--- Phân định rõ ràng:
---   - Loai:        THU / CHI           (Loại giao dịch tài chính)
---   - NhomDanhMuc: CO_DINH / KHAC      (Cố định: thiết yếu/thường xuyên; Khác: cá nhân/tùy chọn)
+-- Phân loại danh mục duy nhất theo:
+--   - NhomDanhMuc: CO_DINH / KHAC (Cố định: thiết yếu/thường xuyên; Khác: biến đổi/tùy chọn)
+-- Không còn trường Loai (THU/CHI) trong bảng DanhMuc.
 -- =========================================================================================
 
 USE [QuanLyTaiChinhAI];
@@ -13,22 +12,19 @@ GO
 CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_GetByUser
     @MaNguoiDung INT,
     @NhomDanhMuc VARCHAR(20) = NULL,   -- 'CO_DINH', 'KHAC', hoặc NULL (Tất cả)
-    @Loai VARCHAR(20) = NULL,          -- 'THU', 'CHI', hoặc NULL (Tất cả)
     @TrangThai BIT = NULL,             -- 1, 0, hoặc NULL (Tất cả)
     @Keyword NVARCHAR(100) = NULL,     -- Tìm kiếm theo tên
-    @SortBy VARCHAR(50) = NULL         -- 'A_Z', 'LOAI', 'NHIEU_DUNG_NHAT', 'SO_TIEN_CAO_NHAT'
+    @SortBy VARCHAR(50) = NULL         -- 'A_Z', 'NHOM', 'NHIEU_DUNG_NHAT', 'SO_TIEN_CAO_NHAT'
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF @Loai = 'ALL' SET @Loai = NULL;
     IF @NhomDanhMuc = 'ALL' SET @NhomDanhMuc = NULL;
 
     SELECT 
         d.MaDanhMuc,
         d.MaNguoiDung,
         d.TenDanhMuc,
-        d.Loai,
         d.NhomDanhMuc,
         d.BieuTuong,
         d.TrangThai,
@@ -41,20 +37,18 @@ BEGIN
        AND g.MaNguoiDung = @MaNguoiDung
     WHERE (d.MaNguoiDung = @MaNguoiDung OR d.MaNguoiDung IS NULL)
       AND (@NhomDanhMuc IS NULL OR d.NhomDanhMuc = @NhomDanhMuc)
-      AND (@Loai IS NULL OR d.Loai = @Loai)
       AND (@TrangThai IS NULL OR d.TrangThai = @TrangThai)
       AND (@Keyword IS NULL OR LTRIM(RTRIM(@Keyword)) = '' OR d.TenDanhMuc LIKE N'%' + LTRIM(RTRIM(@Keyword)) + N'%')
     GROUP BY 
         d.MaDanhMuc,
         d.MaNguoiDung,
         d.TenDanhMuc,
-        d.Loai,
         d.NhomDanhMuc,
         d.BieuTuong,
         d.TrangThai
     ORDER BY
         CASE WHEN @SortBy = 'A_Z' THEN d.TenDanhMuc END ASC,
-        CASE WHEN @SortBy = 'LOAI' THEN d.Loai END DESC,
+        CASE WHEN @SortBy = 'NHOM' THEN d.NhomDanhMuc END ASC,
         CASE WHEN @SortBy = 'NHIEU_DUNG_NHAT' THEN COUNT(g.MaGiaoDich) END DESC,
         CASE WHEN @SortBy = 'SO_TIEN_CAO_NHAT' THEN SUM(g.SoTien) END DESC,
         d.NhomDanhMuc ASC,
@@ -74,7 +68,6 @@ BEGIN
         d.MaDanhMuc,
         d.MaNguoiDung,
         d.TenDanhMuc,
-        d.Loai,
         d.NhomDanhMuc,
         d.BieuTuong,
         d.TrangThai,
@@ -91,7 +84,6 @@ BEGIN
         d.MaDanhMuc,
         d.MaNguoiDung,
         d.TenDanhMuc,
-        d.Loai,
         d.NhomDanhMuc,
         d.BieuTuong,
         d.TrangThai;
@@ -102,7 +94,6 @@ GO
 CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_Insert
     @MaNguoiDung INT,
     @TenDanhMuc NVARCHAR(100),
-    @Loai VARCHAR(20),
     @NhomDanhMuc VARCHAR(20),
     @BieuTuong VARCHAR(100) = NULL,
     @TrangThai BIT = 1,
@@ -111,7 +102,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Validation
     IF @MaNguoiDung IS NULL OR @MaNguoiDung <= 0
     BEGIN
         RAISERROR(N'Mã người dùng không hợp lệ.', 16, 1);
@@ -132,25 +122,17 @@ BEGIN
         RETURN;
     END
 
-    IF @Loai NOT IN ('THU', 'CHI')
-    BEGIN
-        RAISERROR(N'Loại giao dịch phải là THU hoặc CHI.', 16, 1);
-        RETURN;
-    END
-
     IF @NhomDanhMuc NOT IN ('CO_DINH', 'KHAC')
     BEGIN
         RAISERROR(N'Nhóm danh mục phải là CO_DINH hoặc KHAC.', 16, 1);
         RETURN;
     END
 
-    -- Kiểm tra trùng tên danh mục cho cùng user và cùng loại THU/CHI
     IF EXISTS (
         SELECT 1 
         FROM dbo.DanhMuc 
         WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-          AND LOWER(TenDanhMuc) = LOWER(@TenDanhMuc)
-          AND Loai = @Loai
+          AND LOWER(LTRIM(RTRIM(TenDanhMuc))) = LOWER(@TenDanhMuc)
     )
     BEGIN
         RAISERROR(N'Danh mục này đã tồn tại.', 16, 1);
@@ -160,7 +142,6 @@ BEGIN
     INSERT INTO dbo.DanhMuc (
         MaNguoiDung,
         TenDanhMuc,
-        Loai,
         NhomDanhMuc,
         BieuTuong,
         TrangThai
@@ -168,7 +149,6 @@ BEGIN
     VALUES (
         @MaNguoiDung,
         @TenDanhMuc,
-        @Loai,
         @NhomDanhMuc,
         @BieuTuong,
         ISNULL(@TrangThai, 1)
@@ -183,7 +163,6 @@ CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_Update
     @MaDanhMuc INT,
     @MaNguoiDung INT,
     @TenDanhMuc NVARCHAR(100),
-    @Loai VARCHAR(20),
     @NhomDanhMuc VARCHAR(20),
     @BieuTuong VARCHAR(100) = NULL,
     @TrangThai BIT = 1
@@ -191,7 +170,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra danh mục tồn tại
     DECLARE @OwnerId INT;
     SELECT @OwnerId = MaNguoiDung
     FROM dbo.DanhMuc
@@ -203,21 +181,18 @@ BEGIN
         RETURN;
     END
 
-    -- Danh mục hệ thống mặc định (MaNguoiDung IS NULL) không cho phép sửa thông tin cốt lõi
     IF @OwnerId IS NULL
     BEGIN
         RAISERROR(N'Không thể chỉnh sửa danh mục mặc định của hệ thống.', 16, 1);
         RETURN;
     END
 
-    -- Kiểm tra quyền sở hữu
     IF @OwnerId <> @MaNguoiDung
     BEGIN
         RAISERROR(N'Bạn không có quyền chỉnh sửa danh mục này.', 16, 1);
         RETURN;
     END
 
-    -- Validation
     IF @TenDanhMuc IS NULL OR LTRIM(RTRIM(@TenDanhMuc)) = ''
     BEGIN
         RAISERROR(N'Tên danh mục không được để trống.', 16, 1);
@@ -232,25 +207,17 @@ BEGIN
         RETURN;
     END
 
-    IF @Loai NOT IN ('THU', 'CHI')
-    BEGIN
-        RAISERROR(N'Loại giao dịch phải là THU hoặc CHI.', 16, 1);
-        RETURN;
-    END
-
     IF @NhomDanhMuc NOT IN ('CO_DINH', 'KHAC')
     BEGIN
         RAISERROR(N'Nhóm danh mục phải là CO_DINH hoặc KHAC.', 16, 1);
         RETURN;
     END
 
-    -- Kiểm tra trùng tên với danh mục khác của user
     IF EXISTS (
         SELECT 1 
         FROM dbo.DanhMuc 
         WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-          AND LOWER(TenDanhMuc) = LOWER(@TenDanhMuc)
-          AND Loai = @Loai
+          AND LOWER(LTRIM(RTRIM(TenDanhMuc))) = LOWER(@TenDanhMuc)
           AND MaDanhMuc <> @MaDanhMuc
     )
     BEGIN
@@ -262,7 +229,6 @@ BEGIN
 
     UPDATE dbo.DanhMuc
     SET TenDanhMuc = @TenDanhMuc,
-        Loai = @Loai,
         NhomDanhMuc = @NhomDanhMuc,
         BieuTuong = @BieuTuong,
         TrangThai = ISNULL(@TrangThai, 1)
@@ -278,7 +244,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra danh mục tồn tại
     DECLARE @OwnerId INT;
     SELECT @OwnerId = MaNguoiDung
     FROM dbo.DanhMuc
@@ -290,21 +255,18 @@ BEGIN
         RETURN;
     END
 
-    -- Danh mục mặc định hệ thống không cho phép xóa
     IF @OwnerId IS NULL
     BEGIN
         RAISERROR(N'Không thể xóa danh mục mặc định của hệ thống.', 16, 1);
         RETURN;
     END
 
-    -- Kiểm tra quyền sở hữu
     IF @OwnerId <> @MaNguoiDung
     BEGIN
         RAISERROR(N'Bạn không có quyền xóa danh mục này.', 16, 1);
         RETURN;
     END
 
-    -- Kiểm tra quan hệ ràng buộc khóa ngoại (GiaoDich, GiaoDichDinhKy, ChiTietNganSach)
     IF EXISTS (SELECT 1 FROM dbo.GiaoDich WHERE MaDanhMuc = @MaDanhMuc)
     BEGIN
         RAISERROR(N'Không thể xóa danh mục vì đang có giao dịch sử dụng danh mục này.', 16, 1);
@@ -325,7 +287,6 @@ BEGIN
 
     SET NOCOUNT OFF;
 
-    -- Xóa an toàn
     DELETE FROM dbo.DanhMuc
     WHERE MaDanhMuc = @MaDanhMuc AND MaNguoiDung = @MaNguoiDung;
 END;

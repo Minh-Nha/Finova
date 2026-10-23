@@ -1,17 +1,12 @@
 -- =====================================================================
 -- HỆ THỐNG STORED PROCEDURES CHO CHỨC NĂNG DASHBOARD / TỔNG QUAN FINOVA
 -- Database: QuanLyTaiChinhAI
--- Ngày tạo: 2026-10-08
 -- =====================================================================
 
 USE [QuanLyTaiChinhAI]
 GO
 
--- =====================================================================
 -- 1. SP: sp_Dashboard_ThongKeTongQuan
--- Mục đích: Lấy 4 chỉ số KPI chính (Tổng số dư, Thu nhập tháng, Chi tiêu tháng, Tiết kiệm tháng)
---           kèm số liệu kỳ trước để tính % thay đổi.
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_ThongKeTongQuan
     @MaNguoiDung INT,
     @Thang INT = NULL,
@@ -89,7 +84,7 @@ BEGIN
     DECLARE @TietKiemKyTruoc DECIMAL(18, 2);
     SET @TietKiemKyTruoc = @TongThuKyTruoc - @TongChiKyTruoc;
 
-    -- 8. Tổng số dư ước tính kỳ trước (Số dư hiện tại trừ đi chênh lệch thu chi tháng này)
+    -- 8. Tổng số dư ước tính kỳ trước
     DECLARE @TongSoDuKyTruoc DECIMAL(18, 2);
     SET @TongSoDuKyTruoc = @TongSoDu - (@TongThu - @TongChi);
 
@@ -105,11 +100,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 2. SP: sp_Dashboard_ThuChiTheoThang
--- Mục đích: Lấy dữ liệu biểu đồ Thu nhập & Chi tiêu cho N tháng gần nhất (3T, 6T, 12T)
---           Đảm bảo tháng không có giao dịch vẫn trả về 0.
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_ThuChiTheoThang
     @MaNguoiDung INT,
     @SoThang INT = 6
@@ -148,10 +139,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 3. SP: sp_Dashboard_ChiTieuTheoDanhMuc
--- Mục đích: Lấy tổng chi tiêu theo danh mục trong tháng (dùng cho Donut chart & Legend)
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_ChiTieuTheoDanhMuc
     @MaNguoiDung INT,
     @Thang INT = NULL,
@@ -179,10 +167,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 4. SP: sp_Dashboard_GiaoDichGanDay
--- Mục đích: Lấy TOP N giao dịch mới nhất của người dùng
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_GiaoDichGanDay
     @MaNguoiDung INT,
     @SoLuong INT = 5
@@ -210,11 +195,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 5. SP: sp_Dashboard_ChiTieuTheoNgay
--- Mục đích: Lấy chi tiêu theo từng ngày trong tuần (T2 -> CN).
---           Đảm bảo các ngày không có giao dịch vẫn trả về 0.
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_ChiTieuTheoNgay
     @MaNguoiDung INT,
     @NgayBatDau DATE = NULL,
@@ -223,11 +204,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Nếu không truyền, mặc định lấy tuần hiện tại (Thứ 2 đến Chủ nhật)
     IF @NgayBatDau IS NULL
     BEGIN
         DECLARE @Today DATE = CAST(GETDATE() AS DATE);
-        -- Tính Thứ 2 của tuần hiện tại
         SET @NgayBatDau = DATEADD(DAY, -((DATEPART(WEEKDAY, @Today) + @@DATEFIRST - 2) % 7), @Today);
     END
 
@@ -266,11 +245,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 6. SP: sp_Dashboard_MucTieuTieuBieu
--- Mục đích: Lấy 1 mục tiêu tiết kiệm tiêu biểu đang thực hiện (ưu tiên hạn gần nhất)
---           cho card trên Welcome Banner.
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_MucTieuTieuBieu
     @MaNguoiDung INT
 AS
@@ -291,10 +266,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 7. SP: sp_Dashboard_DanhSachMucTieu
--- Mục đích: Lấy danh sách các mục tiêu tiết kiệm đang thực hiện (card Mục tiêu)
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_DanhSachMucTieu
     @MaNguoiDung INT,
     @SoLuong INT = 3
@@ -320,10 +292,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 8. SP: sp_Dashboard_NganSachHienTai
--- Mục đích: Lấy danh sách ngân sách tháng này kèm số tiền đã chi thực tế theo danh mục
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_NganSachHienTai
     @MaNguoiDung INT,
     @Thang INT = NULL,
@@ -364,10 +333,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 9. SP: sp_Dashboard_DinhKySapDenHan
--- Mục đích: Lấy các giao dịch định kỳ / hóa đơn sắp đến hạn tiếp theo
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_Dashboard_DinhKySapDenHan
     @MaNguoiDung INT,
     @SoLuong INT = 4
@@ -391,43 +357,4 @@ BEGIN
       AND g.TrangThai = 1
     ORDER BY g.NgayTiepTheo ASC, g.MaDinhKy ASC;
 END
-GO
-
--- =====================================================================
--- TEST EXECUTION SCRIPT
--- =====================================================================
--- 1. Test thống kê tổng quan
-EXEC dbo.sp_Dashboard_ThongKeTongQuan @MaNguoiDung = 1, @Thang = 10, @Nam = 2026;
-GO
-
--- 2. Test thu chi 6 tháng gần nhất
-EXEC dbo.sp_Dashboard_ThuChiTheoThang @MaNguoiDung = 1, @SoThang = 6;
-GO
-
--- 3. Test chi tiêu theo danh mục
-EXEC dbo.sp_Dashboard_ChiTieuTheoDanhMuc @MaNguoiDung = 1, @Thang = 10, @Nam = 2026;
-GO
-
--- 4. Test giao dịch gần đây
-EXEC dbo.sp_Dashboard_GiaoDichGanDay @MaNguoiDung = 1, @SoLuong = 5;
-GO
-
--- 5. Test chi tiêu tuần này
-EXEC dbo.sp_Dashboard_ChiTieuTheoNgay @MaNguoiDung = 1;
-GO
-
--- 6. Test mục tiêu tiêu biểu
-EXEC dbo.sp_Dashboard_MucTieuTieuBieu @MaNguoiDung = 1;
-GO
-
--- 7. Test danh sách mục tiêu
-EXEC dbo.sp_Dashboard_DanhSachMucTieu @MaNguoiDung = 1, @SoLuong = 3;
-GO
-
--- 8. Test ngân sách
-EXEC dbo.sp_Dashboard_NganSachHienTai @MaNguoiDung = 1, @Thang = 10, @Nam = 2026;
-GO
-
--- 9. Test giao dịch định kỳ sắp đến hạn
-EXEC dbo.sp_Dashboard_DinhKySapDenHan @MaNguoiDung = 1, @SoLuong = 4;
 GO

@@ -1,6 +1,11 @@
 USE [QuanLyTaiChinhAI]
 GO
 
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- =========================================================================
 -- MODULE: GIAO DỊCH (GiaoDich)
 -- MÔ HÌNH: 3 LỚP (GUI -> BUS -> DAL -> Stored Procedure -> SQL Server)
@@ -151,7 +156,7 @@ BEGIN
         g.MaDanhMuc,
         g.SoTien,
         g.LoaiGiaoDich,
-        g.NoiDung,
+        ISNULL(g.NoiDung, d.TenDanhMuc) AS NoiDung,
         g.NgayGiaoDich,
         g.Nguon,
         g.NgayTao,
@@ -186,35 +191,30 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra người dùng tồn tại
     IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
     BEGIN
         THROW 50001, N'Người dùng không tồn tại.', 1;
         RETURN;
     END
 
-    -- Kiểm tra tài khoản thuộc người dùng và đang hoạt động
     IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         THROW 50002, N'Tài khoản tài chính không hợp lệ hoặc đã bị khóa.', 1;
         RETURN;
     END
 
-    -- Kiểm tra danh mục
     IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL) AND TrangThai = 1)
     BEGIN
         THROW 50003, N'Danh mục không tồn tại hoặc không hợp lệ.', 1;
         RETURN;
     END
 
-    -- Kiểm tra số tiền
     IF @SoTien IS NULL OR @SoTien <= 0
     BEGIN
         THROW 50004, N'Số tiền giao dịch phải lớn hơn 0.', 1;
         RETURN;
     END
 
-    -- Kiểm tra loại giao dịch
     IF @LoaiGiaoDich NOT IN ('THU', 'CHI')
     BEGIN
         THROW 50005, N'Loại giao dịch không hợp lệ (chỉ chấp nhận THU hoặc CHI).', 1;
@@ -227,7 +227,6 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 1. Thêm bản ghi GiaoDich
         INSERT INTO dbo.GiaoDich
         (
             MaNguoiDung,
@@ -257,7 +256,6 @@ BEGIN
 
         DECLARE @NewMaGiaoDich BIGINT = SCOPE_IDENTITY();
 
-        -- 2. Cập nhật số dư tài khoản
         IF @LoaiGiaoDich = 'THU'
         BEGIN
             UPDATE dbo.TaiKhoanTaiChinh
@@ -273,7 +271,6 @@ BEGIN
 
         COMMIT TRANSACTION;
 
-        -- Trả về giao dịch vừa tạo
         EXEC dbo.sp_GiaoDich_GetById @MaNguoiDung = @MaNguoiDung, @MaGiaoDich = @NewMaGiaoDich;
     END TRY
     BEGIN CATCH
@@ -303,7 +300,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra giao dịch tồn tại và thuộc về user
     DECLARE @OldMaTaiKhoan INT;
     DECLARE @OldSoTien DECIMAL(18, 2);
     DECLARE @OldLoai VARCHAR(20);
@@ -321,28 +317,24 @@ BEGIN
         RETURN;
     END
 
-    -- Kiểm tra tài khoản mới
     IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         THROW 50007, N'Tài khoản tài chính không hợp lệ.', 1;
         RETURN;
     END
 
-    -- Kiểm tra danh mục mới
     IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL) AND TrangThai = 1)
     BEGIN
         THROW 50008, N'Danh mục không hợp lệ.', 1;
         RETURN;
     END
 
-    -- Kiểm tra số tiền
     IF @SoTien IS NULL OR @SoTien <= 0
     BEGIN
         THROW 50009, N'Số tiền giao dịch phải lớn hơn 0.', 1;
         RETURN;
     END
 
-    -- Kiểm tra loại
     IF @LoaiGiaoDich NOT IN ('THU', 'CHI')
     BEGIN
         THROW 50010, N'Loại giao dịch không hợp lệ.', 1;
@@ -354,7 +346,6 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 1. Hoàn tác tác động của giao dịch cũ lên tài khoản cũ
         IF @OldLoai = 'THU'
         BEGIN
             UPDATE dbo.TaiKhoanTaiChinh
@@ -368,7 +359,6 @@ BEGIN
             WHERE MaTaiKhoan = @OldMaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
 
-        -- 2. Cập nhật bản ghi GiaoDich
         UPDATE dbo.GiaoDich
         SET 
             MaTaiKhoan = @MaTaiKhoan,
@@ -380,7 +370,6 @@ BEGIN
             NgayCapNhat = GETDATE()
         WHERE MaGiaoDich = @MaGiaoDich AND MaNguoiDung = @MaNguoiDung;
 
-        -- 3. Áp dụng tác động mới lên tài khoản mới
         IF @LoaiGiaoDich = 'THU'
         BEGIN
             UPDATE dbo.TaiKhoanTaiChinh
@@ -396,7 +385,6 @@ BEGIN
 
         COMMIT TRANSACTION;
 
-        -- Trả về giao dịch sau khi cập nhật
         EXEC dbo.sp_GiaoDich_GetById @MaNguoiDung = @MaNguoiDung, @MaGiaoDich = @MaGiaoDich;
     END TRY
     BEGIN CATCH
@@ -440,7 +428,6 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 1. Hoàn tác số dư
         IF @LoaiGiaoDich = 'THU'
         BEGIN
             UPDATE dbo.TaiKhoanTaiChinh
@@ -454,7 +441,6 @@ BEGIN
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
 
-        -- 2. Đổi trạng thái sang HỦY (TrangThai = 0), không xóa hẳn khỏi cơ sở dữ liệu
         UPDATE dbo.GiaoDich
         SET TrangThai = 0,
             NgayCapNhat = GETDATE()
@@ -469,35 +455,5 @@ BEGIN
             ROLLBACK TRANSACTION;
         THROW;
     END CATCH
-END;
-GO
-
--- 7. SP: sp_DanhMuc_GetByUser
--- Lấy danh mục hợp lệ theo người dùng và loại (THU / CHI)
-IF OBJECT_ID('dbo.sp_DanhMuc_GetByUser', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.sp_DanhMuc_GetByUser;
-GO
-
-CREATE PROCEDURE dbo.sp_DanhMuc_GetByUser
-    @MaNguoiDung INT,
-    @Loai VARCHAR(20) = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    IF @Loai = 'ALL' SET @Loai = NULL;
-
-    SELECT 
-        MaDanhMuc,
-        MaNguoiDung,
-        TenDanhMuc,
-        Loai,
-        ISNULL(BieuTuong, CASE WHEN Loai = 'THU' THEN N'💰' ELSE N'🏷️' END) AS BieuTuong,
-        TrangThai
-    FROM dbo.DanhMuc
-    WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-      AND TrangThai = 1
-      AND (@Loai IS NULL OR Loai = @Loai)
-    ORDER BY MaNguoiDung DESC, TenDanhMuc ASC;
 END;
 GO

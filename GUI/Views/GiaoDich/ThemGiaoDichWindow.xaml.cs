@@ -78,7 +78,7 @@ namespace GUI.Views
 
                 _currentLoai = _editingItem.LoaiGiaoDich == "THU" ? "THU" : "CHI";
                 UpdateTabUi(_currentLoai);
-                LoadCategories(currentUserId, _currentLoai);
+                LoadCategories(currentUserId);
 
                 // Khóa chuyển đổi Thu / Chi khi sửa giao dịch
                 btnTabThu.IsEnabled = false;
@@ -139,7 +139,7 @@ namespace GUI.Views
 
                 _currentLoai = "CHI";
                 UpdateTabUi(_currentLoai);
-                LoadCategories(currentUserId, _currentLoai);
+                LoadCategories(currentUserId);
 
                 dpNgayGiaoDich.SelectedDate = DateTime.Today;
                 txtGhiChu.Text = string.Empty;
@@ -209,16 +209,16 @@ namespace GUI.Views
             }
         }
 
-        private void LoadCategories(int userId, string loai)
+        private void LoadCategories(int userId)
         {
             try
             {
-                var categories = _danhMucBUS.GetByUser(userId, loai);
+                var categories = _danhMucBUS.GetByUser(userId).Where(d => d.TrangThai).ToList();
                 cboDanhMuc.DisplayMemberPath = "TenHienThi";
                 cboDanhMuc.SelectedValuePath = "MaDanhMuc";
                 cboDanhMuc.ItemsSource = categories;
 
-                if (categories.Count > 0)
+                if (categories.Count > 0 && cboDanhMuc.SelectedIndex < 0)
                 {
                     cboDanhMuc.SelectedIndex = 0;
                 }
@@ -233,24 +233,12 @@ namespace GUI.Views
         {
             _currentLoai = "THU";
             UpdateTabUi(_currentLoai);
-
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-            if (userId > 0)
-            {
-                LoadCategories(userId, _currentLoai);
-            }
         }
 
         private void BtnTabChi_Click(object sender, RoutedEventArgs e)
         {
             _currentLoai = "CHI";
             UpdateTabUi(_currentLoai);
-
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-            if (userId > 0)
-            {
-                LoadCategories(userId, _currentLoai);
-            }
         }
 
         /// <summary>

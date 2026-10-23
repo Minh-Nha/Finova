@@ -27,6 +27,9 @@ namespace Tests.AITestRunner
             // Chạy bộ kiểm thử toàn diện chuyên sâu cho module Ngân sách (18 trường hợp biên)
             NganSachComprehensiveTestSuite.RunAll();
 
+            // Chạy bộ kiểm thử refactor module Danh mục (loại bỏ trường Thu/Chi, chỉ giữ Cố định/Khác)
+            DanhMucTestSuite.RunAllTests();
+
             Console.WriteLine("=== HOÀN TẤT TOÀN DIỆN TẤT CẢ BỘ KIỂM THỬ ===");
         }
     }

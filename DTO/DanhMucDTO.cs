@@ -7,7 +7,6 @@ namespace DTO
         public int MaDanhMuc { get; set; }
         public int? MaNguoiDung { get; set; }
         public string TenDanhMuc { get; set; } = string.Empty;
-        public string Loai { get; set; } = "CHI"; // 'THU' hoặc 'CHI'
         public string NhomDanhMuc { get; set; } = "KHAC"; // 'CO_DINH' hoặc 'KHAC'
         public string? BieuTuong { get; set; }
         public bool TrangThai { get; set; } = true;
@@ -19,8 +18,6 @@ namespace DTO
         // Trạng thái hệ thống
         public bool IsSystem => !MaNguoiDung.HasValue;
         public bool IsCoDinh => string.Equals(NhomDanhMuc, "CO_DINH", StringComparison.OrdinalIgnoreCase);
-        public bool IsChi => string.Equals(Loai, "CHI", StringComparison.OrdinalIgnoreCase);
-        public bool IsThu => string.Equals(Loai, "THU", StringComparison.OrdinalIgnoreCase);
 
         public string BieuTuongIcon
         {
@@ -63,7 +60,6 @@ namespace DTO
                 if (b == "rut_tien" || name.Contains("rút tiền") || name.Contains("rut tien")) return "💸";
                 if (b == "phu" || name.Contains("freelance") || name.Contains("phụ")) return "💰";
                 if (b == "dau_tu" || name.Contains("đầu tư") || name.Contains("dau tu")) return "📈";
-                if (Loai == "THU") return "💵";
                 return "🏷️";
             }
         }
@@ -118,9 +114,8 @@ namespace DTO
                 if (b == "paw-print" || name.Contains("thú cưng")) return "#FF9F43";
 
                 // Thu nhập
-                if (b == "luong" || name.Contains("lương")) return "#2ECC71";
+                if (b == "luong" || name.Contains("lương")) return "#27AE60";
                 if (b == "thuong" || name.Contains("thưởng")) return "#F39C12";
-                if (Loai == "THU") return "#27AE60";
                 return "#95A5A6";
             }
         }

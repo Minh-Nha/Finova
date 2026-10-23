@@ -1,13 +1,13 @@
 -- =============================================================================
 -- FINOVA NOTIFICATION SUBSYSTEM (PHÂN HỆ THÔNG BÁO)
--- File: StoredProcedures_ThongBao.txt
 -- Database: QuanLyTaiChinhAI
 -- Kiến trúc: GUI -> BUS -> DAL -> Stored Procedure -> SQL Server
 -- =============================================================================
 
--- =============================================================================
+USE [QuanLyTaiChinhAI]
+GO
+
 -- 1. BẢNG DỮ LIỆU & RÀNG BUỘC (TABLE SCHEMA & CONSTRAINTS)
--- =============================================================================
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'ThongBao')
 BEGIN
     CREATE TABLE [dbo].[ThongBao](
@@ -28,7 +28,6 @@ BEGIN
 END
 GO
 
--- Cập nhật cột nếu bảng đã tồn tại từ schema cũ
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.ThongBao') AND name = 'DaXoa')
     ALTER TABLE dbo.ThongBao ADD DaXoa BIT NOT NULL DEFAULT 0;
 GO
@@ -49,14 +48,11 @@ IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.ThongB
     ALTER TABLE dbo.ThongBao ADD MucDoUuTien VARCHAR(20) NOT NULL DEFAULT 'THUONG';
 GO
 
--- Index chống trùng lặp sự kiện
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UQ_ThongBao_MaSuKien' AND object_id = OBJECT_ID('dbo.ThongBao'))
     CREATE UNIQUE NONCLUSTERED INDEX UQ_ThongBao_MaSuKien ON dbo.ThongBao (MaNguoiDung, MaSuKien) WHERE MaSuKien IS NOT NULL;
 GO
 
--- =============================================================================
 -- 2. STORED PROCEDURE: LẤY DANH SÁCH THÔNG BÁO THEO BỘ LỌC
--- =============================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_ThongBao_GetList
     @MaNguoiDung INT,
     @LoaiThongBao VARCHAR(50) = NULL,
@@ -93,9 +89,7 @@ BEGIN
 END;
 GO
 
--- =============================================================================
 -- 3. STORED PROCEDURE: LẤY SỐ LƯỢNG CHƯA ĐỌC THEO PHÂN LOẠI
--- =============================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_ThongBao_GetCounts
     @MaNguoiDung INT
 AS
@@ -116,9 +110,7 @@ BEGIN
 END;
 GO
 
--- =============================================================================
 -- 4. STORED PROCEDURE: ĐÁNH DẤU MỘT THÔNG BÁO LÀ ĐÃ ĐỌC
--- =============================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_ThongBao_MarkAsRead
     @MaThongBao BIGINT,
     @MaNguoiDung INT
@@ -134,9 +126,7 @@ BEGIN
 END;
 GO
 
--- =============================================================================
 -- 5. STORED PROCEDURE: ĐÁNH DẤU TẤT CẢ THÔNG BÁO LÀ ĐÃ ĐỌC
--- =============================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_ThongBao_MarkAllAsRead
     @MaNguoiDung INT,
     @LoaiThongBao VARCHAR(50) = NULL
@@ -160,9 +150,7 @@ BEGIN
 END;
 GO
 
--- =============================================================================
 -- 6. STORED PROCEDURE: XÓA THÔNG BÁO (SOFT DELETE)
--- =============================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_ThongBao_Delete
     @MaThongBao BIGINT,
     @MaNguoiDung INT
@@ -178,9 +166,7 @@ BEGIN
 END;
 GO
 
--- =============================================================================
 -- 7. STORED PROCEDURE: THÊM MỚI THÔNG BÁO KÈM CHỐNG TRÙNG SỰ KIỆN
--- =============================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_ThongBao_Insert
     @MaNguoiDung INT,
     @TieuDe NVARCHAR(200),
@@ -194,7 +180,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra chống trùng lặp theo khóa sự kiện
     IF @MaSuKien IS NOT NULL AND EXISTS (
         SELECT 1 FROM dbo.ThongBao 
         WHERE MaNguoiDung = @MaNguoiDung AND MaSuKien = @MaSuKien

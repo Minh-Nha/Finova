@@ -51,7 +51,7 @@ namespace GUI.Views
 
                 // 2. Truy vấn dữ liệu danh mục và thống kê bất đồng bộ
                 var (list, stats) = await Task.Run(() => 
-                    (_danhMucBUS.GetList(userId, nhom, null, null, keyword, _currentSortBy),
+                    (_danhMucBUS.GetList(userId, nhom, null, keyword, _currentSortBy),
                      _danhMucBUS.GetStatistics(userId)));
 
                 // 3. Cập nhật thẻ thống kê

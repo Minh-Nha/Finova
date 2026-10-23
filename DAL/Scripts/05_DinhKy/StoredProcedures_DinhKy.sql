@@ -11,11 +11,7 @@ GO
 -- KIẾN TRÚC: 3 LỚP (GUI -> BUS -> DAL -> Stored Procedure -> SQL Server)
 -- =========================================================================
 
--- =========================================================================
 -- 1. DATABASE SCHEMA MIGRATION / UPGRADES (IDEMPOTENT)
--- =========================================================================
-
--- 1.1 Thêm cột TaiKhoanDich cho GiaoDichDinhKy (nếu chưa có)
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name = 'TaiKhoanDich')
 BEGIN
     ALTER TABLE dbo.GiaoDichDinhKy ADD TaiKhoanDich INT NULL;
@@ -24,11 +20,9 @@ BEGIN
 END
 GO
 
--- 1.2 Cho phép MaDanhMuc NULL (để hỗ trợ Chuyển tiền không bắt buộc danh mục)
 ALTER TABLE dbo.GiaoDichDinhKy ALTER COLUMN MaDanhMuc INT NULL;
 GO
 
--- 1.3 Cập nhật check constraint Loai để hỗ trợ 'CHUYEN_TIEN'
 IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_DinhKy_Loai')
 BEGIN
     ALTER TABLE dbo.GiaoDichDinhKy DROP CONSTRAINT CK_DinhKy_Loai;
@@ -38,35 +32,30 @@ ALTER TABLE dbo.GiaoDichDinhKy ADD CONSTRAINT CK_DinhKy_Loai
     CHECK (Loai IN ('THU', 'CHI', 'CHUYEN_TIEN'));
 GO
 
--- 1.4 Thêm cột GhiChu nếu chưa có
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name = 'GhiChu')
 BEGIN
     ALTER TABLE dbo.GiaoDichDinhKy ADD GhiChu NVARCHAR(255) NULL;
 END
 GO
 
--- 1.5 Thêm cột SoLanDaThucHien nếu chưa có
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name = 'SoLanDaThucHien')
 BEGIN
     ALTER TABLE dbo.GiaoDichDinhKy ADD SoLanDaThucHien INT NOT NULL CONSTRAINT DF_DinhKy_SoLanDaThucHien DEFAULT 0;
 END
 GO
 
--- 1.6 Thêm cột TongSoLanLap nếu chưa có
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name = 'TongSoLanLap')
 BEGIN
     ALTER TABLE dbo.GiaoDichDinhKy ADD TongSoLanLap INT NULL;
 END
 GO
 
--- 1.7 Thêm cột TrangThaiText ('HOAT_DONG', 'TAM_DUNG', 'DA_KET_THUC')
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name = 'TrangThaiText')
 BEGIN
     ALTER TABLE dbo.GiaoDichDinhKy ADD TrangThaiText VARCHAR(20) NOT NULL CONSTRAINT DF_DinhKy_TrangThaiText DEFAULT 'HOAT_DONG';
 END
 GO
 
--- 1.8 Tạo bảng LichSuThucHienDinhKy (Ghi nhận lịch sử và đảm bảo chống trùng lặp Idempotency)
 IF OBJECT_ID(N'dbo.LichSuThucHienDinhKy', 'U') IS NULL
 BEGIN
     CREATE TABLE dbo.LichSuThucHienDinhKy (
@@ -77,27 +66,23 @@ BEGIN
         NgayThucHien DATETIME NOT NULL DEFAULT GETDATE(),
         KyThucHien DATE NOT NULL,
         SoTien DECIMAL(18, 2) NOT NULL,
-        TrangThai VARCHAR(20) NOT NULL, -- 'THANH_CONG', 'THAT_BAI'
+        TrangThai VARCHAR(20) NOT NULL,
         GhiChuLoi NVARCHAR(500) NULL
     );
 
-    -- Chỉ mục duy nhất có điều kiện: Trong một kỳ (KyThucHien), một lịch định kỳ CHỈ ĐƯỢC THÀNH CÔNG 1 LẦN DUY NHẤT
     CREATE UNIQUE NONCLUSTERED INDEX UX_LichSuDinhKy_ThanhCong 
     ON dbo.LichSuThucHienDinhKy (MaDinhKy, KyThucHien)
     WHERE TrangThai = 'THANH_CONG';
 END
 GO
 
--- =========================================================================
 -- 2. STORED PROCEDURE: sp_DinhKy_GetByUser
--- Lấy danh sách lịch định kỳ của người dùng có hỗ trợ tìm kiếm và lọc
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetByUser
     @MaNguoiDung INT,
     @Keyword NVARCHAR(100) = NULL,
-    @Loai VARCHAR(20) = NULL,             -- 'THU', 'CHI', 'CHUYEN_TIEN', hoặc 'ALL'/NULL
-    @TrangThaiText VARCHAR(20) = NULL,     -- 'HOAT_DONG', 'TAM_DUNG', 'DA_KET_THUC', hoặc 'ALL'/NULL
-    @TanSuat VARCHAR(30) = NULL            -- 'HANG_NGAY', 'HANG_TUAN', 'HANG_THANG', 'HANG_NAM', hoặc 'ALL'/NULL
+    @Loai VARCHAR(20) = NULL,
+    @TrangThaiText VARCHAR(20) = NULL,
+    @TanSuat VARCHAR(30) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -165,10 +150,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 3. STORED PROCEDURE: sp_DinhKy_GetById
--- Lấy chi tiết một lịch định kỳ theo ID và bảo mật quyền sở hữu người dùng
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetById
     @MaNguoiDung INT,
     @MaDinhKy INT
@@ -215,10 +197,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 4. STORED PROCEDURE: sp_DinhKy_GetThongKe
--- Lấy số liệu tổng hợp định kỳ theo tháng (quy đổi tương đương 1 tháng)
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetThongKe
     @MaNguoiDung INT
 AS
@@ -232,7 +211,6 @@ BEGIN
     DECLARE @SoLichTamDung INT = 0;
     DECLARE @SoLichDaKetThuc INT = 0;
 
-    -- Tính chi phí quy đổi theo tháng cho các lịch đang hoạt động
     SELECT @TongChiThang = ISNULL(SUM(
         CASE g.TanSuat
             WHEN 'HANG_NGAY' THEN g.SoTien * 30.0
@@ -247,7 +225,6 @@ BEGIN
       AND g.Loai = 'CHI' 
       AND g.TrangThaiText = 'HOAT_DONG';
 
-    -- Tính thu nhập quy đổi theo tháng cho các lịch đang hoạt động
     SELECT @TongThuThang = ISNULL(SUM(
         CASE g.TanSuat
             WHEN 'HANG_NGAY' THEN g.SoTien * 30.0
@@ -262,7 +239,6 @@ BEGIN
       AND g.Loai = 'THU' 
       AND g.TrangThaiText = 'HOAT_DONG';
 
-    -- Đếm số lịch theo từng nhóm trạng thái
     SELECT 
         @SoLichHoatDong = COUNT(CASE WHEN TrangThaiText = 'HOAT_DONG' THEN 1 END),
         @SoLichTamDung = COUNT(CASE WHEN TrangThaiText = 'TAM_DUNG' THEN 1 END),
@@ -281,10 +257,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 5. STORED PROCEDURE: sp_DinhKy_Insert
--- Thêm mới lịch định kỳ
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_Insert
     @MaNguoiDung INT,
     @TenGiaoDich NVARCHAR(100),
@@ -303,7 +276,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- 1. Validation
     IF @MaNguoiDung IS NULL OR NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
     BEGIN
         THROW 50101, N'Người dùng không tồn tại hoặc không hợp lệ.', 1;
@@ -334,14 +306,12 @@ BEGIN
         RETURN;
     END
 
-    -- Kiểm tra tài khoản nguồn
     IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         THROW 50106, N'Tài khoản thanh toán không tồn tại hoặc không thuộc người dùng.', 1;
         RETURN;
     END
 
-    -- Nếu là chuyển tiền, kiểm tra tài khoản đích
     IF @Loai = 'CHUYEN_TIEN'
     BEGIN
         IF @TaiKhoanDich IS NULL OR @TaiKhoanDich <= 0
@@ -364,7 +334,6 @@ BEGIN
     END
     ELSE
     BEGIN
-        -- Nếu là Thu/Chi, kiểm tra danh mục
         IF @MaDanhMuc IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL))
         BEGIN
             THROW 50110, N'Danh mục được chọn không hợp lệ.', 1;
@@ -372,7 +341,6 @@ BEGIN
         END
     END
 
-    -- Kiểm tra ngày
     IF @NgayBatDau IS NULL SET @NgayBatDau = CAST(GETDATE() AS DATE);
     IF @NgayTiepTheo IS NULL SET @NgayTiepTheo = @NgayBatDau;
 
@@ -382,7 +350,6 @@ BEGIN
         RETURN;
     END
 
-    -- Insert
     INSERT INTO dbo.GiaoDichDinhKy
     (
         MaNguoiDung,
@@ -427,10 +394,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 6. STORED PROCEDURE: sp_DinhKy_Update
--- Cập nhật cấu hình lịch định kỳ
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_Update
     @MaNguoiDung INT,
     @MaDinhKy INT,
@@ -450,14 +414,12 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra tồn tại và quyền sở hữu
     IF NOT EXISTS (SELECT 1 FROM dbo.GiaoDichDinhKy WHERE MaDinhKy = @MaDinhKy AND MaNguoiDung = @MaNguoiDung)
     BEGIN
         THROW 50120, N'Lịch định kỳ không tồn tại hoặc bạn không có quyền chỉnh sửa.', 1;
         RETURN;
     END
 
-    -- Validation cơ bản
     IF @TenGiaoDich IS NULL OR LTRIM(RTRIM(@TenGiaoDich)) = ''
     BEGIN
         THROW 50102, N'Tên lịch định kỳ không được để trống.', 1;
@@ -522,14 +484,11 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 7. STORED PROCEDURE: sp_DinhKy_CapNhatTrangThai
--- Tạm dừng, tiếp tục hoặc kết thúc lịch định kỳ
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_CapNhatTrangThai
     @MaNguoiDung INT,
     @MaDinhKy INT,
-    @TrangThaiText VARCHAR(20) -- 'HOAT_DONG', 'TAM_DUNG', 'DA_KET_THUC'
+    @TrangThaiText VARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -548,8 +507,6 @@ BEGIN
 
     DECLARE @BitTrangThai BIT = CASE WHEN @TrangThaiText = 'HOAT_DONG' THEN 1 ELSE 0 END;
 
-    -- Nếu kích hoạt lại (HOAT_DONG) mà NgayTiepTheo đã qua trong quá khứ,
-    -- cập nhật NgayTiepTheo lên ngày hiện tại để tránh chạy bù dồn toa ngoài ý muốn.
     IF @TrangThaiText = 'HOAT_DONG'
     BEGIN
         UPDATE dbo.GiaoDichDinhKy
@@ -573,10 +530,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 8. STORED PROCEDURE: sp_DinhKy_Delete
--- Xóa lịch định kỳ (bảo vệ lịch sử tài chính đã phát sinh)
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_Delete
     @MaNguoiDung INT,
     @MaDinhKy INT
@@ -590,8 +544,6 @@ BEGIN
         RETURN;
     END
 
-    -- Xóa bản ghi lịch định kỳ. Bảng LichSuThucHienDinhKy sẽ cascade delete.
-    -- Các bản ghi GiaoDich và ChuyenTien đã phát sinh trước đây KHÔNG BỊ XÓA (đảm bảo tính toàn vẹn tài chính).
     DELETE FROM dbo.GiaoDichDinhKy
     WHERE MaDinhKy = @MaDinhKy AND MaNguoiDung = @MaNguoiDung;
 
@@ -599,10 +551,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 9. STORED PROCEDURE: sp_DinhKy_GetLichSuThucHien
--- Lấy lịch sử các lần chạy của lịch định kỳ
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetLichSuThucHien
     @MaNguoiDung INT,
     @MaDinhKy INT,
@@ -630,12 +579,9 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 10. STORED PROCEDURE: sp_DinhKy_GetDanhSachDenHan
--- Lấy danh sách các lịch định kỳ đã đến hạn cần thực thi
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetDanhSachDenHan
-    @MaNguoiDung INT = NULL -- NULL = lấy tất cả người dùng (cho background service)
+    @MaNguoiDung INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -665,23 +611,19 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 11. STORED PROCEDURE: sp_DinhKy_ThucThiLich
--- Thực thi một lịch định kỳ: Idempotent, Atomic Transaction, Cập nhật số dư & Lịch sử
--- =========================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_ThucThiLich
     @MaNguoiDung INT,
     @MaDinhKy INT,
     @KyThucHien DATE = NULL,
     @MaLichSuOutput BIGINT OUTPUT,
-    @TrangThaiKetQua VARCHAR(30) OUTPUT, -- 'THANH_CONG', 'THAT_BAI', 'DA_THUC_HIEN'
+    @TrangThaiKetQua VARCHAR(30) OUTPUT,
     @ThongBaoKetQua NVARCHAR(500) OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    -- 1. Kiểm tra tồn tại lịch
     DECLARE @Loai VARCHAR(20), @SoTien DECIMAL(18,2), @MaTaiKhoan INT, @TaiKhoanDich INT, @MaDanhMuc INT;
     DECLARE @TenGiaoDich NVARCHAR(100), @TanSuat VARCHAR(30), @NgayTiepTheo DATE, @NgayKetThuc DATE;
     DECLARE @SoLanDaThucHien INT, @TongSoLanLap INT, @TrangThaiText VARCHAR(20);
@@ -719,7 +661,6 @@ BEGIN
     IF @KyThucHien IS NULL
         SET @KyThucHien = @NgayTiepTheo;
 
-    -- 2. CHỐNG TẠO TRÙNG (IDEMPOTENCY CHECK)
     IF EXISTS (
         SELECT 1 FROM dbo.LichSuThucHienDinhKy 
         WHERE MaDinhKy = @MaDinhKy AND KyThucHien = @KyThucHien AND TrangThai = 'THANH_CONG'
@@ -730,13 +671,11 @@ BEGIN
         RETURN;
     END
 
-    -- 3. KIỂM TRA SỐ DƯ TÀI KHOẢN (ĐỐI VỚI CHI HOẶC CHUYỂN TIỀN)
     DECLARE @SoDuHienTai DECIMAL(18,2) = 0;
     SELECT @SoDuHienTai = SoDu FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan;
 
     IF (@Loai = 'CHI' OR @Loai = 'CHUYEN_TIEN') AND (@SoDuHienTai < @SoTien)
     BEGIN
-        -- Ghi log thất bại do thiếu số dư, KHÔNG TĂNG ngày tiếp theo để người dùng xử lý lại
         INSERT INTO dbo.LichSuThucHienDinhKy (MaDinhKy, NgayThucHien, KyThucHien, SoTien, TrangThai, GhiChuLoi)
         VALUES (@MaDinhKy, GETDATE(), @KyThucHien, @SoTien, 'THAT_BAI', 
                 N'Số dư không đủ. Cần: ' + FORMAT(@SoTien, 'N0') + N' đ, Hiện có: ' + FORMAT(@SoDuHienTai, 'N0') + N' đ');
@@ -747,14 +686,12 @@ BEGIN
         RETURN;
     END
 
-    -- 4. THỰC THI GIAO DỊCH TRONG TRANSACTION NGUYÊN TỬ
     BEGIN TRY
         BEGIN TRANSACTION;
 
         DECLARE @MaGiaoDichMoi BIGINT = NULL;
         DECLARE @MaChuyenTienMoi BIGINT = NULL;
 
-        -- 4.1 Tạo giao dịch hoặc chuyển tiền tương ứng
         IF @Loai = 'CHI' OR @Loai = 'THU'
         BEGIN
             INSERT INTO dbo.GiaoDich
@@ -769,7 +706,6 @@ BEGIN
             );
             SET @MaGiaoDichMoi = SCOPE_IDENTITY();
 
-            -- Cập nhật số dư tài khoản
             IF @Loai = 'THU'
                 UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu + @SoTien WHERE MaTaiKhoan = @MaTaiKhoan;
             ELSE
@@ -789,12 +725,10 @@ BEGIN
             );
             SET @MaChuyenTienMoi = SCOPE_IDENTITY();
 
-            -- Trừ tài khoản nguồn, cộng tài khoản đích
             UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu - @SoTien WHERE MaTaiKhoan = @MaTaiKhoan;
             UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu + @SoTien WHERE MaTaiKhoan = @TaiKhoanDich;
         END
 
-        -- 4.2 Ghi nhận lịch sử thực hiện thành công
         INSERT INTO dbo.LichSuThucHienDinhKy
         (
             MaDinhKy, MaGiaoDich, MaChuyenTien, NgayThucHien, KyThucHien, SoTien, TrangThai, GhiChuLoi
@@ -805,7 +739,6 @@ BEGIN
         );
         SET @MaLichSuOutput = SCOPE_IDENTITY();
 
-        -- 4.3 Tính ngày tiếp theo dựa trên tần suất
         DECLARE @NgayKeTiep DATE;
         IF @TanSuat = 'HANG_NGAY'
             SET @NgayKeTiep = DATEADD(DAY, 1, @KyThucHien);
@@ -818,12 +751,10 @@ BEGIN
         ELSE
             SET @NgayKeTiep = DATEADD(MONTH, 1, @KyThucHien);
 
-        -- Tăng số lần đã thực hiện
         DECLARE @SoLanMoi INT = @SoLanDaThucHien + 1;
         DECLARE @NewTrangThaiText VARCHAR(20) = 'HOAT_DONG';
         DECLARE @NewTrangThaiBit BIT = 1;
 
-        -- Kiểm tra nếu đã chạm giới hạn lặp hoặc ngày kết thúc
         IF (@TongSoLanLap IS NOT NULL AND @SoLanMoi >= @TongSoLanLap)
            OR (@NgayKetThuc IS NOT NULL AND @NgayKeTiep > @NgayKetThuc)
         BEGIN
@@ -848,7 +779,6 @@ BEGIN
         SET @TrangThaiKetQua = 'THAT_BAI';
         SET @ThongBaoKetQua = ERROR_MESSAGE();
 
-        -- Ghi log lỗi ngoại lệ nếu có thể
         BEGIN TRY
             INSERT INTO dbo.LichSuThucHienDinhKy (MaDinhKy, NgayThucHien, KyThucHien, SoTien, TrangThai, GhiChuLoi)
             VALUES (@MaDinhKy, GETDATE(), @KyThucHien, @SoTien, 'THAT_BAI', ERROR_MESSAGE());

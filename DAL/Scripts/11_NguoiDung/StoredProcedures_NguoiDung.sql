@@ -1,25 +1,13 @@
 -- ======================================================================================
 -- DỰ ÁN: FINOVA - HỆ THỐNG QUẢN LÝ TÀI CHÍNH CÁ NHÂN
--- MỤC ĐÍCH: TỔNG HỢP SCRIPT STORED PROCEDURES & BẢNG CHO XÁC THỰC NGƯỜI DÙNG (AUTH)
--- THỨ TỰ THỰC HIỆN:
---   1. Sử dụng Database QuanLyTaiChinhAI
---   2. Tạo bảng PasswordResetToken (nếu chưa có)
---   3. Tạo/Cập nhật các Stored Procedure:
---      - dbo.sp_NguoiDung_DangNhap
---      - dbo.sp_NguoiDung_DangKy
---      - dbo.sp_NguoiDung_KiemTraEmail
---      - dbo.sp_NguoiDung_TaoMaDatLaiMatKhau
---      - dbo.sp_NguoiDung_XacThucOTP
---      - dbo.sp_NguoiDung_DatLaiMatKhau
---   4. Các câu lệnh TEST mẫu (Sample EXEC)
+-- MODULE: NGƯỜI DÙNG & XÁC THỰC (NguoiDung & Auth)
+-- Database: QuanLyTaiChinhAI
 -- ======================================================================================
 
 USE [QuanLyTaiChinhAI]
 GO
 
--- ======================================================================================
--- 1. TẠO BẢNG [dbo].[PasswordResetToken] (Lưu token OTP đặt lại mật khẩu)
--- ======================================================================================
+-- 1. TẠO BẢNG [dbo].[PasswordResetToken]
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[PasswordResetToken]') AND type in (N'U'))
 BEGIN
     CREATE TABLE [dbo].[PasswordResetToken](
@@ -34,18 +22,10 @@ BEGIN
         CONSTRAINT [FK_PasswordResetToken_NguoiDung] FOREIGN KEY([MaNguoiDung])
             REFERENCES [dbo].[NguoiDung] ([MaNguoiDung]) ON DELETE CASCADE
     );
-    PRINT N'-> Đã tạo bảng [dbo].[PasswordResetToken] thành công.';
-END
-ELSE
-BEGIN
-    PRINT N'-> Bảng [dbo].[PasswordResetToken] đã tồn tại.';
 END
 GO
 
--- ======================================================================================
 -- 2. STORED PROCEDURE: dbo.sp_NguoiDung_DangNhap
--- Nghiệp vụ: Kiểm tra email, trạng thái tài khoản và trả về thông tin người dùng
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_DangNhap
     @Email VARCHAR(100),
     @MatKhau VARCHAR(255) = NULL
@@ -54,7 +34,6 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        -- 1. Kiểm tra email có tồn tại không
         IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE Email = @Email)
         BEGIN
             SELECT 
@@ -69,7 +48,6 @@ BEGIN
             RETURN;
         END
 
-        -- 2. Trả về thông tin người dùng để tầng BUS xác thực hash mật khẩu an toàn
         SELECT 
             1 AS Success,
             N'Tìm thấy thông tin tài khoản.' AS Message,
@@ -98,10 +76,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 3. STORED PROCEDURE: dbo.sp_NguoiDung_DangKy
--- Nghiệp vụ: Kiểm tra trùng email, tạo tài khoản mới với IDENTITY tự tăng
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_DangKy
     @HoTen NVARCHAR(100),
     @Email VARCHAR(100),
@@ -112,7 +87,6 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        -- Kiểm tra email đã được đăng ký chưa
         IF EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE Email = @Email)
         BEGIN
             SELECT 
@@ -122,7 +96,6 @@ BEGIN
             RETURN;
         END
 
-        -- Chèn người dùng mới với TrangThai = 1 và NgayTao = GETDATE()
         INSERT INTO dbo.NguoiDung (HoTen, Email, MatKhau, SoDienThoai, NgayTao, TrangThai)
         VALUES (@HoTen, @Email, @MatKhau, @SoDienThoai, GETDATE(), 1);
 
@@ -142,10 +115,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 4. STORED PROCEDURE: dbo.sp_NguoiDung_KiemTraEmail
--- Nghiệp vụ: Kiểm tra email có tồn tại và đang hoạt động hay không
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_KiemTraEmail
     @Email VARCHAR(100)
 AS
@@ -175,10 +145,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 5. STORED PROCEDURE: dbo.sp_NguoiDung_TaoMaDatLaiMatKhau
--- Nghiệp vụ: Vô hiệu hóa OTP cũ và lưu mã băm OTP mới cùng thời gian hết hạn
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_TaoMaDatLaiMatKhau
     @MaNguoiDung INT,
     @OTPHash VARCHAR(128),
@@ -190,12 +157,10 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- Hủy các OTP chưa dùng trước đó của người dùng
         UPDATE dbo.PasswordResetToken
         SET DaSuDung = 1
         WHERE MaNguoiDung = @MaNguoiDung AND DaSuDung = 0;
 
-        -- Tạo bản ghi token mới
         INSERT INTO dbo.PasswordResetToken (
             MaNguoiDung,
             OTPHash,
@@ -224,10 +189,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 6. STORED PROCEDURE: dbo.sp_NguoiDung_XacThucOTP
--- Nghiệp vụ: So khớp mã OTP băm, kiểm tra thời hạn và số lần thử
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_XacThucOTP
     @Email VARCHAR(100),
     @OTPHash VARCHAR(128)
@@ -253,7 +215,6 @@ BEGIN
             RETURN;
         END
 
-        -- Lấy mã OTP mới nhất
         SELECT TOP 1 
             @MaToken = MaToken,
             @DbOTPHash = OTPHash,
@@ -288,19 +249,16 @@ BEGIN
             RETURN;
         END
 
-        -- Tăng số lần thử
         UPDATE dbo.PasswordResetToken
         SET SoLanNhap = SoLanNhap + 1
         WHERE MaToken = @MaToken;
 
-        -- So khớp mã băm
         IF @DbOTPHash <> @OTPHash
         BEGIN
             SELECT 0 AS Success, N'Mã OTP không chính xác. Vui lòng kiểm tra lại.' AS Message;
             RETURN;
         END
 
-        -- Hợp lệ
         SELECT 1 AS Success, N'Xác thực mã OTP thành công.' AS Message;
     END TRY
     BEGIN CATCH
@@ -309,10 +267,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 7. STORED PROCEDURE: dbo.sp_NguoiDung_DatLaiMatKhau
--- Nghiệp vụ: Kiểm tra OTP hợp lệ và đổi mật khẩu trong Transaction
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_DatLaiMatKhau
     @Email VARCHAR(100),
     @OTPHash VARCHAR(128),
@@ -355,12 +310,10 @@ BEGIN
 
         BEGIN TRANSACTION;
 
-        -- Cập nhật mật khẩu mới
         UPDATE dbo.NguoiDung
         SET MatKhau = @MatKhauMoi
         WHERE MaNguoiDung = @MaNguoiDung;
 
-        -- Đánh dấu OTP đã sử dụng để không cho phép dùng lại
         UPDATE dbo.PasswordResetToken
         SET DaSuDung = 1
         WHERE MaToken = @MaToken;
@@ -376,10 +329,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 8. STORED PROCEDURE: dbo.sp_NguoiDung_LayThongTin
--- Nghiệp vụ: Lấy chi tiết thông tin tài khoản người dùng theo MaNguoiDung
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_LayThongTin
     @MaNguoiDung INT
 AS
@@ -430,10 +380,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 9. STORED PROCEDURE: dbo.sp_NguoiDung_CapNhatThongTin
--- Nghiệp vụ: Kiểm tra trùng email với tài khoản khác, cập nhật thông tin hồ sơ
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_CapNhatThongTin
     @MaNguoiDung INT,
     @HoTen NVARCHAR(100),
@@ -444,21 +391,18 @@ BEGIN
     SET NOCOUNT ON;
 
     BEGIN TRY
-        -- 1. Kiểm tra tài khoản có tồn tại không
         IF NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
         BEGIN
             SELECT 0 AS Success, N'Tài khoản không tồn tại trong hệ thống.' AS Message;
             RETURN;
         END
 
-        -- 2. Kiểm tra trùng email với tài khoản khác
         IF EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE Email = @Email AND MaNguoiDung <> @MaNguoiDung)
         BEGIN
             SELECT 0 AS Success, N'Email đã được sử dụng bởi một tài khoản khác.' AS Message;
             RETURN;
         END
 
-        -- 3. Cập nhật thông tin hồ sơ
         UPDATE dbo.NguoiDung
         SET HoTen = @HoTen,
             Email = @Email,
@@ -473,10 +417,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 10. STORED PROCEDURE: dbo.sp_NguoiDung_DoiMatKhau
--- Nghiệp vụ: Cập nhật hash mật khẩu mới cho người dùng
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_DoiMatKhau
     @MaNguoiDung INT,
     @MatKhauMoi VARCHAR(255)
@@ -503,10 +444,7 @@ BEGIN
 END
 GO
 
--- ======================================================================================
 -- 11. STORED PROCEDURE: dbo.sp_NguoiDung_XoaTaiKhoan
--- Nghiệp vụ: Vô hiệu hóa tài khoản (TrangThai = 0)
--- ======================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NguoiDung_XoaTaiKhoan
     @MaNguoiDung INT
 AS
@@ -530,65 +468,4 @@ BEGIN
         SELECT 0 AS Success, ERROR_MESSAGE() AS Message;
     END CATCH
 END
-GO
-
--- ======================================================================================
--- 12. CÁC CÂU LỆNH KIỂM THỬ MẪU TRÊN SQL SERVER (SAMPLE EXEC)
--- ======================================================================================
-
--- Test 1: Kiểm tra đăng ký người dùng mới
-EXEC dbo.sp_NguoiDung_DangKy 
-    @HoTen = N'Nguyễn Văn A', 
-    @Email = 'test@finova.vn', 
-    @MatKhau = 'PBKDF2$100000$SampleSalt$SampleHash', 
-    @SoDienThoai = '0901234567';
-GO
-
--- Test 2: Thử đăng ký trùng email (kỳ vọng trả về Success = 0)
-EXEC dbo.sp_NguoiDung_DangKy 
-    @HoTen = N'Nguyễn Văn A Trùng', 
-    @Email = 'test@finova.vn', 
-    @MatKhau = 'SampleHash', 
-    @SoDienThoai = '0901234567';
-GO
-
--- Test 3: Đăng nhập
-EXEC dbo.sp_NguoiDung_DangNhap 
-    @Email = 'test@finova.vn';
-GO
-
--- Test 4: Kiểm tra Email tồn tại
-EXEC dbo.sp_NguoiDung_KiemTraEmail 
-    @Email = 'test@finova.vn';
-GO
-
--- Test 5: Tạo mã OTP đặt lại mật khẩu (OTP giả lập '123456' hash SHA256)
-DECLARE @TestUserId INT;
-SELECT @TestUserId = MaNguoiDung FROM dbo.NguoiDung WHERE Email = 'test@finova.vn';
-
-DECLARE @ExpiryTime DATETIME = DATEADD(minute, 2, GETDATE());
--- SHA256 của '123456' = 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
-EXEC dbo.sp_NguoiDung_TaoMaDatLaiMatKhau
-    @MaNguoiDung = @TestUserId,
-    @OTPHash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
-    @ThoiGianHetHan = @ExpiryTime;
-GO
-
--- Test 6: Xác thực OTP (với hash đúng)
-EXEC dbo.sp_NguoiDung_XacThucOTP
-    @Email = 'test@finova.vn',
-    @OTPHash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
-GO
-
--- Test 7: Đặt lại mật khẩu mới
-EXEC dbo.sp_NguoiDung_DatLaiMatKhau
-    @Email = 'test@finova.vn',
-    @OTPHash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
-    @MatKhauMoi = 'PBKDF2$100000$NewSalt$NewHash';
-GO
-
--- Test 8: Thử dùng lại OTP cũ sau khi đã đổi mật khẩu (kỳ vọng trả về Success = 0)
-EXEC dbo.sp_NguoiDung_XacThucOTP
-    @Email = 'test@finova.vn',
-    @OTPHash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
 GO

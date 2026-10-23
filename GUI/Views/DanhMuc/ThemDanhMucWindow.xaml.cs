@@ -93,13 +93,10 @@ namespace GUI.Views
                 return;
             }
 
-            // 2. Lấy Loại giao dịch (THU / CHI)
-            string loai = (rbLoaiThu.IsChecked == true) ? "THU" : "CHI";
-
-            // 3. Lấy Nhóm danh mục (CỐ ĐỊNH / KHÁC)
+            // 2. Lấy Nhóm danh mục (CỐ ĐỊNH / KHÁC)
             string nhom = (rbNhomCoDinh.IsChecked == true) ? "CO_DINH" : "KHAC";
 
-            // 4. Lấy Biểu tượng đã chọn
+            // 3. Lấy Biểu tượng đã chọn
             string bieuTuong = "KHAC";
             if (cboBieuTuong.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
@@ -110,7 +107,6 @@ namespace GUI.Views
             {
                 MaNguoiDung = userId,
                 TenDanhMuc = tenDanhMuc,
-                Loai = loai,
                 NhomDanhMuc = nhom,
                 BieuTuong = bieuTuong,
                 TrangThai = true

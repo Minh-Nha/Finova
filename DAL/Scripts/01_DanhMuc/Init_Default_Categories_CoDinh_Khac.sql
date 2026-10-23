@@ -3,7 +3,7 @@
 -- Cơ chế an toàn & Idempotent:
 --   - Danh mục mặc định hệ thống có MaNguoiDung IS NULL (tất cả người dùng đều tự động thấy).
 --   - Phân chia chính xác 2 nhóm: Cố định (CO_DINH) và Khác (KHAC).
---   - Giữ nguyên Loai = 'CHI' cho toàn bộ các danh mục chi tiêu này.
+--   - Không phân loại Thu/Chi trên danh mục; loại giao dịch được quyết định bởi GiaoDich.LoaiGiaoDich.
 --   - Không tạo bản sao trùng lặp, chạy lại bao nhiêu lần cũng không sinh thêm dữ liệu trùng.
 --   - Tự động map và chuẩn hóa nếu đã có danh mục hệ thống tương đương (VD: 'Nhà cửa' -> 'Tiền nhà').
 --   - TUYỆT ĐỐI KHÔNG ghi đè, xóa hoặc sửa danh mục của người dùng (MaNguoiDung IS NOT NULL).
@@ -76,7 +76,6 @@ FETCH NEXT FROM cur INTO @Ten, @Nhom, @Icon, @TuongDuong;
 
 WHILE @@FETCH_STATUS = 0
 BEGIN
-    -- Tìm xem đã có danh mục hệ thống (MaNguoiDung IS NULL) nào tương đương chưa
     DECLARE @ExistingMaDanhMuc INT = NULL;
 
     SELECT TOP 1 @ExistingMaDanhMuc = MaDanhMuc
@@ -90,11 +89,9 @@ BEGIN
 
     IF @ExistingMaDanhMuc IS NOT NULL
     BEGIN
-        -- Cập nhật danh mục hệ thống hiện có theo đúng chuẩn mới
         UPDATE dbo.DanhMuc
         SET TenDanhMuc = @Ten,
             NhomDanhMuc = @Nhom,
-            Loai = 'CHI',
             BieuTuong = @Icon,
             TrangThai = 1
         WHERE MaDanhMuc = @ExistingMaDanhMuc;
@@ -103,9 +100,8 @@ BEGIN
     END
     ELSE
     BEGIN
-        -- Thêm mới danh mục hệ thống nếu chưa từng tồn tại
-        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, Loai, NhomDanhMuc, BieuTuong, TrangThai)
-        VALUES (NULL, @Ten, 'CHI', @Nhom, @Icon, 1);
+        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, TrangThai)
+        VALUES (NULL, @Ten, @Nhom, @Icon, 1);
 
         PRINT N'  [TẠO MỚI] Đã thêm danh mục hệ thống: ' + @Ten + N' (Nhóm: ' + @Nhom + N', Icon: ' + @Icon + N')';
     END
@@ -119,18 +115,4 @@ DEALLOCATE cur;
 DROP TABLE #DanhMucChuan;
 
 PRINT N'==> HOÀN TẤT ĐỒNG BỘ BỘ DANH MỤC MẶC ĐỊNH FINOVA!';
-GO
-
--- Kiểm tra lại danh sách danh mục hệ thống sau khi khởi tạo
-SELECT 
-    MaDanhMuc,
-    TenDanhMuc,
-    Loai,
-    NhomDanhMuc,
-    BieuTuong,
-    TrangThai,
-    CASE WHEN MaNguoiDung IS NULL THEN N'Hệ thống (Mặc định)' ELSE N'Cá nhân' END AS PhanLoai
-FROM dbo.DanhMuc
-WHERE MaNguoiDung IS NULL
-ORDER BY NhomDanhMuc ASC, MaDanhMuc ASC;
 GO

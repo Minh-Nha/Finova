@@ -76,7 +76,7 @@ namespace GUI.Views
         private void LoadCategories()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
-            var categories = _danhMucBUS.GetList(userId, null, "CHI", true, null, null);
+            var categories = _danhMucBUS.GetList(userId, null, true, null, null);
 
             cboDanhMuc.ItemsSource = categories;
             cboDanhMuc.DisplayMemberPath = "TenHienThi";

@@ -7,9 +7,7 @@
 USE [QuanLyTaiChinhAI]
 GO
 
--- =====================================================================
 -- 1. MIGRATION SCHEMA: BỔ SUNG CÁC CỘT CẦN THIẾT CHO MucTieuTaiChinh
--- =====================================================================
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.MucTieuTaiChinh') AND name = 'MauSac')
 BEGIN
     ALTER TABLE dbo.MucTieuTaiChinh ADD MauSac VARCHAR(20) NOT NULL CONSTRAINT DF_MucTieu_MauSac DEFAULT '#E8472A';
@@ -28,7 +26,6 @@ BEGIN
 END
 GO
 
--- Cập nhật ràng buộc CK_MucTieu_TrangThai để hỗ trợ đầy đủ các trạng thái nghiệp vụ
 IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_MucTieu_TrangThai')
 BEGIN
     ALTER TABLE dbo.MucTieuTaiChinh DROP CONSTRAINT CK_MucTieu_TrangThai;
@@ -38,11 +35,7 @@ ALTER TABLE dbo.MucTieuTaiChinh ADD CONSTRAINT CK_MucTieu_TrangThai
 CHECK (TrangThai IN ('DANG_THUC_HIEN', 'HOAN_THANH', 'DA_HOAN_THANH', 'TAM_DUNG', 'DA_HUY'));
 GO
 
-
--- =====================================================================
 -- 2. TẠO BẢNG LỊCH SỬ NẠP TIỀN MỤC TIÊU (LichSuNapTienMucTieu)
--- (Không sử dụng CASCADE DELETE để bảo toàn dữ liệu tài chính lịch sử)
--- =====================================================================
 IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'LichSuNapTienMucTieu')
 BEGIN
     CREATE TABLE dbo.LichSuNapTienMucTieu (
@@ -58,10 +51,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 3. SP: sp_MucTieu_GetByUser
--- Lấy danh sách mục tiêu của người dùng, hỗ trợ lọc theo trạng thái và tìm kiếm theo tên
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_GetByUser
     @MaNguoiDung INT,
     @TrangThai VARCHAR(30) = NULL,
@@ -113,10 +103,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 4. SP: sp_MucTieu_GetById
--- Lấy thông tin chi tiết một mục tiêu theo ID và kiểm tra quyền sở hữu
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_GetById
     @MaNguoiDung INT,
     @MaMucTieu INT
@@ -156,10 +143,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 5. SP: sp_MucTieu_GetThongKe
--- Lấy 4 chỉ số KPI tổng quan mục tiêu của người dùng
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_GetThongKe
     @MaNguoiDung INT
 AS
@@ -181,7 +165,6 @@ BEGIN
         @DaHoanThanh = SUM(CASE WHEN TrangThai = 'HOAN_THANH' THEN 1 ELSE 0 END),
         @TamDung = SUM(CASE WHEN TrangThai = 'TAM_DUNG' THEN 1 ELSE 0 END),
         @DaHuy = SUM(CASE WHEN TrangThai = 'DA_HUY' THEN 1 ELSE 0 END),
-        -- Chỉ thống kê tổng tích lũy và tổng mục tiêu cho các mục tiêu không bị hủy
         @TongTienDaTichLuy = ISNULL(SUM(CASE WHEN TrangThai <> 'DA_HUY' THEN SoTienHienTai ELSE 0 END), 0),
         @TongTienMucTieu = ISNULL(SUM(CASE WHEN TrangThai <> 'DA_HUY' THEN SoTienMucTieu ELSE 0 END), 0)
     FROM dbo.MucTieuTaiChinh
@@ -205,10 +188,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 6. SP: sp_MucTieu_Insert
--- Thêm mới một mục tiêu tài chính và ghi lịch sử nếu có số tiền tích lũy ban đầu
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_Insert
     @MaNguoiDung INT,
     @TenMucTieu NVARCHAR(100),
@@ -279,7 +259,6 @@ BEGIN
 
         DECLARE @NewId INT = SCOPE_IDENTITY();
 
-        -- Nếu có số tiền tích lũy ban đầu, tự động ghi 1 dòng lịch sử nạp tiền
         IF @SoTienHienTai > 0
         BEGIN
             INSERT INTO dbo.LichSuNapTienMucTieu (MaMucTieu, MaNguoiDung, SoTienNap, NgayNap, GhiChu)
@@ -297,10 +276,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 7. SP: sp_MucTieu_Update
--- Cập nhật mục tiêu tài chính
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_Update
     @MaNguoiDung INT,
     @MaMucTieu INT,
@@ -373,10 +349,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 8. SP: sp_MucTieu_Delete
--- Xóa mục tiêu: Nếu chưa có lịch sử nạp -> xóa hẳn; Nếu đã có lịch sử -> chuyển sang 'DA_HUY'
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_Delete
     @MaNguoiDung INT,
     @MaMucTieu INT
@@ -395,7 +368,6 @@ BEGIN
 
     IF @LichSuCount > 0
     BEGIN
-        -- Có lịch sử nạp tiền: Chuyển trạng thái sang DA_HUY để bảo toàn dữ liệu lịch sử tài chính
         UPDATE dbo.MucTieuTaiChinh
         SET TrangThai = 'DA_HUY'
         WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
@@ -404,7 +376,6 @@ BEGIN
     END
     ELSE
     BEGIN
-        -- Chưa có lịch sử: Có thể xóa vĩnh viễn
         DELETE FROM dbo.MucTieuTaiChinh
         WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
 
@@ -413,11 +384,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 9. SP: sp_MucTieu_NapTien
--- Thực hiện nạp tiền vào mục tiêu với SQL Transaction
--- Tự động chuyển trạng thái sang HOAN_THANH nếu đạt đủ số tiền
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_NapTien
     @MaNguoiDung INT,
     @MaMucTieu INT,
@@ -484,20 +451,17 @@ BEGIN
 
     BEGIN TRANSACTION;
     BEGIN TRY
-        -- 1. Cập nhật số tiền tích lũy và trạng thái mục tiêu
         UPDATE dbo.MucTieuTaiChinh
         SET 
             SoTienHienTai = @SoTienMoi,
             TrangThai = @TrangThaiMoi
         WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
 
-        -- 2. Ghi bản ghi vào lịch sử nạp tiền
         INSERT INTO dbo.LichSuNapTienMucTieu (MaMucTieu, MaNguoiDung, SoTienNap, NgayNap, GhiChu)
         VALUES (@MaMucTieu, @MaNguoiDung, @SoTienNap, GETDATE(), @GhiChu);
 
         COMMIT TRANSACTION;
 
-        -- 3. Trả về thông tin mục tiêu sau nạp tiền
         EXEC dbo.sp_MucTieu_GetById @MaNguoiDung = @MaNguoiDung, @MaMucTieu = @MaMucTieu;
     END TRY
     BEGIN CATCH
@@ -507,10 +471,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 10. SP: sp_MucTieu_GetLichSuNapTien
--- Lấy lịch sử các lần nạp tiền của một mục tiêu, sắp xếp theo ngày nạp mới nhất
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_GetLichSuNapTien
     @MaNguoiDung INT,
     @MaMucTieu INT
@@ -537,10 +498,7 @@ BEGIN
 END
 GO
 
--- =====================================================================
 -- 11. SP: sp_MucTieu_CapNhatTrangThai
--- Cập nhật trực tiếp trạng thái của mục tiêu (DANG_THUC_HIEN, TAM_DUNG, HOAN_THANH, DA_HUY)
--- =====================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_CapNhatTrangThai
     @MaNguoiDung INT,
     @MaMucTieu INT,

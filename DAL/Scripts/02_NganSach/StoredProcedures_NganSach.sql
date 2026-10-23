@@ -1,6 +1,5 @@
 -- =========================================================================================
 -- FINOVA - STORED PROCEDURES MODULE: NGÂN SÁCH (BUDGET) - PRODUCTION GRADE
--- Kiến trúc: GUI -> BUS -> DAL -> Stored Procedure -> SQL Server
 -- Bảng liên quan: dbo.NganSach, dbo.ChiTietNganSach, dbo.DanhMuc, dbo.GiaoDich
 -- Quy tắc tính chi tiêu:
 --   - Chỉ tính giao dịch: LoaiGiaoDich = 'CHI', TrangThai = 1
@@ -15,9 +14,7 @@
 USE [QuanLyTaiChinhAI];
 GO
 
--- =========================================================================================
 -- 1. LẤY DANH SÁCH NGÂN SÁCH CÓ TÍNH TOÁN CHI TIÊU THỰC TẾ
--- =========================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_GetList
     @MaNguoiDung INT,
     @Keyword NVARCHAR(100) = NULL,
@@ -86,9 +83,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================================
 -- 2. LẤY CHI TIẾT NGÂN SÁCH THEO ID
--- =========================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_GetById
     @MaNganSach INT,
     @MaNguoiDung INT
@@ -129,9 +124,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================================
 -- 3. TẠO NGÂN SÁCH MỚI (CÓ TRANSACTION)
--- =========================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_Insert
     @MaNguoiDung INT,
     @TenNganSach NVARCHAR(100),
@@ -144,14 +137,12 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- 1. Kiểm tra người dùng
     IF @MaNguoiDung <= 0 OR NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
     BEGIN
         RAISERROR(N'Người dùng không hợp lệ hoặc không tồn tại.', 16, 1);
         RETURN;
     END
 
-    -- 2. Kiểm tra tên ngân sách
     IF @TenNganSach IS NULL OR LTRIM(RTRIM(@TenNganSach)) = ''
     BEGIN
         RAISERROR(N'Tên ngân sách không được để trống.', 16, 1);
@@ -160,34 +151,29 @@ BEGIN
 
     SET @TenNganSach = LTRIM(RTRIM(@TenNganSach));
 
-    -- 3. Kiểm tra hạn mức
     IF @HanMuc <= 0
     BEGIN
         RAISERROR(N'Hạn mức ngân sách phải lớn hơn 0.', 16, 1);
         RETURN;
     END
 
-    -- 4. Kiểm tra ngày
     IF @NgayBatDau > @NgayKetThuc
     BEGIN
         RAISERROR(N'Ngày bắt đầu không được sau ngày kết thúc.', 16, 1);
         RETURN;
     END
 
-    -- 5. Kiểm tra danh mục hợp lệ (phải là danh mục CHI và còn hoạt động)
     IF @MaDanhMuc <= 0 OR NOT EXISTS (
         SELECT 1 FROM dbo.DanhMuc 
         WHERE MaDanhMuc = @MaDanhMuc 
           AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-          AND Loai = 'CHI'
           AND TrangThai = 1
     )
     BEGIN
-        RAISERROR(N'Danh mục chi tiêu không tồn tại, đã bị vô hiệu hóa hoặc không thuộc loại chi tiêu.', 16, 1);
+        RAISERROR(N'Danh mục chi tiêu không tồn tại hoặc đã bị vô hiệu hóa.', 16, 1);
         RETURN;
     END
 
-    -- 6. Thực hiện thêm mới an toàn bằng TRANSACTION và kiểm tra trùng lặp với UPDLOCK/HOLDLOCK chống Race Condition
     BEGIN TRY
         BEGIN TRANSACTION;
 
@@ -248,9 +234,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================================
 -- 4. CẬP NHẬT NGÂN SÁCH (CÓ TRANSACTION)
--- =========================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_Update
     @MaNganSach INT,
     @MaNguoiDung INT,
@@ -263,14 +247,12 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- 1. Kiểm tra tồn tại và quyền sở hữu
     IF NOT EXISTS (SELECT 1 FROM dbo.NganSach WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         RAISERROR(N'Ngân sách không tồn tại hoặc bạn không có quyền chỉnh sửa.', 16, 1);
         RETURN;
     END
 
-    -- 2. Kiểm tra tên ngân sách
     IF @TenNganSach IS NULL OR LTRIM(RTRIM(@TenNganSach)) = ''
     BEGIN
         RAISERROR(N'Tên ngân sách không được để trống.', 16, 1);
@@ -279,34 +261,29 @@ BEGIN
 
     SET @TenNganSach = LTRIM(RTRIM(@TenNganSach));
 
-    -- 3. Kiểm tra hạn mức
     IF @HanMuc <= 0
     BEGIN
         RAISERROR(N'Hạn mức ngân sách phải lớn hơn 0.', 16, 1);
         RETURN;
     END
 
-    -- 4. Kiểm tra ngày
     IF @NgayBatDau > @NgayKetThuc
     BEGIN
         RAISERROR(N'Ngày bắt đầu không được sau ngày kết thúc.', 16, 1);
         RETURN;
     END
 
-    -- 5. Kiểm tra danh mục
     IF @MaDanhMuc <= 0 OR NOT EXISTS (
         SELECT 1 FROM dbo.DanhMuc 
         WHERE MaDanhMuc = @MaDanhMuc 
           AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-          AND Loai = 'CHI'
           AND TrangThai = 1
     )
     BEGIN
-        RAISERROR(N'Danh mục chi tiêu không tồn tại, đã bị vô hiệu hóa hoặc không thuộc loại chi tiêu.', 16, 1);
+        RAISERROR(N'Danh mục chi tiêu không tồn tại hoặc đã bị vô hiệu hóa.', 16, 1);
         RETURN;
     END
 
-    -- 6. Thực hiện cập nhật an toàn bằng TRANSACTION và kiểm tra trùng lặp với UPDLOCK/HOLDLOCK
     BEGIN TRY
         BEGIN TRANSACTION;
 
@@ -356,9 +333,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================================
--- 5. XÓA NGÂN SÁCH (CÓ TRANSACTION - AN TOÀN, TUYỆT ĐỐI KHÔNG XÓA GIAO DỊCH)
--- =========================================================================================
+-- 5. XÓA NGÂN SÁCH (CÓ TRANSACTION)
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_Delete
     @MaNganSach INT,
     @MaNguoiDung INT
@@ -366,7 +341,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- 1. Kiểm tra tồn tại và quyền sở hữu
     IF NOT EXISTS (SELECT 1 FROM dbo.NganSach WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         RAISERROR(N'Ngân sách không tồn tại hoặc bạn không có quyền xóa.', 16, 1);
@@ -376,11 +350,9 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- 2. Xóa chi tiết ngân sách trước
         DELETE FROM dbo.ChiTietNganSach
         WHERE MaNganSach = @MaNganSach;
 
-        -- 3. Xóa ngân sách
         DELETE FROM dbo.NganSach
         WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung;
 
@@ -393,9 +365,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================================
 -- 6. THỐNG KÊ NGÂN SÁCH TỔNG QUAN (STAT CARDS)
--- =========================================================================================
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_GetStatistics
     @MaNguoiDung INT,
     @Thang INT = NULL,
@@ -434,9 +404,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================================
--- 7. LẤY CƠ CẤU CHI TIÊU THEO DANH MỤC TRONG KỲ (OVERVIEW PROGRESS BAR)
--- =========================================================================================
+-- 7. LẤY CƠ CẤU CHI TIÊU THEO DANH MỤC TRONG KỲ
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_GetCategoryBreakdown
     @MaNguoiDung INT,
     @Thang INT = NULL,

@@ -37,36 +37,35 @@ namespace BUS
 
         /// <summary>
         /// Lấy danh sách danh mục khả dụng của người dùng (bao gồm danh mục hệ thống và danh mục cá nhân),
-        /// có thể lọc theo loại giao dịch THU hoặc CHI.
+        /// có thể lọc theo nhóm danh mục CO_DINH hoặc KHAC.
         /// </summary>
         /// <param name="maNguoiDung">Mã định danh người dùng</param>
-        /// <param name="loai">Loại giao dịch: "THU", "CHI" hoặc null (lấy tất cả)</param>
+        /// <param name="nhomDanhMuc">"CO_DINH", "KHAC" hoặc null (lấy tất cả)</param>
         /// <returns>Danh sách DanhMucDTO</returns>
-        public List<DanhMucDTO> GetByUser(int maNguoiDung, string? loai = null)
+        public List<DanhMucDTO> GetByUser(int maNguoiDung, string? nhomDanhMuc = null)
         {
             if (maNguoiDung <= 0)
                 return new List<DanhMucDTO>();
 
-            return _danhMucDAL.GetByUser(maNguoiDung, loai);
+            return _danhMucDAL.GetByUser(maNguoiDung, nhomDanhMuc);
         }
 
         /// <summary>
-        /// Lấy danh sách danh mục theo các tiêu chí lọc nâng cao: nhóm danh mục, loại giao dịch,
+        /// Lấy danh sách danh mục theo các tiêu chí lọc nâng cao: nhóm danh mục,
         /// trạng thái kích hoạt, từ khóa tìm kiếm và tiêu chí sắp xếp.
         /// </summary>
         /// <param name="maNguoiDung">Mã người dùng</param>
         /// <param name="nhomDanhMuc">"CO_DINH", "KHAC" hoặc null</param>
-        /// <param name="loai">"THU", "CHI" hoặc null</param>
         /// <param name="trangThai">Trạng thái kích hoạt (true/false/null)</param>
         /// <param name="keyword">Từ khóa tìm kiếm theo tên danh mục</param>
-        /// <param name="sortBy">Tiêu chí sắp xếp: "A_Z", "LOAI", "NHIEU_DUNG_NHAT", "SO_TIEN_CAO_NHAT"</param>
+        /// <param name="sortBy">Tiêu chí sắp xếp: "A_Z", "NHIEU_DUNG_NHAT", "SO_TIEN_CAO_NHAT"</param>
         /// <returns>Danh sách DanhMucDTO đã lọc</returns>
-        public List<DanhMucDTO> GetList(int maNguoiDung, string? nhomDanhMuc = null, string? loai = null, bool? trangThai = null, string? keyword = null, string? sortBy = null)
+        public List<DanhMucDTO> GetList(int maNguoiDung, string? nhomDanhMuc = null, bool? trangThai = null, string? keyword = null, string? sortBy = null)
         {
             if (maNguoiDung <= 0)
                 return new List<DanhMucDTO>();
 
-            return _danhMucDAL.GetList(maNguoiDung, nhomDanhMuc, loai, trangThai, keyword, sortBy);
+            return _danhMucDAL.GetList(maNguoiDung, nhomDanhMuc, trangThai, keyword, sortBy);
         }
 
         /// <summary>
@@ -268,14 +267,6 @@ namespace BUS
                 errorMessage = "Tên danh mục không được vượt quá 100 ký tự.";
                 return false;
             }
-
-            string loai = (dto.Loai ?? string.Empty).Trim().ToUpperInvariant();
-            if (loai != "THU" && loai != "CHI")
-            {
-                errorMessage = "Loại giao dịch phải là THU hoặc CHI.";
-                return false;
-            }
-            dto.Loai = loai;
 
             string nhom = (dto.NhomDanhMuc ?? string.Empty).Trim().ToUpperInvariant();
             if (nhom != "CO_DINH" && nhom != "KHAC")

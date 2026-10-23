@@ -71,19 +71,7 @@ namespace GUI.Views
             txtTenDanhMuc.Text = dto.TenDanhMuc;
             chkTrangThai.IsChecked = dto.TrangThai;
 
-            // 1. Loại giao dịch (THU / CHI)
-            if (dto.Loai == "THU")
-            {
-                rbLoaiThu.IsChecked = true;
-                rbLoaiChi.IsChecked = false;
-            }
-            else
-            {
-                rbLoaiChi.IsChecked = true;
-                rbLoaiThu.IsChecked = false;
-            }
-
-            // 2. Nhóm danh mục (CỐ ĐỊNH / KHÁC)
+            // 1. Nhóm danh mục (CỐ ĐỊNH / KHÁC)
             if (string.Equals(dto.NhomDanhMuc, "CO_DINH", StringComparison.OrdinalIgnoreCase))
             {
                 rbNhomCoDinh.IsChecked = true;
@@ -95,7 +83,7 @@ namespace GUI.Views
                 rbNhomCoDinh.IsChecked = false;
             }
 
-            // 3. Chọn Biểu tượng tương ứng trong ComboBox
+            // 2. Chọn Biểu tượng tương ứng trong ComboBox
             string tag = dto.BieuTuong ?? string.Empty;
             bool found = false;
             foreach (ComboBoxItem item in cboBieuTuong.Items)
@@ -112,13 +100,11 @@ namespace GUI.Views
                 cboBieuTuong.SelectedIndex = 0;
             }
 
-            // 4. Kiểm tra quyền hạn đối với Danh mục hệ thống
+            // 3. Kiểm tra quyền hạn đối với Danh mục hệ thống
             if (dto.IsSystem)
             {
                 borderSystemNotice.Visibility = Visibility.Visible;
                 txtTenDanhMuc.IsEnabled = false;
-                rbLoaiChi.IsEnabled = false;
-                rbLoaiThu.IsEnabled = false;
                 rbNhomCoDinh.IsEnabled = false;
                 rbNhomKhac.IsEnabled = false;
                 cboBieuTuong.IsEnabled = false;
@@ -129,8 +115,6 @@ namespace GUI.Views
             {
                 borderSystemNotice.Visibility = Visibility.Collapsed;
                 txtTenDanhMuc.IsEnabled = true;
-                rbLoaiChi.IsEnabled = true;
-                rbLoaiThu.IsEnabled = true;
                 rbNhomCoDinh.IsEnabled = true;
                 rbNhomKhac.IsEnabled = true;
                 cboBieuTuong.IsEnabled = true;
@@ -230,7 +214,6 @@ namespace GUI.Views
                 return;
             }
 
-            string loai = (rbLoaiThu.IsChecked == true) ? "THU" : "CHI";
             string nhom = (rbNhomCoDinh.IsChecked == true) ? "CO_DINH" : "KHAC";
 
             string bieuTuong = "KHAC";
@@ -240,7 +223,6 @@ namespace GUI.Views
             }
 
             _danhMuc!.TenDanhMuc = tenDanhMuc;
-            _danhMuc.Loai = loai;
             _danhMuc.NhomDanhMuc = nhom;
             _danhMuc.BieuTuong = bieuTuong;
             _danhMuc.TrangThai = chkTrangThai.IsChecked == true;

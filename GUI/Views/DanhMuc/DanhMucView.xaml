@@ -105,25 +105,27 @@
                             <TextBlock Text="{Binding BieuTuongIcon}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         
-                        <!-- Badge Thu / Chi -->
+                        <!-- Badge Nhóm danh mục (Cố định / Khác) -->
                         <Border BorderThickness="0" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right" VerticalAlignment="Top">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#FFF0ED"/>
+                                    <Setter Property="Background" Value="#FFFBEB"/>
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsThu}" Value="True">
-                                            <Setter Property="Background" Value="#E8F8F0"/>
+                                        <DataTrigger Binding="{Binding IsCoDinh}" Value="True">
+                                            <Setter Property="Background" Value="#EFF6FF"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="{Binding Loai}" FontSize="10" FontWeight="Bold">
+                            <TextBlock FontSize="10" FontWeight="Bold">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="#E8472A"/>
+                                        <Setter Property="Text" Value="Khác"/>
+                                        <Setter Property="Foreground" Value="#D97706"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsThu}" Value="True">
-                                                <Setter Property="Foreground" Value="#2ECC71"/>
+                                            <DataTrigger Binding="{Binding IsCoDinh}" Value="True">
+                                                <Setter Property="Text" Value="Cố định"/>
+                                                <Setter Property="Foreground" Value="#2563EB"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -326,7 +328,7 @@
                             <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="14" Effect="{StaticResource FinovaSoftShadow}" Padding="0,8" Width="200" Margin="4">
                                 <StackPanel>
                                     <Button Content="Tên A→Z" Tag="A_Z" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />
-                                    <Button Content="Loại (Thu / Chi)" Tag="LOAI" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />
+                                    <Button Content="Nhóm (Cố định / Khác)" Tag="NHOM" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />
                                     <Button Content="Nhiều dùng nhất" Tag="NHIEU_DUNG_NHAT" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />
                                     <Button Content="Số tiền cao nhất" Tag="SO_TIEN_CAO_NHAT" Style="{StaticResource DropdownItemStyle}" Click="BtnSortItem_Click" />
                                 </StackPanel>

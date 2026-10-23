@@ -8,12 +8,7 @@
 USE [QuanLyTaiChinhAI]
 GO
 
--- =========================================================================
 -- 1. SP: sp_BaoCao_GetTongQuan
--- Mục đích: Lấy 4 chỉ số KPI chính (Tổng thu, Tổng chi, Tiết kiệm/Chênh lệch,
---           Tỷ lệ chi tiêu) trong khoảng ngày [@TuNgay, @DenNgay],
---           kèm số liệu kỳ trước có cùng độ dài để so sánh xu hướng tăng/giảm.
--- =========================================================================
 IF OBJECT_ID('dbo.sp_BaoCao_GetTongQuan', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_BaoCao_GetTongQuan;
 GO
@@ -30,7 +25,6 @@ BEGIN
     IF @TuNgay IS NULL SET @TuNgay = DATEADD(DAY, 1 - DAY(GETDATE()), CAST(GETDATE() AS DATE));
     IF @DenNgay IS NULL SET @DenNgay = GETDATE();
 
-    -- 1. Thu thập số liệu kỳ hiện tại
     DECLARE @TongThu DECIMAL(18, 2) = 0;
     DECLARE @SoGiaoDichThu INT = 0;
     DECLARE @TongChi DECIMAL(18, 2) = 0;
@@ -48,7 +42,6 @@ BEGIN
       AND NgayGiaoDich <= @DenNgay
       AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR MaTaiKhoan = @MaTaiKhoan);
 
-    -- 2. Tìm danh mục có mức chi lớn nhất trong kỳ
     DECLARE @DanhMucChiNhieuNhat NVARCHAR(100) = N'';
     DECLARE @SoTienChiNhieuNhat DECIMAL(18, 2) = 0;
 
@@ -66,7 +59,6 @@ BEGIN
     GROUP BY d.TenDanhMuc
     ORDER BY SUM(g.SoTien) DESC;
 
-    -- 3. Tính khoảng thời gian kỳ trước để đối chiếu so sánh
     DECLARE @SoNgay INT = DATEDIFF(DAY, @TuNgay, @DenNgay) + 1;
     IF @SoNgay < 1 SET @SoNgay = 1;
 
@@ -86,7 +78,6 @@ BEGIN
       AND NgayGiaoDich <= @DenNgayKyTruoc
       AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR MaTaiKhoan = @MaTaiKhoan);
 
-    -- 4. Trả về kết quả tổng hợp
     SELECT 
         @TongThu AS TongThu,
         @SoGiaoDichThu AS SoGiaoDichThu,
@@ -101,10 +92,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 2. SP: sp_BaoCao_GetChiTieuTheoDanhMuc
--- Mục đích: Tổng hợp chi tiêu theo từng danh mục kèm hạn mức ngân sách nếu có
--- =========================================================================
 IF OBJECT_ID('dbo.sp_BaoCao_GetChiTieuTheoDanhMuc', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoDanhMuc;
 GO
@@ -118,7 +106,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Tính tổng chi của toàn bộ kỳ để tính % phân bổ
     DECLARE @TongChiToanKy DECIMAL(18, 2) = 0;
     SELECT @TongChiToanKy = ISNULL(SUM(SoTien), 0)
     FROM dbo.GiaoDich
@@ -129,7 +116,6 @@ BEGIN
       AND NgayGiaoDich <= @DenNgay
       AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR MaTaiKhoan = @MaTaiKhoan);
 
-    -- Lấy thông tin hạn mức ngân sách gần nhất hoặc trùng với kỳ lọc
     ;WITH NganSachTheoDanhMuc AS (
         SELECT 
             ct.MaDanhMuc,
@@ -168,11 +154,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 3. SP: sp_BaoCao_GetThuChiTheoThoiGian
--- Mục đích: Lấy chuỗi điểm dữ liệu Thu & Chi theo mốc thời gian liên tục
---           (Group theo Ngày nếu <= 35 ngày, Group theo Tháng nếu > 35 ngày)
--- =========================================================================
 IF OBJECT_ID('dbo.sp_BaoCao_GetThuChiTheoThoiGian', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_BaoCao_GetThuChiTheoThoiGian;
 GO
@@ -189,7 +171,6 @@ BEGIN
 
     DECLARE @SoNgay INT = DATEDIFF(DAY, @TuNgay, @DenNgay) + 1;
 
-    -- Tự động quyết định Group theo Ngày hay Tháng
     IF @GroupBy = 'AUTO'
     BEGIN
         IF @SoNgay <= 35
@@ -200,7 +181,6 @@ BEGIN
 
     IF @GroupBy = 'NGAY'
     BEGIN
-        -- Sinh danh sách tất cả các ngày từ TuNgay đến DenNgay bằng CTE
         ;WITH DateRange AS (
             SELECT CAST(@TuNgay AS DATE) AS Ngay
             UNION ALL
@@ -243,7 +223,6 @@ BEGIN
     END
     ELSE
     BEGIN
-        -- Group theo Tháng
         DECLARE @StartMonth DATE = DATEFROMPARTS(YEAR(@TuNgay), MONTH(@TuNgay), 1);
         DECLARE @EndMonth DATE = DATEFROMPARTS(YEAR(@DenNgay), MONTH(@DenNgay), 1);
 
@@ -282,10 +261,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 4. SP: sp_BaoCao_GetChiTieuTheoTuan
--- Mục đích: Phân bổ chi tiêu thành các tuần trong tháng đã chọn
--- =========================================================================
 IF OBJECT_ID('dbo.sp_BaoCao_GetChiTieuTheoTuan', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoTuan;
 GO
@@ -361,10 +337,7 @@ BEGIN
 END;
 GO
 
--- =========================================================================
 -- 5. SP: sp_BaoCao_GetChiTietGiaoDich
--- Mục đích: Lấy toàn bộ danh sách giao dịch chi tiết phục vụ xem bảng và xuất file
--- =========================================================================
 IF OBJECT_ID('dbo.sp_BaoCao_GetChiTietGiaoDich', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_BaoCao_GetChiTietGiaoDich;
 GO
@@ -417,23 +390,3 @@ BEGIN
     ORDER BY g.NgayGiaoDich DESC, g.MaGiaoDich DESC;
 END;
 GO
-
--- =========================================================================
--- VÍ DỤ KIỂM THỬ THỰC TẾ (TEST EXEC):
--- =========================================================================
-/*
--- 1. Thống kê tổng quan tháng này:
-EXEC dbo.sp_BaoCao_GetTongQuan @MaNguoiDung = 1, @TuNgay = '2026-10-01', @DenNgay = '2026-10-31 23:59:59';
-
--- 2. Chi tiêu theo danh mục:
-EXEC dbo.sp_BaoCao_GetChiTieuTheoDanhMuc @MaNguoiDung = 1, @TuNgay = '2026-10-01', @DenNgay = '2026-10-31 23:59:59';
-
--- 3. Chuỗi dữ liệu thu chi theo ngày:
-EXEC dbo.sp_BaoCao_GetThuChiTheoThoiGian @MaNguoiDung = 1, @TuNgay = '2026-10-01', @DenNgay = '2026-10-31 23:59:59', @GroupBy = 'NGAY';
-
--- 4. Chi tiêu theo tuần trong tháng 10:
-EXEC dbo.sp_BaoCao_GetChiTieuTheoTuan @MaNguoiDung = 1, @Thang = 10, @Nam = 2026;
-
--- 5. Chi tiết giao dịch:
-EXEC dbo.sp_BaoCao_GetChiTietGiaoDich @MaNguoiDung = 1, @TuNgay = '2026-10-01', @DenNgay = '2026-10-31 23:59:59';
-*/
