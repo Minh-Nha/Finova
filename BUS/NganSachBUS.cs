@@ -75,6 +75,18 @@ namespace BUS
                 return false;
             }
 
+            if (dto.TongNganSach > 999_999_999_999_999.99m)
+            {
+                errorMessage = "Hạn mức ngân sách vượt quá giá trị tối đa cho phép.";
+                return false;
+            }
+
+            if (dto.NgayBatDau == DateTime.MinValue || dto.NgayKetThuc == DateTime.MinValue)
+            {
+                errorMessage = "Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp lệ.";
+                return false;
+            }
+
             if (dto.NgayBatDau > dto.NgayKetThuc)
             {
                 errorMessage = "Ngày bắt đầu không được sau ngày kết thúc.";
@@ -144,6 +156,18 @@ namespace BUS
             if (dto.TongNganSach <= 0)
             {
                 errorMessage = "Hạn mức ngân sách phải lớn hơn 0.";
+                return false;
+            }
+
+            if (dto.TongNganSach > 999_999_999_999_999.99m)
+            {
+                errorMessage = "Hạn mức ngân sách vượt quá giá trị tối đa cho phép.";
+                return false;
+            }
+
+            if (dto.NgayBatDau == DateTime.MinValue || dto.NgayKetThuc == DateTime.MinValue)
+            {
+                errorMessage = "Vui lòng chọn ngày bắt đầu và ngày kết thúc hợp lệ.";
                 return false;
             }
 

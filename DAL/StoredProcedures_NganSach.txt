@@ -64,8 +64,8 @@ BEGIN
       AND (
           @StatusFilter IS NULL OR @StatusFilter = 'TAT_CA' OR
           (@StatusFilter = 'DA_VUOT' AND ISNULL(chi.DaChi, 0) > c.HanMuc) OR
-          (@StatusFilter = 'SAP_VUOT' AND c.HanMuc > 0 AND (ISNULL(chi.DaChi, 0) / c.HanMuc) >= 0.8 AND ISNULL(chi.DaChi, 0) <= c.HanMuc) OR
-          (@StatusFilter = 'BINH_THUONG' AND (c.HanMuc = 0 OR (ISNULL(chi.DaChi, 0) / c.HanMuc) < 0.8))
+          (@StatusFilter = 'SAP_VUOT' AND c.HanMuc > 0 AND (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) >= 0.8 AND ISNULL(chi.DaChi, 0) <= c.HanMuc) OR
+          (@StatusFilter = 'BINH_THUONG' AND (c.HanMuc = 0 OR (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) < 0.8))
       )
       AND (
           @CycleFilter IS NULL OR @CycleFilter = 'TAT_CA' OR
@@ -187,25 +187,25 @@ BEGIN
         RETURN;
     END
 
-    -- 6. Kiểm tra trùng lặp ngân sách trong cùng khoảng thời gian giao thoa
-    IF EXISTS (
-        SELECT 1 
-        FROM dbo.NganSach n
-        JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
-        WHERE n.MaNguoiDung = @MaNguoiDung
-          AND c.MaDanhMuc = @MaDanhMuc
-          AND n.TrangThai = 1
-          AND n.NgayBatDau <= @NgayKetThuc
-          AND n.NgayKetThuc >= @NgayBatDau
-    )
-    BEGIN
-        RAISERROR(N'Đã tồn tại ngân sách cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
-        RETURN;
-    END
-
-    -- 7. Thực hiện thêm mới an toàn bằng TRANSACTION
+    -- 6. Thực hiện thêm mới an toàn bằng TRANSACTION và kiểm tra trùng lặp với UPDLOCK/HOLDLOCK chống Race Condition
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        IF EXISTS (
+            SELECT 1 
+            FROM dbo.NganSach n WITH (UPDLOCK, HOLDLOCK)
+            JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
+            WHERE n.MaNguoiDung = @MaNguoiDung
+              AND c.MaDanhMuc = @MaDanhMuc
+              AND n.TrangThai = 1
+              AND n.NgayBatDau <= @NgayKetThuc
+              AND n.NgayKetThuc >= @NgayBatDau
+        )
+        BEGIN
+            RAISERROR(N'Đã tồn tại ngân sách cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
+            ROLLBACK TRANSACTION;
+            RETURN;
+        END
 
         INSERT INTO dbo.NganSach (
             MaNguoiDung,
@@ -306,26 +306,26 @@ BEGIN
         RETURN;
     END
 
-    -- 6. Kiểm tra trùng lặp với ngân sách khác
-    IF EXISTS (
-        SELECT 1 
-        FROM dbo.NganSach n
-        JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
-        WHERE n.MaNguoiDung = @MaNguoiDung
-          AND n.MaNganSach <> @MaNganSach
-          AND c.MaDanhMuc = @MaDanhMuc
-          AND n.TrangThai = 1
-          AND n.NgayBatDau <= @NgayKetThuc
-          AND n.NgayKetThuc >= @NgayBatDau
-    )
-    BEGIN
-        RAISERROR(N'Đã tồn tại ngân sách khác cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
-        RETURN;
-    END
-
-    -- 7. Thực hiện cập nhật an toàn bằng TRANSACTION
+    -- 6. Thực hiện cập nhật an toàn bằng TRANSACTION và kiểm tra trùng lặp với UPDLOCK/HOLDLOCK
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        IF EXISTS (
+            SELECT 1 
+            FROM dbo.NganSach n WITH (UPDLOCK, HOLDLOCK)
+            JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
+            WHERE n.MaNguoiDung = @MaNguoiDung
+              AND n.MaNganSach <> @MaNganSach
+              AND c.MaDanhMuc = @MaDanhMuc
+              AND n.TrangThai = 1
+              AND n.NgayBatDau <= @NgayKetThuc
+              AND n.NgayKetThuc >= @NgayBatDau
+        )
+        BEGIN
+            RAISERROR(N'Đã tồn tại ngân sách khác cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
+            ROLLBACK TRANSACTION;
+            RETURN;
+        END
 
         UPDATE dbo.NganSach
         SET TenNganSach = @TenNganSach,
@@ -367,7 +367,7 @@ BEGIN
     SET NOCOUNT ON;
 
     -- 1. Kiểm tra tồn tại và quyền sở hữu
-    IF NOT EXISTS (SELECT 1 FROM dbo.NganSach WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung)
+    IF NOT EXISTS (SELECT 1 FROM dbo.NganSach WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         RAISERROR(N'Ngân sách không tồn tại hoặc bạn không có quyền xóa.', 16, 1);
         RETURN;
@@ -409,7 +409,7 @@ BEGIN
         ISNULL(SUM(chi.DaChi), 0) AS TongDaChi,
         ISNULL(SUM(CASE WHEN c.HanMuc > ISNULL(chi.DaChi, 0) THEN c.HanMuc - ISNULL(chi.DaChi, 0) ELSE 0 END), 0) AS TongConLai,
         COUNT(CASE WHEN ISNULL(chi.DaChi, 0) > c.HanMuc THEN 1 END) AS SoNganSachVuot,
-        COUNT(CASE WHEN c.HanMuc > 0 AND (ISNULL(chi.DaChi, 0) / c.HanMuc) >= 0.8 AND ISNULL(chi.DaChi, 0) <= c.HanMuc THEN 1 END) AS SoNganSachSapVuot,
+        COUNT(CASE WHEN c.HanMuc > 0 AND (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) >= 0.8 AND ISNULL(chi.DaChi, 0) <= c.HanMuc THEN 1 END) AS SoNganSachSapVuot,
         COUNT(*) AS TongSoNganSach
     FROM dbo.NganSach n
     JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
@@ -448,8 +448,8 @@ BEGIN
     SELECT 
         d.TenDanhMuc,
         ISNULL(d.BieuTuong, '🎯') AS BieuTuong,
-        c.HanMuc,
-        ISNULL(chi.DaChi, 0) AS DaChi
+        SUM(c.HanMuc) AS HanMuc,
+        SUM(ISNULL(chi.DaChi, 0)) AS DaChi
     FROM dbo.NganSach n
     JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
     JOIN dbo.DanhMuc d ON c.MaDanhMuc = d.MaDanhMuc
@@ -471,6 +471,7 @@ BEGIN
               AND n.NgayKetThuc >= DATEFROMPARTS(@Nam, @Thang, 1)
           )
       )
-    ORDER BY ISNULL(chi.DaChi, 0) DESC, c.HanMuc DESC;
+    GROUP BY d.MaDanhMuc, d.TenDanhMuc, d.BieuTuong
+    ORDER BY SUM(ISNULL(chi.DaChi, 0)) DESC, SUM(c.HanMuc) DESC;
 END;
 GO

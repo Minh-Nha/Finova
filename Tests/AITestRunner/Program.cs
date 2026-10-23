@@ -24,6 +24,9 @@ namespace Tests.AITestRunner
             // Chạy bộ kiểm thử toàn diện toàn bộ Finova và xuất Excel
             FinovaComprehensiveTestSuite.RunAll();
 
+            // Chạy bộ kiểm thử toàn diện chuyên sâu cho module Ngân sách (18 trường hợp biên)
+            NganSachComprehensiveTestSuite.RunAll();
+
             Console.WriteLine("=== HOÀN TẤT TOÀN DIỆN TẤT CẢ BỘ KIỂM THỬ ===");
         }
     }

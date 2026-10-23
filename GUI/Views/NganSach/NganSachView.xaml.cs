@@ -52,13 +52,14 @@ namespace GUI.Views
 
                 DateTime now = DateTime.Today;
 
-                // 4. Lấy dữ liệu đồng thời trên background thread để tối ưu hiệu năng
-                var (list, stats, breakdownList) = await System.Threading.Tasks.Task.Run(() =>
+                // 4. Lấy dữ liệu trên background thread để tối ưu hiệu năng
+                var (list, stats, monthStats, breakdownList) = await System.Threading.Tasks.Task.Run(() =>
                 {
                     var l = _nganSachBUS.GetList(userId, keyword, statusFilter, cycleFilter);
                     var s = _nganSachBUS.GetStatistics(userId);
+                    var ms = _nganSachBUS.GetStatistics(userId, now.Month, now.Year);
                     var b = _nganSachBUS.GetCategoryBreakdown(userId, now.Month, now.Year);
-                    return (l, s, b);
+                    return (l, s, ms, b);
                 });
 
                 icNganSachList.ItemsSource = list;
@@ -94,8 +95,8 @@ namespace GUI.Views
                     pnlAlertSapVuot.Visibility = Visibility.Collapsed;
                 }
 
-                // 8. Cập nhật Khối tổng quan (Overview Box)
-                UpdateOverviewBox(userId, stats, breakdownList);
+                // 8. Cập nhật Khối tổng quan (Overview Box) theo đúng chu kỳ tháng hiện tại
+                UpdateOverviewBox(userId, monthStats, breakdownList);
             }
             catch (Exception ex)
             {
@@ -104,7 +105,7 @@ namespace GUI.Views
             }
         }
 
-        private void UpdateOverviewBox(int userId, NganSachThongKeDTO stats, List<NganSachCategoryBreakdownDTO> breakdownList)
+        private void UpdateOverviewBox(int userId, NganSachThongKeDTO monthStats, List<NganSachCategoryBreakdownDTO> breakdownList)
         {
             DateTime now = DateTime.Today;
             int daysInMonth = DateTime.DaysInMonth(now.Year, now.Month);
@@ -112,14 +113,14 @@ namespace GUI.Views
 
             tbOverviewTitle.Text = $"Tổng quan tháng {now.Month} / {now.Year}";
             tbOverviewDays.Text = $"Ngày {now.Day}/{daysInMonth} — còn {remainingDays} ngày trong tháng";
-            tbOverviewSpent.Text = stats.TongDaChiFormatted;
-            tbOverviewTotal.Text = $"/ {stats.TongNganSachFormatted}";
+            tbOverviewSpent.Text = monthStats.TongDaChiFormatted;
+            tbOverviewTotal.Text = $"/ {monthStats.TongNganSachFormatted}";
 
             pnlBreakdownWrap.Children.Clear();
             pnlOverviewBar.Children.Clear();
             pnlOverviewBar.ColumnDefinitions.Clear();
 
-            if (breakdownList.Count == 0 || stats.TongDaChi <= 0)
+            if (breakdownList.Count == 0 || monthStats.TongDaChi <= 0)
             {
                 var emptyNotice = new TextBlock
                 {

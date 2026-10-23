@@ -71,25 +71,25 @@ BEGIN
         RETURN;
     END
 
-    -- 6. Kiểm tra trùng lặp ngân sách trong cùng khoảng thời gian giao thoa
-    IF EXISTS (
-        SELECT 1 
-        FROM dbo.NganSach n
-        JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
-        WHERE n.MaNguoiDung = @MaNguoiDung
-          AND c.MaDanhMuc = @MaDanhMuc
-          AND n.TrangThai = 1
-          AND n.NgayBatDau <= @NgayKetThuc
-          AND n.NgayKetThuc >= @NgayBatDau
-    )
-    BEGIN
-        RAISERROR(N'Đã tồn tại ngân sách cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
-        RETURN;
-    END
-
-    -- 7. Thực hiện thêm mới an toàn bằng TRANSACTION
+    -- 6. Thực hiện thêm mới an toàn bằng TRANSACTION và kiểm tra trùng lặp với UPDLOCK/HOLDLOCK chống Race Condition
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        IF EXISTS (
+            SELECT 1 
+            FROM dbo.NganSach n WITH (UPDLOCK, HOLDLOCK)
+            JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
+            WHERE n.MaNguoiDung = @MaNguoiDung
+              AND c.MaDanhMuc = @MaDanhMuc
+              AND n.TrangThai = 1
+              AND n.NgayBatDau <= @NgayKetThuc
+              AND n.NgayKetThuc >= @NgayBatDau
+        )
+        BEGIN
+            RAISERROR(N'Đã tồn tại ngân sách cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
+            ROLLBACK TRANSACTION;
+            RETURN;
+        END
 
         INSERT INTO dbo.NganSach (
             MaNguoiDung,
@@ -191,26 +191,26 @@ BEGIN
         RETURN;
     END
 
-    -- 6. Kiểm tra trùng lặp ngân sách khác trong cùng khoảng thời gian giao thoa
-    IF EXISTS (
-        SELECT 1 
-        FROM dbo.NganSach n
-        JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
-        WHERE n.MaNguoiDung = @MaNguoiDung
-          AND c.MaDanhMuc = @MaDanhMuc
-          AND n.MaNganSach <> @MaNganSach
-          AND n.TrangThai = 1
-          AND n.NgayBatDau <= @NgayKetThuc
-          AND n.NgayKetThuc >= @NgayBatDau
-    )
-    BEGIN
-        RAISERROR(N'Đã tồn tại ngân sách khác cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
-        RETURN;
-    END
-
-    -- 7. Thực hiện cập nhật an toàn bằng TRANSACTION
+    -- 6. Thực hiện cập nhật an toàn bằng TRANSACTION và kiểm tra trùng lặp với UPDLOCK/HOLDLOCK
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        IF EXISTS (
+            SELECT 1 
+            FROM dbo.NganSach n WITH (UPDLOCK, HOLDLOCK)
+            JOIN dbo.ChiTietNganSach c ON n.MaNganSach = c.MaNganSach
+            WHERE n.MaNguoiDung = @MaNguoiDung
+              AND n.MaNganSach <> @MaNganSach
+              AND c.MaDanhMuc = @MaDanhMuc
+              AND n.TrangThai = 1
+              AND n.NgayBatDau <= @NgayKetThuc
+              AND n.NgayKetThuc >= @NgayBatDau
+        )
+        BEGIN
+            RAISERROR(N'Đã tồn tại ngân sách khác cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
+            ROLLBACK TRANSACTION;
+            RETURN;
+        END
 
         UPDATE dbo.NganSach
         SET TenNganSach = @TenNganSach,
@@ -258,10 +258,21 @@ BEGIN
         RETURN;
     END
 
-    -- Soft delete
-    UPDATE dbo.NganSach
-    SET TrangThai = 0
-    WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        DELETE FROM dbo.ChiTietNganSach
+        WHERE MaNganSach = @MaNganSach;
+
+        DELETE FROM dbo.NganSach
+        WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung;
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
 END;
 GO
 
