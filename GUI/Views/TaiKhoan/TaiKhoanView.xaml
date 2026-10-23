@@ -12,6 +12,33 @@
              SnapsToDevicePixels="False">
 
     <UserControl.Resources>
+        <!-- Total Balance Card Specific Glassmorphism Resources (Ngọc trai pha hồng sương & cam đào) -->
+        <LinearGradientBrush x:Key="TotalBalanceCardUnderlayerBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#F8FFFCFD" Offset="0.0"/>
+            <GradientStop Color="#F0FFF2F7" Offset="0.5"/>
+            <GradientStop Color="#F2FFF3EB" Offset="1.0"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="TotalBalanceCardBgBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#E6FFFCFD" Offset="0.0"/>
+            <GradientStop Color="#D4FFF0F6" Offset="0.55"/>
+            <GradientStop Color="#DAFFF3EB" Offset="1.0"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="TotalBalanceCardBorderBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#B8FFFFFF" Offset="0.0"/>
+            <GradientStop Color="#55E8B8C8" Offset="0.5"/>
+            <GradientStop Color="#60FFD5CC" Offset="1.0"/>
+        </LinearGradientBrush>
+
+        <DropShadowEffect x:Key="TotalBalanceCardShadow"
+                          Color="#E8472A"
+                          BlurRadius="24"
+                          ShadowDepth="4"
+                          Direction="270"
+                          Opacity="0.08"
+                          RenderingBias="Quality"/>
+
         <!-- Filter Tab Style (Glass Pill Segment) -->
         <Style x:Key="FilterTabStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -176,15 +203,29 @@
                     <ColumnDefinition Width="35*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- 1. Total Balance Card (Translucent Glass) -->
+                <!-- 1. Total Balance Card (Translucent Glass - Pearl Pink & Peach Pastel) -->
                 <Grid Grid.Column="0">
-                    <Border CornerRadius="{StaticResource FinovaCardRadius}" Background="White" Effect="{StaticResource CardShadow}"/>
-                    <Border CornerRadius="{StaticResource FinovaCardRadius}" Padding="28" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1">
+                    <Border CornerRadius="{StaticResource FinovaCardRadius}" Background="{StaticResource TotalBalanceCardUnderlayerBrush}" Effect="{StaticResource TotalBalanceCardShadow}"/>
+                    <Border CornerRadius="{StaticResource FinovaCardRadius}" Padding="28" Background="{StaticResource TotalBalanceCardBgBrush}" BorderBrush="{StaticResource TotalBalanceCardBorderBrush}" BorderThickness="1.2" ClipToBounds="True">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
+
+                            <!-- Ambient Pearl & Peach Glow Refraction -->
+                            <Ellipse Grid.RowSpan="2" Width="220" Height="220"
+                                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                                     Margin="0,-70,-70,0"
+                                     IsHitTestVisible="False">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                        <GradientStop Color="#25FFE0EB" Offset="0.0"/>
+                                        <GradientStop Color="#12FFF1EC" Offset="0.6"/>
+                                        <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
 
                             <!-- Top: Balance Header -->
                             <Grid Grid.Row="0">
