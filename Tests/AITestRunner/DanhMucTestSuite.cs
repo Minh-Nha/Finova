@@ -159,6 +159,43 @@ namespace Tests.AITestRunner
                 if (gdThu.LoaiGiaoDich != "THU" || gdChi.LoaiGiaoDich != "CHI") throw new Exception("Loại giao dịch bị sai lệch!");
             }, ref passed, ref failed);
 
+            // 10. Kiểm tra chuẩn hóa tên icon Lucide (utensils, shopping-bag, house, coffee)
+            RunTest("TC-DM-012: Chuẩn hóa biểu tượng từ tên icon Lucide (utensils, shopping-bag, house, coffee)", () =>
+            {
+                if (DanhMucIconHelper.ResolveIcon("utensils", "Ăn uống") != "🍜") throw new Exception("utensils không ra 🍜");
+                if (DanhMucIconHelper.ResolveIcon("shopping-bag", "Mua sắm") != "🛍️") throw new Exception("shopping-bag không ra 🛍️");
+                if (DanhMucIconHelper.ResolveIcon("house", "Tiền nhà") != "🏠") throw new Exception("house không ra 🏠");
+                if (DanhMucIconHelper.ResolveIcon("coffee", "Cà phê") != "☕") throw new Exception("coffee không ra ☕");
+                // Case-insensitive
+                if (DanhMucIconHelper.ResolveIcon("UTENSILS", "") != "🍜") throw new Exception("UTENSILS hoa không ra 🍜");
+                if (DanhMucIconHelper.ResolveIcon(" Shopping-Bag ", "") != "🛍️") throw new Exception("Shopping-Bag hoa/khoảng trắng không ra 🛍️");
+            }, ref passed, ref failed);
+
+            // 11. Kiểm tra fallback và binding trên BaoCaoDanhMucDTO, NganSachDTO, NganSachCategoryBreakdownDTO
+            RunTest("TC-DM-013: Xử lý fallback cho null, rỗng, icon không hỗ trợ trong BaoCao và NganSach DTO", () =>
+            {
+                // Fallback khi null/rỗng
+                if (DanhMucIconHelper.ResolveIcon(null, null, "🏷️") != "🏷️") throw new Exception("Null không ra fallback 🏷️");
+                if (DanhMucIconHelper.ResolveIcon("", "", "🎯") != "🎯") throw new Exception("Rỗng không ra fallback 🎯");
+                
+                // Icon không được hỗ trợ -> ra fallback, không hiển thị tên icon gốc
+                string unsupported = DanhMucIconHelper.ResolveIcon("unknown_icon_xyz", "Tên tùy ý", "🏷️");
+                if (unsupported == "unknown_icon_xyz") throw new Exception("Icon không hỗ trợ bị trả về nguyên chuỗi!");
+                if (unsupported != "🏷️") throw new Exception("Icon không hỗ trợ không trả về fallback hợp lý!");
+
+                // BaoCaoDanhMucDTO
+                var bc = new BaoCaoDanhMucDTO { TenDanhMuc = "Ăn uống", BieuTuong = "utensils" };
+                if (bc.BieuTuongIcon != "🍜") throw new Exception($"BaoCaoDanhMucDTO.BieuTuongIcon sai: {bc.BieuTuongIcon}");
+
+                // NganSachDTO
+                var ns = new NganSachDTO { TenDanhMuc = "Mua sắm", BieuTuong = "shopping-bag" };
+                if (ns.BieuTuongIcon != "🛍️") throw new Exception($"NganSachDTO.BieuTuongIcon sai: {ns.BieuTuongIcon}");
+
+                // NganSachCategoryBreakdownDTO
+                var bk = new NganSachCategoryBreakdownDTO { TenDanhMuc = "Cà phê", BieuTuong = "coffee" };
+                if (bk.BieuTuongIcon != "☕") throw new Exception($"NganSachCategoryBreakdownDTO.BieuTuongIcon sai: {bk.BieuTuongIcon}");
+            }, ref passed, ref failed);
+
             Console.WriteLine("--------------------------------------------------------------------------------");
             Console.WriteLine($" TỔNG KẾT KIỂM THỬ REFACTOR DANH MỤC: {passed} PASS, {failed} FAIL / {passed + failed} CASES");
             Console.WriteLine("================================================================================");

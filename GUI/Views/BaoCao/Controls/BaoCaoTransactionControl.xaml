@@ -140,7 +140,7 @@
                                 <!-- Danh mục -->
                                 <DockPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
                                     <Ellipse DockPanel.Dock="Left" Width="9" Height="9" Fill="{Binding MauSacHex}" Margin="0,0,8,0"/>
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding BieuTuong}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding BieuTuongIcon}" FontSize="13" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
 
@@ -215,7 +215,7 @@
                                 </Border>
 
                                 <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,6,0">
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding BieuTuongDanhMuc}" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding BieuTuongIcon}" FontSize="12" Margin="0,0,6,0"/>
                                     <TextBlock Text="{Binding TenDanhMuc}" Foreground="#333" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
 

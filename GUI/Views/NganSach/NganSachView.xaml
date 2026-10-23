@@ -279,7 +279,7 @@
                                     <!-- Left: Category Icon + Title + Status Badge -->
                                     <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
                                         <Border Width="40" Height="40" Background="#FFF0ED" CornerRadius="20" Margin="0,0,12,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding BieuTuong}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding BieuTuongIcon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,3">

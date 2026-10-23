@@ -187,7 +187,7 @@ namespace GUI.Views
 
                     var text = new TextBlock
                     {
-                        Text = $"{item.BieuTuong} {item.TenDanhMuc} {item.PhanTram:0.#}%",
+                        Text = $"{item.BieuTuongIcon} {item.TenDanhMuc} {item.PhanTram:0.#}%",
                         FontSize = 11.5,
                         FontWeight = FontWeights.SemiBold,
                         Foreground = (Brush)FindResource("TextSecondaryBrush"),

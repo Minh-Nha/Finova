@@ -11,6 +11,7 @@ namespace DTO
         public int MaDanhMuc { get; set; }
         public string TenDanhMuc { get; set; } = string.Empty;
         public string BieuTuong { get; set; } = "🎯";
+        public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🎯");
         public DateTime NgayBatDau { get; set; } = DateTime.Today;
         public DateTime NgayKetThuc { get; set; } = DateTime.Today.AddMonths(1);
         public decimal TongNganSach { get; set; } = 0; // Hạn mức ngân sách
@@ -142,6 +143,7 @@ namespace DTO
     {
         public string TenDanhMuc { get; set; } = string.Empty;
         public string BieuTuong { get; set; } = "🎯";
+        public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🎯");
         public decimal HanMuc { get; set; } = 0;
         public decimal DaChi { get; set; } = 0;
         public double PhanTram { get; set; } = 0;

@@ -127,6 +127,7 @@ namespace DTO
         public decimal NganSach { get; set; } // Hạn mức ngân sách nếu có
         public decimal ConLai => Math.Max(0, NganSach - TongChi);
         public string MauSacHex { get; set; } = "#E8472A";
+        public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🏷️");
 
         public string TongChiFormatted => $"{TongChi:N0} đ";
         public string NganSachFormatted => NganSach > 0 ? $"{NganSach:N0} đ" : "Chưa đặt";
