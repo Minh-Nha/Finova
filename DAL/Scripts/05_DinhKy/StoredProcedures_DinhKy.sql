@@ -106,9 +106,9 @@ BEGIN
         g.MaDanhMuc,
         ISNULL(d.TenDanhMuc, CASE WHEN g.Loai = 'CHUYEN_TIEN' THEN N'Chuyển tiền nội bộ' ELSE N'Chung' END) AS TenDanhMuc,
         ISNULL(d.BieuTuong, CASE 
-            WHEN g.Loai = 'CHUYEN_TIEN' THEN '🔁'
-            WHEN g.Loai = 'THU' THEN '💰'
-            ELSE '💸' END) AS BieuTuongDanhMuc,
+            WHEN g.Loai = 'CHUYEN_TIEN' THEN N'🔁'
+            WHEN g.Loai = 'THU' THEN N'💰'
+            ELSE N'💸' END) AS BieuTuongDanhMuc,
         g.TenGiaoDich,
         g.SoTien,
         g.Loai,

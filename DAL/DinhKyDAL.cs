@@ -135,8 +135,8 @@ namespace DAL
                 new SqlParameter("@MaDinhKy", SqlDbType.Int) { Value = maDinhKy }
             };
 
-            int affected = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DinhKy_Delete", parameters);
-            return affected > 0;
+            DatabaseHelpers.GetData("dbo.sp_DinhKy_Delete", parameters);
+            return true;
         }
 
         public bool CapNhatTrangThai(int maNguoiDung, int maDinhKy, string trangThaiText)
@@ -148,8 +148,8 @@ namespace DAL
                 new SqlParameter("@TrangThaiText", SqlDbType.VarChar, 20) { Value = trangThaiText }
             };
 
-            int affected = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DinhKy_CapNhatTrangThai", parameters);
-            return affected > 0;
+            DatabaseHelpers.GetData("dbo.sp_DinhKy_CapNhatTrangThai", parameters);
+            return true;
         }
 
         public List<LichSuThucHienDinhKyDTO> GetLichSuThucHien(int maNguoiDung, int maDinhKy, int top = 50)
@@ -261,7 +261,9 @@ namespace DAL
 
                 MaDanhMuc = row["MaDanhMuc"] != DBNull.Value ? Convert.ToInt32(row["MaDanhMuc"]) : null,
                 TenDanhMuc = row["TenDanhMuc"] != DBNull.Value ? row["TenDanhMuc"].ToString() ?? "" : "",
-                BieuTuongDanhMuc = row["BieuTuongDanhMuc"] != DBNull.Value ? row["BieuTuongDanhMuc"].ToString() ?? "📅" : "📅",
+                BieuTuongDanhMuc = (row["BieuTuongDanhMuc"] != DBNull.Value && row["BieuTuongDanhMuc"].ToString() != "??" && !string.IsNullOrWhiteSpace(row["BieuTuongDanhMuc"].ToString()))
+                    ? row["BieuTuongDanhMuc"].ToString()!
+                    : ((row["Loai"]?.ToString() == "CHUYEN_TIEN") ? "🔁" : ((row["Loai"]?.ToString() == "THU") ? "💰" : "💸")),
 
                 TenGiaoDich = row["TenGiaoDich"] != DBNull.Value ? row["TenGiaoDich"].ToString() ?? "" : "",
                 SoTien = Convert.ToDecimal(row["SoTien"]),

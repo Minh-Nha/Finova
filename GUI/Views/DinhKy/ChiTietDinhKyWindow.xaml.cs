@@ -170,7 +170,8 @@ namespace GUI.Views
             }
             else
             {
-                Controls.CustomMessageBox.ShowError(error, "Lỗi cập nhật", Window.GetWindow(this));
+                string msg = string.IsNullOrWhiteSpace(error) ? "Không thể cập nhật trạng thái lịch định kỳ. Vui lòng thử lại." : error;
+                Controls.CustomMessageBox.ShowError(msg, "Lỗi cập nhật", Window.GetWindow(this));
             }
         }
 

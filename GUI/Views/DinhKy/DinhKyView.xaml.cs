@@ -271,7 +271,8 @@ namespace GUI.Views
 
                 if (!success)
                 {
-                    Controls.CustomMessageBox.ShowError(error, "Lỗi cập nhật trạng thái", mainWindow);
+                    string msg = string.IsNullOrWhiteSpace(error) ? "Không thể cập nhật trạng thái lịch định kỳ. Vui lòng thử lại." : error;
+                    Controls.CustomMessageBox.ShowError(msg, "Lỗi cập nhật trạng thái", mainWindow);
                 }
 
                 LoadData();
