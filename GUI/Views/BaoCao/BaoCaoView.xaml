@@ -6,11 +6,11 @@
              TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
              SnapsToDevicePixels="False"
-             Background="Transparent" Padding="24"
+             Background="Transparent"
              Loaded="UserControl_Loaded">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="0,0,0,24">
+        <StackPanel Margin="24,24,24,24">
             <!-- 1. Top Filters & Actions Control -->
             <bc:BaoCaoFilterControl x:Name="filterControl"
                                      FilterChanged="FilterControl_FilterChanged"

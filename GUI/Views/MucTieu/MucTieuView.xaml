@@ -6,7 +6,7 @@
              TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
              SnapsToDevicePixels="False"
-             Background="Transparent" Padding="28,20,28,32">
+             Background="Transparent">
     
     <UserControl.Resources>
         <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
@@ -81,7 +81,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel>
+        <StackPanel Margin="28,20,28,32">
             <!-- 1. STAT CARDS (TOP 4 KPI INDICATORS) -->
             <Grid Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>

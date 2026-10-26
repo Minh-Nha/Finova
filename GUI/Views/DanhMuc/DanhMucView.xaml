@@ -7,7 +7,7 @@
              TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
              SnapsToDevicePixels="False"
-             Background="Transparent" Padding="24">
+             Background="Transparent">
     <UserControl.Resources>
         <!-- Stat Card -->
         <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
@@ -209,7 +209,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="0,0,0,32">
+        <StackPanel Margin="24,24,24,32">
             <!-- Stats Cards Row -->
             <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>

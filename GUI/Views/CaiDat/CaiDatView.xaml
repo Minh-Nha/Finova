@@ -6,7 +6,7 @@
              TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
              SnapsToDevicePixels="False"
-             Background="Transparent" Padding="24">
+             Background="Transparent">
     <UserControl.Resources>
         <!-- Card Style -->
         <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
@@ -149,7 +149,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Left Sidebar (Settings Menu) -->
-        <StackPanel Grid.Column="0" Margin="0,0,32,0">
+        <StackPanel Grid.Column="0" Margin="24,24,32,24">
             <!-- User Summary Card -->
             <Border Style="{StaticResource CardStyle}" Padding="20">
                 <StackPanel HorizontalAlignment="Center">
@@ -205,7 +205,7 @@
 
         <!-- Right Content Area -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <Grid>
+            <Grid Margin="0,24,24,24">
                 <!-- TAB 1: HỒ SƠ -->
                 <Grid x:Name="GridHoSo">
                     <StackPanel>

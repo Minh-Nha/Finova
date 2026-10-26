@@ -6,7 +6,7 @@
              TextOptions.TextRenderingMode="Auto"
              UseLayoutRounding="True"
              SnapsToDevicePixels="False"
-             Background="Transparent" Padding="24"
+             Background="Transparent"
              Loaded="UserControl_Loaded">
 
     <UserControl.Resources>
@@ -82,7 +82,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid>
+        <Grid Margin="24">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
