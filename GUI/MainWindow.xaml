@@ -13,7 +13,7 @@
         TextOptions.TextRenderingMode="ClearType"
         RenderOptions.ClearTypeHint="Enabled"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="False">
+        SnapsToDevicePixels="False" WindowState="Maximized">
 
     <Window.Background>
         <StaticResource ResourceKey="FinovaBackgroundGradient"/>
@@ -28,17 +28,18 @@
     <!-- ROOT GRID -->
     <Grid ClipToBounds="True">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="260"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="63.653"/>
+            <ColumnDefinition Width="196.347"/>
+            <ColumnDefinition Width="5*"/>
+            <ColumnDefinition Width="89*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Decorative blobs (matching login background ambiance) -->
         <Ellipse Width="550" Height="550"
                  HorizontalAlignment="Left" VerticalAlignment="Top"
-                 Margin="-120,-140,0,0"
+                 Margin="15,-140,0,0"
                  Opacity="0.12" IsHitTestVisible="False"
-                 RenderOptions.EdgeMode="Unspecified"
-                 Grid.ColumnSpan="2">
+                 RenderOptions.EdgeMode="Unspecified" Grid.Column="3">
             <Ellipse.Fill>
                 <RadialGradientBrush>
                     <GradientStop Color="#E8472A" Offset="0"/>
@@ -50,8 +51,7 @@
                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
                  Margin="0,0,-100,-100"
                  Opacity="0.10" IsHitTestVisible="False"
-                 RenderOptions.EdgeMode="Unspecified"
-                 Grid.ColumnSpan="2">
+                 RenderOptions.EdgeMode="Unspecified" Grid.Column="3">
             <Ellipse.Fill>
                 <RadialGradientBrush>
                     <GradientStop Color="#FF7A4D" Offset="0"/>
@@ -67,7 +67,7 @@
                 BorderThickness="1.5"
                 CornerRadius="{StaticResource FinovaCardRadius}"
                 Effect="{StaticResource CardShadow}"
-                Margin="16,16,8,16">
+                Margin="16,16,8,16" Grid.ColumnSpan="2">
 
             <Grid>
                 <Grid.RowDefinitions>
@@ -95,7 +95,7 @@
                                 <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        
+
                         <!-- Tài khoản -->
                         <Button x:Name="BtnTaiKhoan" Style="{StaticResource NavItemStyle}" Click="TaiKhoan_Click">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -249,12 +249,12 @@
         </Border>
 
         <!-- ==================== MAIN CONTENT AREA ==================== -->
-        <Grid Grid.Column="1">
+        <Grid Grid.Column="2" Grid.ColumnSpan="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            
+
             <!-- TOP HEADER (Translucent Glass Pills matching reference) -->
             <Grid Grid.Row="0" Margin="18,22,24,10">
                 <Grid.ColumnDefinitions>
@@ -294,7 +294,7 @@
 
                 <!-- Right Items: Flat Buttons & User Profile -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    
+
                     <!-- Chat / AI Notifications Flat Button -->
                     <Button Background="{StaticResource GlassBgBrush}"
                             BorderBrush="{StaticResource GlassBorderBrush}"
@@ -355,7 +355,7 @@
                             <Border Width="32" Height="32" CornerRadius="10" Background="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0">
                                 <TextBlock x:Name="tbProfileAvatar" Text="NV" Foreground="White" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            
+
                             <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
                                 <TextBlock x:Name="tbProfileName" Text="Nguyễn Văn A" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="Bold"/>
                                 <TextBlock x:Name="tbProfileEmail" Text="Tài khoản Finova" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5"/>
@@ -373,7 +373,7 @@
         </Grid>
 
         <!-- Dialog Dim Overlay (Near-opaque popup sits over this) -->
-        <Border x:Name="DialogOverlay" Grid.ColumnSpan="2" Background="{StaticResource FinovaOverlayBrush}" Visibility="Collapsed" Panel.ZIndex="999"/>
+        <Border x:Name="DialogOverlay" Grid.ColumnSpan="4" Background="{StaticResource FinovaOverlayBrush}" Visibility="Collapsed" Panel.ZIndex="999"/>
     </Grid>
 </Window>
 
