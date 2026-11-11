@@ -1,4 +1,4 @@
--- =============================================================================
+﻿-- =============================================================================
 -- FINOVA NOTIFICATION SUBSYSTEM (PHÂN HỆ THÔNG BÁO)
 -- Database: QuanLyTaiChinhAI
 -- Kiến trúc: GUI -> BUS -> DAL -> Stored Procedure -> SQL Server

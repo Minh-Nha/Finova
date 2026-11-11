@@ -1,4 +1,4 @@
--- =========================================================================================
+﻿-- =========================================================================================
 -- FINOVA — KHỞI TẠO BỘ DANH MỤC MẶC ĐỊNH THEO 2 NHÓM: CỐ ĐỊNH (CO_DINH) VÀ KHÁC (KHAC)
 -- Cơ chế an toàn & Idempotent:
 --   - Danh mục mặc định hệ thống có MaNguoiDung IS NULL (tất cả người dùng đều tự động thấy).

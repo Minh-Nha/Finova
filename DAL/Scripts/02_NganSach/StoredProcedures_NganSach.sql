@@ -1,4 +1,4 @@
--- =========================================================================================
+﻿-- =========================================================================================
 -- FINOVA - STORED PROCEDURES MODULE: NGÂN SÁCH (BUDGET) - PRODUCTION GRADE
 -- Bảng liên quan: dbo.NganSach, dbo.ChiTietNganSach, dbo.DanhMuc, dbo.GiaoDich
 -- Quy tắc tính chi tiêu:

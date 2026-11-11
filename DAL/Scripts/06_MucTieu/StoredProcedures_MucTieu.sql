@@ -1,4 +1,4 @@
--- =====================================================================
+﻿-- =====================================================================
 -- HỆ THỐNG STORED PROCEDURES VÀ SCHEMA CHO MODULE MỤC TIÊU TÀI CHÍNH
 -- Database: QuanLyTaiChinhAI
 -- Kiến trúc: 3 lớp chuẩn mực (GUI -> BUS -> DAL -> Stored Procedure)

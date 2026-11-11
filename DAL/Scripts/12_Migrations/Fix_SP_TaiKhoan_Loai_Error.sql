@@ -1,4 +1,4 @@
--- =========================================================================================
+﻿-- =========================================================================================
 -- FIX SCRIPT: CẬP NHẬT CÁC STORED PROCEDURE TÀI KHOẢN SAU KHI XÓA CỘT Loai KHỎI dbo.DanhMuc
 -- Lỗi gặp phải: "Invalid column name 'Loai'." khi Thêm tài khoản mới (sp_TaiKhoan_Insert),
 --               Nạp tiền (sp_TaiKhoan_NapTien), hoặc Rút tiền (sp_TaiKhoan_RutTien).

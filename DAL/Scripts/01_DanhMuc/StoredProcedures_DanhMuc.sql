@@ -1,4 +1,4 @@
--- =========================================================================================
+﻿-- =========================================================================================
 -- FINOVA - STORED PROCEDURES MODULE: DANH MỤC
 -- Phân loại danh mục duy nhất theo:
 --   - NhomDanhMuc: CO_DINH / KHAC (Cố định: thiết yếu/thường xuyên; Khác: biến đổi/tùy chọn)
