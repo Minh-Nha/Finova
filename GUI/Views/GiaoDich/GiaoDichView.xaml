@@ -383,9 +383,12 @@
                 <Grid>
                     <StackPanel>
                         <!-- DataGrid -->
-                        <DataGrid x:Name="dgTransactions">
+                        <DataGrid x:Name="dgTransactions"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  HorizontalScrollBarVisibility="Disabled">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="Giao dịch" Width="3*">
+                                <DataGridTemplateColumn Header="Giao dịch" Width="2.8*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal">
@@ -402,7 +405,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 
-                                <DataGridTemplateColumn Header="Danh mục" Width="2*">
+                                <DataGridTemplateColumn Header="Danh mục" Width="1.8*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
@@ -413,7 +416,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="Ngày" Binding="{Binding NgayFormatted}" Width="1.5*" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5" FontWeight="Medium"/>
+                                <DataGridTextColumn Header="Ngày" Binding="{Binding NgayFormatted}" Width="1.3*" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13.5" FontWeight="Medium"/>
                                 
                                 <DataGridTextColumn Header="Số tiền" Binding="{Binding SoTienFormatted}" Width="1.5*">
                                     <DataGridTextColumn.ElementStyle>
@@ -427,10 +430,15 @@
                                 </DataGridTextColumn>
 
                                 <!-- Sửa / Xóa Actions -->
-                                <DataGridTemplateColumn Width="Auto">
+                                <DataGridTemplateColumn Header="Thao tác" Width="140">
+                                    <DataGridTemplateColumn.HeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTemplateColumn.HeaderStyle>
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click" Tag="{Binding}" Margin="0,0,6,0" ToolTip="Chỉnh sửa giao dịch">
                                                     <StackPanel Orientation="Horizontal">
                                                         <controls:LucideIcon Kind="Pencil" Size="12" Margin="0,0,4,0" Foreground="White" VerticalAlignment="Center"/>
@@ -439,8 +447,8 @@
                                                 </Button>
                                                 <Button Style="{StaticResource GridActionGhostBtnStyle}" Click="BtnXoaGiaoDich_Click" Tag="{Binding}" Margin="0" ToolTip="Hủy giao dịch (hoàn tác số dư)">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <controls:LucideIcon Kind="Ban" Size="12" Margin="0,0,4,0" Foreground="#DC2626" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="Hủy" VerticalAlignment="Center"/>
+                                                        <controls:LucideIcon Kind="Trash2" Size="12" Margin="0,0,4,0" Foreground="#DC2626" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Xóa" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
                                             </StackPanel>

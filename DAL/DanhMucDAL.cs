@@ -136,14 +136,55 @@ namespace DAL
         /// </summary>
         public bool ToggleStatus(int maDanhMuc, int maNguoiDung, bool trangThai)
         {
-            SqlParameter[] parameters = {
-                new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
-                new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung },
-                new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai }
-            };
+            try
+            {
+                SqlParameter[] parameters = {
+                    new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
+                    new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung },
+                    new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai }
+                };
 
-            int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", parameters);
-            return rows > 0 || rows == -1;
+                int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", parameters);
+                return rows > 0 || rows == -1;
+            }
+            catch (SqlException ex) when (ex.Message.Contains("too many arguments", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    // Fallback tương thích nếu SP trong database hiện tại chỉ có 2 tham số (@MaDanhMuc, @MaNguoiDung)
+                    SqlParameter[] legacyParameters = {
+                        new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
+                        new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung }
+                    };
+
+                    int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", legacyParameters);
+                    return rows > 0 || rows == -1;
+                }
+                catch
+                {
+                    // Nếu vẫn thất bại, cập nhật trực tiếp qua câu lệnh SQL
+                    string sql = "UPDATE dbo.DanhMuc SET TrangThai = @TrangThai WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)";
+                    SqlParameter[] fallbackParams = {
+                        new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai },
+                        new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
+                        new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung }
+                    };
+                    int rows = DatabaseHelpers.ExecuteNonQueryRaw(sql, fallbackParams);
+                    return rows > 0 || rows == -1;
+                }
+            }
+            catch
+            {
+                // Fallback trực tiếp bằng câu lệnh SQL nếu SP gặp sự cố bất ngờ
+                string sql = "UPDATE dbo.DanhMuc SET TrangThai = @TrangThai WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)";
+                SqlParameter[] fallbackParams = {
+                    new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai },
+                    new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
+                    new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung }
+                };
+                int rows = DatabaseHelpers.ExecuteNonQueryRaw(sql, fallbackParams);
+                return rows > 0 || rows == -1;
+            }
         }
 
         /// <summary>
@@ -316,6 +357,41 @@ namespace DAL
                 END";
 
                 DatabaseHelpers.ExecuteNonQueryRaw(sql);
+
+                // Đồng bộ và nâng cấp sp_DanhMuc_ToggleStatus để hỗ trợ cả 2 hoặc 3 tham số
+                string fixToggleSp = @"
+                CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_ToggleStatus
+                    @MaDanhMuc INT,
+                    @MaNguoiDung INT,
+                    @TrangThai BIT = NULL
+                AS
+                BEGIN
+                    SET NOCOUNT ON;
+                    DECLARE @CurrentStatus BIT;
+                    DECLARE @OwnerId INT;
+
+                    SELECT @CurrentStatus = TrangThai, @OwnerId = MaNguoiDung
+                    FROM dbo.DanhMuc
+                    WHERE MaDanhMuc = @MaDanhMuc;
+
+                    IF @CurrentStatus IS NULL
+                    BEGIN
+                        RAISERROR(N'Danh mục không tồn tại.', 16, 1);
+                        RETURN;
+                    END
+
+                    IF @OwnerId IS NOT NULL AND @OwnerId <> @MaNguoiDung
+                    BEGIN
+                        RAISERROR(N'Bạn không có quyền thay đổi trạng thái danh mục này.', 16, 1);
+                        RETURN;
+                    END
+
+                    UPDATE dbo.DanhMuc
+                    SET TrangThai = ISNULL(@TrangThai, CASE WHEN @CurrentStatus = 1 THEN 0 ELSE 1 END)
+                    WHERE MaDanhMuc = @MaDanhMuc;
+                END;";
+
+                DatabaseHelpers.ExecuteNonQueryRaw(fixToggleSp);
             }
             catch
             {

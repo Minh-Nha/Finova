@@ -72,7 +72,7 @@ namespace GUI.Views
             {
                 // Chế độ SỬA GIAO DỊCH
                 txtHeader.Text = "✦ Sửa giao dịch";
-                txtSubHeader.Text = "Cập nhật chi tiết giao dịch (số tiền được cố định)";
+                txtSubHeader.Text = "Cập nhật chi tiết giao dịch (số tiền và danh mục được cố định)";
                 txtSubmit.Text = "Cập nhật";
                 iconSubmit.Kind = "Check";
 
@@ -127,6 +127,16 @@ namespace GUI.Views
                 lblSoTien.Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139));
                 gridQuickAmounts.Visibility = Visibility.Collapsed;
 
+                // KHÓA DANH MỤC: Cố định danh mục ban đầu, không cho phép sửa sang danh mục khác
+                cboDanhMuc.IsEnabled = false;
+                cboDanhMuc.Focusable = false;
+                cboDanhMuc.IsHitTestVisible = false;
+                cboDanhMuc.Cursor = Cursors.No;
+                cboDanhMuc.Opacity = 0.75;
+                cboDanhMuc.ToolTip = "Danh mục được giữ cố định, không thể thay đổi khi sửa giao dịch.";
+                lblDanhMuc.Text = "Danh mục — Cố định (không cho phép sửa)";
+                lblDanhMuc.Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139));
+
                 UpdateAccountBalanceHint();
             }
             else
@@ -154,6 +164,16 @@ namespace GUI.Views
                 lblSoTien.Text = "Số tiền (đ)";
                 lblSoTien.Foreground = (Brush)FindResource("TextPrimaryBrush");
                 gridQuickAmounts.Visibility = Visibility.Visible;
+
+                // Mở ComboBox Danh mục
+                cboDanhMuc.IsEnabled = true;
+                cboDanhMuc.Focusable = true;
+                cboDanhMuc.IsHitTestVisible = true;
+                cboDanhMuc.Cursor = Cursors.Hand;
+                cboDanhMuc.Opacity = 1.0;
+                cboDanhMuc.ToolTip = null;
+                lblDanhMuc.Text = "Danh mục";
+                lblDanhMuc.Foreground = (Brush)FindResource("TextPrimaryBrush");
 
                 btnTabThu.IsEnabled = true;
                 btnTabChi.IsEnabled = true;
@@ -213,12 +233,29 @@ namespace GUI.Views
         {
             try
             {
-                var categories = _danhMucBUS.GetByUser(userId).Where(d => d.TrangThai).ToList();
+                var allCategories = _danhMucBUS.GetByUser(userId);
+                var categories = allCategories.Where(d => d.TrangThai).ToList();
+
+                // Nếu đang ở chế độ sửa và danh mục của giao dịch hiện tại không nằm trong danh sách hoạt động,
+                // bổ sung danh mục đó vào danh sách hiển thị để giữ đúng tên danh mục ban đầu
+                if (_editingItem != null && !categories.Any(d => d.MaDanhMuc == _editingItem.MaDanhMuc))
+                {
+                    var currentCat = allCategories.FirstOrDefault(d => d.MaDanhMuc == _editingItem.MaDanhMuc);
+                    if (currentCat != null)
+                    {
+                        categories.Insert(0, currentCat);
+                    }
+                }
+
                 cboDanhMuc.DisplayMemberPath = "TenHienThi";
                 cboDanhMuc.SelectedValuePath = "MaDanhMuc";
                 cboDanhMuc.ItemsSource = categories;
 
-                if (categories.Count > 0 && cboDanhMuc.SelectedIndex < 0)
+                if (_editingItem != null)
+                {
+                    cboDanhMuc.SelectedValue = _editingItem.MaDanhMuc;
+                }
+                else if (categories.Count > 0 && cboDanhMuc.SelectedIndex < 0)
                 {
                     cboDanhMuc.SelectedIndex = 0;
                 }

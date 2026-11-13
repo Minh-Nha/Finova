@@ -176,7 +176,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Danh mục" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBlock x:Name="lblDanhMuc" Text="Danh mục" Style="{StaticResource FieldLabelStyle}"/>
                             <ComboBox x:Name="cboDanhMuc"
                                       DisplayMemberPath="TenHienThi"
                                       SelectedValuePath="MaDanhMuc"
