@@ -24,7 +24,7 @@ namespace GUI.Helpers
         private static readonly Brush CalloutBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF8F5"));
         private static readonly Brush CodeBg = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F1F5F9"));
 
-        public static UIElement RenderMarkdownToVisual(string markdownText, bool isError = false)
+        public static UIElement RenderMarkdownToVisual(string markdownText, bool isError = false, bool scrollWideTables = false)
         {
             var rootPanel = new StackPanel
             {
@@ -84,7 +84,14 @@ namespace GUI.Helpers
                     var tableElement = RenderMarkdownTable(tableLines);
                     if (tableElement != null)
                     {
-                        rootPanel.Children.Add(tableElement);
+                        rootPanel.Children.Add(scrollWideTables
+                            ? new ScrollViewer
+                            {
+                                Content = tableElement,
+                                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
+                            }
+                            : tableElement);
                     }
                     continue;
                 }

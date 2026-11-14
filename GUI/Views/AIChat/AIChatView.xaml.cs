@@ -17,14 +17,34 @@ namespace GUI.Views
     public partial class AIChatView : UserControl
     {
         private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings? _ollamaSettings;
+        private CancellationTokenSource? _ollamaRequest;
         private readonly List<AIChatSessionDTO> _sessions = new List<AIChatSessionDTO>();
         private AIChatSessionDTO _currentSession = new AIChatSessionDTO();
         private bool _isSending = false;
 
-        public AIChatView()
+        public AIChatView() : this(null)
         {
+        }
+
+        internal AIChatView(OllamaGatewaySettings? ollamaSettings)
+        {
+            _ollamaSettings = ollamaSettings;
             InitializeComponent();
             Loaded += AIChatView_Loaded;
+            if (_ollamaSettings != null)
+            {
+                ProviderName.Text = "Finova AI (Ollama)";
+                ProviderModel.Text = _ollamaSettings.DisplayModel;
+                GatewaySettingsButton.Visibility = Visibility.Visible;
+                Unloaded += (_, _) => _ollamaRequest?.Cancel();
+            }
+        }
+
+        private void GatewaySettings_Click(object sender, RoutedEventArgs e)
+        {
+            if (_ollamaSettings?.Edit(Window.GetWindow(this)) == true)
+                ProviderModel.Text = _ollamaSettings.DisplayModel;
         }
 
         private void AIChatView_Loaded(object sender, RoutedEventArgs e)
@@ -51,7 +71,7 @@ namespace GUI.Views
             // Tin nhắn chào mừng ban đầu
             var welcomeMessage = new ChatMessageDTO(
                 "assistant",
-                $"Xin chào **{userName}**! Tôi là **Finova AI Assistant** - Trợ lý tài chính cá nhân thông minh của bạn (vận hành bởi Groq).\n\n" +
+                $"Xin chào **{userName}**! Tôi là **Finova AI Assistant** - Trợ lý tài chính cá nhân thông minh của bạn (vận hành bởi {(_ollamaSettings == null ? "Groq" : "Ollama")}).\n\n" +
                 "Tôi có thể hỗ trợ bạn trực tiếp:\n" +
                 "- **Phân tích tài chính:** Thu nhập, chi tiêu, số dư và tỷ lệ tiết kiệm tháng này.\n" +
                 "- **Kiểm soát ngân sách:** Cảnh báo nguy cơ chi tiêu chạm trần hoặc vượt hạn mức.\n" +
@@ -133,6 +153,9 @@ namespace GUI.Views
 
         private void SwitchSession(AIChatSessionDTO session)
         {
+            if (_ollamaSettings != null && _isSending)
+                return;
+
             _currentSession = session;
             RefreshHistoryList();
             RenderAllMessages();
@@ -346,7 +369,7 @@ namespace GUI.Views
                 var bubbleStack = new StackPanel();
 
                 // Render Markdown trực quan (hỗ trợ bảng, callout, công thức, đề mục)
-                var visualContent = RichMarkdownRenderer.RenderMarkdownToVisual(msg.Content, msg.IsError);
+                var visualContent = RichMarkdownRenderer.RenderMarkdownToVisual(msg.Content, msg.IsError, scrollWideTables: _ollamaSettings != null);
                 bubbleStack.Children.Add(visualContent);
 
                 // Footer thao tác (Nút sao chép / Nút thử lại)
@@ -495,9 +518,24 @@ namespace GUI.Views
             if (_isSending) return;
             _isSending = true;
             btnSendMessage.IsEnabled = false;
+            using var cancellation = _ollamaSettings != null ? new CancellationTokenSource() : null;
+            _ollamaRequest = cancellation;
+            GatewaySettingsButton.IsEnabled = false;
 
             try
             {
+                if (isRetry && _ollamaSettings != null)
+                {
+                    var messages = _currentSession.Messages;
+                    int lastUserIndex = messages.FindLastIndex(message => message.IsUser);
+                    for (int index = messages.Count - 1; index > lastUserIndex; index--)
+                    {
+                        if (messages[index].IsError)
+                            messages.RemoveAt(index);
+                    }
+                    RenderAllMessages();
+                }
+
                 // Nếu không phải thử lại, thêm tin nhắn người dùng vào danh sách
                 if (!isRetry)
                 {
@@ -520,7 +558,11 @@ namespace GUI.Views
                 panelLoadingIndicator.Visibility = Visibility.Visible;
 
                 // Gọi Groq AI API thông qua service nghiệp vụ
-                var result = await _groqService.SendMessageAsync(_currentSession.Messages);
+                var result = _ollamaSettings == null
+                    ? await _groqService.SendMessageAsync(_currentSession.Messages)
+                    : await _ollamaSettings.SendMessageAsync(_currentSession.Messages, cancellation!.Token);
+                if (cancellation?.IsCancellationRequested == true)
+                    return;
 
                 panelLoadingIndicator.Visibility = Visibility.Collapsed;
 
@@ -540,6 +582,9 @@ namespace GUI.Views
                     AppendMessageToUI(errorMsg);
                 }
             }
+            catch (OperationCanceledException) when (cancellation?.IsCancellationRequested == true)
+            {
+            }
             catch (Exception ex)
             {
                 panelLoadingIndicator.Visibility = Visibility.Collapsed;
@@ -553,6 +598,9 @@ namespace GUI.Views
             finally
             {
                 _isSending = false;
+                _ollamaRequest = null;
+                panelLoadingIndicator.Visibility = Visibility.Collapsed;
+                GatewaySettingsButton.IsEnabled = true;
                 btnSendMessage.IsEnabled = true;
                 txtMessageInput.Focus();
                 ScrollChatToEnd();

@@ -33,5 +33,9 @@ namespace DTO
         /// Đơn vị tiền tệ (VND: Đồng Việt Nam)
         /// </summary>
         public string DonViTienTe { get; set; } = "VND";
+
+        public string OllamaGatewayUrl { get; set; } = string.Empty;
+        public string OllamaModel { get; set; } = string.Empty;
+        public string OllamaProtectedApiKey { get; set; } = string.Empty;
     }
 }

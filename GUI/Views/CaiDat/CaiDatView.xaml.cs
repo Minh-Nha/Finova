@@ -240,15 +240,12 @@ namespace GUI.Views
                 return;
             }
 
-            var pref = new UserPreferencesDTO
-            {
-                MaNguoiDung = userId,
-                ThongBaoDay = chkThongBaoDay.IsChecked == true,
-                CanhBaoNganSach = chkCanhBaoNganSach.IsChecked == true,
-                GoiYTuAI = chkGoiYAI.IsChecked == true,
-                NgonNgu = (cbNgonNgu.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "VN",
-                DonViTienTe = "VND"
-            };
+            var pref = _preferencesBus.GetPreferences(userId);
+            pref.ThongBaoDay = chkThongBaoDay.IsChecked == true;
+            pref.CanhBaoNganSach = chkCanhBaoNganSach.IsChecked == true;
+            pref.GoiYTuAI = chkGoiYAI.IsChecked == true;
+            pref.NgonNgu = (cbNgonNgu.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "VN";
+            pref.DonViTienTe = "VND";
 
             bool success = _preferencesBus.SavePreferences(pref, out string errorMessage);
             if (!success)

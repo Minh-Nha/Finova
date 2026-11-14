@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace DTO
 {
@@ -33,10 +34,25 @@ namespace DTO
     /// <summary>
     /// Phiên hội thoại AI được lưu trữ trong bộ nhớ phiên làm việc
     /// </summary>
-    public class AIChatSessionDTO
+    public class AIChatSessionDTO : INotifyPropertyChanged
     {
+        private string _title = "Cuộc trò chuyện mới";
+
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
-        public string Title { get; set; } = "Cuộc trò chuyện mới";
+        public string Title
+        {
+            get => _title;
+            set
+            {
+                if (_title == value)
+                    return;
+
+                _title = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public List<ChatMessageDTO> Messages { get; set; } = new List<ChatMessageDTO>();
 

@@ -176,6 +176,13 @@
                             </Grid>
                         </Button>
 
+                        <Button x:Name="BtnOllamaChat" Style="{StaticResource NavItemStyle}" Click="OllamaChat_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <controls:LucideIcon Kind="Bot" Size="18" Margin="0,0,14,0"/>
+                                <TextBlock Text="Chat Ollama" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
                         <!-- Thông báo -->
                         <Button x:Name="BtnThongBao" Style="{StaticResource NavItemStyle}" Click="ThongBao_Click">
                             <Grid Width="216" VerticalAlignment="Center">
