@@ -68,8 +68,10 @@ namespace BUS.Services.AI
             if (!IsUserLoggedIn)
                 return new { success = false, message = "Người dùng chưa đăng nhập hệ thống Finova." };
 
-            var accounts = _taiKhoanBUS.GetByUser(CurrentUserId);
-            decimal tongSoDu = accounts?.Sum(a => a.SoDu) ?? 0m;
+            var accounts = (_taiKhoanBUS.GetByUser(CurrentUserId) ?? new List<TaiKhoanDTO>())
+                .Where(a => a.TrangThai)
+                .ToList();
+            decimal tongSoDu = accounts.Sum(a => a.SoDu);
 
             var items = accounts?.Select(a => new
             {
@@ -251,8 +253,7 @@ namespace BUS.Services.AI
             if (top <= 0) top = 5;
             if (top > 20) top = 20;
 
-            var dashboardData = _dashboardBUS.GetDashboardData(CurrentUserId, DateTime.Now.Month, DateTime.Now.Year, 6);
-            var txs = (dashboardData.RecentTransactions ?? new List<DashboardRecentTransactionDTO>()).Take(top);
+            var txs = _dashboardBUS.GetRecentTransactions(CurrentUserId, top);
 
             var items = txs.Select(t => new
             {

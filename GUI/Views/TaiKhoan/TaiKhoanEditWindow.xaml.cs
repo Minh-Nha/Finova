@@ -20,8 +20,8 @@ namespace GUI.Views
             _maTaiKhoan = maTaiKhoan;
 
             // Gắn realtime validation & paste handling (ràng buộc giống kiểu họ tên & số)
-            InputValidationHelper.AttachVietnameseName(txtTenTaiKhoan, 100);
-            InputValidationHelper.AttachVietnameseName(txtTenNganHang, 100);
+            InputValidationHelper.AttachEntityName(txtTenTaiKhoan, 100);
+            InputValidationHelper.AttachEntityName(txtTenNganHang, 100);
             InputValidationHelper.AttachNumericOnly(txtSoTaiKhoan, 30);
 
             LoadAccountData();
@@ -113,7 +113,7 @@ namespace GUI.Views
             }
 
             // 1. Kiểm tra Tên tài khoản (bắt buộc, chỉ chữ cái và khoảng trắng - giống quy tắc họ tên)
-            if (!InputValidationHelper.ValidateVietnameseName(txtTenTaiKhoan.Text, out string errTen, "Tên tài khoản"))
+            if (!InputValidationHelper.ValidateEntityName(txtTenTaiKhoan.Text, out string errTen, "Tên tài khoản"))
             {
                 Controls.CustomMessageBox.ShowWarning(errTen, "Cảnh báo", this);
                 txtTenTaiKhoan.Focus();
@@ -125,7 +125,7 @@ namespace GUI.Views
             if (!isTienMat)
             {
                 // Tên ngân hàng / ví: bắt buộc, chỉ chữ cái và khoảng trắng (giống quy tắc họ tên)
-                if (!InputValidationHelper.ValidateVietnameseName(txtTenNganHang.Text, out string errNganHang, "Tên ngân hàng / ví"))
+                if (!InputValidationHelper.ValidateEntityName(txtTenNganHang.Text, out string errNganHang, "Tên ngân hàng / ví"))
                 {
                     Controls.CustomMessageBox.ShowWarning(errNganHang, "Cảnh báo", this);
                     txtTenNganHang.Focus();

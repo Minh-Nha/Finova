@@ -11,9 +11,9 @@ namespace DAL
     public class DatabaseHelpers
     {
         public static string ConnectionString { get; set; } =
-     "Server=pyrex.myvnc.com,1433;Database=QuanLyTaiChinhAI;User ID=user;Password=123;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
+     //"Server=pyrex.myvnc.com,1433;Database=QuanLyTaiChinhAI;User ID=user;Password=123;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
 
-     //"Server=PCMINHNHA1511\\SQLEXPRESS;Database=QuanLyTaiChinhAI;User ID=sa;Password=151103;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
+     "Server=PCMINHNHA1511\\SQLEXPRESS;Database=QuanLyTaiChinhAI;User ID=sa;Password=151103;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
 
         public static DataTable GetData(string storeProcedureName, params SqlParameter[] parameters)
         {
@@ -37,9 +37,9 @@ namespace DAL
                     }
                 }
             }
-            catch (Exception ex)
-            { 
-                throw new Exception(ex.Message);
+            catch
+            {
+                throw;
             }
             return dt;
         }
@@ -63,9 +63,9 @@ namespace DAL
                     }
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                throw;
             }
         }
 
@@ -91,9 +91,9 @@ namespace DAL
                     }
                 }
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                throw;
             }
             return dt;
         }

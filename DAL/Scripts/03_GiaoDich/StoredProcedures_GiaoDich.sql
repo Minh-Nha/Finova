@@ -34,6 +34,7 @@ BEGIN
 
     IF @Page IS NULL OR @Page < 1 SET @Page = 1;
     IF @PageSize IS NULL OR @PageSize < 1 SET @PageSize = 10;
+    IF @PageSize > 100 SET @PageSize = 100;
     IF @LoaiGiaoDich = 'ALL' OR @LoaiGiaoDich = '' SET @LoaiGiaoDich = NULL;
     IF @Keyword IS NOT NULL SET @Keyword = RTRIM(LTRIM(@Keyword));
     IF @Keyword = '' SET @Keyword = NULL;
@@ -103,13 +104,21 @@ GO
 CREATE PROCEDURE dbo.sp_GiaoDich_GetOverview
     @MaNguoiDung INT,
     @Thang INT = NULL,
-    @Nam INT = NULL
+    @Nam INT = NULL,
+    @Keyword NVARCHAR(100) = NULL,
+    @LoaiGiaoDich VARCHAR(20) = NULL,
+    @MaTaiKhoan INT = NULL,
+    @MaDanhMuc INT = NULL,
+    @TuNgay DATETIME = NULL,
+    @DenNgay DATETIME = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
 
     IF @Thang IS NULL SET @Thang = MONTH(GETDATE());
     IF @Nam IS NULL SET @Nam = YEAR(GETDATE());
+    IF @LoaiGiaoDich = 'ALL' OR @LoaiGiaoDich = '' SET @LoaiGiaoDich = NULL;
+    IF @Keyword IS NOT NULL SET @Keyword = NULLIF(LTRIM(RTRIM(@Keyword)), '');
 
     DECLARE @TongThu DECIMAL(18, 2) = 0;
     DECLARE @SoGiaoDichThu INT = 0;
@@ -121,11 +130,21 @@ BEGIN
         @SoGiaoDichThu = COUNT(CASE WHEN LoaiGiaoDich = 'THU' THEN 1 END),
         @TongChi = ISNULL(SUM(CASE WHEN LoaiGiaoDich = 'CHI' THEN SoTien ELSE 0 END), 0),
         @SoGiaoDichChi = COUNT(CASE WHEN LoaiGiaoDich = 'CHI' THEN 1 END)
-    FROM dbo.GiaoDich
-    WHERE MaNguoiDung = @MaNguoiDung
-      AND TrangThai = 1
-      AND (@Thang = 0 OR MONTH(NgayGiaoDich) = @Thang)
-      AND (@Nam = 0 OR YEAR(NgayGiaoDich) = @Nam);
+    FROM dbo.GiaoDich g
+    LEFT JOIN dbo.DanhMuc d ON g.MaDanhMuc = d.MaDanhMuc
+    LEFT JOIN dbo.TaiKhoanTaiChinh t ON g.MaTaiKhoan = t.MaTaiKhoan
+    WHERE g.MaNguoiDung = @MaNguoiDung
+      AND g.TrangThai = 1
+      AND (@Thang = 0 OR MONTH(g.NgayGiaoDich) = @Thang)
+      AND (@Nam = 0 OR YEAR(g.NgayGiaoDich) = @Nam)
+      AND (@LoaiGiaoDich IS NULL OR g.LoaiGiaoDich = @LoaiGiaoDich)
+      AND (@MaTaiKhoan IS NULL OR @MaTaiKhoan = 0 OR g.MaTaiKhoan = @MaTaiKhoan)
+      AND (@MaDanhMuc IS NULL OR @MaDanhMuc = 0 OR g.MaDanhMuc = @MaDanhMuc)
+      AND (@TuNgay IS NULL OR g.NgayGiaoDich >= CAST(@TuNgay AS DATE))
+      AND (@DenNgay IS NULL OR g.NgayGiaoDich < DATEADD(DAY, 1, CAST(@DenNgay AS DATE)))
+      AND (@Keyword IS NULL OR g.NoiDung LIKE N'%' + @Keyword + N'%'
+           OR d.TenDanhMuc LIKE N'%' + @Keyword + N'%'
+           OR t.TenTaiKhoan LIKE N'%' + @Keyword + N'%');
 
     SELECT 
         @TongThu AS TongThu,
@@ -228,10 +247,20 @@ BEGIN
     END
 
     IF @NgayGiaoDich IS NULL SET @NgayGiaoDich = GETDATE();
+    IF CAST(@NgayGiaoDich AS DATE) > CAST(GETDATE() AS DATE)
+        THROW 50017, N'Ngày giao dịch không được lớn hơn ngày hiện tại.', 1;
     IF @Nguon IS NULL OR @Nguon NOT IN ('API', 'NHAP_TAY') SET @Nguon = 'NHAP_TAY';
 
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        -- Khóa và kiểm tra lại tài khoản bên trong transaction để tránh thay đổi trạng thái đồng thời.
+        DECLARE @SoDuTaiKhoan DECIMAL(18,2), @TrangThaiTaiKhoan BIT;
+        SELECT @SoDuTaiKhoan = SoDu, @TrangThaiTaiKhoan = TrangThai
+        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+        WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+        IF @SoDuTaiKhoan IS NULL OR @TrangThaiTaiKhoan = 0
+            THROW 50002, N'Tài khoản tài chính không hợp lệ hoặc đã bị khóa.', 1;
 
         INSERT INTO dbo.GiaoDich
         (
@@ -270,12 +299,7 @@ BEGIN
         END
         ELSE IF @LoaiGiaoDich = 'CHI'
         BEGIN
-            DECLARE @SoDuKhaDung DECIMAL(18, 2);
-            SELECT @SoDuKhaDung = SoDu
-            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
-            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-
-            IF @SoDuKhaDung < @SoTien
+            IF @SoDuTaiKhoan < @SoTien
             BEGIN
                 THROW 50016, N'Số dư tài khoản không đủ để thực hiện giao dịch chi tiêu.', 1;
             END
@@ -322,12 +346,17 @@ BEGIN
     IF @GhiChu IS NULL AND @NoiDung IS NOT NULL SET @GhiChu = @NoiDung;
     IF @NoiDung IS NULL OR LTRIM(RTRIM(@NoiDung)) = '' SET @NoiDung = N'Giao dịch ' + @LoaiGiaoDich;
 
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
     DECLARE @OldMaTaiKhoan INT;
+    DECLARE @OldMaDanhMuc INT;
     DECLARE @OldSoTien DECIMAL(18, 2);
     DECLARE @OldLoai VARCHAR(20);
 
     SELECT 
         @OldMaTaiKhoan = MaTaiKhoan,
+        @OldMaDanhMuc = MaDanhMuc,
         @OldSoTien = SoTien,
         @OldLoai = LoaiGiaoDich
     FROM dbo.GiaoDich WITH (UPDLOCK, ROWLOCK)
@@ -339,13 +368,13 @@ BEGIN
         RETURN;
     END
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
+    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung AND (TrangThai = 1 OR MaTaiKhoan = @OldMaTaiKhoan))
     BEGIN
         THROW 50007, N'Tài khoản tài chính không hợp lệ.', 1;
         RETURN;
     END
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL) AND TrangThai = 1)
+    IF NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL) AND (TrangThai = 1 OR MaDanhMuc = @OldMaDanhMuc))
     BEGIN
         THROW 50008, N'Danh mục không hợp lệ.', 1;
         RETURN;
@@ -364,45 +393,39 @@ BEGIN
     END
 
     IF @NgayGiaoDich IS NULL SET @NgayGiaoDich = GETDATE();
+    IF CAST(@NgayGiaoDich AS DATE) > CAST(GETDATE() AS DATE)
+        THROW 50017, N'Ngày giao dịch không được lớn hơn ngày hiện tại.', 1;
 
-    BEGIN TRY
-        BEGIN TRANSACTION;
+        -- Khóa các tài khoản theo cùng thứ tự để tránh deadlock và chỉ cập nhật phần chênh lệch ròng.
+        DECLARE @LockAccountId INT;
+        SELECT @LockAccountId = MaTaiKhoan
+        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+        WHERE MaNguoiDung = @MaNguoiDung AND MaTaiKhoan IN (@OldMaTaiKhoan, @MaTaiKhoan)
+        ORDER BY MaTaiKhoan;
 
-        -- 1. Hoàn tác số dư của giao dịch cũ
-        IF @OldLoai = 'THU'
+        DECLARE @OldEffect DECIMAL(18,2) = CASE WHEN @OldLoai = 'THU' THEN @OldSoTien ELSE -@OldSoTien END;
+        DECLARE @NewEffect DECIMAL(18,2) = CASE WHEN @LoaiGiaoDich = 'THU' THEN @SoTien ELSE -@SoTien END;
+
+        IF @OldMaTaiKhoan = @MaTaiKhoan
         BEGIN
-            UPDATE dbo.TaiKhoanTaiChinh
-            SET SoDu = SoDu - @OldSoTien
-            WHERE MaTaiKhoan = @OldMaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-        END
-        ELSE IF @OldLoai = 'CHI'
-        BEGIN
-            UPDATE dbo.TaiKhoanTaiChinh
-            SET SoDu = SoDu + @OldSoTien
-            WHERE MaTaiKhoan = @OldMaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-        END
-
-        -- 2. Kiểm tra số dư tài khoản mới nếu là giao dịch CHI
-        IF @LoaiGiaoDich = 'CHI'
-        BEGIN
-            DECLARE @SoDuHienCo DECIMAL(18, 2);
-            SELECT @SoDuHienCo = SoDu
-            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
-            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-
-            IF @SoDuHienCo < @SoTien
-            BEGIN
-                THROW 50016, N'Số dư tài khoản không đủ để thực hiện giao dịch chi tiêu.', 1;
-            END
+            DECLARE @CurrentBalance DECIMAL(18,2) = (SELECT SoDu FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan);
+            IF @CurrentBalance - @OldEffect + @NewEffect < 0
+                THROW 50016, N'Số dư tài khoản không đủ để cập nhật giao dịch.', 1;
 
             UPDATE dbo.TaiKhoanTaiChinh
-            SET SoDu = SoDu - @SoTien
+            SET SoDu = SoDu - @OldEffect + @NewEffect
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
-        ELSE IF @LoaiGiaoDich = 'THU'
+        ELSE
         BEGIN
-            UPDATE dbo.TaiKhoanTaiChinh
-            SET SoDu = SoDu + @SoTien
+            DECLARE @OldBalance DECIMAL(18,2) = (SELECT SoDu FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @OldMaTaiKhoan);
+            DECLARE @NewBalance DECIMAL(18,2) = (SELECT SoDu FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan);
+            IF @OldBalance - @OldEffect < 0 OR @NewBalance + @NewEffect < 0
+                THROW 50016, N'Số dư tài khoản không đủ để chuyển giao dịch sang tài khoản đã chọn.', 1;
+
+            UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu - @OldEffect
+            WHERE MaTaiKhoan = @OldMaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+            UPDATE dbo.TaiKhoanTaiChinh SET SoDu = SoDu + @NewEffect
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
         END
 
@@ -443,6 +466,9 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
     DECLARE @MaTaiKhoan INT;
     DECLARE @SoTien DECIMAL(18, 2);
     DECLARE @LoaiGiaoDich VARCHAR(20);
@@ -468,12 +494,17 @@ BEGIN
         RETURN;
     END
 
-    BEGIN TRY
-        BEGIN TRANSACTION;
-
         -- Hoàn tác số dư tài khoản
         IF @LoaiGiaoDich = 'THU'
         BEGIN
+            DECLARE @SoDuHienTai DECIMAL(18,2);
+            SELECT @SoDuHienTai = SoDu
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+
+            IF @SoDuHienTai < @SoTien
+                THROW 50016, N'Không thể hủy khoản thu vì số tiền này đã được sử dụng. Số dư hiện tại không đủ để hoàn tác.', 1;
+
             UPDATE dbo.TaiKhoanTaiChinh
             SET SoDu = SoDu - @SoTien
             WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;

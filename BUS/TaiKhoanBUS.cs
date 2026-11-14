@@ -8,6 +8,7 @@ namespace BUS
 {
     public class TaiKhoanBUS
     {
+        private const decimal MaxSqlMoneyValue = 9_999_999_999_999_999.99m;
         private readonly TaiKhoanDAL _taiKhoanDAL;
 
         public TaiKhoanBUS()
@@ -85,6 +86,8 @@ namespace BUS
 
             if (dto.SoDu < 0)
                 throw new ArgumentException("Số dư ban đầu không được âm.");
+            if (dto.SoDu > MaxSqlMoneyValue)
+                throw new ArgumentException("Số dư ban đầu vượt quá giới hạn cho phép.");
 
             // Chuẩn hóa loại tài khoản
             dto.LoaiTaiKhoan = NormalizeLoaiTaiKhoan(dto.LoaiTaiKhoan);
@@ -147,6 +150,14 @@ namespace BUS
 
             if (soTien <= 0)
                 throw new ArgumentException("Số tiền nạp phải lớn hơn 0.");
+            if (soTien > MaxSqlMoneyValue)
+                throw new ArgumentException("Số tiền nạp vượt quá giới hạn cho phép.");
+
+            var current = _taiKhoanDAL.GetById(maNguoiDung, maTaiKhoan);
+            if (current == null)
+                throw new InvalidOperationException("Tài khoản không tồn tại hoặc bạn không có quyền thực hiện.");
+            if (!current.TrangThai)
+                throw new InvalidOperationException("Tài khoản đang bị khóa, không thể nạp tiền.");
 
             return _taiKhoanDAL.NapTien(maNguoiDung, maTaiKhoan, soTien, ghiChu);
         }
@@ -161,6 +172,8 @@ namespace BUS
 
             if (soTien <= 0)
                 throw new ArgumentException("Số tiền rút phải lớn hơn 0.");
+            if (soTien > MaxSqlMoneyValue)
+                throw new ArgumentException("Số tiền rút vượt quá giới hạn cho phép.");
 
             // Kiểm tra số dư hiện tại trước khi gọi DAL
             var current = _taiKhoanDAL.GetById(maNguoiDung, maTaiKhoan);

@@ -120,6 +120,21 @@ namespace GUI.Helpers
             DataObject.AddPastingHandler(textBox, AlphaNumeric_Pasting);
         }
 
+        /// <summary>
+        /// Gắn quy tắc tên thực thể linh hoạt cho tên tài khoản/ngân hàng.
+        /// Cho phép chữ, số và các ký tự phân tách thông dụng.
+        /// </summary>
+        public static void AttachEntityName(TextBox? textBox, int maxLength = 100)
+        {
+            if (textBox == null) return;
+
+            textBox.MaxLength = maxLength;
+            textBox.PreviewTextInput -= EntityName_PreviewTextInput;
+            textBox.PreviewTextInput += EntityName_PreviewTextInput;
+            DataObject.RemovePastingHandler(textBox, EntityName_Pasting);
+            DataObject.AddPastingHandler(textBox, EntityName_Pasting);
+        }
+
         // =========================================================================
         // 2. XỬ LÝ SỰ KIỆN PREVIEWTEXTINPUT (REALTIME TYPING)
         // =========================================================================
@@ -207,6 +222,14 @@ namespace GUI.Helpers
             }
         }
 
+        private static void EntityName_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            if (sender is not TextBox textBox) return;
+            string proposed = GetProposedText(textBox, e.Text);
+            if (!string.IsNullOrWhiteSpace(proposed) && !ValidationRegex.IsEntityNameValid(proposed))
+                e.Handled = true;
+        }
+
         // =========================================================================
         // 3. XỬ LÝ SỰ KIỆN DÁN CLIPBOARD (PASTE HANDLING)
         // =========================================================================
@@ -229,6 +252,38 @@ namespace GUI.Helpers
             {
                 e.CancelCommand();
             }
+        }
+
+        private static void EntityName_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            if (sender is not TextBox textBox || !e.DataObject.GetDataPresent(DataFormats.UnicodeText))
+            {
+                e.CancelCommand();
+                return;
+            }
+
+            string pasteText = (string)e.DataObject.GetData(DataFormats.UnicodeText);
+            string proposed = GetProposedText(textBox, pasteText);
+            if (!ValidationRegex.IsEntityNameValid(proposed) || (textBox.MaxLength > 0 && proposed.Length > textBox.MaxLength))
+                e.CancelCommand();
+        }
+
+        public static bool ValidateEntityName(string? value, out string errorMessage, string fieldName)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                errorMessage = $"Vui lòng nhập {fieldName.ToLower()}.";
+                return false;
+            }
+
+            if (!ValidationRegex.IsEntityNameValid(value))
+            {
+                errorMessage = $"{fieldName} chỉ được chứa chữ, số và các ký tự . _ - , / & ( ).";
+                return false;
+            }
+
+            errorMessage = string.Empty;
+            return true;
         }
 
         private static void Decimal_Pasting(object sender, DataObjectPastingEventArgs e)

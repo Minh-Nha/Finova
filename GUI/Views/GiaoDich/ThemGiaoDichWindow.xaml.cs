@@ -46,8 +46,8 @@ namespace GUI.Views
 
             // Gắn realtime validation & paste handling cho ô số tiền và nội dung
             CurrencyInputHelper.Attach(txtSoTien);
-            InputValidationHelper.AttachAlphaNumericWithSpace(txtNoiDung, 255);
-            InputValidationHelper.AttachAlphaNumericWithSpace(txtGhiChu, 255);
+            txtNoiDung.MaxLength = 255;
+            txtGhiChu.MaxLength = 255;
 
             InitFormData();
         }
@@ -190,7 +190,14 @@ namespace GUI.Views
         {
             try
             {
-                var accounts = _taiKhoanBUS.GetByUser(userId).Where(a => a.TrangThai).ToList();
+                var allAccounts = _taiKhoanBUS.GetByUser(userId);
+                var accounts = allAccounts.Where(a => a.TrangThai).ToList();
+                if (_editingItem != null && !accounts.Any(a => a.MaTaiKhoan == _editingItem.MaTaiKhoan))
+                {
+                    var currentAccount = allAccounts.FirstOrDefault(a => a.MaTaiKhoan == _editingItem.MaTaiKhoan);
+                    if (currentAccount != null)
+                        accounts.Insert(0, currentAccount);
+                }
                 cboTaiKhoan.DisplayMemberPath = "TenTaiKhoan";
                 cboTaiKhoan.SelectedValuePath = "MaTaiKhoan";
                 cboTaiKhoan.ItemsSource = accounts;
@@ -413,23 +420,20 @@ namespace GUI.Views
             ngayGiaoDich = DateTime.Today;
             noiDungCombined = string.Empty;
 
-            // Kiểm tra nội dung giao dịch: bắt buộc, chặn ký tự đặc biệt nhưng cho phép chữ, số và khoảng trắng
-            if (!InputValidationHelper.ValidateAlphaNumericText(txtNoiDung.Text, out string errNoiDung, "Nội dung giao dịch", minLength: 1, maxLength: 255))
+            // Nội dung được truyền bằng SqlParameter nên có thể cho phép dấu câu thông dụng.
+            var contentValidation = InputValidationHelper.ValidateRequiredText(txtNoiDung.Text, "Nội dung giao dịch", minLength: 1, maxLength: 255);
+            if (!contentValidation.IsValid)
             {
-                Controls.CustomMessageBox.ShowWarning(errNoiDung, "Cảnh báo", this);
+                Controls.CustomMessageBox.ShowWarning(contentValidation.ErrorMessage, "Cảnh báo", this);
                 txtNoiDung.Focus();
                 return false;
             }
 
-            // Kiểm tra ghi chú (nếu có nhập): chặn ký tự đặc biệt
-            if (!string.IsNullOrWhiteSpace(txtGhiChu.Text))
+            if (!string.IsNullOrWhiteSpace(txtGhiChu.Text) && txtGhiChu.Text.Trim().Length > 255)
             {
-                if (!ValidationRegex.IsAlphaNumericWithSpace(txtGhiChu.Text.Trim()))
-                {
-                    Controls.CustomMessageBox.ShowWarning("Ghi chú không được chứa ký tự đặc biệt (chỉ cho phép chữ cái, số và khoảng trắng).", "Cảnh báo", this);
-                    txtGhiChu.Focus();
-                    return false;
-                }
+                Controls.CustomMessageBox.ShowWarning("Ghi chú không được vượt quá 255 ký tự.", "Cảnh báo", this);
+                txtGhiChu.Focus();
+                return false;
             }
 
             // Kiểm tra số tiền phải lớn hơn 0
@@ -509,6 +513,12 @@ namespace GUI.Views
 
             // Kiểm tra ngày giao dịch
             ngayGiaoDich = dpNgayGiaoDich.SelectedDate ?? DateTime.Today;
+            if (ngayGiaoDich.Date > DateTime.Today)
+            {
+                Controls.CustomMessageBox.ShowWarning("Ngày giao dịch không được lớn hơn ngày hiện tại. Hãy dùng giao dịch định kỳ cho khoản tương lai.", "Ngày không hợp lệ", this);
+                dpNgayGiaoDich.Focus();
+                return false;
+            }
 
             // Ghép nội dung kèm ghi chú nếu có
             string baseNoiDung = txtNoiDung.Text.Trim();
@@ -519,7 +529,9 @@ namespace GUI.Views
             }
             if (baseNoiDung.Length > 255)
             {
-                baseNoiDung = baseNoiDung.Substring(0, 255);
+                Controls.CustomMessageBox.ShowWarning("Tổng độ dài nội dung và ghi chú không được vượt quá 255 ký tự.", "Nội dung quá dài", this);
+                txtGhiChu.Focus();
+                return false;
             }
             noiDungCombined = baseNoiDung;
 

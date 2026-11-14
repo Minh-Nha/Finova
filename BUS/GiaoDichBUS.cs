@@ -38,6 +38,7 @@ namespace BUS
             // Đảm bảo số trang và kích thước trang luôn hợp lệ
             if (filter.Page < 1) filter.Page = 1;
             if (filter.PageSize < 1) filter.PageSize = 10;
+            if (filter.PageSize > 100) filter.PageSize = 100;
 
             return _giaoDichDAL.GetByUser(maNguoiDung, filter);
         }
@@ -55,6 +56,14 @@ namespace BUS
                 return new GiaoDichOverviewDTO();
 
             return _giaoDichDAL.GetOverview(maNguoiDung, thang, nam);
+        }
+
+        public GiaoDichOverviewDTO GetOverview(int maNguoiDung, GiaoDichFilterDTO filter)
+        {
+            if (maNguoiDung <= 0)
+                return new GiaoDichOverviewDTO();
+
+            return _giaoDichDAL.GetOverview(maNguoiDung, filter ?? new GiaoDichFilterDTO());
         }
 
         /// <summary>
@@ -153,6 +162,9 @@ namespace BUS
                 throw new ArgumentException("Loại giao dịch không hợp lệ. Chỉ chấp nhận THU hoặc CHI.");
             }
             dto.LoaiGiaoDich = loai;
+
+            if (dto.NgayGiaoDich.Date > DateTime.Today)
+                throw new ArgumentException("Ngày giao dịch không được lớn hơn ngày hiện tại. Hãy dùng giao dịch định kỳ cho khoản tương lai.");
 
             if (string.IsNullOrWhiteSpace(dto.NoiDung))
             {

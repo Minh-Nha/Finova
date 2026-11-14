@@ -15,6 +15,7 @@ namespace GUI.Views
         private readonly TaiKhoanBUS _taiKhoanBUS;
         private List<TaiKhoanDTO> _allAccounts = new List<TaiKhoanDTO>();
         private string _currentTab = "ALL";
+        private int _loadVersion;
 
         public TaiKhoanView()
         {
@@ -30,6 +31,7 @@ namespace GUI.Views
 
         public async void LoadData()
         {
+            int loadVersion = ++_loadVersion;
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
             {
@@ -47,6 +49,9 @@ namespace GUI.Views
                 var (accounts, overview) = await System.Threading.Tasks.Task.Run(() => 
                     (_taiKhoanBUS.GetByUser(userId), _taiKhoanBUS.GetTongSoDu(userId)));
 
+                if (loadVersion != _loadVersion)
+                    return;
+
                 _allAccounts = accounts;
 
                 // 2. Cập nhật giao diện trên UI thread
@@ -59,7 +64,7 @@ namespace GUI.Views
             }
             finally
             {
-                if (borderLoading != null)
+                if (loadVersion == _loadVersion && borderLoading != null)
                     borderLoading.Visibility = Visibility.Collapsed;
             }
         }
@@ -299,6 +304,11 @@ namespace GUI.Views
             {
                 var tk = _allAccounts.FirstOrDefault(x => x.MaTaiKhoan == maTaiKhoan);
                 if (tk == null) return;
+                if (!tk.TrangThai)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Tài khoản đang bị khóa, không thể nạp tiền.", "Tài khoản bị khóa", Window.GetWindow(this));
+                    return;
+                }
 
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 mainWindow?.ShowOverlay();
@@ -324,6 +334,11 @@ namespace GUI.Views
             {
                 var tk = _allAccounts.FirstOrDefault(x => x.MaTaiKhoan == maTaiKhoan);
                 if (tk == null) return;
+                if (!tk.TrangThai)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Tài khoản đang bị khóa, không thể rút tiền.", "Tài khoản bị khóa", Window.GetWindow(this));
+                    return;
+                }
 
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 mainWindow?.ShowOverlay();

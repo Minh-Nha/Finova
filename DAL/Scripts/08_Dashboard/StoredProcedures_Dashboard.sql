@@ -261,7 +261,7 @@ BEGIN
         m.TrangThai
     FROM dbo.MucTieuTaiChinh m
     WHERE m.MaNguoiDung = @MaNguoiDung
-      AND m.TrangThai <> 'DA_HOAN_THANH'
+      AND m.TrangThai = 'DANG_THUC_HIEN'
     ORDER BY m.HanHoanThanh ASC, m.MaMucTieu DESC;
 END
 GO
@@ -325,10 +325,8 @@ BEGIN
     ) chi
     WHERE n.MaNguoiDung = @MaNguoiDung
       AND n.TrangThai = 1
-      AND (
-          (MONTH(n.NgayBatDau) <= @Thang AND MONTH(n.NgayKetThuc) >= @Thang AND YEAR(n.NgayBatDau) <= @Nam AND YEAR(n.NgayKetThuc) >= @Nam)
-          OR (n.NgayBatDau <= DATEFROMPARTS(@Nam, @Thang, 28) AND n.NgayKetThuc >= DATEFROMPARTS(@Nam, @Thang, 1))
-      )
+      AND n.NgayBatDau <= EOMONTH(DATEFROMPARTS(@Nam, @Thang, 1))
+      AND n.NgayKetThuc >= DATEFROMPARTS(@Nam, @Thang, 1)
     ORDER BY (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) DESC;
 END
 GO
@@ -355,6 +353,7 @@ BEGIN
     LEFT JOIN dbo.DanhMuc d ON g.MaDanhMuc = d.MaDanhMuc
     WHERE g.MaNguoiDung = @MaNguoiDung
       AND g.TrangThai = 1
+      AND g.NgayTiepTheo >= CAST(GETDATE() AS DATE)
     ORDER BY g.NgayTiepTheo ASC, g.MaDinhKy ASC;
 END
 GO

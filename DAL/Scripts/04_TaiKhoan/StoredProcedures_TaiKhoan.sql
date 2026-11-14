@@ -2,6 +2,29 @@
 GO
 
 -- =========================================================================
+
+-- Nhật ký biến động số dư độc lập với bảng GiaoDich.
+-- Nạp/rút/số dư ban đầu không phải là thu nhập hoặc chi tiêu.
+IF OBJECT_ID('dbo.LichSuSoDuTaiKhoan', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.LichSuSoDuTaiKhoan
+    (
+        MaBienDong BIGINT IDENTITY(1,1) PRIMARY KEY,
+        MaNguoiDung INT NOT NULL,
+        MaTaiKhoan INT NOT NULL,
+        LoaiBienDong VARCHAR(20) NOT NULL,
+        SoTien DECIMAL(18,2) NOT NULL,
+        SoDuTruoc DECIMAL(18,2) NOT NULL,
+        SoDuSau DECIMAL(18,2) NOT NULL,
+        GhiChu NVARCHAR(255) NULL,
+        NgayTao DATETIME2 NOT NULL CONSTRAINT DF_LichSuSoDu_NgayTao DEFAULT SYSDATETIME(),
+        CONSTRAINT FK_LichSuSoDu_NguoiDung FOREIGN KEY (MaNguoiDung) REFERENCES dbo.NguoiDung(MaNguoiDung),
+        CONSTRAINT FK_LichSuSoDu_TaiKhoan FOREIGN KEY (MaTaiKhoan) REFERENCES dbo.TaiKhoanTaiChinh(MaTaiKhoan),
+        CONSTRAINT CK_LichSuSoDu_Loai CHECK (LoaiBienDong IN ('SO_DU_BAN_DAU', 'NAP_TIEN', 'RUT_TIEN')),
+        CONSTRAINT CK_LichSuSoDu_SoTien CHECK (SoTien > 0)
+    );
+END;
+GO
 -- MODULE: TÀI KHOẢN (TaiKhoanTaiChinh)
 -- MÔ HÌNH: 3 LỚP (GUI -> BUS -> DAL -> Stored Procedure -> SQL Server)
 -- =========================================================================
@@ -124,6 +147,17 @@ BEGIN
         RETURN;
     END
 
+    IF NULLIF(LTRIM(RTRIM(@SoTaiKhoan)), '') IS NOT NULL
+       AND EXISTS
+       (
+           SELECT 1 FROM dbo.TaiKhoanTaiChinh
+           WHERE MaNguoiDung = @MaNguoiDung
+             AND LTRIM(RTRIM(SoTaiKhoan)) = LTRIM(RTRIM(@SoTaiKhoan))
+       )
+    BEGIN
+        THROW 50017, N'Số tài khoản đã tồn tại trong danh sách tài khoản của bạn.', 1;
+    END
+
     IF @LoaiTaiKhoan IN (N'Tien mat', N'Tiền mặt')
     BEGIN
         SET @TenNganHang = NULL;
@@ -160,52 +194,14 @@ BEGIN
 
         DECLARE @NewMaTaiKhoan INT = SCOPE_IDENTITY();
 
-        -- Nếu số dư ban đầu > 0, ghi nhận 1 giao dịch THU ban đầu
+        -- Số dư ban đầu là biến động số dư, không phải giao dịch thu nhập.
         IF @SoDu > 0
         BEGIN
-            DECLARE @MaDanhMucThu INT = NULL;
-
-            SELECT TOP 1 @MaDanhMucThu = MaDanhMuc
-            FROM dbo.DanhMuc
-            WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-              AND TenDanhMuc = N'Số dư ban đầu'
-              AND TrangThai = 1
-            ORDER BY CASE WHEN MaNguoiDung = @MaNguoiDung THEN 0 ELSE 1 END, MaDanhMuc ASC;
-
-            IF @MaDanhMucThu IS NULL
-            BEGIN
-                INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, TrangThai)
-                VALUES (@MaNguoiDung, N'Số dư ban đầu', 'KHAC', 'so_du', 1);
-
-                SET @MaDanhMucThu = SCOPE_IDENTITY();
-            END
-
-            INSERT INTO dbo.GiaoDich
-            (
-                MaNguoiDung,
-                MaTaiKhoan,
-                MaDanhMuc,
-                SoTien,
-                LoaiGiaoDich,
-                NoiDung,
-                NgayGiaoDich,
-                Nguon,
-                NgayTao,
-                TrangThai
-            )
+            INSERT dbo.LichSuSoDuTaiKhoan
+                (MaNguoiDung, MaTaiKhoan, LoaiBienDong, SoTien, SoDuTruoc, SoDuSau, GhiChu)
             VALUES
-            (
-                @MaNguoiDung,
-                @NewMaTaiKhoan,
-                @MaDanhMucThu,
-                @SoDu,
-                'THU',
-                N'Số dư ban đầu khi khởi tạo tài khoản ' + @TenTaiKhoan,
-                GETDATE(),
-                'NHAP_TAY',
-                GETDATE(),
-                1
-            );
+                (@MaNguoiDung, @NewMaTaiKhoan, 'SO_DU_BAN_DAU', @SoDu, 0, @SoDu,
+                 N'Số dư ban đầu khi khởi tạo tài khoản ' + @TenTaiKhoan);
         END
 
         COMMIT TRANSACTION;
@@ -269,6 +265,30 @@ BEGIN
         SET @SoTaiKhoan = NULL;
     END
 
+    IF NULLIF(LTRIM(RTRIM(@SoTaiKhoan)), '') IS NOT NULL
+       AND EXISTS
+       (
+           SELECT 1 FROM dbo.TaiKhoanTaiChinh
+           WHERE MaNguoiDung = @MaNguoiDung
+             AND MaTaiKhoan <> @MaTaiKhoan
+             AND LTRIM(RTRIM(SoTaiKhoan)) = LTRIM(RTRIM(@SoTaiKhoan))
+       )
+    BEGIN
+        THROW 50018, N'Số tài khoản đã tồn tại trong danh sách tài khoản của bạn.', 1;
+    END
+
+    IF ISNULL(@TrangThai, 1) = 0
+       AND EXISTS
+       (
+           SELECT 1 FROM dbo.GiaoDichDinhKy
+           WHERE (MaTaiKhoan = @MaTaiKhoan OR TaiKhoanDich = @MaTaiKhoan)
+             AND TrangThai = 1
+             AND ISNULL(TrangThaiText, 'HOAT_DONG') = 'HOAT_DONG'
+       )
+    BEGIN
+        THROW 50019, N'Không thể khóa tài khoản đang được sử dụng trong giao dịch định kỳ hoạt động.', 1;
+    END
+
     UPDATE dbo.TaiKhoanTaiChinh
     SET 
         TenTaiKhoan = LTRIM(RTRIM(@TenTaiKhoan)),
@@ -325,10 +345,16 @@ BEGIN
         RETURN;
     END
 
-    IF EXISTS (SELECT 1 FROM dbo.GiaoDichDinhKy WHERE MaTaiKhoan = @MaTaiKhoan)
+    IF EXISTS (SELECT 1 FROM dbo.GiaoDichDinhKy WHERE MaTaiKhoan = @MaTaiKhoan OR TaiKhoanDich = @MaTaiKhoan)
     BEGIN
         THROW 50009, N'Không thể xóa tài khoản đang được sử dụng trong giao dịch định kỳ.', 1;
         RETURN;
+    END
+
+
+    IF EXISTS (SELECT 1 FROM dbo.LichSuSoDuTaiKhoan WHERE MaTaiKhoan = @MaTaiKhoan)
+    BEGIN
+        THROW 50020, N'Không thể xóa tài khoản đã có lịch sử biến động số dư. Bạn có thể khóa tài khoản thay thế.', 1;
     END
 
     DELETE FROM dbo.TaiKhoanTaiChinh
@@ -339,7 +365,7 @@ END;
 GO
 
 -- 7. SP: sp_TaiKhoan_NapTien
--- Nạp tiền vào tài khoản: tăng số dư và tạo bản ghi GiaoDich (THU) đồng bộ
+-- Nạp tiền vào tài khoản: chỉ tăng số dư và ghi nhật ký biến động, không tính là thu nhập
 IF OBJECT_ID('dbo.sp_TaiKhoan_NapTien', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_TaiKhoan_NapTien;
 GO
@@ -359,68 +385,28 @@ BEGIN
         RETURN;
     END
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung)
-    BEGIN
-        THROW 50011, N'Tài khoản không tồn tại hoặc bạn không có quyền nạp tiền vào tài khoản này.', 1;
-        RETURN;
-    END
-
-    IF EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND TrangThai = 0)
-    BEGIN
-        THROW 50012, N'Tài khoản hiện đang bị khóa, không thể thực hiện giao dịch nạp tiền.', 1;
-        RETURN;
-    END
-
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        DECLARE @SoDuTruocNap DECIMAL(18,2), @TrangThaiNap BIT;
+        SELECT @SoDuTruocNap = SoDu, @TrangThaiNap = TrangThai
+        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+        WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+
+        IF @SoDuTruocNap IS NULL
+            THROW 50011, N'Tài khoản không tồn tại hoặc bạn không có quyền nạp tiền vào tài khoản này.', 1;
+        IF @TrangThaiNap = 0
+            THROW 50012, N'Tài khoản hiện đang bị khóa, không thể thực hiện giao dịch nạp tiền.', 1;
 
         UPDATE dbo.TaiKhoanTaiChinh
         SET SoDu = SoDu + @SoTien
         WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
 
-        DECLARE @MaDanhMucThu INT = NULL;
-
-        SELECT TOP 1 @MaDanhMucThu = MaDanhMuc
-        FROM dbo.DanhMuc
-        WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
-          AND (TenDanhMuc LIKE N'%Nạp tiền%' OR TenDanhMuc LIKE N'%Nap tien%')
-          AND TrangThai = 1
-        ORDER BY CASE WHEN MaNguoiDung = @MaNguoiDung THEN 0 ELSE 1 END, MaDanhMuc ASC;
-
-        IF @MaDanhMucThu IS NULL
-        BEGIN
-            INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, TrangThai)
-            VALUES (@MaNguoiDung, N'Nạp tiền', 'KHAC', 'so_du', 1);
-
-            SET @MaDanhMucThu = SCOPE_IDENTITY();
-        END
-
-        INSERT INTO dbo.GiaoDich
-        (
-            MaNguoiDung,
-            MaTaiKhoan,
-            MaDanhMuc,
-            SoTien,
-            LoaiGiaoDich,
-            NoiDung,
-            NgayGiaoDich,
-            Nguon,
-            NgayTao,
-            TrangThai
-        )
+        INSERT dbo.LichSuSoDuTaiKhoan
+            (MaNguoiDung, MaTaiKhoan, LoaiBienDong, SoTien, SoDuTruoc, SoDuSau, GhiChu)
         VALUES
-        (
-            @MaNguoiDung,
-            @MaTaiKhoan,
-            @MaDanhMucThu,
-            @SoTien,
-            'THU',
-            ISNULL(@GhiChu, N'Nạp tiền vào tài khoản'),
-            GETDATE(),
-            'NHAP_TAY',
-            GETDATE(),
-            1
-        );
+            (@MaNguoiDung, @MaTaiKhoan, 'NAP_TIEN', @SoTien, @SoDuTruocNap,
+             @SoDuTruocNap + @SoTien, ISNULL(@GhiChu, N'Nạp tiền vào tài khoản'));
 
         COMMIT TRANSACTION;
 
@@ -448,7 +434,7 @@ END;
 GO
 
 -- 8. SP: sp_TaiKhoan_RutTien
--- Rút tiền từ tài khoản: giảm số dư và tạo bản ghi GiaoDich (CHI) đồng bộ
+-- Rút tiền từ tài khoản: khóa dòng, giảm số dư và ghi nhật ký; không tính là chi tiêu
 IF OBJECT_ID('dbo.sp_TaiKhoan_RutTien', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_TaiKhoan_RutTien;
 GO
@@ -468,77 +454,30 @@ BEGIN
         RETURN;
     END
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung)
-    BEGIN
-        THROW 50014, N'Tài khoản không tồn tại hoặc bạn không có quyền rút tiền từ tài khoản này.', 1;
-        RETURN;
-    END
-
-    IF EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND TrangThai = 0)
-    BEGIN
-        THROW 50015, N'Tài khoản hiện đang bị khóa, không thể thực hiện giao dịch rút tiền.', 1;
-        RETURN;
-    END
-
-    DECLARE @SoDuHienTai DECIMAL(18, 2);
-    SELECT @SoDuHienTai = SoDu 
-    FROM dbo.TaiKhoanTaiChinh 
-    WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
-
-    IF @SoDuHienTai < @SoTien
-    BEGIN
-        THROW 50016, N'Số dư tài khoản không đủ.', 1;
-        RETURN;
-    END
-
     BEGIN TRY
         BEGIN TRANSACTION;
+
+        DECLARE @SoDuHienTai DECIMAL(18,2), @TrangThaiRut BIT;
+        SELECT @SoDuHienTai = SoDu, @TrangThaiRut = TrangThai
+        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+        WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
+
+        IF @SoDuHienTai IS NULL
+            THROW 50014, N'Tài khoản không tồn tại hoặc bạn không có quyền rút tiền từ tài khoản này.', 1;
+        IF @TrangThaiRut = 0
+            THROW 50015, N'Tài khoản hiện đang bị khóa, không thể thực hiện giao dịch rút tiền.', 1;
+        IF @SoDuHienTai < @SoTien
+            THROW 50016, N'Số dư tài khoản không đủ.', 1;
 
         UPDATE dbo.TaiKhoanTaiChinh
         SET SoDu = SoDu - @SoTien
         WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung;
 
-        DECLARE @MaDanhMucChi INT = NULL;
-
-        SELECT TOP 1 @MaDanhMucChi = MaDanhMuc
-        FROM dbo.DanhMuc
-        WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL) AND TrangThai = 1
-        ORDER BY CASE WHEN TenDanhMuc LIKE N'%Rút tiền%' OR TenDanhMuc LIKE N'%Rut tien%' THEN 1 ELSE 2 END, MaDanhMuc ASC;
-
-        IF @MaDanhMucChi IS NULL
-        BEGIN
-            INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, TrangThai)
-            VALUES (@MaNguoiDung, N'Rút tiền', 'KHAC', 'RUT_TIEN', 1);
-
-            SET @MaDanhMucChi = SCOPE_IDENTITY();
-        END
-
-        INSERT INTO dbo.GiaoDich
-        (
-            MaNguoiDung,
-            MaTaiKhoan,
-            MaDanhMuc,
-            SoTien,
-            LoaiGiaoDich,
-            NoiDung,
-            NgayGiaoDich,
-            Nguon,
-            NgayTao,
-            TrangThai
-        )
+        INSERT dbo.LichSuSoDuTaiKhoan
+            (MaNguoiDung, MaTaiKhoan, LoaiBienDong, SoTien, SoDuTruoc, SoDuSau, GhiChu)
         VALUES
-        (
-            @MaNguoiDung,
-            @MaTaiKhoan,
-            @MaDanhMucChi,
-            @SoTien,
-            'CHI',
-            ISNULL(@GhiChu, N'Rút tiền từ tài khoản'),
-            GETDATE(),
-            'NHAP_TAY',
-            GETDATE(),
-            1
-        );
+            (@MaNguoiDung, @MaTaiKhoan, 'RUT_TIEN', @SoTien, @SoDuHienTai,
+             @SoDuHienTai - @SoTien, ISNULL(@GhiChu, N'Rút tiền từ tài khoản'));
 
         COMMIT TRANSACTION;
 

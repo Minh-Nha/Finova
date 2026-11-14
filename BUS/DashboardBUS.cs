@@ -205,42 +205,53 @@ namespace BUS
         {
             try
             {
-                DataTable dt = _dashboardDAL.GetGiaoDichGanDay(maNguoiDung, 5);
-                if (dt != null)
+                var transactions = GetRecentTransactions(maNguoiDung, 5);
+                foreach (var tx in transactions)
                 {
-                    decimal totalThu = 0;
-                    decimal totalChi = 0;
-
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        var tx = new DashboardRecentTransactionDTO
-                        {
-                            MaGiaoDich = row["MaGiaoDich"] != DBNull.Value ? Convert.ToInt64(row["MaGiaoDich"]) : 0,
-                            NgayGiaoDich = row["NgayGiaoDich"] != DBNull.Value ? Convert.ToDateTime(row["NgayGiaoDich"]) : DateTime.Now,
-                            NoiDung = row["NoiDung"]?.ToString() ?? string.Empty,
-                            TenDanhMuc = row["TenDanhMuc"]?.ToString() ?? string.Empty,
-                            BieuTuong = row["BieuTuong"]?.ToString() ?? "💸",
-                            TenTaiKhoan = row["TenTaiKhoan"]?.ToString() ?? string.Empty,
-                            LoaiGiaoDich = row["LoaiGiaoDich"]?.ToString() ?? "CHI",
-                            SoTien = row["SoTien"] != DBNull.Value ? Convert.ToDecimal(row["SoTien"]) : 0
-                        };
-
-                        if (tx.IsThu)
-                            totalThu += tx.SoTien;
-                        else
-                            totalChi += tx.SoTien;
-
-                        data.RecentTransactions.Add(tx);
-                    }
-
-                    data.RecentTotalThu = totalThu;
-                    data.RecentTotalChi = totalChi;
+                    if (tx.IsThu)
+                        data.RecentTotalThu += tx.SoTien;
+                    else
+                        data.RecentTotalChi += tx.SoTien;
                 }
+
+                data.RecentTransactions = transactions;
             }
             catch (Exception)
             {
                 // Bỏ qua nếu lỗi
             }
+        }
+
+        /// <summary>
+        /// Lấy đúng số lượng giao dịch gần đây được yêu cầu.
+        /// Phương thức công khai này được AI sử dụng để không bị giới hạn bởi 5 dòng của Dashboard.
+        /// </summary>
+        public List<DashboardRecentTransactionDTO> GetRecentTransactions(int maNguoiDung, int soLuong)
+        {
+            var result = new List<DashboardRecentTransactionDTO>();
+            if (maNguoiDung <= 0)
+                return result;
+
+            if (soLuong <= 0) soLuong = 5;
+            if (soLuong > 100) soLuong = 100;
+
+            DataTable dt = _dashboardDAL.GetGiaoDichGanDay(maNguoiDung, soLuong);
+            foreach (DataRow row in dt.Rows)
+            {
+                result.Add(new DashboardRecentTransactionDTO
+                {
+                    MaGiaoDich = row["MaGiaoDich"] != DBNull.Value ? Convert.ToInt64(row["MaGiaoDich"]) : 0,
+                    NgayGiaoDich = row["NgayGiaoDich"] != DBNull.Value ? Convert.ToDateTime(row["NgayGiaoDich"]) : DateTime.Now,
+                    NoiDung = row["NoiDung"]?.ToString() ?? string.Empty,
+                    TenDanhMuc = row["TenDanhMuc"]?.ToString() ?? string.Empty,
+                    BieuTuong = row["BieuTuong"]?.ToString() ?? "💸",
+                    TenTaiKhoan = row["TenTaiKhoan"]?.ToString() ?? string.Empty,
+                    LoaiGiaoDich = row["LoaiGiaoDich"]?.ToString() ?? "CHI",
+                    SoTien = row["SoTien"] != DBNull.Value ? Convert.ToDecimal(row["SoTien"]) : 0
+                });
+            }
+
+            return result;
         }
 
         private void LoadWeeklyExpenses(int maNguoiDung, DashboardDataDTO data)

@@ -109,7 +109,7 @@ namespace GUI.Views
 
                 // 2. Truy vấn dữ liệu từ BUS trên background thread
                 var (result, overview) = await Task.Run(() => 
-                    (_giaoDichBUS.GetByUser(currentUserId, filter), _giaoDichBUS.GetOverview(currentUserId)));
+                    (_giaoDichBUS.GetByUser(currentUserId, filter), _giaoDichBUS.GetOverview(currentUserId, filter)));
 
                 // Kiểm tra chống race condition: nếu có yêu cầu tải mới hơn, hủy cập nhật kết quả cũ
                 if (currentSeq != _loadSequence)
