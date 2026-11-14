@@ -138,11 +138,7 @@
 
                     <!-- Header -->
                     <Border Grid.Row="0" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="0,0,0,1" Padding="24,16">
-                        <DockPanel>
-                            <Button x:Name="GatewaySettingsButton" DockPanel.Dock="Right" Content="Cấu hình gateway"
-                                    Style="{StaticResource SecondaryButtonStyle}" Click="GatewaySettings_Click"
-                                    Visibility="Collapsed" Margin="12,0,0,0"/>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Width="40" Height="40" Background="#FFEAEA" CornerRadius="20" Margin="0,0,12,0">
                                 <controls:LucideIcon Kind="Bot" Size="20" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
@@ -153,8 +149,7 @@
                                     <TextBlock Text="Sẵn sàng tư vấn tài chính thông minh" Foreground="#10B981" FontSize="12.5" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </StackPanel>
-                            </StackPanel>
-                        </DockPanel>
+                        </StackPanel>
                     </Border>
 
                     <!-- Chat Messages ScrollViewer -->

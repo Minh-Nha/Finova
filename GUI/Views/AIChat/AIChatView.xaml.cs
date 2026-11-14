@@ -36,15 +36,8 @@ namespace GUI.Views
             {
                 ProviderName.Text = "Finova AI (Ollama)";
                 ProviderModel.Text = _ollamaSettings.DisplayModel;
-                GatewaySettingsButton.Visibility = Visibility.Visible;
                 Unloaded += (_, _) => _ollamaRequest?.Cancel();
             }
-        }
-
-        private void GatewaySettings_Click(object sender, RoutedEventArgs e)
-        {
-            if (_ollamaSettings?.Edit(Window.GetWindow(this)) == true)
-                ProviderModel.Text = _ollamaSettings.DisplayModel;
         }
 
         private void AIChatView_Loaded(object sender, RoutedEventArgs e)
@@ -520,7 +513,6 @@ namespace GUI.Views
             btnSendMessage.IsEnabled = false;
             using var cancellation = _ollamaSettings != null ? new CancellationTokenSource() : null;
             _ollamaRequest = cancellation;
-            GatewaySettingsButton.IsEnabled = false;
 
             try
             {
@@ -600,7 +592,6 @@ namespace GUI.Views
                 _isSending = false;
                 _ollamaRequest = null;
                 panelLoadingIndicator.Visibility = Visibility.Collapsed;
-                GatewaySettingsButton.IsEnabled = true;
                 btnSendMessage.IsEnabled = true;
                 txtMessageInput.Focus();
                 ScrollChatToEnd();
