@@ -7,6 +7,10 @@
 USE [QuanLyTaiChinhAI]
 GO
 
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- 1. MIGRATION SCHEMA: BỔ SUNG CÁC CỘT CẦN THIẾT CHO MucTieuTaiChinh
 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.MucTieuTaiChinh') AND name = 'MauSac')
 BEGIN
@@ -26,13 +30,41 @@ BEGIN
 END
 GO
 
-IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_MucTieu_TrangThai')
+-- Chuẩn hóa tên trạng thái cũ trước khi siết lại constraint.
+UPDATE dbo.MucTieuTaiChinh
+SET TrangThai = 'HOAN_THANH'
+WHERE TrangThai = 'DA_HOAN_THANH';
+GO
+
+IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_MucTieu_TrangThai' AND parent_object_id = OBJECT_ID('dbo.MucTieuTaiChinh'))
 BEGIN
     ALTER TABLE dbo.MucTieuTaiChinh DROP CONSTRAINT CK_MucTieu_TrangThai;
 END
 GO
 ALTER TABLE dbo.MucTieuTaiChinh ADD CONSTRAINT CK_MucTieu_TrangThai 
-CHECK (TrangThai IN ('DANG_THUC_HIEN', 'HOAN_THANH', 'DA_HOAN_THANH', 'TAM_DUNG', 'DA_HUY'));
+CHECK (TrangThai IN ('DANG_THUC_HIEN', 'HOAN_THANH', 'TAM_DUNG', 'DA_HUY'));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_MucTieu_MucDoUuTien' AND parent_object_id = OBJECT_ID('dbo.MucTieuTaiChinh'))
+    ALTER TABLE dbo.MucTieuTaiChinh WITH CHECK ADD CONSTRAINT CK_MucTieu_MucDoUuTien
+        CHECK (MucDoUuTien IN (N'Cao', N'Trung bình', N'Thấp'));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_MucTieu_SoTienMoiThang' AND parent_object_id = OBJECT_ID('dbo.MucTieuTaiChinh'))
+    ALTER TABLE dbo.MucTieuTaiChinh WITH CHECK ADD CONSTRAINT CK_MucTieu_SoTienMoiThang
+        CHECK (SoTienMoiThang >= 0);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.MucTieuTaiChinh') AND name = 'IX_MucTieu_User_Status_Deadline')
+    CREATE INDEX IX_MucTieu_User_Status_Deadline
+        ON dbo.MucTieuTaiChinh(MaNguoiDung, TrangThai, HanHoanThanh)
+        INCLUDE (TenMucTieu, SoTienMucTieu, SoTienHienTai, MucDoUuTien);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.LichSuNapTienMucTieu') AND name = 'IX_LichSuNapTienMucTieu_Goal_Date')
+    CREATE INDEX IX_LichSuNapTienMucTieu_Goal_Date
+        ON dbo.LichSuNapTienMucTieu(MaMucTieu, NgayNap DESC)
+        INCLUDE (MaNguoiDung, SoTienNap, GhiChu);
 GO
 
 -- 2. TẠO BẢNG LỊCH SỬ NẠP TIỀN MỤC TIÊU (LichSuNapTienMucTieu)
@@ -238,7 +270,14 @@ BEGIN
     IF @HanHoanThanh IS NULL SET @HanHoanThanh = DATEADD(MONTH, 6, @NgayBatDau);
     IF @MauSac IS NULL OR LTRIM(RTRIM(@MauSac)) = '' SET @MauSac = '#E8472A';
     IF @MucDoUuTien IS NULL OR LTRIM(RTRIM(@MucDoUuTien)) = '' SET @MucDoUuTien = N'Trung bình';
-    IF @SoTienMoiThang < 0 SET @SoTienMoiThang = 0;
+    IF @HanHoanThanh < @NgayBatDau
+        THROW 51001, N'Hạn hoàn thành không được trước ngày bắt đầu mục tiêu.', 1;
+    IF @MucDoUuTien NOT IN (N'Cao', N'Trung bình', N'Thấp')
+        THROW 51002, N'Mức độ ưu tiên không hợp lệ.', 1;
+    IF LEN(@MauSac) <> 7 OR LEFT(@MauSac, 1) <> '#' OR SUBSTRING(@MauSac, 2, 6) LIKE '%[^0-9A-Fa-f]%'
+        THROW 51004, N'Màu sắc mục tiêu không hợp lệ.', 1;
+    IF @SoTienMoiThang < 0
+        THROW 51003, N'Số tiền dự kiến nạp mỗi tháng không được âm.', 1;
 
     DECLARE @TrangThai VARCHAR(30) = 'DANG_THUC_HIEN';
     IF @SoTienHienTai >= @SoTienMucTieu
@@ -246,8 +285,14 @@ BEGIN
         SET @TrangThai = 'HOAN_THANH';
     END
 
-    BEGIN TRANSACTION;
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
+    SET XACT_ABORT OFF;
     BEGIN TRY
+        IF @InitialTranCount = 0
+            BEGIN TRANSACTION;
+        ELSE
+            SAVE TRANSACTION MucTieuInsertSave;
+
         INSERT INTO dbo.MucTieuTaiChinh (
             MaNguoiDung, TenMucTieu, MoTa, SoTienMucTieu, SoTienHienTai,
             NgayBatDau, HanHoanThanh, TrangThai, NgayTao, MauSac, MucDoUuTien, SoTienMoiThang
@@ -265,13 +310,20 @@ BEGIN
             VALUES (@NewId, @MaNguoiDung, @SoTienHienTai, GETDATE(), N'Khoản tiết kiệm tích lũy ban đầu');
         END
 
-        COMMIT TRANSACTION;
+        IF @InitialTranCount = 0
+            COMMIT TRANSACTION;
 
         SELECT @NewId AS MaMucTieu;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-        THROW;
+        IF XACT_STATE() <> 0
+        BEGIN
+            IF @InitialTranCount = 0
+                ROLLBACK TRANSACTION;
+            ELSE IF XACT_STATE() = 1
+                ROLLBACK TRANSACTION MucTieuInsertSave;
+        END
+        ;THROW;
     END CATCH
 END
 GO
@@ -291,61 +343,73 @@ CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_Update
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    IF NOT EXISTS (SELECT 1 FROM dbo.MucTieuTaiChinh WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung)
-    BEGIN
-        RAISERROR(N'Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.', 16, 1);
-        RETURN;
-    END
+    SET XACT_ABORT OFF;
 
     IF @TenMucTieu IS NULL OR LTRIM(RTRIM(@TenMucTieu)) = ''
-    BEGIN
-        RAISERROR(N'Tên mục tiêu không được để trống.', 16, 1);
-        RETURN;
-    END
-
+        THROW 51010, N'Tên mục tiêu không được để trống.', 1;
     IF @SoTienMucTieu <= 0
-    BEGIN
-        RAISERROR(N'Số tiền mục tiêu phải lớn hơn 0.', 16, 1);
-        RETURN;
-    END
+        THROW 51011, N'Số tiền mục tiêu phải lớn hơn 0.', 1;
+    IF @SoTienMoiThang < 0
+        THROW 51012, N'Số tiền dự kiến nạp mỗi tháng không được âm.', 1;
+    IF @MucDoUuTien NOT IN (N'Cao', N'Trung bình', N'Thấp')
+        THROW 51013, N'Mức độ ưu tiên không hợp lệ.', 1;
+    IF @MauSac IS NOT NULL AND (LEN(@MauSac) <> 7 OR LEFT(@MauSac, 1) <> '#' OR SUBSTRING(@MauSac, 2, 6) LIKE '%[^0-9A-Fa-f]%')
+        THROW 51020, N'Màu sắc mục tiêu không hợp lệ.', 1;
+    IF @TrangThai IS NOT NULL AND @TrangThai NOT IN ('DANG_THUC_HIEN', 'HOAN_THANH', 'TAM_DUNG', 'DA_HUY')
+        THROW 51014, N'Trạng thái mục tiêu không hợp lệ.', 1;
 
-    DECLARE @CurrentSaved DECIMAL(18,2);
-    SELECT @CurrentSaved = SoTienHienTai FROM dbo.MucTieuTaiChinh WHERE MaMucTieu = @MaMucTieu;
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
+    DECLARE @CurrentSaved DECIMAL(18,2), @CurrentStatus VARCHAR(30), @StartDate DATE;
+    DECLARE @NewTrangThai VARCHAR(30), @RowsAffected INT;
 
-    IF @SoTienMucTieu < @CurrentSaved
-    BEGIN
-        RAISERROR(N'Số tiền mục tiêu mới không được nhỏ hơn số tiền đã tích lũy hiện tại.', 16, 1);
-        RETURN;
-    END
+    BEGIN TRY
+        IF @InitialTranCount = 0
+            BEGIN TRANSACTION;
+        ELSE
+            SAVE TRANSACTION MucTieuUpdateSave;
 
-    DECLARE @NewTrangThai VARCHAR(30);
-    IF @TrangThai IS NOT NULL AND LTRIM(RTRIM(@TrangThai)) <> ''
-    BEGIN
-        SET @NewTrangThai = @TrangThai;
-    END
-    ELSE
-    BEGIN
-        SELECT @NewTrangThai = TrangThai FROM dbo.MucTieuTaiChinh WHERE MaMucTieu = @MaMucTieu;
+        SELECT @CurrentSaved = SoTienHienTai, @CurrentStatus = TrangThai, @StartDate = NgayBatDau
+        FROM dbo.MucTieuTaiChinh WITH (UPDLOCK, HOLDLOCK)
+        WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
+
+        IF @CurrentSaved IS NULL
+            THROW 51015, N'Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.', 1;
+        IF @SoTienMucTieu < @CurrentSaved
+            THROW 51016, N'Số tiền mục tiêu mới không được nhỏ hơn số tiền đã tích lũy hiện tại.', 1;
+        IF @HanHoanThanh IS NOT NULL AND @HanHoanThanh < @StartDate
+            THROW 51017, N'Hạn hoàn thành không được trước ngày bắt đầu mục tiêu.', 1;
+
+        SET @NewTrangThai = COALESCE(NULLIF(LTRIM(RTRIM(@TrangThai)), ''), @CurrentStatus);
+        IF @CurrentStatus = 'DA_HUY' AND @NewTrangThai <> 'DA_HUY'
+            THROW 51018, N'Mục tiêu đã hủy để bảo lưu lịch sử nên không thể kích hoạt lại.', 1;
+        IF @NewTrangThai = 'HOAN_THANH' AND @CurrentSaved < @SoTienMucTieu
+            THROW 51019, N'Chỉ có thể hoàn thành khi số tiền tích lũy đã đạt mục tiêu.', 1;
         IF @CurrentSaved >= @SoTienMucTieu AND @NewTrangThai <> 'DA_HUY'
-        BEGIN
             SET @NewTrangThai = 'HOAN_THANH';
+
+        UPDATE dbo.MucTieuTaiChinh
+        SET TenMucTieu = LTRIM(RTRIM(@TenMucTieu)),
+            MoTa = NULLIF(LTRIM(RTRIM(@MoTa)), N''),
+            SoTienMucTieu = @SoTienMucTieu,
+            HanHoanThanh = ISNULL(@HanHoanThanh, HanHoanThanh),
+            MauSac = COALESCE(NULLIF(LTRIM(RTRIM(@MauSac)), ''), MauSac),
+            MucDoUuTien = @MucDoUuTien,
+            SoTienMoiThang = @SoTienMoiThang,
+            TrangThai = @NewTrangThai
+        WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
+
+        SET @RowsAffected = @@ROWCOUNT;
+        IF @InitialTranCount = 0 COMMIT TRANSACTION;
+        SELECT @RowsAffected AS RowsAffected;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0
+        BEGIN
+            IF @InitialTranCount = 0 ROLLBACK TRANSACTION;
+            ELSE IF XACT_STATE() = 1 ROLLBACK TRANSACTION MucTieuUpdateSave;
         END
-    END
-
-    UPDATE dbo.MucTieuTaiChinh
-    SET 
-        TenMucTieu = LTRIM(RTRIM(@TenMucTieu)),
-        MoTa = @MoTa,
-        SoTienMucTieu = @SoTienMucTieu,
-        HanHoanThanh = ISNULL(@HanHoanThanh, HanHoanThanh),
-        MauSac = ISNULL(@MauSac, MauSac),
-        MucDoUuTien = ISNULL(@MucDoUuTien, MucDoUuTien),
-        SoTienMoiThang = ISNULL(@SoTienMoiThang, SoTienMoiThang),
-        TrangThai = @NewTrangThai
-    WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
-
-    SELECT @@ROWCOUNT AS RowsAffected;
+        ;THROW;
+    END CATCH
 END
 GO
 
@@ -389,68 +453,52 @@ CREATE OR ALTER PROCEDURE dbo.sp_MucTieu_NapTien
     @MaNguoiDung INT,
     @MaMucTieu INT,
     @SoTienNap DECIMAL(18,2),
+    @NgayNap DATETIME2 = NULL,
     @GhiChu NVARCHAR(255) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT OFF;
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.MucTieuTaiChinh WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung)
-    BEGIN
-        RAISERROR(N'Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.', 16, 1);
-        RETURN;
-    END
-
-    IF @SoTienNap <= 0
-    BEGIN
-        RAISERROR(N'Số tiền nạp phải lớn hơn 0.', 16, 1);
-        RETURN;
-    END
+    IF @SoTienNap <= 0 THROW 51040, N'Số tiền nạp phải lớn hơn 0.', 1;
+    IF @NgayNap IS NULL SET @NgayNap = SYSDATETIME();
+    IF CAST(@NgayNap AS DATE) > CAST(GETDATE() AS DATE)
+        THROW 51041, N'Ngày nạp tiền không được ở tương lai.', 1;
 
     DECLARE @TrangThaiHienTai VARCHAR(30);
     DECLARE @SoTienHienTai DECIMAL(18,2);
     DECLARE @SoTienMucTieu DECIMAL(18,2);
 
-    SELECT 
-        @TrangThaiHienTai = TrangThai,
-        @SoTienHienTai = SoTienHienTai,
-        @SoTienMucTieu = SoTienMucTieu
-    FROM dbo.MucTieuTaiChinh
-    WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
+    DECLARE @NgayBatDau DATE;
+    DECLARE @SoTienMoi DECIMAL(18,2), @TrangThaiMoi VARCHAR(30);
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
 
-    IF @TrangThaiHienTai = 'DA_HUY'
-    BEGIN
-        RAISERROR(N'Mục tiêu này đã bị hủy, không thể nạp thêm tiền.', 16, 1);
-        RETURN;
-    END
-
-    IF @TrangThaiHienTai = 'TAM_DUNG'
-    BEGIN
-        RAISERROR(N'Mục tiêu này đang tạm dừng. Vui lòng kích hoạt lại mục tiêu trước khi nạp tiền.', 16, 1);
-        RETURN;
-    END
-
-    IF @TrangThaiHienTai = 'HOAN_THANH' OR @TrangThaiHienTai = 'DA_HOAN_THANH'
-    BEGIN
-        RAISERROR(N'Mục tiêu này đã hoàn thành 100%, không cần nạp thêm.', 16, 1);
-        RETURN;
-    END
-
-    DECLARE @SoTienMoi DECIMAL(18,2) = @SoTienHienTai + @SoTienNap;
-    DECLARE @TrangThaiMoi VARCHAR(30) = @TrangThaiHienTai;
-
-    IF @SoTienMoi > @SoTienMucTieu
-    BEGIN
-        RAISERROR(N'Số tiền nạp vượt quá số tiền còn thiếu để hoàn thành mục tiêu.', 16, 1);
-        RETURN;
-    END
-
-    IF @SoTienMoi >= @SoTienMucTieu
-    BEGIN
-        SET @TrangThaiMoi = 'HOAN_THANH';
-    END
-
-    BEGIN TRANSACTION;
     BEGIN TRY
+        IF @InitialTranCount = 0
+            BEGIN TRANSACTION;
+        ELSE
+            SAVE TRANSACTION MucTieuDepositSave;
+
+        SELECT @TrangThaiHienTai = TrangThai,
+               @SoTienHienTai = SoTienHienTai,
+               @SoTienMucTieu = SoTienMucTieu,
+               @NgayBatDau = NgayBatDau
+        FROM dbo.MucTieuTaiChinh WITH (UPDLOCK, HOLDLOCK)
+        WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
+
+        IF @TrangThaiHienTai IS NULL
+            THROW 51042, N'Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.', 1;
+        IF @TrangThaiHienTai <> 'DANG_THUC_HIEN'
+            THROW 51043, N'Mục tiêu hiện không ở trạng thái cho phép nạp tiền.', 1;
+        IF CAST(@NgayNap AS DATE) < @NgayBatDau
+            THROW 51044, N'Ngày nạp tiền không được trước ngày bắt đầu mục tiêu.', 1;
+
+        SET @SoTienMoi = @SoTienHienTai + @SoTienNap;
+        IF @SoTienMoi > @SoTienMucTieu
+            THROW 51045, N'Số tiền nạp vượt quá số tiền còn thiếu để hoàn thành mục tiêu.', 1;
+
+        SET @TrangThaiMoi = CASE WHEN @SoTienMoi >= @SoTienMucTieu THEN 'HOAN_THANH' ELSE 'DANG_THUC_HIEN' END;
+
         UPDATE dbo.MucTieuTaiChinh
         SET 
             SoTienHienTai = @SoTienMoi,
@@ -458,15 +506,19 @@ BEGIN
         WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
 
         INSERT INTO dbo.LichSuNapTienMucTieu (MaMucTieu, MaNguoiDung, SoTienNap, NgayNap, GhiChu)
-        VALUES (@MaMucTieu, @MaNguoiDung, @SoTienNap, GETDATE(), @GhiChu);
+        VALUES (@MaMucTieu, @MaNguoiDung, @SoTienNap, @NgayNap, NULLIF(LTRIM(RTRIM(@GhiChu)), N''));
 
-        COMMIT TRANSACTION;
+        IF @InitialTranCount = 0 COMMIT TRANSACTION;
 
         EXEC dbo.sp_MucTieu_GetById @MaNguoiDung = @MaNguoiDung, @MaMucTieu = @MaMucTieu;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-        THROW;
+        IF XACT_STATE() <> 0
+        BEGIN
+            IF @InitialTranCount = 0 ROLLBACK TRANSACTION;
+            ELSE IF XACT_STATE() = 1 ROLLBACK TRANSACTION MucTieuDepositSave;
+        END
+        ;THROW;
     END CATCH
 END
 GO
@@ -507,11 +559,22 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.MucTieuTaiChinh WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung)
-    BEGIN
-        RAISERROR(N'Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.', 16, 1);
-        RETURN;
-    END
+    IF @TrangThaiMoi NOT IN ('DANG_THUC_HIEN', 'HOAN_THANH', 'TAM_DUNG', 'DA_HUY')
+        THROW 51030, N'Trạng thái mục tiêu không hợp lệ.', 1;
+
+    DECLARE @TrangThaiHienTai VARCHAR(30), @SoTienHienTai DECIMAL(18,2), @SoTienMucTieu DECIMAL(18,2);
+    SELECT @TrangThaiHienTai = TrangThai, @SoTienHienTai = SoTienHienTai, @SoTienMucTieu = SoTienMucTieu
+    FROM dbo.MucTieuTaiChinh
+    WHERE MaMucTieu = @MaMucTieu AND MaNguoiDung = @MaNguoiDung;
+
+    IF @TrangThaiHienTai IS NULL
+        THROW 51031, N'Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.', 1;
+    IF @TrangThaiHienTai = 'DA_HUY' AND @TrangThaiMoi <> 'DA_HUY'
+        THROW 51032, N'Mục tiêu đã hủy để bảo lưu lịch sử nên không thể kích hoạt lại.', 1;
+    IF @TrangThaiMoi = 'HOAN_THANH' AND @SoTienHienTai < @SoTienMucTieu
+        THROW 51033, N'Chỉ có thể hoàn thành khi số tiền tích lũy đã đạt mục tiêu.', 1;
+    IF @SoTienHienTai >= @SoTienMucTieu AND @TrangThaiMoi <> 'DA_HUY'
+        SET @TrangThaiMoi = 'HOAN_THANH';
 
     UPDATE dbo.MucTieuTaiChinh
     SET TrangThai = @TrangThaiMoi

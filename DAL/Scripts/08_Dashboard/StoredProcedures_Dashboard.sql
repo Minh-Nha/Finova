@@ -285,6 +285,7 @@ BEGIN
         m.TrangThai
     FROM dbo.MucTieuTaiChinh m
     WHERE m.MaNguoiDung = @MaNguoiDung
+      AND m.TrangThai <> 'DA_HUY'
     ORDER BY 
         CASE WHEN m.TrangThai = 'DANG_THUC_HIEN' THEN 0 ELSE 1 END,
         m.HanHoanThanh ASC,

@@ -32,6 +32,24 @@ BEGIN
 END;
 GO
 
+IF COL_LENGTH(N'dbo.DanhMuc', N'ApDungNganSach') IS NULL
+BEGIN
+    ALTER TABLE dbo.DanhMuc ADD ApDungNganSach BIT NOT NULL
+        CONSTRAINT DF_DanhMuc_ApDungNganSach DEFAULT (1);
+
+    -- Chỉ phân loại dữ liệu cũ đúng một lần khi tạo cột. Các lần triển khai
+    -- sau phải giữ nguyên lựa chọn người dùng đã lưu từ giao diện.
+    UPDATE dbo.DanhMuc
+    SET ApDungNganSach = CASE
+        WHEN UPPER(ISNULL(BieuTuong,'')) IN ('LUONG','THUONG','PHU','DAU_TU')
+          OR TenDanhMuc LIKE N'%Lương%'
+          OR TenDanhMuc LIKE N'%Thu nhập%'
+          OR TenDanhMuc LIKE N'%Cổ tức%' THEN 0
+        ELSE 1
+    END;
+END;
+GO
+
 IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_DanhMuc_NhomDanhMuc')
     ALTER TABLE dbo.DanhMuc WITH CHECK ADD CONSTRAINT CK_DanhMuc_NhomDanhMuc
         CHECK (NhomDanhMuc IN ('CO_DINH', 'KHAC'));
@@ -75,6 +93,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
+        d.ApDungNganSach,
         h.TrangThai,
         ISNULL(COUNT(g.MaGiaoDich), 0) AS SoGiaoDich,
         ISNULL(SUM(g.SoTien), 0) AS TongTien
@@ -103,6 +122,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
+        d.ApDungNganSach,
         h.TrangThai
     ORDER BY
         CASE WHEN @SortBy = 'A_Z' THEN d.TenDanhMuc END ASC,
@@ -128,6 +148,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
+        d.ApDungNganSach,
         h.TrangThai,
         ISNULL(COUNT(g.MaGiaoDich), 0) AS SoGiaoDich,
         ISNULL(SUM(g.SoTien), 0) AS TongTien
@@ -148,6 +169,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
+        d.ApDungNganSach,
         h.TrangThai;
 END;
 GO
@@ -158,6 +180,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_Insert
     @TenDanhMuc NVARCHAR(100),
     @NhomDanhMuc VARCHAR(20),
     @BieuTuong VARCHAR(100) = NULL,
+    @ApDungNganSach BIT = 1,
     @TrangThai BIT = 1,
     @NewMaDanhMuc INT OUTPUT
 AS
@@ -202,8 +225,8 @@ BEGIN
     END
 
     BEGIN TRY
-        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, TrangThai)
-        VALUES (@MaNguoiDung, @TenDanhMuc, @NhomDanhMuc, @BieuTuong, ISNULL(@TrangThai, 1));
+        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, ApDungNganSach, TrangThai)
+        VALUES (@MaNguoiDung, @TenDanhMuc, @NhomDanhMuc, @BieuTuong, ISNULL(@ApDungNganSach, 1), ISNULL(@TrangThai, 1));
 
         SET @NewMaDanhMuc = SCOPE_IDENTITY();
     END TRY
@@ -223,6 +246,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_Update
     @TenDanhMuc NVARCHAR(100),
     @NhomDanhMuc VARCHAR(20),
     @BieuTuong VARCHAR(100) = NULL,
+    @ApDungNganSach BIT = 1,
     @TrangThai BIT = 1
 AS
 BEGIN
@@ -289,6 +313,7 @@ BEGIN
     SET TenDanhMuc = @TenDanhMuc,
         NhomDanhMuc = @NhomDanhMuc,
         BieuTuong = @BieuTuong,
+        ApDungNganSach = ISNULL(@ApDungNganSach, 1),
         TrangThai = ISNULL(@TrangThai, 1)
     WHERE MaDanhMuc = @MaDanhMuc AND MaNguoiDung = @MaNguoiDung;
 END;

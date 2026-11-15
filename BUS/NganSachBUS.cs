@@ -93,6 +93,8 @@ namespace BUS
                 return false;
             }
 
+            dto.ChuKy = DetermineCycle(dto.NgayBatDau, dto.NgayKetThuc);
+
             try
             {
                 int newId = _nganSachDAL.Insert(dto);
@@ -177,6 +179,8 @@ namespace BUS
                 return false;
             }
 
+            dto.ChuKy = DetermineCycle(dto.NgayBatDau, dto.NgayKetThuc);
+
             try
             {
                 bool success = _nganSachDAL.Update(dto);
@@ -229,6 +233,8 @@ namespace BUS
         {
             if (maNguoiDung <= 0) return new NganSachThongKeDTO();
 
+            ValidatePeriod(thang, nam);
+
             return _nganSachDAL.GetStatistics(maNguoiDung, thang, nam);
         }
 
@@ -236,7 +242,41 @@ namespace BUS
         {
             if (maNguoiDung <= 0) return new List<NganSachCategoryBreakdownDTO>();
 
+            ValidatePeriod(thang, nam);
+
             return _nganSachDAL.GetCategoryBreakdown(maNguoiDung, thang, nam);
+        }
+
+        private static void ValidatePeriod(int? thang, int? nam)
+        {
+            if (thang.HasValue != nam.HasValue)
+                throw new ArgumentException("Tháng và năm phải được cung cấp cùng nhau.");
+            if (thang is < 1 or > 12)
+                throw new ArgumentOutOfRangeException(nameof(thang), "Tháng phải nằm trong khoảng 1 đến 12.");
+            if (nam.HasValue && (nam < 2000 || nam > 9999))
+                throw new ArgumentOutOfRangeException(nameof(nam), "Năm không hợp lệ.");
+        }
+
+        private static string DetermineCycle(DateTime start, DateTime end)
+        {
+            start = start.Date;
+            end = end.Date;
+
+            if (start.Day == 1 && end == new DateTime(start.Year, start.Month, DateTime.DaysInMonth(start.Year, start.Month)))
+                return "THANG";
+
+            int quarterStartMonth = ((start.Month - 1) / 3) * 3 + 1;
+            if (start.Month == quarterStartMonth && start.Day == 1)
+            {
+                int quarterEndMonth = quarterStartMonth + 2;
+                var quarterEnd = new DateTime(start.Year, quarterEndMonth, DateTime.DaysInMonth(start.Year, quarterEndMonth));
+                if (end == quarterEnd) return "QUY";
+            }
+
+            if (start.Month == 1 && start.Day == 1 && end == new DateTime(start.Year, 12, 31))
+                return "NAM";
+
+            return "TUY_CHON";
         }
     }
 }

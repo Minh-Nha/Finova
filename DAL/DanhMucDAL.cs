@@ -85,6 +85,7 @@ namespace DAL
                 new SqlParameter("@TenDanhMuc", SqlDbType.NVarChar, 100) { Value = dto.TenDanhMuc },
                 new SqlParameter("@NhomDanhMuc", SqlDbType.VarChar, 20) { Value = dto.NhomDanhMuc },
                 new SqlParameter("@BieuTuong", SqlDbType.VarChar, 100) { Value = (object?)dto.BieuTuong ?? DBNull.Value },
+                new SqlParameter("@ApDungNganSach", SqlDbType.Bit) { Value = dto.ApDungNganSach },
                 new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = dto.TrangThai },
                 pNewId
             };
@@ -110,6 +111,7 @@ namespace DAL
                 new SqlParameter("@TenDanhMuc", SqlDbType.NVarChar, 100) { Value = dto.TenDanhMuc },
                 new SqlParameter("@NhomDanhMuc", SqlDbType.VarChar, 20) { Value = dto.NhomDanhMuc },
                 new SqlParameter("@BieuTuong", SqlDbType.VarChar, 100) { Value = (object?)dto.BieuTuong ?? DBNull.Value },
+                new SqlParameter("@ApDungNganSach", SqlDbType.Bit) { Value = dto.ApDungNganSach },
                 new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = dto.TrangThai }
             };
 
@@ -186,6 +188,7 @@ namespace DAL
                     : "KHAC",
                 BieuTuong = row["BieuTuong"] != DBNull.Value ? row["BieuTuong"]?.ToString() : "🏷️",
                 TrangThai = row["TrangThai"] != DBNull.Value && Convert.ToBoolean(row["TrangThai"]),
+                ApDungNganSach = !row.Table.Columns.Contains("ApDungNganSach") || row["ApDungNganSach"] == DBNull.Value || Convert.ToBoolean(row["ApDungNganSach"]),
                 SoGiaoDich = row.Table.Columns.Contains("SoGiaoDich") && row["SoGiaoDich"] != DBNull.Value
                     ? Convert.ToInt32(row["SoGiaoDich"])
                     : 0,

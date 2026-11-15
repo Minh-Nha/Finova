@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using DAL;
 using DTO;
 
@@ -67,7 +68,9 @@ namespace BUS
                 throw new ArgumentException("Số tiền đã tích lũy không được vượt quá số tiền mục tiêu.");
 
             if (dto.SoTienMoiThang < 0)
-                dto.SoTienMoiThang = 0;
+                throw new ArgumentException("Số tiền dự kiến nạp mỗi tháng không được âm.");
+
+            ValidatePresentation(dto);
 
             if (dto.HanHoanThanh < dto.NgayBatDau)
                 throw new ArgumentException("Hạn hoàn thành phải sau ngày bắt đầu.");
@@ -97,12 +100,22 @@ namespace BUS
             if (dto.SoTienMucTieu <= 0)
                 throw new ArgumentException("Số tiền mục tiêu phải lớn hơn 0.");
 
+            if (dto.SoTienMoiThang < 0)
+                throw new ArgumentException("Số tiền dự kiến nạp mỗi tháng không được âm.");
+
+            ValidatePresentation(dto);
+
             var existing = _mucTieuDAL.GetById(dto.MaNguoiDung, dto.MaMucTieu);
             if (existing == null)
                 throw new InvalidOperationException("Mục tiêu không tồn tại hoặc bạn không có quyền chỉnh sửa.");
 
             if (dto.SoTienMucTieu < existing.SoTienHienTai)
                 throw new ArgumentException($"Số tiền mục tiêu mới ({dto.SoTienMucTieu:N0} đ) không được nhỏ hơn số tiền đã tích lũy hiện tại ({existing.SoTienHienTai:N0} đ).");
+
+            if (dto.HanHoanThanh.Date < existing.NgayBatDau.Date)
+                throw new ArgumentException("Hạn hoàn thành không được trước ngày bắt đầu mục tiêu.");
+
+            ValidateStatusTransition(existing, dto.TrangThai, dto.SoTienMucTieu);
 
             return _mucTieuDAL.Update(dto);
         }
@@ -119,7 +132,7 @@ namespace BUS
             return _mucTieuDAL.Delete(maNguoiDung, maMucTieu);
         }
 
-        public MucTieuDTO NapTien(int maNguoiDung, int maMucTieu, decimal soTienNap, string? ghiChu)
+        public MucTieuDTO NapTien(int maNguoiDung, int maMucTieu, decimal soTienNap, DateTime ngayNap, string? ghiChu)
         {
             if (maNguoiDung <= 0 || maMucTieu <= 0)
                 throw new ArgumentException("Mã mục tiêu hoặc người dùng không hợp lệ.");
@@ -127,15 +140,21 @@ namespace BUS
             if (soTienNap <= 0)
                 throw new ArgumentException("Số tiền nạp vào mục tiêu phải lớn hơn 0.");
 
+            if (ngayNap.Date > DateTime.Today)
+                throw new ArgumentException("Ngày nạp tiền không được ở tương lai.");
+
+            if (!string.IsNullOrWhiteSpace(ghiChu) && ghiChu.Trim().Length > 255)
+                throw new ArgumentException("Ghi chú nạp tiền không được vượt quá 255 ký tự.");
+
             var existing = _mucTieuDAL.GetById(maNguoiDung, maMucTieu);
             if (existing == null)
                 throw new InvalidOperationException("Mục tiêu không tồn tại hoặc không thuộc quyền sở hữu của bạn.");
 
-            if (existing.IsDaHuy)
-                throw new InvalidOperationException("Mục tiêu này đã bị hủy, không thể nạp thêm tiền.");
+            if (!existing.CanNapTien)
+                throw new InvalidOperationException("Mục tiêu hiện không ở trạng thái cho phép nạp tiền.");
 
-            if (existing.IsHoanThanh)
-                throw new InvalidOperationException("Mục tiêu này đã hoàn thành 100%, không cần nạp thêm.");
+            if (ngayNap.Date < existing.NgayBatDau.Date)
+                throw new ArgumentException("Ngày nạp tiền không được trước ngày bắt đầu mục tiêu.");
 
             decimal conThieu = existing.SoTienConThieu;
             if (conThieu > 0 && soTienNap > conThieu)
@@ -143,7 +162,7 @@ namespace BUS
                 throw new ArgumentException($"Số tiền nạp ({soTienNap:N0} đ) vượt quá số tiền còn thiếu để đạt mục tiêu (còn thiếu {conThieu:N0} đ). Vui lòng điều chỉnh số tiền nạp.");
             }
 
-            var updated = _mucTieuDAL.NapTien(maNguoiDung, maMucTieu, soTienNap, ghiChu);
+            var updated = _mucTieuDAL.NapTien(maNguoiDung, maMucTieu, soTienNap, ngayNap, ghiChu?.Trim());
             if (updated == null)
                 throw new Exception("Không thể thực hiện nạp tiền vào mục tiêu.");
 
@@ -163,7 +182,38 @@ namespace BUS
             if (maNguoiDung <= 0 || maMucTieu <= 0)
                 return false;
 
+            var existing = _mucTieuDAL.GetById(maNguoiDung, maMucTieu);
+            if (existing == null)
+                return false;
+
+            ValidateStatusTransition(existing, trangThaiMoi, existing.SoTienMucTieu);
             return _mucTieuDAL.CapNhatTrangThai(maNguoiDung, maMucTieu, trangThaiMoi);
+        }
+
+        private static void ValidateStatusTransition(MucTieuDTO existing, string? requestedStatus, decimal targetAmount)
+        {
+            string status = string.IsNullOrWhiteSpace(requestedStatus)
+                ? existing.TrangThai
+                : requestedStatus.Trim().ToUpperInvariant();
+
+            if (status == "DA_HOAN_THANH") status = "HOAN_THANH";
+            if (status is not ("DANG_THUC_HIEN" or "HOAN_THANH" or "TAM_DUNG" or "DA_HUY"))
+                throw new ArgumentException("Trạng thái mục tiêu không hợp lệ.");
+
+            if (existing.IsDaHuy && status != "DA_HUY")
+                throw new InvalidOperationException("Mục tiêu đã hủy để bảo lưu lịch sử nên không thể kích hoạt lại.");
+
+            if (status == "HOAN_THANH" && existing.SoTienHienTai < targetAmount)
+                throw new InvalidOperationException("Chỉ có thể hoàn thành khi số tiền tích lũy đã đạt mục tiêu.");
+        }
+
+        private static void ValidatePresentation(MucTieuDTO dto)
+        {
+            if (dto.MucDoUuTien is not ("Cao" or "Trung bình" or "Thấp"))
+                throw new ArgumentException("Mức độ ưu tiên không hợp lệ.");
+
+            if (string.IsNullOrWhiteSpace(dto.MauSac) || !Regex.IsMatch(dto.MauSac, "^#[0-9A-Fa-f]{6}$"))
+                throw new ArgumentException("Màu sắc mục tiêu không hợp lệ.");
         }
     }
 }

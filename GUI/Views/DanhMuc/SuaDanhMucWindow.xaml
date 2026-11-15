@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
-        Title="Chỉnh sửa danh mục" Height="525" Width="470"
+        Title="Chỉnh sửa danh mục" Height="575" Width="470"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
@@ -213,7 +213,15 @@
                         <ComboBoxItem Content="🏷️ Danh mục khác" Tag="ellipsis"/>
                     </ComboBox>
 
-                    <!-- 4. Trạng thái hoạt động -->
+                    <!-- 4. Phạm vi sử dụng -->
+                    <Border Background="#F9FAFB" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,8">
+                        <CheckBox x:Name="chkApDungNganSach"
+                                  Content="Dùng cho lập ngân sách chi tiêu"
+                                  FontSize="12.5" FontWeight="SemiBold"
+                                  Foreground="{StaticResource TextPrimaryBrush}" Cursor="Hand"/>
+                    </Border>
+
+                    <!-- 5. Trạng thái hoạt động -->
                     <Border Background="#F9FAFB" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="12,8" Margin="0,0,0,4">
                         <CheckBox x:Name="chkTrangThai" Content="Cho phép sử dụng khi tạo giao dịch (Đang hoạt động)" IsChecked="True" 
                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Cursor="Hand" VerticalAlignment="Center"/>

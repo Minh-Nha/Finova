@@ -10,6 +10,7 @@ namespace DTO
         public string NhomDanhMuc { get; set; } = "KHAC"; // 'CO_DINH' hoặc 'KHAC'
         public string? BieuTuong { get; set; }
         public bool TrangThai { get; set; } = true;
+        public bool ApDungNganSach { get; set; } = true;
 
         // Thuộc tính thống kê từ database
         public int SoGiaoDich { get; set; } = 0;

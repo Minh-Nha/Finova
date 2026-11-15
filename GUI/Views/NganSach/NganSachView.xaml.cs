@@ -5,6 +5,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Threading;
+using System.Threading.Tasks;
 using BUS;
 using DTO;
 
@@ -13,6 +15,8 @@ namespace GUI.Views
     public partial class NganSachView : UserControl
     {
         private readonly NganSachBUS _nganSachBUS;
+        private CancellationTokenSource? _searchDebounce;
+        private int _loadVersion;
 
         public NganSachView()
         {
@@ -29,6 +33,7 @@ namespace GUI.Views
 
         public async void LoadData()
         {
+            int loadVersion = Interlocked.Increment(ref _loadVersion);
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0) return;
 
@@ -39,6 +44,7 @@ namespace GUI.Views
                 if (rbStatusNormal.IsChecked == true) statusFilter = "BINH_THUONG";
                 else if (rbStatusWarning.IsChecked == true) statusFilter = "SAP_VUOT";
                 else if (rbStatusExceeded.IsChecked == true) statusFilter = "DA_VUOT";
+                else if (rbStatusEnded.IsChecked == true) statusFilter = "DA_KET_THUC";
 
                 // 2. Lấy bộ lọc Chu kỳ
                 string cycleFilter = "TAT_CA";
@@ -61,6 +67,8 @@ namespace GUI.Views
                     var b = _nganSachBUS.GetCategoryBreakdown(userId, now.Month, now.Year);
                     return (l, s, ms, b);
                 });
+
+                if (loadVersion != _loadVersion) return;
 
                 icNganSachList.ItemsSource = list;
 
@@ -100,6 +108,7 @@ namespace GUI.Views
             }
             catch (Exception ex)
             {
+                if (loadVersion != _loadVersion) return;
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 Controls.CustomMessageBox.ShowError("Lỗi khi tải dữ liệu ngân sách: " + ex.Message, "Lỗi", mainWindow);
             }
@@ -209,16 +218,26 @@ namespace GUI.Views
             }
         }
 
-        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        private async void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (tbSearchPlaceholder != null)
             {
                 tbSearchPlaceholder.Visibility = string.IsNullOrEmpty(txtSearch.Text) ? Visibility.Visible : Visibility.Collapsed;
             }
 
-            if (IsLoaded)
+            if (!IsLoaded) return;
+
+            _searchDebounce?.Cancel();
+            _searchDebounce?.Dispose();
+            _searchDebounce = new CancellationTokenSource();
+            try
             {
+                await Task.Delay(300, _searchDebounce.Token);
                 LoadData();
+            }
+            catch (TaskCanceledException)
+            {
+                // Tiếp tục nhập: bỏ lượt tìm kiếm cũ.
             }
         }
 

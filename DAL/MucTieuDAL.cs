@@ -72,13 +72,13 @@ namespace DAL
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = dto.MaNguoiDung },
                 new SqlParameter("@TenMucTieu", SqlDbType.NVarChar, 100) { Value = dto.TenMucTieu },
                 new SqlParameter("@MoTa", SqlDbType.NVarChar, 255) { Value = (object?)dto.MoTa ?? DBNull.Value },
-                new SqlParameter("@SoTienMucTieu", SqlDbType.Decimal) { Value = dto.SoTienMucTieu },
-                new SqlParameter("@SoTienHienTai", SqlDbType.Decimal) { Value = dto.SoTienHienTai },
+                DecimalParameter("@SoTienMucTieu", dto.SoTienMucTieu),
+                DecimalParameter("@SoTienHienTai", dto.SoTienHienTai),
                 new SqlParameter("@NgayBatDau", SqlDbType.Date) { Value = dto.NgayBatDau },
                 new SqlParameter("@HanHoanThanh", SqlDbType.Date) { Value = dto.HanHoanThanh },
                 new SqlParameter("@MauSac", SqlDbType.VarChar, 20) { Value = dto.MauSac },
                 new SqlParameter("@MucDoUuTien", SqlDbType.NVarChar, 30) { Value = dto.MucDoUuTien },
-                new SqlParameter("@SoTienMoiThang", SqlDbType.Decimal) { Value = dto.SoTienMoiThang }
+                DecimalParameter("@SoTienMoiThang", dto.SoTienMoiThang)
             };
 
             DataTable dt = DatabaseHelpers.GetData("dbo.sp_MucTieu_Insert", parameters);
@@ -97,16 +97,16 @@ namespace DAL
                 new SqlParameter("@MaMucTieu", SqlDbType.Int) { Value = dto.MaMucTieu },
                 new SqlParameter("@TenMucTieu", SqlDbType.NVarChar, 100) { Value = dto.TenMucTieu },
                 new SqlParameter("@MoTa", SqlDbType.NVarChar, 255) { Value = (object?)dto.MoTa ?? DBNull.Value },
-                new SqlParameter("@SoTienMucTieu", SqlDbType.Decimal) { Value = dto.SoTienMucTieu },
+                DecimalParameter("@SoTienMucTieu", dto.SoTienMucTieu),
                 new SqlParameter("@HanHoanThanh", SqlDbType.Date) { Value = dto.HanHoanThanh },
                 new SqlParameter("@MauSac", SqlDbType.VarChar, 20) { Value = dto.MauSac },
                 new SqlParameter("@MucDoUuTien", SqlDbType.NVarChar, 30) { Value = dto.MucDoUuTien },
-                new SqlParameter("@SoTienMoiThang", SqlDbType.Decimal) { Value = dto.SoTienMoiThang },
+                DecimalParameter("@SoTienMoiThang", dto.SoTienMoiThang),
                 new SqlParameter("@TrangThai", SqlDbType.VarChar, 30) { Value = (object?)dto.TrangThai ?? DBNull.Value }
             };
 
-            int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_MucTieu_Update", parameters);
-            return rows > 0;
+            DataTable dt = DatabaseHelpers.GetData("dbo.sp_MucTieu_Update", parameters);
+            return dt.Rows.Count > 0 && Convert.ToInt32(dt.Rows[0]["RowsAffected"]) > 0;
         }
 
         public (bool Success, string ResultType, string Message) Delete(int maNguoiDung, int maMucTieu)
@@ -127,12 +127,13 @@ namespace DAL
             return (false, "FAILED", "Không thể xóa mục tiêu.");
         }
 
-        public MucTieuDTO? NapTien(int maNguoiDung, int maMucTieu, decimal soTienNap, string? ghiChu)
+        public MucTieuDTO? NapTien(int maNguoiDung, int maMucTieu, decimal soTienNap, DateTime ngayNap, string? ghiChu)
         {
             SqlParameter[] parameters = {
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung },
                 new SqlParameter("@MaMucTieu", SqlDbType.Int) { Value = maMucTieu },
-                new SqlParameter("@SoTienNap", SqlDbType.Decimal) { Value = soTienNap },
+                DecimalParameter("@SoTienNap", soTienNap),
+                new SqlParameter("@NgayNap", SqlDbType.DateTime2) { Value = ngayNap },
                 new SqlParameter("@GhiChu", SqlDbType.NVarChar, 255) { Value = (object?)ghiChu ?? DBNull.Value }
             };
 
@@ -178,9 +179,16 @@ namespace DAL
                 new SqlParameter("@TrangThaiMoi", SqlDbType.VarChar, 30) { Value = trangThaiMoi }
             };
 
-            int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_MucTieu_CapNhatTrangThai", parameters);
-            return rows > 0;
+            DataTable dt = DatabaseHelpers.GetData("dbo.sp_MucTieu_CapNhatTrangThai", parameters);
+            return dt.Rows.Count > 0 && Convert.ToInt32(dt.Rows[0]["RowsAffected"]) > 0;
         }
+
+        private static SqlParameter DecimalParameter(string name, decimal value) => new(name, SqlDbType.Decimal)
+        {
+            Precision = 18,
+            Scale = 2,
+            Value = value
+        };
 
         private MucTieuDTO MapDataRowToDTO(DataRow row)
         {

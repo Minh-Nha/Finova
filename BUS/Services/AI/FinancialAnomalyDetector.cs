@@ -129,6 +129,7 @@ namespace BUS.Services.AI
                 DateTime now = DateTime.Now.Date;
                 foreach (var g in goals)
                 {
+                    if (!string.Equals(g.TrangThai, "DANG_THUC_HIEN", StringComparison.OrdinalIgnoreCase)) continue;
                     decimal conThieu = g.SoTienMucTieu - g.SoTienHienTai;
                     if (conThieu > 0 && g.HanHoanThanh.Date > now)
                     {

@@ -205,6 +205,7 @@
                     <RadioButton x:Name="rbStatusNormal" GroupName="StatusFilterGroup" Content="Bình thường" Style="{StaticResource SegmentBtnStyle}" Checked="Filter_Checked" />
                     <RadioButton x:Name="rbStatusWarning" GroupName="StatusFilterGroup" Content="Sắp vượt" Style="{StaticResource SegmentBtnStyle}" Checked="Filter_Checked" />
                     <RadioButton x:Name="rbStatusExceeded" GroupName="StatusFilterGroup" Content="Đã vượt" Style="{StaticResource SegmentBtnStyle}" Checked="Filter_Checked" />
+                    <RadioButton x:Name="rbStatusEnded" GroupName="StatusFilterGroup" Content="Đã kết thúc" Style="{StaticResource SegmentBtnStyle}" Checked="Filter_Checked" />
                 </StackPanel>
 
                 <!-- Lọc Chu kỳ -->

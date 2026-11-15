@@ -110,13 +110,26 @@ namespace GUI.Views
                 txtSoTienNap.Focus();
                 return;
             }
+            DateTime depositDate = dpNgayNap.SelectedDate ?? DateTime.Today;
+            if (depositDate.Date > DateTime.Today)
+            {
+                ShowError("Ngày nạp tiền không được ở tương lai.");
+                dpNgayNap.Focus();
+                return;
+            }
+            if (depositDate.Date < _goal.NgayBatDau.Date)
+            {
+                ShowError("Ngày nạp tiền không được trước ngày bắt đầu mục tiêu.");
+                dpNgayNap.Focus();
+                return;
+            }
             string note = string.IsNullOrWhiteSpace(txtGhiChu.Text) ? "Tiết kiệm nạp vào mục tiêu" : txtGhiChu.Text.Trim();
 
             btnSave.IsEnabled = false;
 
             try
             {
-                var updatedGoal = _mucTieuBUS.NapTien(userId, _goal.MaMucTieu, amount, note);
+                var updatedGoal = _mucTieuBUS.NapTien(userId, _goal.MaMucTieu, amount, depositDate, note);
                 if (updatedGoal != null)
                 {
                     var mainWindow = Window.GetWindow(this) as MainWindow ?? this.Owner as MainWindow;

@@ -110,6 +110,7 @@ namespace GUI.Views
                 TenDanhMuc = tenDanhMuc,
                 NhomDanhMuc = nhom,
                 BieuTuong = bieuTuong,
+                ApDungNganSach = chkApDungNganSach.IsChecked == true,
                 TrangThai = true
             };
 

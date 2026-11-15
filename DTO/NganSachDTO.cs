@@ -14,6 +14,7 @@ namespace DTO
         public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🎯");
         public DateTime NgayBatDau { get; set; } = DateTime.Today;
         public DateTime NgayKetThuc { get; set; } = DateTime.Today.AddMonths(1);
+        public string ChuKy { get; set; } = "TUY_CHON";
         public decimal TongNganSach { get; set; } = 0; // Hạn mức ngân sách
         public decimal DaChiTieu { get; set; } = 0;    // Chi tiêu thực tế tính từ các giao dịch CHI hợp lệ
         public bool TrangThai { get; set; } = true;
@@ -32,6 +33,8 @@ namespace DTO
         public string TyLeSuDungFormatted => $"{TyLeSuDung:0.#}%";
 
         public int SoNgayConLai => Math.Max(0, (NgayKetThuc.Date - DateTime.Today).Days);
+        public bool DaKetThuc => NgayKetThuc.Date < DateTime.Today;
+        public bool ChuaBatDau => NgayBatDau.Date > DateTime.Today;
 
         public string ThoiGianFormatted => $"{NgayBatDau:dd/MM} - {NgayKetThuc:dd/MM/yyyy}";
 
@@ -44,6 +47,8 @@ namespace DTO
         {
             get
             {
+                if (DaKetThuc) return "Đã kết thúc";
+                if (ChuaBatDau) return "Sắp diễn ra";
                 if (DaChiTieu > TongNganSach) return "! Đã vượt";
                 if (TyLeSuDung >= 80) return "⚠️ Sắp vượt";
                 if (DaChiTieu == 0) return "Chưa chi tiêu";
@@ -55,6 +60,7 @@ namespace DTO
         {
             get
             {
+                if (DaKetThuc || ChuaBatDau) return "#F3F4F6";
                 if (DaChiTieu > TongNganSach) return "#FFEAEA";
                 if (TyLeSuDung >= 80) return "#FFF8E1";
                 if (DaChiTieu == 0) return "#F3F4F6";
@@ -66,6 +72,7 @@ namespace DTO
         {
             get
             {
+                if (DaKetThuc || ChuaBatDau) return "#6B7280";
                 if (DaChiTieu > TongNganSach) return "#E8472A";
                 if (TyLeSuDung >= 80) return "#F59E0B";
                 if (DaChiTieu == 0) return "#6B7280";
@@ -77,6 +84,7 @@ namespace DTO
         {
             get
             {
+                if (DaKetThuc || ChuaBatDau) return "#9CA3AF";
                 if (DaChiTieu > TongNganSach) return "#E8472A";
                 if (TyLeSuDung >= 80) return "#F59E0B";
                 return "#10B981";
@@ -87,6 +95,7 @@ namespace DTO
         {
             get
             {
+                if (DaKetThuc || ChuaBatDau) return "#D1D5DB";
                 if (DaChiTieu > TongNganSach) return "#E8472A";
                 if (TyLeSuDung >= 80) return "#F59E0B";
                 return "Transparent";

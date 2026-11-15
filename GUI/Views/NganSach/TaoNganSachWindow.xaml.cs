@@ -58,7 +58,8 @@ namespace GUI.Views
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             // Lấy danh mục đang hoạt động (áp dụng theo mô hình danh mục mới không phân loại Thu/Chi)
-            var categories = _danhMucBUS.GetList(userId, null, true, null, null);
+            var categories = _danhMucBUS.GetList(userId, null, true, null, null)
+                .FindAll(c => c.ApDungNganSach);
 
             cboDanhMuc.ItemsSource = categories;
             cboDanhMuc.DisplayMemberPath = "TenHienThi";

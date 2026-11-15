@@ -64,7 +64,8 @@ namespace DAL
                 new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = dto.MaDanhMuc },
                 new SqlParameter("@NgayBatDau", SqlDbType.Date) { Value = dto.NgayBatDau },
                 new SqlParameter("@NgayKetThuc", SqlDbType.Date) { Value = dto.NgayKetThuc },
-                new SqlParameter("@HanMuc", SqlDbType.Decimal) { Value = dto.TongNganSach },
+                new SqlParameter("@HanMuc", SqlDbType.Decimal) { Precision = 18, Scale = 2, Value = dto.TongNganSach },
+                new SqlParameter("@ChuKy", SqlDbType.VarChar, 20) { Value = dto.ChuKy },
                 pNewId
             };
 
@@ -81,7 +82,8 @@ namespace DAL
                 new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = dto.MaDanhMuc },
                 new SqlParameter("@NgayBatDau", SqlDbType.Date) { Value = dto.NgayBatDau },
                 new SqlParameter("@NgayKetThuc", SqlDbType.Date) { Value = dto.NgayKetThuc },
-                new SqlParameter("@HanMuc", SqlDbType.Decimal) { Value = dto.TongNganSach }
+                new SqlParameter("@HanMuc", SqlDbType.Decimal) { Precision = 18, Scale = 2, Value = dto.TongNganSach },
+                new SqlParameter("@ChuKy", SqlDbType.VarChar, 20) { Value = dto.ChuKy }
             };
 
             DatabaseHelpers.ExecuteNonQuery("dbo.sp_NganSach_Update", parameters);
@@ -178,6 +180,7 @@ namespace DAL
                 BieuTuong = row["BieuTuong"]?.ToString() ?? "🎯",
                 NgayBatDau = Convert.ToDateTime(row["NgayBatDau"]),
                 NgayKetThuc = Convert.ToDateTime(row["NgayKetThuc"]),
+                ChuKy = row.Table.Columns.Contains("ChuKy") && row["ChuKy"] != DBNull.Value ? row["ChuKy"].ToString()! : "TUY_CHON",
                 TongNganSach = Convert.ToDecimal(row["TongNganSach"]),
                 DaChiTieu = Convert.ToDecimal(row["DaChiTieu"]),
                 TrangThai = Convert.ToBoolean(row["TrangThai"]),

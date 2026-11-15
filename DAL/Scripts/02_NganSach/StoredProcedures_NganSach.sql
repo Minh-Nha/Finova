@@ -14,6 +14,53 @@
 USE [QuanLyTaiChinhAI];
 GO
 
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+IF COL_LENGTH(N'dbo.NganSach', N'ChuKy') IS NULL
+    ALTER TABLE dbo.NganSach ADD ChuKy VARCHAR(20) NULL;
+GO
+
+UPDATE dbo.NganSach
+SET ChuKy = CASE
+    WHEN DAY(NgayBatDau) = 1
+     AND NgayKetThuc = EOMONTH(NgayBatDau)
+     AND YEAR(NgayBatDau) = YEAR(NgayKetThuc)
+     AND MONTH(NgayBatDau) = MONTH(NgayKetThuc) THEN 'THANG'
+    WHEN DAY(NgayBatDau) = 1
+     AND MONTH(NgayBatDau) IN (1,4,7,10)
+     AND NgayKetThuc = EOMONTH(DATEADD(MONTH, 2, NgayBatDau)) THEN 'QUY'
+    WHEN MONTH(NgayBatDau) = 1 AND DAY(NgayBatDau) = 1
+     AND NgayKetThuc = DATEFROMPARTS(YEAR(NgayBatDau), 12, 31) THEN 'NAM'
+    ELSE 'TUY_CHON'
+END
+WHERE ChuKy IS NULL OR ChuKy NOT IN ('THANG','QUY','NAM','TUY_CHON');
+GO
+
+ALTER TABLE dbo.NganSach ALTER COLUMN ChuKy VARCHAR(20) NOT NULL;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.default_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.NganSach') AND name=N'DF_NganSach_ChuKy')
+    ALTER TABLE dbo.NganSach ADD CONSTRAINT DF_NganSach_ChuKy DEFAULT ('TUY_CHON') FOR ChuKy;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.NganSach') AND name=N'CK_NganSach_ChuKy')
+    ALTER TABLE dbo.NganSach WITH CHECK ADD CONSTRAINT CK_NganSach_ChuKy CHECK (ChuKy IN ('THANG','QUY','NAM','TUY_CHON'));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.ChiTietNganSach') AND name=N'UX_ChiTietNganSach_OneCategory')
+    CREATE UNIQUE INDEX UX_ChiTietNganSach_OneCategory ON dbo.ChiTietNganSach(MaNganSach);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.NganSach') AND name=N'IX_NganSach_User_Status_Dates')
+    CREATE INDEX IX_NganSach_User_Status_Dates ON dbo.NganSach(MaNguoiDung, TrangThai, NgayBatDau, NgayKetThuc) INCLUDE (ChuKy, TenNganSach, TongNganSach);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.GiaoDich') AND name=N'IX_GiaoDich_BudgetSpend')
+    CREATE INDEX IX_GiaoDich_BudgetSpend ON dbo.GiaoDich(MaNguoiDung, MaDanhMuc, LoaiGiaoDich, TrangThai, NgayGiaoDich) INCLUDE (SoTien);
+GO
+
 -- 1. LẤY DANH SÁCH NGÂN SÁCH CÓ TÍNH TOÁN CHI TIÊU THỰC TẾ
 CREATE OR ALTER PROCEDURE dbo.sp_NganSach_GetList
     @MaNguoiDung INT,
@@ -26,6 +73,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    IF (@Thang IS NULL AND @Nam IS NOT NULL) OR (@Thang IS NOT NULL AND @Nam IS NULL)
+        THROW 50001, N'Tháng và năm phải được cung cấp cùng nhau.', 1;
+    IF @Thang IS NOT NULL AND (@Thang < 1 OR @Thang > 12 OR @Nam < 2000 OR @Nam > 9999)
+        THROW 50002, N'Tháng hoặc năm không hợp lệ.', 1;
+
     SELECT 
         n.MaNganSach,
         c.MaChiTiet,
@@ -36,6 +88,7 @@ BEGIN
         ISNULL(d.BieuTuong, '🎯') AS BieuTuong,
         n.NgayBatDau,
         n.NgayKetThuc,
+        n.ChuKy,
         c.HanMuc AS TongNganSach,
         ISNULL(chi.DaChi, 0) AS DaChiTieu,
         n.TrangThai,
@@ -50,8 +103,8 @@ BEGIN
           AND g.MaDanhMuc = c.MaDanhMuc
           AND g.LoaiGiaoDich = 'CHI'
           AND g.TrangThai = 1
-          AND g.NgayGiaoDich >= CAST(n.NgayBatDau AS DATETIME)
-          AND g.NgayGiaoDich < DATEADD(DAY, 1, CAST(n.NgayKetThuc AS DATETIME))
+          AND g.NgayGiaoDich >= CASE WHEN @Thang IS NOT NULL AND DATEFROMPARTS(@Nam,@Thang,1) > n.NgayBatDau THEN DATEFROMPARTS(@Nam,@Thang,1) ELSE n.NgayBatDau END
+          AND g.NgayGiaoDich < DATEADD(DAY, 1, CASE WHEN @Thang IS NOT NULL AND EOMONTH(DATEFROMPARTS(@Nam,@Thang,1)) < n.NgayKetThuc THEN EOMONTH(DATEFROMPARTS(@Nam,@Thang,1)) ELSE n.NgayKetThuc END)
     ) chi
     WHERE n.MaNguoiDung = @MaNguoiDung
       AND n.TrangThai = 1
@@ -60,15 +113,14 @@ BEGIN
            OR d.TenDanhMuc LIKE N'%' + LTRIM(RTRIM(@Keyword)) + N'%')
       AND (
           @StatusFilter IS NULL OR @StatusFilter = 'TAT_CA' OR
-          (@StatusFilter = 'DA_VUOT' AND ISNULL(chi.DaChi, 0) > c.HanMuc) OR
-          (@StatusFilter = 'SAP_VUOT' AND c.HanMuc > 0 AND (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) >= 0.8 AND ISNULL(chi.DaChi, 0) <= c.HanMuc) OR
-          (@StatusFilter = 'BINH_THUONG' AND (c.HanMuc = 0 OR (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) < 0.8))
+          (@StatusFilter = 'DA_KET_THUC' AND n.NgayKetThuc < CAST(GETDATE() AS DATE)) OR
+          (@StatusFilter = 'DA_VUOT' AND CAST(GETDATE() AS DATE) BETWEEN n.NgayBatDau AND n.NgayKetThuc AND ISNULL(chi.DaChi, 0) > c.HanMuc) OR
+          (@StatusFilter = 'SAP_VUOT' AND CAST(GETDATE() AS DATE) BETWEEN n.NgayBatDau AND n.NgayKetThuc AND c.HanMuc > 0 AND (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) >= 0.8 AND ISNULL(chi.DaChi, 0) <= c.HanMuc) OR
+          (@StatusFilter = 'BINH_THUONG' AND CAST(GETDATE() AS DATE) BETWEEN n.NgayBatDau AND n.NgayKetThuc AND (c.HanMuc = 0 OR (ISNULL(chi.DaChi, 0) / NULLIF(c.HanMuc, 0)) < 0.8))
       )
       AND (
           @CycleFilter IS NULL OR @CycleFilter = 'TAT_CA' OR
-          (@CycleFilter = 'THANG' AND DATEDIFF(DAY, n.NgayBatDau, n.NgayKetThuc) BETWEEN 27 AND 32) OR
-          (@CycleFilter = 'QUY' AND DATEDIFF(DAY, n.NgayBatDau, n.NgayKetThuc) BETWEEN 85 AND 95) OR
-          (@CycleFilter = 'NAM' AND DATEDIFF(DAY, n.NgayBatDau, n.NgayKetThuc) >= 350)
+          @CycleFilter = n.ChuKy
       )
       AND (
           @Thang IS NULL OR @Nam IS NULL OR (
@@ -101,6 +153,7 @@ BEGIN
         ISNULL(d.BieuTuong, '🎯') AS BieuTuong,
         n.NgayBatDau,
         n.NgayKetThuc,
+        n.ChuKy,
         c.HanMuc AS TongNganSach,
         ISNULL(chi.DaChi, 0) AS DaChiTieu,
         n.TrangThai,
@@ -132,10 +185,12 @@ CREATE OR ALTER PROCEDURE dbo.sp_NganSach_Insert
     @NgayBatDau DATE,
     @NgayKetThuc DATE,
     @HanMuc DECIMAL(18,2),
+    @ChuKy VARCHAR(20),
     @NewMaNganSach INT OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT OFF; -- Cho phép rollback về savepoint khi có transaction bên ngoài.
 
     IF @MaNguoiDung <= 0 OR NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung)
     BEGIN
@@ -163,19 +218,34 @@ BEGIN
         RETURN;
     END
 
+    IF @ChuKy NOT IN ('THANG','QUY','NAM','TUY_CHON')
+    BEGIN
+        RAISERROR(N'Chu kỳ ngân sách không hợp lệ.', 16, 1);
+        RETURN;
+    END
+
     IF @MaDanhMuc <= 0 OR NOT EXISTS (
         SELECT 1 FROM dbo.DanhMuc 
         WHERE MaDanhMuc = @MaDanhMuc 
           AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
           AND TrangThai = 1
+          AND ApDungNganSach = 1
+          AND (MaNguoiDung IS NOT NULL OR NOT EXISTS
+          (
+              SELECT 1 FROM dbo.NguoiDungDanhMuc ndm
+              WHERE ndm.MaNguoiDung=@MaNguoiDung AND ndm.MaDanhMuc=@MaDanhMuc AND ndm.TrangThai=0
+          ))
     )
     BEGIN
         RAISERROR(N'Danh mục chi tiêu không tồn tại hoặc đã bị vô hiệu hóa.', 16, 1);
         RETURN;
     END
 
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
+    IF @InitialTranCount = 0 BEGIN TRANSACTION;
+    ELSE SAVE TRANSACTION SaveNganSachInsert;
+
     BEGIN TRY
-        BEGIN TRANSACTION;
 
         IF EXISTS (
             SELECT 1 
@@ -188,9 +258,7 @@ BEGIN
               AND n.NgayKetThuc >= @NgayBatDau
         )
         BEGIN
-            RAISERROR(N'Đã tồn tại ngân sách cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
-            ROLLBACK TRANSACTION;
-            RETURN;
+            THROW 50003, N'Đã tồn tại ngân sách cho danh mục này trong khoảng thời gian trùng lặp.', 1;
         END
 
         INSERT INTO dbo.NganSach (
@@ -199,6 +267,7 @@ BEGIN
             NgayBatDau,
             NgayKetThuc,
             TongNganSach,
+            ChuKy,
             NgayTao,
             TrangThai
         )
@@ -208,6 +277,7 @@ BEGIN
             @NgayBatDau,
             @NgayKetThuc,
             @HanMuc,
+            @ChuKy,
             GETDATE(),
             1
         );
@@ -225,10 +295,11 @@ BEGIN
             @HanMuc
         );
 
-        COMMIT TRANSACTION;
+        IF @InitialTranCount = 0 COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        IF @InitialTranCount = 0 AND @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        ELSE IF @InitialTranCount > 0 AND XACT_STATE() = 1 ROLLBACK TRANSACTION SaveNganSachInsert;
         THROW;
     END CATCH
 END;
@@ -242,10 +313,12 @@ CREATE OR ALTER PROCEDURE dbo.sp_NganSach_Update
     @MaDanhMuc INT,
     @NgayBatDau DATE,
     @NgayKetThuc DATE,
-    @HanMuc DECIMAL(18,2)
+    @HanMuc DECIMAL(18,2),
+    @ChuKy VARCHAR(20)
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT OFF; -- Cho phép rollback về savepoint khi có transaction bên ngoài.
 
     IF NOT EXISTS (SELECT 1 FROM dbo.NganSach WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
@@ -273,19 +346,34 @@ BEGIN
         RETURN;
     END
 
+    IF @ChuKy NOT IN ('THANG','QUY','NAM','TUY_CHON')
+    BEGIN
+        RAISERROR(N'Chu kỳ ngân sách không hợp lệ.', 16, 1);
+        RETURN;
+    END
+
     IF @MaDanhMuc <= 0 OR NOT EXISTS (
         SELECT 1 FROM dbo.DanhMuc 
         WHERE MaDanhMuc = @MaDanhMuc 
           AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
           AND TrangThai = 1
+          AND ApDungNganSach = 1
+          AND (MaNguoiDung IS NOT NULL OR NOT EXISTS
+          (
+              SELECT 1 FROM dbo.NguoiDungDanhMuc ndm
+              WHERE ndm.MaNguoiDung=@MaNguoiDung AND ndm.MaDanhMuc=@MaDanhMuc AND ndm.TrangThai=0
+          ))
     )
     BEGIN
         RAISERROR(N'Danh mục chi tiêu không tồn tại hoặc đã bị vô hiệu hóa.', 16, 1);
         RETURN;
     END
 
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
+    IF @InitialTranCount = 0 BEGIN TRANSACTION;
+    ELSE SAVE TRANSACTION SaveNganSachUpdate;
+
     BEGIN TRY
-        BEGIN TRANSACTION;
 
         IF EXISTS (
             SELECT 1 
@@ -299,16 +387,15 @@ BEGIN
               AND n.NgayKetThuc >= @NgayBatDau
         )
         BEGIN
-            RAISERROR(N'Đã tồn tại ngân sách khác cho danh mục này trong khoảng thời gian trùng lặp.', 16, 1);
-            ROLLBACK TRANSACTION;
-            RETURN;
+            THROW 50004, N'Đã tồn tại ngân sách khác cho danh mục này trong khoảng thời gian trùng lặp.', 1;
         END
 
         UPDATE dbo.NganSach
         SET TenNganSach = @TenNganSach,
             NgayBatDau = @NgayBatDau,
             NgayKetThuc = @NgayKetThuc,
-            TongNganSach = @HanMuc
+            TongNganSach = @HanMuc,
+            ChuKy = @ChuKy
         WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung;
 
         IF EXISTS (SELECT 1 FROM dbo.ChiTietNganSach WHERE MaNganSach = @MaNganSach)
@@ -324,10 +411,11 @@ BEGIN
             VALUES (@MaNganSach, @MaDanhMuc, @HanMuc);
         END
 
-        COMMIT TRANSACTION;
+        IF @InitialTranCount = 0 COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        IF @InitialTranCount = 0 AND @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        ELSE IF @InitialTranCount > 0 AND XACT_STATE() = 1 ROLLBACK TRANSACTION SaveNganSachUpdate;
         THROW;
     END CATCH
 END;
@@ -340,6 +428,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_NganSach_Delete
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT OFF; -- Cho phép rollback về savepoint khi có transaction bên ngoài.
 
     IF NOT EXISTS (SELECT 1 FROM dbo.NganSach WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
@@ -347,8 +436,11 @@ BEGIN
         RETURN;
     END
 
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
+    IF @InitialTranCount = 0 BEGIN TRANSACTION;
+    ELSE SAVE TRANSACTION SaveNganSachDelete;
+
     BEGIN TRY
-        BEGIN TRANSACTION;
 
         DELETE FROM dbo.ChiTietNganSach
         WHERE MaNganSach = @MaNganSach;
@@ -356,10 +448,11 @@ BEGIN
         DELETE FROM dbo.NganSach
         WHERE MaNganSach = @MaNganSach AND MaNguoiDung = @MaNguoiDung;
 
-        COMMIT TRANSACTION;
+        IF @InitialTranCount = 0 COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        IF @InitialTranCount = 0 AND @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        ELSE IF @InitialTranCount > 0 AND XACT_STATE() = 1 ROLLBACK TRANSACTION SaveNganSachDelete;
         THROW;
     END CATCH
 END;
@@ -373,6 +466,11 @@ CREATE OR ALTER PROCEDURE dbo.sp_NganSach_GetStatistics
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    IF (@Thang IS NULL AND @Nam IS NOT NULL) OR (@Thang IS NOT NULL AND @Nam IS NULL)
+        THROW 50005, N'Tháng và năm phải được cung cấp cùng nhau.', 1;
+    IF @Thang IS NOT NULL AND (@Thang < 1 OR @Thang > 12 OR @Nam < 2000 OR @Nam > 9999)
+        THROW 50006, N'Tháng hoặc năm không hợp lệ.', 1;
 
     SELECT 
         ISNULL(SUM(c.HanMuc), 0) AS TongNganSach,
@@ -390,13 +488,13 @@ BEGIN
           AND g.MaDanhMuc = c.MaDanhMuc
           AND g.LoaiGiaoDich = 'CHI'
           AND g.TrangThai = 1
-          AND g.NgayGiaoDich >= CAST(n.NgayBatDau AS DATETIME)
-          AND g.NgayGiaoDich < DATEADD(DAY, 1, CAST(n.NgayKetThuc AS DATETIME))
+          AND g.NgayGiaoDich >= CASE WHEN @Thang IS NOT NULL AND DATEFROMPARTS(@Nam,@Thang,1) > n.NgayBatDau THEN DATEFROMPARTS(@Nam,@Thang,1) ELSE n.NgayBatDau END
+          AND g.NgayGiaoDich < DATEADD(DAY, 1, CASE WHEN @Thang IS NOT NULL AND EOMONTH(DATEFROMPARTS(@Nam,@Thang,1)) < n.NgayKetThuc THEN EOMONTH(DATEFROMPARTS(@Nam,@Thang,1)) ELSE n.NgayKetThuc END)
     ) chi
     WHERE n.MaNguoiDung = @MaNguoiDung
       AND n.TrangThai = 1
       AND (
-          @Thang IS NULL OR @Nam IS NULL OR (
+          (@Thang IS NULL AND CAST(GETDATE() AS DATE) BETWEEN n.NgayBatDau AND n.NgayKetThuc) OR (
               n.NgayBatDau <= EOMONTH(DATEFROMPARTS(@Nam, @Thang, 1))
               AND n.NgayKetThuc >= DATEFROMPARTS(@Nam, @Thang, 1)
           )
@@ -413,6 +511,11 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    IF (@Thang IS NULL AND @Nam IS NOT NULL) OR (@Thang IS NOT NULL AND @Nam IS NULL)
+        THROW 50007, N'Tháng và năm phải được cung cấp cùng nhau.', 1;
+    IF @Thang IS NOT NULL AND (@Thang < 1 OR @Thang > 12 OR @Nam < 2000 OR @Nam > 9999)
+        THROW 50008, N'Tháng hoặc năm không hợp lệ.', 1;
+
     SELECT 
         d.TenDanhMuc,
         ISNULL(d.BieuTuong, '🎯') AS BieuTuong,
@@ -428,13 +531,13 @@ BEGIN
           AND g.MaDanhMuc = c.MaDanhMuc
           AND g.LoaiGiaoDich = 'CHI'
           AND g.TrangThai = 1
-          AND g.NgayGiaoDich >= CAST(n.NgayBatDau AS DATETIME)
-          AND g.NgayGiaoDich < DATEADD(DAY, 1, CAST(n.NgayKetThuc AS DATETIME))
+          AND g.NgayGiaoDich >= CASE WHEN @Thang IS NOT NULL AND DATEFROMPARTS(@Nam,@Thang,1) > n.NgayBatDau THEN DATEFROMPARTS(@Nam,@Thang,1) ELSE n.NgayBatDau END
+          AND g.NgayGiaoDich < DATEADD(DAY, 1, CASE WHEN @Thang IS NOT NULL AND EOMONTH(DATEFROMPARTS(@Nam,@Thang,1)) < n.NgayKetThuc THEN EOMONTH(DATEFROMPARTS(@Nam,@Thang,1)) ELSE n.NgayKetThuc END)
     ) chi
     WHERE n.MaNguoiDung = @MaNguoiDung
       AND n.TrangThai = 1
       AND (
-          @Thang IS NULL OR @Nam IS NULL OR (
+          (@Thang IS NULL AND CAST(GETDATE() AS DATE) BETWEEN n.NgayBatDau AND n.NgayKetThuc) OR (
               n.NgayBatDau <= EOMONTH(DATEFROMPARTS(@Nam, @Thang, 1))
               AND n.NgayKetThuc >= DATEFROMPARTS(@Nam, @Thang, 1)
           )

@@ -24,11 +24,12 @@ namespace DTO
         public int SoLanNapTien { get; set; }
 
         // UI Helpers
-        public bool IsHoanThanh => TrangThai.Equals("HOAN_THANH", StringComparison.OrdinalIgnoreCase);
+        public bool IsHoanThanh => TrangThai.Equals("HOAN_THANH", StringComparison.OrdinalIgnoreCase)
+            || TrangThai.Equals("DA_HOAN_THANH", StringComparison.OrdinalIgnoreCase);
         public bool IsDangThucHien => TrangThai.Equals("DANG_THUC_HIEN", StringComparison.OrdinalIgnoreCase);
         public bool IsTamDung => TrangThai.Equals("TAM_DUNG", StringComparison.OrdinalIgnoreCase);
         public bool IsDaHuy => TrangThai.Equals("DA_HUY", StringComparison.OrdinalIgnoreCase);
-        public bool CanNapTien => !IsDaHuy && !IsTamDung;
+        public bool CanNapTien => IsDangThucHien && !IsHoanThanh && SoTienHienTai < SoTienMucTieu;
 
         public string PhanTramFormatted => $"{PhanTramHoanThanh:0.#}%";
         public string SoTienHienTaiFormatted => SoTienHienTai.ToString("N0") + " ₫";
@@ -43,6 +44,7 @@ namespace DTO
         {
             "DANG_THUC_HIEN" => "Đang thực hiện",
             "HOAN_THANH" => "Đã hoàn thành",
+            "DA_HOAN_THANH" => "Đã hoàn thành",
             "TAM_DUNG" => "Tạm dừng",
             "DA_HUY" => "Đã hủy",
             _ => TrangThai
@@ -52,6 +54,7 @@ namespace DTO
         {
             "DANG_THUC_HIEN" => "#FFF0ED",
             "HOAN_THANH" => "#E6FBF2",
+            "DA_HOAN_THANH" => "#E6FBF2",
             "TAM_DUNG" => "#FFF8E5",
             "DA_HUY" => "#F4F4F5",
             _ => "#FFF0ED"
@@ -61,6 +64,7 @@ namespace DTO
         {
             "DANG_THUC_HIEN" => "#E8472A",
             "HOAN_THANH" => "#00C48C",
+            "DA_HOAN_THANH" => "#00C48C",
             "TAM_DUNG" => "#F59E0B",
             "DA_HUY" => "#71717A",
             _ => "#E8472A"
@@ -94,9 +98,10 @@ namespace DTO
         };
 
         public string HanHoanThanhText => $"⚐ Hạn hoàn thành: {HanHoanThanh:dd/MM/yyyy}";
-        public string SoNgayConLaiText => IsHoanThanh 
+        public string SoNgayConLaiText => IsHoanThanh
             ? "🏆 Đã đạt mục tiêu" 
-            : (SoNgayConLai > 0 ? $"⏱ Còn {SoNgayConLai} ngày" : "⚠️ Đã quá hạn");
+            : (HanHoanThanh.Date == DateTime.Today ? "⏱ Đến hạn hôm nay"
+            : (HanHoanThanh.Date > DateTime.Today ? $"⏱ Còn {SoNgayConLai} ngày" : "⚠️ Đã quá hạn"));
 
         // Tính số tiền cần tích lũy mỗi ngày để về đích đúng hạn
         public decimal SoTienMoiNgay

@@ -16,6 +16,7 @@ namespace GUI.Views
         private string _currentFilter = "ALL";
         private string _currentSearch = string.Empty;
         private string _currentSort = "DEADLINE";
+        private int _loadVersion;
 
         public MucTieuView()
         {
@@ -31,6 +32,7 @@ namespace GUI.Views
 
         public async void LoadData()
         {
+            int loadVersion = ++_loadVersion;
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
             {
@@ -49,6 +51,8 @@ namespace GUI.Views
                 var (goals, thongKe) = await System.Threading.Tasks.Task.Run(() => 
                     (_mucTieuBUS.GetByUser(userId), _mucTieuBUS.GetThongKe(userId)));
 
+                if (loadVersion != _loadVersion) return;
+
                 _allGoals = goals;
 
                 // 2. Cập nhật thẻ KPI thống kê trên UI thread
@@ -64,7 +68,7 @@ namespace GUI.Views
             }
             finally
             {
-                if (borderLoading != null)
+                if (loadVersion == _loadVersion && borderLoading != null)
                     borderLoading.Visibility = Visibility.Collapsed;
             }
         }

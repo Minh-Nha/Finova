@@ -181,7 +181,9 @@ namespace BUS.Services.AI
             if (!IsUserLoggedIn)
                 return new { success = false, message = "Người dùng chưa đăng nhập hệ thống Finova." };
 
-            var goals = _mucTieuBUS.GetByUser(CurrentUserId) ?? new List<MucTieuDTO>();
+            var goals = (_mucTieuBUS.GetByUser(CurrentUserId) ?? new List<MucTieuDTO>())
+                .Where(g => !g.IsDaHuy)
+                .ToList();
             DateTime now = DateTime.Now.Date;
 
             var items = goals.Select(g =>

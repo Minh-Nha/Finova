@@ -70,6 +70,7 @@ namespace GUI.Views
         {
             txtTenDanhMuc.Text = dto.TenDanhMuc;
             chkTrangThai.IsChecked = dto.TrangThai;
+            chkApDungNganSach.IsChecked = dto.ApDungNganSach;
 
             // 1. Nhóm danh mục (CỐ ĐỊNH / KHÁC)
             if (string.Equals(dto.NhomDanhMuc, "CO_DINH", StringComparison.OrdinalIgnoreCase))
@@ -108,6 +109,7 @@ namespace GUI.Views
                 rbNhomCoDinh.IsEnabled = false;
                 rbNhomKhac.IsEnabled = false;
                 cboBieuTuong.IsEnabled = false;
+                chkApDungNganSach.IsEnabled = false;
                 btnSave.Content = "Lưu trạng thái";
                 chkTrangThai.Focus();
             }
@@ -118,6 +120,7 @@ namespace GUI.Views
                 rbNhomCoDinh.IsEnabled = true;
                 rbNhomKhac.IsEnabled = true;
                 cboBieuTuong.IsEnabled = true;
+                chkApDungNganSach.IsEnabled = true;
                 btnSave.Content = "Lưu thay đổi";
                 txtTenDanhMuc.Focus();
             }
@@ -230,6 +233,7 @@ namespace GUI.Views
                 TenDanhMuc = tenDanhMuc,
                 NhomDanhMuc = nhom,
                 BieuTuong = bieuTuong,
+                ApDungNganSach = chkApDungNganSach.IsChecked == true,
                 TrangThai = chkTrangThai.IsChecked == true
             };
 
@@ -245,6 +249,7 @@ namespace GUI.Views
             _danhMuc.TenDanhMuc = updated.TenDanhMuc;
             _danhMuc.NhomDanhMuc = updated.NhomDanhMuc;
             _danhMuc.BieuTuong = updated.BieuTuong;
+            _danhMuc.ApDungNganSach = updated.ApDungNganSach;
             _danhMuc.TrangThai = updated.TrangThai;
 
             IsUpdated = true;

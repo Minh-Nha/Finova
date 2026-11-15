@@ -189,27 +189,50 @@ namespace GUI.Views
             }
 
             DateTime deadline = dpHanHoanThanh.SelectedDate ?? _goal.HanHoanThanh;
+            if (deadline.Date < _goal.NgayBatDau.Date)
+            {
+                ShowError($"Hạn hoàn thành không được trước ngày bắt đầu ({_goal.NgayBatDau:dd/MM/yyyy}).");
+                dpHanHoanThanh.Focus();
+                return;
+            }
 
             string selectedColor = GetSelectedColor();
             string selectedPriority = GetSelectedPriority();
             string selectedStatus = GetSelectedStatus();
 
-            _goal.TenMucTieu = txtTenMucTieu.Text.Trim();
-            _goal.MoTa = string.IsNullOrWhiteSpace(txtMoTa.Text) ? null : txtMoTa.Text.Trim();
-            _goal.SoTienMucTieu = targetAmount;
-            _goal.HanHoanThanh = deadline;
-            _goal.MauSac = selectedColor;
-            _goal.MucDoUuTien = selectedPriority;
-            _goal.SoTienMoiThang = monthlyAmount;
-            _goal.TrangThai = selectedStatus;
+            // Không sửa trực tiếp object đang bind lên danh sách trước khi SQL xác nhận thành công.
+            var updatedGoal = new MucTieuDTO
+            {
+                MaMucTieu = _goal.MaMucTieu,
+                MaNguoiDung = _goal.MaNguoiDung,
+                TenMucTieu = txtTenMucTieu.Text.Trim(),
+                MoTa = string.IsNullOrWhiteSpace(txtMoTa.Text) ? null : txtMoTa.Text.Trim(),
+                SoTienMucTieu = targetAmount,
+                SoTienHienTai = _goal.SoTienHienTai,
+                NgayBatDau = _goal.NgayBatDau,
+                HanHoanThanh = deadline,
+                MauSac = selectedColor,
+                MucDoUuTien = selectedPriority,
+                SoTienMoiThang = monthlyAmount,
+                TrangThai = selectedStatus,
+                NgayTao = _goal.NgayTao
+            };
 
             btnSave.IsEnabled = false;
 
             try
             {
-                bool success = _mucTieuBUS.Update(_goal);
+                bool success = _mucTieuBUS.Update(updatedGoal);
                 if (success)
                 {
+                    _goal.TenMucTieu = updatedGoal.TenMucTieu;
+                    _goal.MoTa = updatedGoal.MoTa;
+                    _goal.SoTienMucTieu = updatedGoal.SoTienMucTieu;
+                    _goal.HanHoanThanh = updatedGoal.HanHoanThanh;
+                    _goal.MauSac = updatedGoal.MauSac;
+                    _goal.MucDoUuTien = updatedGoal.MucDoUuTien;
+                    _goal.SoTienMoiThang = updatedGoal.SoTienMoiThang;
+                    _goal.TrangThai = updatedGoal.TrangThai;
                     var mainWindow = Owner as MainWindow ?? Window.GetWindow(this) as MainWindow;
                     Controls.CustomMessageBox.ShowSuccess("Cập nhật mục tiêu tài chính thành công!", "Thông báo", mainWindow);
                     DialogResult = true;
