@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
-        Title="Tạo ngân sách mới" Height="760" Width="470"
+        Title="Tạo ngân sách mới" Height="650" Width="470"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
@@ -90,45 +90,10 @@
                 <!-- BODY -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-4,0" Padding="4,0">
                     <StackPanel>
-                        <!-- AI đề xuất hạn mức, không tự lưu ngân sách -->
-                        <Border Background="#FFF7F5" BorderBrush="#FFD5CC" BorderThickness="1"
-                                CornerRadius="14" Padding="11" Margin="0,0,0,14">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="122"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <controls:LucideIcon Kind="Sparkles" Size="16" Stroke="#E8472A" Margin="0,0,7,0"/>
-                                        <TextBlock Text="AI gợi ý hạn mức" FontSize="13.5" FontWeight="Bold"
-                                                   Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    </StackPanel>
-                                    <ComboBox x:Name="cboAIProvider" Grid.Column="1" Height="32" SelectedIndex="0"
-                                              Style="{StaticResource ModernComboBoxStyle}">
-                                        <ComboBoxItem Content="GPT (Groq)" Tag="GPT"/>
-                                        <ComboBoxItem Content="Ollama" Tag="OLLAMA"/>
-                                    </ComboBox>
-                                </Grid>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="8"/>
-                                        <ColumnDefinition Width="90"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="txtAIGoal" Grid.Column="0" Height="40" MaxLength="200"
-                                             Style="{StaticResource ModernTextBoxStyle}"
-                                             ToolTip="Tùy chọn: Ví dụ muốn giảm chi tiêu khoảng 10%"
-                                             KeyDown="TxtAIGoal_KeyDown"/>
-                                    <Button x:Name="btnAISuggest" Grid.Column="2" Height="40" Content="Gợi ý"
-                                            Style="{StaticResource PrimaryButtonStyle}" Click="BtnAISuggest_Click"/>
-                                </Grid>
-                                <TextBlock x:Name="txtAIStatus"
-                                           Text="Chọn danh mục và kỳ áp dụng, AI sẽ tham khảo chi tiêu 90 ngày gần đây."
-                                           FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
-                                           TextWrapping="Wrap" Margin="2,6,0,0"/>
-                            </StackPanel>
-                        </Border>
+                        <controls:AIQuickEntryControl x:Name="aiQuickEntry" Margin="0,0,0,14"
+                                                      Title="AI gợi ý hạn mức" ActionText="Gợi ý"
+                                                      Hint="Tùy chọn: Ví dụ muốn giảm chi tiêu khoảng 10%"
+                                                      AnalyzeRequested="BtnAISuggest_Click"/>
                         <!-- 1. Danh mục chi tiêu -->
                         <TextBlock Text="1. Danh mục chi tiêu áp dụng *" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,5"/>
                         <ComboBox x:Name="cboDanhMuc" Style="{StaticResource ModernComboBoxStyle}" Height="40" Margin="0,0,0,14" SelectionChanged="CboDanhMuc_SelectionChanged"/>

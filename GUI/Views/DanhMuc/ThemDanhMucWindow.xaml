@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
-        Title="Thêm danh mục mới" Height="720" Width="470"
+        Title="Thêm danh mục mới" Height="650" Width="470"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         TextOptions.TextFormattingMode="Display"
@@ -128,45 +128,12 @@
                 </Grid>
 
                 <!-- BODY -->
-                <StackPanel Grid.Row="1">
-                    <!-- AI chỉ đề xuất và điền form; người dùng vẫn quyết định lưu -->
-                    <Border Background="#FFF7F5" BorderBrush="#FFD5CC" BorderThickness="1"
-                            CornerRadius="14" Padding="11" Margin="0,0,0,14">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="122"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <controls:LucideIcon Kind="Sparkles" Size="16" Stroke="#E8472A" Margin="0,0,7,0"/>
-                                    <TextBlock Text="Gợi ý bằng AI" FontSize="13.5" FontWeight="Bold"
-                                               Foreground="{StaticResource TextPrimaryBrush}"/>
-                                </StackPanel>
-                                <ComboBox x:Name="cboAIProvider" Grid.Column="1" Height="32" SelectedIndex="0"
-                                          Style="{StaticResource ModernComboBoxStyle}">
-                                    <ComboBoxItem Content="GPT (Groq)" Tag="GPT"/>
-                                    <ComboBoxItem Content="Ollama" Tag="OLLAMA"/>
-                                </ComboBox>
-                            </Grid>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="8"/>
-                                    <ColumnDefinition Width="90"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox x:Name="txtAIPrompt" Grid.Column="0" Height="40" MaxLength="250"
-                                         Style="{StaticResource ModernTextBoxStyle}"
-                                         ToolTip="Ví dụ: Tôi muốn theo dõi tiền mua sách mỗi tháng"
-                                         KeyDown="TxtAIPrompt_KeyDown"/>
-                                <Button x:Name="btnAISuggest" Grid.Column="2" Height="40" Content="Gợi ý"
-                                        Style="{StaticResource PrimaryButtonStyle}" Click="BtnAISuggest_Click"/>
-                            </Grid>
-                            <TextBlock x:Name="txtAIStatus" Text="Ví dụ: Tôi muốn theo dõi tiền mua sách mỗi tháng"
-                                       FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
-                                       TextWrapping="Wrap" Margin="2,6,0,0"/>
-                        </StackPanel>
-                    </Border>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-4,0" Padding="4,0">
+                <StackPanel>
+                    <controls:AIQuickEntryControl x:Name="aiQuickEntry" Margin="0,0,0,14"
+                                                  Title="Gợi ý bằng AI" ActionText="Gợi ý"
+                                                  Hint="Ví dụ: Tôi muốn theo dõi tiền mua sách mỗi tháng"
+                                                  AnalyzeRequested="BtnAISuggest_Click"/>
 
                     <!-- 1. Nhóm danh mục (CỐ ĐỊNH hoặc KHÁC) -->
                     <TextBlock Text="1. Nhóm danh mục (Tính chất phân loại) *" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,6"/>
@@ -236,6 +203,7 @@
                                   Foreground="{StaticResource TextPrimaryBrush}" Cursor="Hand"/>
                     </Border>
                 </StackPanel>
+                </ScrollViewer>
 
                 <!-- ACTIONS -->
                 <StackPanel Grid.Row="2" Margin="0,14,0,0">

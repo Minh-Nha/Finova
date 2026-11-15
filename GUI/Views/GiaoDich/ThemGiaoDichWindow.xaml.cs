@@ -82,7 +82,7 @@ namespace GUI.Views
                 txtSubHeader.Text = "Cập nhật chi tiết giao dịch (số tiền và danh mục được cố định)";
                 txtSubmit.Text = "Cập nhật";
                 iconSubmit.Kind = "Check";
-                panelAIEntry.Visibility = Visibility.Collapsed;
+                aiQuickEntry.Visibility = Visibility.Collapsed;
 
                 _currentLoai = _editingItem.LoaiGiaoDich == "THU" ? "THU" : "CHI";
                 UpdateTabUi(_currentLoai);
@@ -354,20 +354,13 @@ namespace GUI.Views
             await AnalyzeAIInputAsync();
         }
 
-        private async void TxtAIPrompt_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Enter) return;
-            e.Handled = true;
-            await AnalyzeAIInputAsync();
-        }
-
         private async Task AnalyzeAIInputAsync()
         {
-            string input = txtAIPrompt.Text?.Trim() ?? string.Empty;
+            string input = aiQuickEntry.Prompt;
             if (input.Length < 3)
             {
-                txtAIStatus.Text = "Hãy mô tả giao dịch, ví dụ: Mua cà phê 35k sáng nay.";
-                txtAIPrompt.Focus();
+                aiQuickEntry.Status = "Hãy mô tả giao dịch, ví dụ: Mua cà phê 35k sáng nay.";
+                aiQuickEntry.FocusPrompt();
                 return;
             }
 
@@ -375,22 +368,21 @@ namespace GUI.Views
             var categories = cboDanhMuc.ItemsSource?.Cast<DanhMucDTO>().ToList() ?? new();
             if (accounts.Count == 0 || categories.Count == 0)
             {
-                txtAIStatus.Text = "Cần có ít nhất một tài khoản và một danh mục để tạo bản nháp.";
+                aiQuickEntry.Status = "Cần có ít nhất một tài khoản và một danh mục để tạo bản nháp.";
                 return;
             }
 
             _aiRequest?.Cancel();
             _aiRequest?.Dispose();
             _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
-            btnAIAnalyze.IsEnabled = false;
-            cboAIProvider.IsEnabled = false;
-            txtAIStatus.Text = "AI đang đọc mô tả giao dịch...";
+            aiQuickEntry.SetBusy(true);
+            aiQuickEntry.Status = "AI đang đọc mô tả giao dịch...";
 
             try
             {
                 string prompt = AITransactionDraftParser.BuildSystemPrompt(
                     accounts.Select(x => x.TenTaiKhoan), categories.Select(x => x.TenHienThi));
-                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                string provider = aiQuickEntry.SelectedProvider;
                 GroqChatResult result = provider == "OLLAMA"
                     ? await _ollamaSettings.SendStructuredMessageAsync(prompt, input, _aiRequest.Token)
                     : await _groqService.SendMessageAsync(
@@ -398,31 +390,30 @@ namespace GUI.Views
 
                 if (!result.Success)
                 {
-                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    aiQuickEntry.Status = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
                     return;
                 }
 
                 if (!AITransactionDraftParser.TryParse(result.Content, out var draft, out string error))
                 {
-                    txtAIStatus.Text = error;
+                    aiQuickEntry.Status = error;
                     return;
                 }
 
                 ApplyAIDraft(draft, accounts);
-                txtAIStatus.Text = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
+                aiQuickEntry.Status = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
             }
             catch (OperationCanceledException)
             {
-                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+                aiQuickEntry.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
             }
             catch (Exception ex)
             {
-                txtAIStatus.Text = "Không thể tạo bản nháp: " + ex.Message;
+                aiQuickEntry.Status = "Không thể tạo bản nháp: " + ex.Message;
             }
             finally
             {
-                btnAIAnalyze.IsEnabled = true;
-                cboAIProvider.IsEnabled = true;
+                aiQuickEntry.SetBusy(false);
             }
         }
 

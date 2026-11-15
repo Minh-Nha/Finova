@@ -187,34 +187,26 @@ namespace GUI.Views
             await SuggestBudgetAsync();
         }
 
-        private async void TxtAIGoal_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Enter) return;
-            e.Handled = true;
-            await SuggestBudgetAsync();
-        }
-
         private async Task SuggestBudgetAsync()
         {
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0 || cboDanhMuc.SelectedItem is not DanhMucDTO category)
             {
-                txtAIStatus.Text = "Vui lòng chọn danh mục trước khi yêu cầu AI gợi ý.";
+                aiQuickEntry.Status = "Vui lòng chọn danh mục trước khi yêu cầu AI gợi ý.";
                 return;
             }
             if (!dpNgayBatDau.SelectedDate.HasValue || !dpNgayKetThuc.SelectedDate.HasValue ||
                 dpNgayBatDau.SelectedDate.Value.Date > dpNgayKetThuc.SelectedDate.Value.Date)
             {
-                txtAIStatus.Text = "Vui lòng chọn khoảng thời gian ngân sách hợp lệ.";
+                aiQuickEntry.Status = "Vui lòng chọn khoảng thời gian ngân sách hợp lệ.";
                 return;
             }
 
             _aiRequest?.Cancel();
             _aiRequest?.Dispose();
             _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
-            btnAISuggest.IsEnabled = false;
-            cboAIProvider.IsEnabled = false;
-            txtAIStatus.Text = "Đang tổng hợp lịch sử chi tiêu và xin gợi ý từ AI...";
+            aiQuickEntry.SetBusy(true);
+            aiQuickEntry.Status = "Đang tổng hợp lịch sử chi tiêu và xin gợi ý từ AI...";
 
             try
             {
@@ -238,11 +230,11 @@ namespace GUI.Views
                     dpNgayBatDau.SelectedDate.Value.Date,
                     dpNgayKetThuc.SelectedDate.Value.Date,
                     spent, transactionCount, 90);
-                string goal = txtAIGoal.Text?.Trim() ?? string.Empty;
+                string goal = aiQuickEntry.Prompt;
                 string request = goal.Length == 0
                     ? "Hãy đề xuất hạn mức phù hợp từ dữ liệu đã cung cấp."
                     : "Mục tiêu bổ sung của người dùng: " + goal;
-                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                string provider = aiQuickEntry.SelectedProvider;
                 GroqChatResult result = provider == "OLLAMA"
                     ? await _ollamaSettings.SendStructuredMessageAsync(prompt, request, _aiRequest.Token)
                     : await _groqService.SendMessageAsync(
@@ -250,30 +242,29 @@ namespace GUI.Views
 
                 if (!result.Success)
                 {
-                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    aiQuickEntry.Status = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
                     return;
                 }
                 if (!AIBudgetDraftParser.TryParse(result.Content, out var draft, out string error))
                 {
-                    txtAIStatus.Text = error;
+                    aiQuickEntry.Status = error;
                     return;
                 }
 
                 CurrencyInputHelper.SetAmount(txtHanMuc, draft.HanMuc);
-                txtAIStatus.Text = $"Gợi ý {(provider == "OLLAMA" ? "Ollama" : "GPT")}: {draft.LyDo} Hãy kiểm tra trước khi tạo.";
+                aiQuickEntry.Status = $"Gợi ý {(provider == "OLLAMA" ? "Ollama" : "GPT")}: {draft.LyDo} Hãy kiểm tra trước khi tạo.";
             }
             catch (OperationCanceledException)
             {
-                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+                aiQuickEntry.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
             }
             catch (Exception ex)
             {
-                txtAIStatus.Text = "Không thể gợi ý ngân sách: " + ex.Message;
+                aiQuickEntry.Status = "Không thể gợi ý ngân sách: " + ex.Message;
             }
             finally
             {
-                btnAISuggest.IsEnabled = true;
-                cboAIProvider.IsEnabled = true;
+                aiQuickEntry.SetBusy(false);
             }
         }
 

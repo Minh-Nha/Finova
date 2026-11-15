@@ -114,40 +114,32 @@ namespace GUI.Views
             await AnalyzeRecurringInputAsync();
         }
 
-        private async void TxtAIPrompt_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key != Key.Enter) return;
-            e.Handled = true;
-            await AnalyzeRecurringInputAsync();
-        }
-
         private async Task AnalyzeRecurringInputAsync()
         {
-            string input = txtAIPrompt.Text?.Trim() ?? string.Empty;
+            string input = aiQuickEntry.Prompt;
             if (input.Length < 3)
             {
-                txtAIStatus.Text = "Hãy mô tả giao dịch và lịch lặp lại.";
-                txtAIPrompt.Focus();
+                aiQuickEntry.Status = "Hãy mô tả giao dịch và lịch lặp lại.";
+                aiQuickEntry.FocusPrompt();
                 return;
             }
             if (_taiKhoanList.Count == 0)
             {
-                txtAIStatus.Text = "Cần có ít nhất một tài khoản để tạo lịch định kỳ.";
+                aiQuickEntry.Status = "Cần có ít nhất một tài khoản để tạo lịch định kỳ.";
                 return;
             }
 
             _aiRequest?.Cancel();
             _aiRequest?.Dispose();
             _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
-            btnAIAnalyze.IsEnabled = false;
-            cboAIProvider.IsEnabled = false;
-            txtAIStatus.Text = "AI đang đọc mô tả lịch định kỳ...";
+            aiQuickEntry.SetBusy(true);
+            aiQuickEntry.Status = "AI đang đọc mô tả lịch định kỳ...";
 
             try
             {
                 string prompt = AIRecurringDraftParser.BuildSystemPrompt(
                     _taiKhoanList.Select(x => x.TenTaiKhoan), _danhMucList.Select(x => x.TenDanhMuc));
-                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                string provider = aiQuickEntry.SelectedProvider;
                 GroqChatResult result = provider == "OLLAMA"
                     ? await _ollamaSettings.SendStructuredMessageAsync(prompt, input, _aiRequest.Token)
                     : await _groqService.SendMessageAsync(
@@ -155,30 +147,29 @@ namespace GUI.Views
 
                 if (!result.Success)
                 {
-                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    aiQuickEntry.Status = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
                     return;
                 }
                 if (!AIRecurringDraftParser.TryParse(result.Content, out var draft, out string error))
                 {
-                    txtAIStatus.Text = error;
+                    aiQuickEntry.Status = error;
                     return;
                 }
 
                 ApplyAIRecurringDraft(draft);
-                txtAIStatus.Text = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
+                aiQuickEntry.Status = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
             }
             catch (OperationCanceledException)
             {
-                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+                aiQuickEntry.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
             }
             catch (Exception ex)
             {
-                txtAIStatus.Text = "Không thể tạo lịch bằng AI: " + ex.Message;
+                aiQuickEntry.Status = "Không thể tạo lịch bằng AI: " + ex.Message;
             }
             finally
             {
-                btnAIAnalyze.IsEnabled = true;
-                cboAIProvider.IsEnabled = true;
+                aiQuickEntry.SetBusy(false);
             }
         }
 
