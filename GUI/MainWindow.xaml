@@ -283,7 +283,9 @@
             </Grid.RowDefinitions>
 
             <!-- TOP HEADER (Translucent Glass Pills matching reference) -->
-            <Grid Grid.Row="0" Margin="18,22,24,10">
+            <!-- Compact desktop header: preserves controls while returning more
+                 vertical space on 15.6-inch Full-HD screens at 125% scaling. -->
+            <Grid Grid.Row="0" Margin="18,14,24,6">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>

@@ -205,20 +205,20 @@
     </UserControl.Resources>
 
     <!-- Main Background: Transparent to let MainWindow's gradient show through -->
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
         <!-- Fluid page shell shared with Dashboard, TaiKhoan and DanhMuc. -->
-        <Grid Margin="24,24,24,40" HorizontalAlignment="Stretch">
+        <Grid Margin="20,16,20,28" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="24"/>
+                <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="24"/>
+                <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="20"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="24"/>
+                <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 

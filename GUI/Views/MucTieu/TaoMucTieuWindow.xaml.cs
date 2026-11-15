@@ -10,6 +10,8 @@ namespace GUI.Views
     public partial class TaoMucTieuWindow : Window
     {
         private readonly MucTieuBUS _mucTieuBUS;
+        private bool _isUpdatingMonthlySuggestion;
+        private bool _monthlyAmountEditedByUser;
 
         public TaoMucTieuWindow()
         {
@@ -35,7 +37,17 @@ namespace GUI.Views
                 UpdateAmountPreviews();
                 UpdateLiveDailyRate();
             };
-            txtDuKienNap.TextChanged += (s, e) => { if (lblError != null) lblError.Visibility = Visibility.Collapsed; };
+            txtDuKienNap.TextChanged += (s, e) =>
+            {
+                if (lblError != null) lblError.Visibility = Visibility.Collapsed;
+
+                // Chỉ khóa gợi ý tự động khi người dùng thật sự sửa ô này.
+                // Thay đổi do UpdateLiveDailyRate tạo ra không được xem là nhập tay.
+                if (!_isUpdatingMonthlySuggestion)
+                {
+                    _monthlyAmountEditedByUser = true;
+                }
+            };
             dpHanHoanThanh.SelectedDateChanged += (s, e) => UpdateLiveDailyRate();
 
             UpdateAmountPreviews();
@@ -79,10 +91,20 @@ namespace GUI.Views
                 lblLiveDailyRate.Text = $"💡 Dự kiến cần tích lũy: ~{daily:N0} ₫/ngày ({days} ngày tới) • ~{monthly:N0} ₫/tháng";
                 borderLiveDailyRate.Visibility = Visibility.Visible;
 
-                // Tự động gợi ý vào ô dự kiến nạp mỗi tháng nếu ô này đang bằng 0 hoặc rỗng
-                if (string.IsNullOrWhiteSpace(txtDuKienNap.Text) || txtDuKienNap.Text == "0" || txtDuKienNap.Text == "0 đ")
+                // Tiếp tục làm mới gợi ý trong suốt lúc người dùng nhập số tiền
+                // mục tiêu. Chỉ dừng tự động khi họ chủ động sửa ô tiền mỗi tháng.
+                decimal currentMonthly = Helpers.CurrencyInputHelper.GetAmount(txtDuKienNap);
+                if (!_monthlyAmountEditedByUser || currentMonthly <= 0)
                 {
-                    Helpers.CurrencyInputHelper.SetAmount(txtDuKienNap, (long)monthly);
+                    _isUpdatingMonthlySuggestion = true;
+                    try
+                    {
+                        Helpers.CurrencyInputHelper.SetAmount(txtDuKienNap, (long)monthly);
+                    }
+                    finally
+                    {
+                        _isUpdatingMonthlySuggestion = false;
+                    }
                 }
             }
             else

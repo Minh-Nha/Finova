@@ -102,9 +102,9 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <!-- Fluid page shell shared with the other primary screens. -->
-        <StackPanel Margin="24,24,24,40" HorizontalAlignment="Stretch">
+        <StackPanel Margin="20,16,20,28" HorizontalAlignment="Stretch">
             <!-- PAGE HEADER -->
             <Grid Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>

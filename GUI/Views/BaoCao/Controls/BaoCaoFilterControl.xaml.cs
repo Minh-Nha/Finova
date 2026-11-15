@@ -144,6 +144,11 @@ namespace GUI.Views.BaoCao.Controls
             FilterChanged?.Invoke(this, _currentFilter);
         }
 
-        private sealed record AccountFilterOption(int? Id, string Name);
+        public sealed record AccountFilterOption(int? Id, string Name)
+        {
+            // Fallback cho các ControlTemplate ComboBox dùng SelectionBoxItem
+            // trực tiếp thay vì áp dụng DisplayMemberPath/ItemTemplate.
+            public override string ToString() => Name;
+        }
     }
 }

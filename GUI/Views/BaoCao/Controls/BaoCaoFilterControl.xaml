@@ -125,10 +125,16 @@
                 <ComboBox x:Name="cbTaiKhoan"
                           Style="{StaticResource FilterComboBoxStyle}"
                           Width="165" Margin="0,0,6,6"
-                          DisplayMemberPath="Name"
                           SelectedValuePath="Id"
                           VirtualizingPanel.IsVirtualizing="False"
-                          SelectionChanged="CbTaiKhoan_SelectionChanged"/>
+                          SelectionChanged="CbTaiKhoan_SelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </WrapPanel>
 
             <!-- Right: Refresh & Export Buttons -->
