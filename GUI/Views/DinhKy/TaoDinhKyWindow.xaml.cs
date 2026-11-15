@@ -23,6 +23,7 @@ namespace GUI.Views
         private readonly IGroqAIService _groqService = new GroqAIService();
         private readonly OllamaGatewaySettings _ollamaSettings = new();
         private CancellationTokenSource? _aiRequest;
+        private readonly AIRecurringDraftDTO? _initialDraft;
 
         public TaoDinhKyWindow()
         {
@@ -42,9 +43,19 @@ namespace GUI.Views
             txtSoTien.TextChanged += (s, e) => ClearError();
         }
 
+        public TaoDinhKyWindow(AIRecurringDraftDTO draft) : this()
+        {
+            _initialDraft = draft;
+        }
+
         private void TaoDinhKyWindow_Loaded(object sender, RoutedEventArgs e)
         {
             LoadData();
+            if (_initialDraft != null)
+            {
+                ApplyAIRecurringDraft(_initialDraft);
+                aiQuickEntry.Status = "Bản nháp đang chờ bạn kiểm tra và xác nhận lưu.";
+            }
         }
 
         private void LoadData()
@@ -157,6 +168,8 @@ namespace GUI.Views
                 }
 
                 ApplyAIRecurringDraft(draft);
+                AIReviewDraftStore.Add(UserSession.CurrentUser?.MaNguoiDung ?? 0, "DINH_KY",
+                    draft.TenGiaoDich, $"{draft.Loai} · {draft.SoTien:N0} đ · {draft.TanSuat}", provider, draft);
                 aiQuickEntry.Status = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
             }
             catch (OperationCanceledException)

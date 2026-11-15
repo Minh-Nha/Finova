@@ -193,6 +193,8 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
@@ -409,8 +411,15 @@
             </Grid>
             </Border>
 
-            <!-- ROW 4: ACCOUNTS LIST (REALISTIC BANK CARDS) -->
-            <Grid Grid.Row="4" Margin="0,8,0,0">
+            <!-- ROW 4: READ-ONLY AI ASSET ADVISOR -->
+            <controls:AIQuickEntryControl x:Name="aiAccountAdvisor" Grid.Row="4"
+                                          Title="AI phân tích tài khoản"
+                                          Hint="Có thể để trống để AI tự đánh giá phân bổ tài sản hiện tại"
+                                          ActionText="Phân tích"
+                                          AnalyzeRequested="AIAccountAdvisor_AnalyzeRequested"/>
+
+            <!-- ROW 6: ACCOUNTS LIST (REALISTIC BANK CARDS) -->
+            <Grid Grid.Row="6" Margin="0,8,0,0">
                 <!-- Loading State Overlay -->
                 <Border x:Name="borderLoading" Visibility="Collapsed" Background="#60FFFFFF" CornerRadius="20" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="30" Panel.ZIndex="10">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">

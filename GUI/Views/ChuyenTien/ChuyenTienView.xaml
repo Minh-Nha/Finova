@@ -211,6 +211,11 @@
                         Padding="30,28">
 
                     <StackPanel>
+                        <controls:AIQuickEntryControl x:Name="aiQuickEntry" Margin="0,0,0,16"
+                                                      Title="Soạn chuyển tiền bằng AI"
+                                                      Hint="VD: Chuyển 500 nghìn từ MB Bank sang MoMo để chi tiêu tuần này"
+                                                      ActionText="Tạo bản nháp"
+                                                      AnalyzeRequested="AIQuickEntry_AnalyzeRequested"/>
                         <!-- STEP 1: FROM ACCOUNT -->
                         <TextBlock Text="1. TÀI KHOẢN NGUỒN" Style="{StaticResource FieldLabelStyle}" Foreground="#C2410C"/>
                         <ComboBox x:Name="cboTaiKhoanNguon" 

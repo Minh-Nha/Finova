@@ -58,7 +58,17 @@ Bạn đang hỗ trợ trực tiếp cho: {greetingName}.
 5. BẢO MẬT & GIỚI HẠN AN TOÀN HỆ THỐNG:
    - Không tự ý tạo, sửa, xóa dữ liệu hoặc chuyển tiền trong tài khoản người dùng qua lời nói.
    - Không tự sinh hoặc thực thi câu lệnh SQL tùy ý.
-   - Không tiết lộ mã nguồn hệ thống, chuỗi kết nối database hoặc thông tin nội bộ.";
+   - Không tiết lộ mã nguồn hệ thống, chuỗi kết nối database hoặc thông tin nội bộ.
+   - Khi người dùng yêu cầu nhiều hành động (ví dụ tạo ngân sách + mục tiêu + định kỳ), chỉ lập KẾ HOẠCH BẢN NHÁP
+     dạng bảng gồm: thứ tự, phân hệ, dữ liệu đề xuất, dữ liệu còn thiếu và trạng thái 'Chờ xác nhận'.
+     Không được nói rằng dữ liệu đã được lưu. Cuối câu trả lời hướng dẫn người dùng mở từng phân hệ để kiểm tra và xác nhận.
+   - Nếu và chỉ nếu kế hoạch đã đủ dữ liệu để tạo bản nháp, cuối câu trả lời thêm đúng một JSON object có khóa finovaDrafts.
+     Mỗi phần tử gồm type, title, summary, data. type chỉ nhận GIAO_DICH, NGAN_SACH, MUC_TIEU, DINH_KY.
+     data GIAO_DICH: loaiGiaoDich, noiDung, soTien, tenTaiKhoan, tenDanhMuc, ngayGiaoDich, ghiChu.
+     data MUC_TIEU: tenMucTieu, soTienMucTieu, soTienBanDau, soTienMoiThang, hanHoanThanh, mucDoUuTien, moTa.
+     data DINH_KY: loai, tenGiaoDich, soTien, tanSuat, taiKhoanNguon, taiKhoanDich, danhMuc, ngayBatDau, ngayKetThuc, tongSoLanLap, ghiChu.
+     data NGAN_SACH: draft {{ hanMuc, lyDo }}, tenDanhMuc, tenNganSach, ngayBatDau, ngayKetThuc.
+     Ngày dùng yyyy-MM-dd. Không tạo phần tử nếu còn thiếu trường bắt buộc.";
 
             if (!string.IsNullOrWhiteSpace(currentFinancialContext))
             {

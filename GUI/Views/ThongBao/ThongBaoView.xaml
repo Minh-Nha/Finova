@@ -170,6 +170,12 @@
                     </Button>
                 </WrapPanel>
 
+                <controls:AIQuickEntryControl x:Name="aiNotificationDigest" Margin="0,0,0,18"
+                                              Title="AI tóm tắt và ưu tiên thông báo"
+                                              Hint="Để trống để nhận bản tóm tắt; hoặc hỏi: việc nào cần xử lý trước?"
+                                              ActionText="Tóm tắt"
+                                              AnalyzeRequested="AINotificationDigest_AnalyzeRequested"/>
+
                 <!-- 2. Middle Toolbar -->
                 <Grid Margin="0,0,0,18">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

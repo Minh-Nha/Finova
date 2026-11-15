@@ -124,6 +124,7 @@ namespace GUI
             BtnDinhKy.Style = defaultStyle;
             BtnBaoCao.Style = defaultStyle;
             BtnAIChat.Style = defaultStyle;
+            BtnAIReview.Style = defaultStyle;
             BtnThongBao.Style = defaultStyle;
             BtnCaiDat.Style = defaultStyle;
 
@@ -201,6 +202,12 @@ namespace GUI
             SetActiveMenu(sender as Button);
         }
 
+        private void AIReview_Click(object sender, RoutedEventArgs e)
+        {
+            MainContent.Content = new GUI.Views.AIReviewCenterView();
+            SetActiveMenu(sender as Button);
+        }
+
         private void ThongBao_Click(object sender, RoutedEventArgs e)
         {
             MainContent.Content = new GUI.Views.ThongBaoView();
@@ -258,6 +265,10 @@ namespace GUI
                 case "AIChat":
                     MainContent.Content = new GUI.Views.AIChatView();
                     SetActiveMenu(BtnAIChat);
+                    break;
+                case "AIReview":
+                    MainContent.Content = new GUI.Views.AIReviewCenterView();
+                    SetActiveMenu(BtnAIReview);
                     break;
                 case "ThongBao":
                     MainContent.Content = new GUI.Views.ThongBaoView();

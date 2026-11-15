@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 
 namespace GUI.Views
@@ -21,6 +25,9 @@ namespace GUI.Views
         private readonly GiaoDichBUS _giaoDichBUS;
         private readonly TaiKhoanBUS _taiKhoanBUS;
         private readonly DanhMucBUS _danhMucBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiSearchRequest;
 
         private int _currentPage = 1;
         private int _pageSize = 10;
@@ -34,6 +41,97 @@ namespace GUI.Views
         private int? _selectedDanhMucId = null;
         private DateTime? _tuNgay = null;
         private DateTime? _denNgay = null;
+
+        private async void AITransactionSearch_AnalyzeRequested(object sender, RoutedEventArgs e)
+        {
+            string request = aiTransactionSearch.Prompt;
+            if (string.IsNullOrWhiteSpace(request))
+            {
+                aiTransactionSearch.Status = "Hãy mô tả giao dịch cần tìm.";
+                aiTransactionSearch.FocusPrompt();
+                return;
+            }
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0) return;
+            _aiSearchRequest?.Cancel();
+            _aiSearchRequest?.Dispose();
+            _aiSearchRequest = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            aiTransactionSearch.SetBusy(true);
+            aiTransactionSearch.Status = "Finova AI đang chuyển câu hỏi thành bộ lọc...";
+
+            try
+            {
+                var accounts = _taiKhoanBUS.GetByUser(userId);
+                var categories = _danhMucBUS.GetByUser(userId);
+                string systemPrompt = AITransactionFilterParser.BuildSystemPrompt(DateTime.Today,
+                    accounts.Select(x => x.TenTaiKhoan), categories.Select(x => x.TenDanhMuc));
+                string provider = aiTransactionSearch.SelectedProvider;
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(systemPrompt, request, _aiSearchRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", request) }, systemPrompt, _aiSearchRequest.Token);
+
+                if (!result.Success)
+                {
+                    aiTransactionSearch.Status = result.ErrorMessage ?? "Không thể kết nối tới AI.";
+                    return;
+                }
+                if (!AITransactionFilterParser.TryParse(result.Content, out var filter, out string error))
+                {
+                    aiTransactionSearch.Status = error;
+                    return;
+                }
+
+                ApplyAITransactionFilter(filter, accounts, categories);
+                aiTransactionSearch.Status = $"Đã áp dụng bộ lọc bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}.";
+                LoadData();
+            }
+            catch (OperationCanceledException)
+            {
+                aiTransactionSearch.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                aiTransactionSearch.Status = "Không thể lọc bằng AI: " + ex.Message;
+            }
+            finally
+            {
+                aiTransactionSearch.SetBusy(false);
+            }
+        }
+
+        private void ApplyAITransactionFilter(AITransactionFilterDTO filter,
+            IReadOnlyCollection<TaiKhoanDTO> accounts, IReadOnlyCollection<DanhMucDTO> categories)
+        {
+            _currentPage = 1;
+            _currentKeyword = string.IsNullOrWhiteSpace(filter.Keyword) ? null : filter.Keyword;
+            _currentLoai = string.IsNullOrWhiteSpace(filter.LoaiGiaoDich) ? null : filter.LoaiGiaoDich;
+            _tuNgay = filter.TuNgay;
+            _denNgay = filter.DenNgay;
+            _selectedTaiKhoanId = FindBestMatch(accounts, filter.TenTaiKhoan, x => x.TenTaiKhoan)?.MaTaiKhoan;
+            _selectedDanhMucId = FindBestMatch(categories, filter.TenDanhMuc, x => x.TenDanhMuc)?.MaDanhMuc;
+
+            txtSearch.Text = filter.Keyword;
+            txtSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(filter.Keyword) ? Visibility.Visible : Visibility.Collapsed;
+            btnClearSearch.Visibility = string.IsNullOrWhiteSpace(filter.Keyword) ? Visibility.Collapsed : Visibility.Visible;
+            cboFilterTaiKhoan.SelectedValue = _selectedTaiKhoanId ?? 0;
+            cboFilterDanhMuc.SelectedValue = _selectedDanhMucId ?? 0;
+            dpFilterTuNgay.SelectedDate = _tuNgay;
+            dpFilterDenNgay.SelectedDate = _denNgay;
+
+            UpdateTabStyles(_currentLoai == "THU" ? btnTabThu : _currentLoai == "CHI" ? btnTabChi : btnTabTatCa);
+        }
+
+        private static T? FindBestMatch<T>(IEnumerable<T> items, string requested, Func<T, string> getName)
+            where T : class
+        {
+            if (string.IsNullOrWhiteSpace(requested)) return null;
+            string value = requested.Trim();
+            return items.FirstOrDefault(x => string.Equals(getName(x), value, StringComparison.CurrentCultureIgnoreCase))
+                ?? items.FirstOrDefault(x => getName(x).Contains(value, StringComparison.CurrentCultureIgnoreCase)
+                    || value.Contains(getName(x), StringComparison.CurrentCultureIgnoreCase));
+        }
 
         public GiaoDichView()
         {

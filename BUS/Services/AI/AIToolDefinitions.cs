@@ -134,7 +134,7 @@ namespace BUS.Services.AI
                     function = new
                     {
                         name = "detect_spending_anomalies",
-                        description = "Phát hiện các bất thường tài chính (chi tiêu đột biến so với tháng trước, chi tiêu vượt thu nhập, vượt ngân sách, mục tiêu bị trễ hạn).",
+                        description = "Phát hiện các bất thường tài chính (chi tiêu đột biến, giao dịch có thể trùng, khoản chi lệch lịch sử, chi vượt thu nhập/ngân sách, mục tiêu bị trễ hạn).",
                         parameters = new
                         {
                             type = "object",

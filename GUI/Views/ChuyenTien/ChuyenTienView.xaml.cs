@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 using GUI.Helpers;
 
@@ -20,6 +24,9 @@ namespace GUI.Views
     public partial class ChuyenTienView : UserControl
     {
         private readonly ChuyenTienBUS _bus;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
         private List<TaiKhoanDTO> _allAccounts = new();
         private List<TaiKhoanDTO> _destinationAccounts = new();
         private bool _isUpdatingSelection = false;
@@ -119,6 +126,79 @@ namespace GUI.Views
             catch (Exception ex)
             {
                 ShowError("Không thể tải danh sách tài khoản: " + ex.Message);
+            }
+        }
+
+        private async void AIQuickEntry_AnalyzeRequested(object sender, RoutedEventArgs e)
+        {
+            string request = aiQuickEntry.Prompt;
+            if (string.IsNullOrWhiteSpace(request))
+            {
+                aiQuickEntry.Status = "Hãy mô tả số tiền, tài khoản nguồn và tài khoản nhận.";
+                aiQuickEntry.FocusPrompt();
+                return;
+            }
+            if (_allAccounts.Count < 2)
+            {
+                aiQuickEntry.Status = "Cần ít nhất hai tài khoản đang hoạt động để chuyển tiền nội bộ.";
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            aiQuickEntry.SetBusy(true);
+            aiQuickEntry.Status = "Finova AI đang soạn bản nháp chuyển tiền...";
+
+            try
+            {
+                string systemPrompt = AITransferDraftParser.BuildSystemPrompt(_allAccounts);
+                string provider = aiQuickEntry.SelectedProvider;
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(systemPrompt, request, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", request) }, systemPrompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    aiQuickEntry.Status = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+                if (!AITransferDraftParser.TryParse(result.Content, _allAccounts, out var draft, out string error))
+                {
+                    aiQuickEntry.Status = error;
+                    return;
+                }
+
+                TaiKhoanDTO source = _allAccounts.First(x => x.MaTaiKhoan == draft.TaiKhoanNguonId);
+                cboTaiKhoanNguon.SelectedItem = source;
+                TaiKhoanDTO? destination = _destinationAccounts.FirstOrDefault(
+                    x => x.MaTaiKhoan == draft.TaiKhoanDichId);
+                if (destination == null)
+                {
+                    aiQuickEntry.Status = "Tài khoản nhận AI chọn không còn khả dụng.";
+                    return;
+                }
+
+                cboTaiKhoanDich.SelectedItem = destination;
+                CurrencyInputHelper.SetAmount(txtSoTien, draft.SoTien);
+                txtNoiDung.Text = draft.NoiDung;
+                UpdateAccountCards();
+                UpdatePreview();
+                ValidateFormAndToggleButton();
+                aiQuickEntry.Status = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra rồi xác nhận.";
+            }
+            catch (OperationCanceledException)
+            {
+                aiQuickEntry.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                aiQuickEntry.Status = "Không thể tạo bản nháp chuyển tiền: " + ex.Message;
+            }
+            finally
+            {
+                aiQuickEntry.SetBusy(false);
             }
         }
 

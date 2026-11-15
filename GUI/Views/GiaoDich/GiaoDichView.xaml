@@ -220,6 +220,8 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="16"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="16"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <!-- ROW 0: PAGE INTRO -->
@@ -370,8 +372,15 @@
             </Grid>
             </Border>
 
-            <!-- ROW 8: Advanced Filter Panel (Collapsible) -->
-            <Border x:Name="pnlFilterBox" Grid.Row="8" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="20" Effect="{StaticResource CardShadow}" Padding="20,16">
+            <!-- ROW 8: Natural-language transaction search -->
+            <controls:AIQuickEntryControl x:Name="aiTransactionSearch" Grid.Row="8"
+                                          Title="Tìm giao dịch bằng câu tự nhiên"
+                                          Hint="Ví dụ: các khoản chi ăn uống từ MB Bank trong tháng này"
+                                          ActionText="Lọc bằng AI"
+                                          AnalyzeRequested="AITransactionSearch_AnalyzeRequested"/>
+
+            <!-- ROW 10: Advanced Filter Panel (Collapsible) -->
+            <Border x:Name="pnlFilterBox" Grid.Row="10" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="20" Effect="{StaticResource CardShadow}" Padding="20,16">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -427,8 +436,8 @@
                 </Grid>
             </Border>
 
-            <!-- ROW 10: TRANSACTION LIST & EMPTY & LOADING & PAGINATION -->
-            <Border Grid.Row="10" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24,16,24,24">
+            <!-- ROW 12: TRANSACTION LIST & EMPTY & LOADING & PAGINATION -->
+            <Border Grid.Row="12" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24,16,24,24">
                 <Grid>
                     <StackPanel>
                         <!-- DataGrid -->

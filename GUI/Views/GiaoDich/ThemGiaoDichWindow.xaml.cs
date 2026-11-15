@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -59,6 +60,13 @@ namespace GUI.Views
             InitFormData();
         }
 
+        public ThemGiaoDichWindow(AITransactionDraftDTO draft) : this((GiaoDichDTO?)null)
+        {
+            var accounts = cboTaiKhoan.ItemsSource?.Cast<TaiKhoanDTO>().ToList() ?? new();
+            ApplyAIDraft(draft, accounts);
+            aiQuickEntry.Status = "Bản nháp đang chờ bạn kiểm tra và xác nhận lưu.";
+        }
+
         /// <summary>
         /// Khởi tạo dữ liệu ban đầu cho form: nạp danh sách tài khoản, danh mục và điền thông tin nếu là chế độ Sửa.
         /// </summary>
@@ -83,6 +91,7 @@ namespace GUI.Views
                 txtSubmit.Text = "Cập nhật";
                 iconSubmit.Kind = "Check";
                 aiQuickEntry.Visibility = Visibility.Collapsed;
+                categorySuggestionPanel.Visibility = Visibility.Collapsed;
 
                 _currentLoai = _editingItem.LoaiGiaoDich == "THU" ? "THU" : "CHI";
                 UpdateTabUi(_currentLoai);
@@ -353,6 +362,74 @@ namespace GUI.Views
             await AnalyzeAIInputAsync();
         }
 
+        private async void BtnSuggestCategory_Click(object sender, RoutedEventArgs e)
+        {
+            string content = txtNoiDung.Text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                txtCategorySuggestion.Text = "Nhập nội dung giao dịch trước.";
+                txtNoiDung.Focus();
+                return;
+            }
+
+            var categories = cboDanhMuc.ItemsSource?.Cast<DanhMucDTO>().ToList() ?? new();
+            if (categories.Count == 0)
+            {
+                txtCategorySuggestion.Text = "Chưa có danh mục phù hợp để gợi ý.";
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(35));
+            txtCategorySuggestion.Text = "AI đang phân loại...";
+            try
+            {
+                string categoryNames = string.Join(" | ", categories.Select(x => x.TenHienThi));
+                string systemPrompt = $$"""
+                    Bạn là bộ phân loại giao dịch Finova. Chọn đúng một danh mục gần nhất từ danh sách sau:
+                    {{categoryNames}}.
+                    Loại giao dịch hiện tại: {{_currentLoai}}. Không được tạo tên mới.
+                    Chỉ trả về JSON {"tenDanhMuc":"tên trong danh sách","lyDo":"một câu ngắn"}.
+                    """;
+                string provider = aiQuickEntry.SelectedProvider;
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(systemPrompt, content, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", content) }, systemPrompt, _aiRequest.Token);
+                if (!result.Success)
+                {
+                    txtCategorySuggestion.Text = result.ErrorMessage ?? "Không thể kết nối AI.";
+                    return;
+                }
+
+                int start = result.Content.IndexOf('{');
+                int end = result.Content.LastIndexOf('}');
+                if (start < 0 || end <= start) throw new JsonException();
+                using JsonDocument document = JsonDocument.Parse(result.Content[start..(end + 1)]);
+                string suggested = document.RootElement.TryGetProperty("tenDanhMuc", out JsonElement name)
+                    ? name.GetString() ?? string.Empty : string.Empty;
+                string reason = document.RootElement.TryGetProperty("lyDo", out JsonElement reasonElement)
+                    ? reasonElement.GetString() ?? string.Empty : string.Empty;
+                DanhMucDTO? category = FindBestMatch(categories, suggested, x => x.TenHienThi);
+                if (category == null)
+                {
+                    txtCategorySuggestion.Text = "AI chưa tìm được danh mục phù hợp.";
+                    return;
+                }
+                cboDanhMuc.SelectedValue = category.MaDanhMuc;
+                txtCategorySuggestion.Text = $"Đã chọn {category.TenHienThi}{(string.IsNullOrWhiteSpace(reason) ? "" : " · " + reason)}";
+            }
+            catch (OperationCanceledException)
+            {
+                txtCategorySuggestion.Text = "Yêu cầu gợi ý đã hết thời gian chờ.";
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+            {
+                txtCategorySuggestion.Text = "AI trả về gợi ý chưa hợp lệ. Hãy thử lại.";
+            }
+        }
+
         private async Task AnalyzeAIInputAsync()
         {
             string input = aiQuickEntry.Prompt;
@@ -400,6 +477,9 @@ namespace GUI.Views
                 }
 
                 ApplyAIDraft(draft, accounts);
+                AIReviewDraftStore.Add(UserSession.CurrentUser?.MaNguoiDung ?? 0, "GIAO_DICH",
+                    draft.NoiDung, $"{draft.LoaiGiaoDich} · {draft.SoTien:N0} đ · {draft.TenDanhMuc}",
+                    provider, draft);
                 aiQuickEntry.Status = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
             }
             catch (OperationCanceledException)

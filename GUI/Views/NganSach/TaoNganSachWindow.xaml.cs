@@ -24,6 +24,7 @@ namespace GUI.Views
         private CancellationTokenSource? _aiRequest;
         private bool _isUserCustomName = false;
         private bool _isUpdatingDates = false;
+        private readonly AIBudgetReviewDTO? _initialDraft;
 
         public bool IsCreated { get; private set; } = false;
 
@@ -58,10 +59,26 @@ namespace GUI.Views
             };
         }
 
+        public TaoNganSachWindow(AIBudgetReviewDTO draft) : this()
+        {
+            _initialDraft = draft;
+        }
+
         private void TaoNganSachWindow_Loaded(object sender, RoutedEventArgs e)
         {
             LoadCategories();
             SetCycleDates("THANG_NAY");
+            if (_initialDraft != null)
+            {
+                var category = (cboDanhMuc.ItemsSource as IEnumerable<DanhMucDTO>)?
+                    .FirstOrDefault(x => string.Equals(x.TenDanhMuc, _initialDraft.TenDanhMuc, StringComparison.CurrentCultureIgnoreCase));
+                if (category != null) cboDanhMuc.SelectedValue = category.MaDanhMuc;
+                dpNgayBatDau.SelectedDate = _initialDraft.NgayBatDau;
+                dpNgayKetThuc.SelectedDate = _initialDraft.NgayKetThuc;
+                txtTenNganSach.Text = _initialDraft.TenNganSach;
+                CurrencyInputHelper.SetAmount(txtHanMuc, _initialDraft.Draft.HanMuc);
+                aiQuickEntry.Status = "Bản nháp đang chờ bạn kiểm tra và xác nhận tạo.";
+            }
         }
 
         private void LoadCategories()
@@ -252,6 +269,16 @@ namespace GUI.Views
                 }
 
                 CurrencyInputHelper.SetAmount(txtHanMuc, draft.HanMuc);
+                var review = new AIBudgetReviewDTO
+                {
+                    Draft = draft,
+                    TenDanhMuc = category.TenDanhMuc,
+                    TenNganSach = txtTenNganSach.Text?.Trim() ?? $"Ngân sách {category.TenDanhMuc}",
+                    NgayBatDau = dpNgayBatDau.SelectedDate.Value.Date,
+                    NgayKetThuc = dpNgayKetThuc.SelectedDate.Value.Date
+                };
+                AIReviewDraftStore.Add(userId, "NGAN_SACH", review.TenNganSach,
+                    $"{category.TenDanhMuc} · hạn mức {draft.HanMuc:N0} đ", provider, review);
                 aiQuickEntry.Status = $"Gợi ý {(provider == "OLLAMA" ? "Ollama" : "GPT")}: {draft.LyDo} Hãy kiểm tra trước khi tạo.";
             }
             catch (OperationCanceledException)

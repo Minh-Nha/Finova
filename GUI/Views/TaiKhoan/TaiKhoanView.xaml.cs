@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 
 namespace GUI.Views
@@ -13,6 +18,10 @@ namespace GUI.Views
     public partial class TaiKhoanView : UserControl
     {
         private readonly TaiKhoanBUS _taiKhoanBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private readonly AIFinancialContextService _financialContext = new();
+        private CancellationTokenSource? _aiRequest;
         private List<TaiKhoanDTO> _allAccounts = new List<TaiKhoanDTO>();
         private string _currentTab = "ALL";
         private int _loadVersion;
@@ -27,6 +36,57 @@ namespace GUI.Views
         private void TaiKhoanView_Loaded(object sender, RoutedEventArgs e)
         {
             LoadData();
+        }
+
+        private async void AIAccountAdvisor_AnalyzeRequested(object sender, RoutedEventArgs e)
+        {
+            if (_allAccounts.Count == 0)
+            {
+                aiAccountAdvisor.Status = "Chưa có tài khoản hoạt động để AI phân tích.";
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            aiAccountAdvisor.SetBusy(true);
+            aiAccountAdvisor.Status = "Finova AI đang đánh giá cơ cấu tài sản...";
+
+            try
+            {
+                string accountContext = JsonSerializer.Serialize(_financialContext.GetAccountBalances());
+                string systemPrompt = $$"""
+                    Bạn là cố vấn phân bổ tài sản của Finova. Dựa DUY NHẤT vào JSON tài khoản dưới đây để đưa ra 2-4 nhận xét ngắn bằng tiếng Việt.
+                    Không bịa lãi suất, thu nhập hoặc dữ liệu không có. Không yêu cầu người dùng cung cấp số tài khoản. Không tự thực hiện giao dịch.
+                    Ưu tiên: tỷ trọng tiền mặt/ngân hàng/ví, tài khoản có số dư thấp hoặc tập trung quá mức, và một hành động an toàn có thể cân nhắc.
+                    Trả lời văn bản thuần, tối đa 550 ký tự.
+                    Dữ liệu: {{accountContext}}
+                    """;
+                string request = string.IsNullOrWhiteSpace(aiAccountAdvisor.Prompt)
+                    ? "Hãy đánh giá nhanh cách tôi đang phân bổ tiền giữa các tài khoản."
+                    : aiAccountAdvisor.Prompt;
+                string provider = aiAccountAdvisor.SelectedProvider;
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(systemPrompt, request, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", request) }, systemPrompt, _aiRequest.Token);
+
+                aiAccountAdvisor.Status = result.Success
+                    ? $"{(provider == "OLLAMA" ? "Ollama" : "GPT")}: {result.Content.Trim()}"
+                    : result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+            }
+            catch (OperationCanceledException)
+            {
+                aiAccountAdvisor.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                aiAccountAdvisor.Status = "Không thể phân tích tài khoản: " + ex.Message;
+            }
+            finally
+            {
+                aiAccountAdvisor.SetBusy(false);
+            }
         }
 
         public async void LoadData()

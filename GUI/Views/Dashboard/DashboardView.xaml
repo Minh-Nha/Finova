@@ -546,6 +546,12 @@
                                 <!-- Populated dynamically -->
                             </StackPanel>
 
+                            <controls:AIQuickEntryControl x:Name="aiDailyBriefing" Margin="0,4,0,8"
+                                                          Title="Bản tin tài chính hôm nay"
+                                                          Hint="Để trống để nhận dự báo và 3 việc cần ưu tiên"
+                                                          ActionText="Tạo bản tin"
+                                                          AnalyzeRequested="AIDailyBriefing_AnalyzeRequested"/>
+
                             <!-- CTA button -->
                             <Button Cursor="Hand" FocusVisualStyle="{x:Null}" BorderThickness="0" Click="btnAIChat_Click" Margin="0,6,0,0">
                                 <Button.Template>

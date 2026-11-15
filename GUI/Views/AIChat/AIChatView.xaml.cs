@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using BUS.Services;
+using BUS.Services.AI;
 using BUS;
 using DTO;
 using GUI.Controls;
@@ -721,8 +722,13 @@ namespace GUI.Views
 
                 if (result.Success)
                 {
-                    var aiMsg = new ChatMessageDTO("assistant", result.Content);
                     int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                    int capturedDrafts = AIReviewDraftStore.CaptureFromAssistantResponse(
+                        userId, IsOllama ? "OLLAMA" : "GPT", result.Content);
+                    string assistantContent = capturedDrafts > 0
+                        ? AIReviewDraftStore.RemoveEmbeddedPayload(result.Content) + $"\n\n> Đã đưa **{capturedDrafts} bản nháp** vào Trung tâm duyệt AI. Chưa có dữ liệu nào được tự động lưu."
+                        : result.Content;
+                    var aiMsg = new ChatMessageDTO("assistant", assistantContent);
                     if (!await Task.Run(() => _chatHistoryBUS.AddMessage(userId, _currentSession.Id, aiMsg)))
                         throw new InvalidOperationException("AI đã trả lời nhưng không thể lưu vào lịch sử chat.");
                     _currentSession.Messages.Add(aiMsg);

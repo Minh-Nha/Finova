@@ -231,6 +231,13 @@
                                             <TextBlock Text="Quỹ khẩn cấp 3-6 tháng" Foreground="#0284C7" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Button>
+                                    <Button Style="{StaticResource SuggestionPillStyle}" Click="SuggestionPill_Click"
+                                            Tag="Hãy lập cho tôi một kế hoạch nhiều bước gồm ngân sách, mục tiêu tiết kiệm và giao dịch định kỳ. Chỉ tạo bản nháp để tôi duyệt, không tự lưu dữ liệu.">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:LucideIcon Kind="ListChecks" Size="13" Foreground="#7C3AED" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Kế hoạch tài chính nhiều bước" Foreground="#7C3AED" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
                                 </WrapPanel>
                             </StackPanel>
 

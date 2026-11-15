@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DTO;
 
 namespace BUS.Services.AI
@@ -23,7 +24,8 @@ namespace BUS.Services.AI
             DashboardSummaryDTO summary,
             List<DashboardCategoryExpenseDTO> categories,
             List<DashboardBudgetDTO> budgets,
-            List<DashboardGoalDTO> goals)
+            List<DashboardGoalDTO> goals,
+            List<DashboardRecentTransactionDTO>? recentTransactions = null)
         {
             var list = new List<AnomalyItem>();
 
@@ -150,6 +152,45 @@ namespace BUS.Services.AI
                             });
                         }
                     }
+                }
+            }
+
+            // 7. Kiểm tra giao dịch chi trùng và khoản chi lệch đáng kể so với lịch sử gần đây.
+            var expenses = (recentTransactions ?? new List<DashboardRecentTransactionDTO>())
+                .Where(x => !x.IsThu && x.SoTien > 0).ToList();
+            foreach (var group in expenses.GroupBy(x => new
+            {
+                Day = x.NgayGiaoDich.Date,
+                x.SoTien,
+                Content = (x.NoiDung ?? string.Empty).Trim().ToLowerInvariant()
+            }).Where(x => x.Count() > 1))
+            {
+                var first = group.First();
+                list.Add(new AnomalyItem
+                {
+                    LoaiBatThuong = "GiaoDichCoTheTrung",
+                    MucDo = "CanhBao",
+                    TieuDe = "Có giao dịch chi tiêu có thể bị ghi nhận trùng",
+                    ChiTiet = $"Phát hiện {group.Count()} giao dịch '{first.NoiDung}' cùng ngày, cùng số tiền {first.SoTien:N0} đ.",
+                    GoiYXuLy = "Mở lịch sử giao dịch để đối chiếu trước khi xóa; hệ thống không tự xóa dữ liệu."
+                });
+            }
+
+            if (expenses.Count >= 4)
+            {
+                decimal average = expenses.Average(x => x.SoTien);
+                var unusuallyLarge = expenses.OrderByDescending(x => x.SoTien)
+                    .FirstOrDefault(x => x.SoTien >= average * 3 && x.SoTien - average >= 500_000m);
+                if (unusuallyLarge != null)
+                {
+                    list.Add(new AnomalyItem
+                    {
+                        LoaiBatThuong = "KhoanChiLechLichSu",
+                        MucDo = "ThongTin",
+                        TieuDe = "Một khoản chi cao hơn đáng kể so với lịch sử gần đây",
+                        ChiTiet = $"'{unusuallyLarge.NoiDung}' có giá trị {unusuallyLarge.SoTien:N0} đ, cao hơn khoảng 3 lần mức trung bình các khoản chi gần đây ({average:N0} đ).",
+                        GoiYXuLy = "Kiểm tra lại nội dung và số tiền nếu đây không phải khoản chi chủ động."
+                    });
                 }
             }
 

@@ -1,8 +1,12 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 
 namespace GUI.Views
@@ -10,6 +14,9 @@ namespace GUI.Views
     public partial class TaoMucTieuWindow : Window
     {
         private readonly MucTieuBUS _mucTieuBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
         private bool _isUpdatingMonthlySuggestion;
         private bool _monthlyAmountEditedByUser;
 
@@ -50,6 +57,87 @@ namespace GUI.Views
             };
             dpHanHoanThanh.SelectedDateChanged += (s, e) => UpdateLiveDailyRate();
 
+            UpdateAmountPreviews();
+            UpdateLiveDailyRate();
+        }
+
+        public TaoMucTieuWindow(AIGoalDraftDTO draft) : this()
+        {
+            ApplyAIGoalDraft(draft);
+            aiQuickEntry.Status = "Bản nháp đang chờ bạn kiểm tra và xác nhận tạo.";
+        }
+
+        private async void AIQuickEntry_AnalyzeRequested(object sender, RoutedEventArgs e)
+        {
+            string request = aiQuickEntry.Prompt;
+            if (string.IsNullOrWhiteSpace(request))
+            {
+                aiQuickEntry.Status = "Hãy mô tả mục tiêu, số tiền và thời gian mong muốn.";
+                aiQuickEntry.FocusPrompt();
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            aiQuickEntry.SetBusy(true);
+            aiQuickEntry.Status = "Finova AI đang lập kế hoạch mục tiêu...";
+
+            try
+            {
+                string systemPrompt = AIGoalDraftParser.BuildSystemPrompt(DateTime.Today);
+                string provider = aiQuickEntry.SelectedProvider;
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(systemPrompt, request, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", request) }, systemPrompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    aiQuickEntry.Status = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+                if (!AIGoalDraftParser.TryParse(result.Content, DateTime.Today, out AIGoalDraftDTO draft, out string error))
+                {
+                    aiQuickEntry.Status = error;
+                    return;
+                }
+
+                ApplyAIGoalDraft(draft);
+                AIReviewDraftStore.Add(UserSession.CurrentUser?.MaNguoiDung ?? 0, "MUC_TIEU",
+                    draft.TenMucTieu, $"Mục tiêu {draft.SoTienMucTieu:N0} đ · hạn {draft.HanHoanThanh:dd/MM/yyyy}",
+                    provider, draft);
+
+                aiQuickEntry.Status = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi tạo.";
+            }
+            catch (OperationCanceledException)
+            {
+                aiQuickEntry.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                aiQuickEntry.Status = "Không thể tạo bản nháp mục tiêu: " + ex.Message;
+            }
+            finally
+            {
+                aiQuickEntry.SetBusy(false);
+            }
+        }
+
+        private void ApplyAIGoalDraft(AIGoalDraftDTO draft)
+        {
+            txtTenMucTieu.Text = draft.TenMucTieu;
+            Helpers.CurrencyInputHelper.SetAmount(txtSoTienMucTieu, draft.SoTienMucTieu);
+            Helpers.CurrencyInputHelper.SetAmount(txtDaTietKiem, draft.SoTienBanDau);
+            dpHanHoanThanh.SelectedDate = draft.HanHoanThanh;
+            txtMoTa.Text = draft.MoTa;
+            _isUpdatingMonthlySuggestion = true;
+            try { Helpers.CurrencyInputHelper.SetAmount(txtDuKienNap, draft.SoTienMoiThang); }
+            finally { _isUpdatingMonthlySuggestion = false; }
+            _monthlyAmountEditedByUser = true;
+            radCao.IsChecked = draft.MucDoUuTien == "Cao";
+            radTrungBinh.IsChecked = draft.MucDoUuTien == "Trung bình";
+            radThap.IsChecked = draft.MucDoUuTien == "Thấp";
             UpdateAmountPreviews();
             UpdateLiveDailyRate();
         }

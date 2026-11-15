@@ -153,6 +153,12 @@
 
                 <!-- BODY (Logic layout: Name -> Target Amount & Initial -> Deadline & Monthly -> Smart Estimate -> Colors & Priority -> Note) -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-4,0" Padding="4,0">
+                <StackPanel>
+                <controls:AIQuickEntryControl x:Name="aiQuickEntry" Margin="0,0,0,12"
+                                              Title="Tạo mục tiêu bằng AI"
+                                              Hint="VD: Tôi muốn dành 40 triệu mua laptop trong 8 tháng, hiện có 5 triệu"
+                                              ActionText="Tạo bản nháp"
+                                              AnalyzeRequested="AIQuickEntry_AnalyzeRequested"/>
                 <Grid>
                     <Grid.RowDefinitions>
                         <!-- Row 0: Tên mục tiêu -->
@@ -290,6 +296,7 @@
                         <TextBox x:Name="txtMoTa" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}" Height="36"/>
                     </StackPanel>
                 </Grid>
+                </StackPanel>
                 </ScrollViewer>
 
                 <!-- ACTIONS -->

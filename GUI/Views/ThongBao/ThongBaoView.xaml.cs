@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using BUS;
+using BUS.Services;
 using DTO;
 
 namespace GUI.Views
@@ -12,6 +16,10 @@ namespace GUI.Views
     public partial class ThongBaoView : UserControl
     {
         private readonly ThongBaoBUS _thongBaoBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiDigestRequest;
+        private List<ThongBaoDTO> _currentNotifications = new();
         private string _currentCategory = "TAT_CA";
         private bool _onlyUnread = false;
         private bool _isLoaded = false;
@@ -49,6 +57,7 @@ namespace GUI.Views
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
             {
+                _currentNotifications.Clear();
                 icNotifications.ItemsSource = null;
                 borderEmptyState.Visibility = Visibility.Visible;
                 UpdateBadges(new ThongBaoCountDTO());
@@ -63,6 +72,7 @@ namespace GUI.Views
 
                 if (loadVersion != _loadVersion) return;
 
+                _currentNotifications = list;
                 icNotifications.ItemsSource = list;
 
                 // Cập nhật Empty State và Badge trên UI thread
@@ -72,6 +82,65 @@ namespace GUI.Views
             catch (Exception ex)
             {
                 MessageBox.Show($"Không thể tải danh sách thông báo: {ex.Message}", "Lỗi tải thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void AINotificationDigest_AnalyzeRequested(object sender, RoutedEventArgs e)
+        {
+            if (_currentNotifications.Count == 0)
+            {
+                aiNotificationDigest.Status = "Không có thông báo trong bộ lọc hiện tại để tóm tắt.";
+                return;
+            }
+
+            _aiDigestRequest?.Cancel();
+            _aiDigestRequest?.Dispose();
+            _aiDigestRequest = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            aiNotificationDigest.SetBusy(true);
+            aiNotificationDigest.Status = "Finova AI đang sắp xếp các việc cần chú ý...";
+
+            try
+            {
+                var context = _currentNotifications.Take(30).Select(x => new
+                {
+                    x.TieuDe,
+                    x.NoiDung,
+                    Loai = x.LoaiText,
+                    x.MucDoUuTien,
+                    x.DaDoc,
+                    NgayTao = x.NgayTao.ToString("yyyy-MM-dd HH:mm")
+                });
+                string systemPrompt = $$"""
+                    Bạn là trợ lý thông báo của Finova. Chỉ dựa trên JSON dưới đây, viết bản tóm tắt tiếng Việt ngắn,
+                    gồm: (1) tối đa 3 việc cần xử lý theo thứ tự ưu tiên, (2) các thông tin chỉ cần biết,
+                    (3) một bước tiếp theo an toàn. Không tự thực hiện hành động, không bịa số liệu hoặc hạn chót.
+                    Nếu không có việc khẩn cấp hãy nói rõ. Tối đa 750 ký tự.
+                    Dữ liệu: {{JsonSerializer.Serialize(context)}}
+                    """;
+                string request = string.IsNullOrWhiteSpace(aiNotificationDigest.Prompt)
+                    ? "Tóm tắt các thông báo và cho tôi biết việc nào cần xử lý trước."
+                    : aiNotificationDigest.Prompt;
+                string provider = aiNotificationDigest.SelectedProvider;
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(systemPrompt, request, _aiDigestRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", request) }, systemPrompt, _aiDigestRequest.Token);
+
+                aiNotificationDigest.Status = result.Success
+                    ? $"{(provider == "OLLAMA" ? "Ollama" : "GPT")}: {result.Content.Trim()}"
+                    : result.ErrorMessage ?? "Không thể kết nối tới AI.";
+            }
+            catch (OperationCanceledException)
+            {
+                aiNotificationDigest.Status = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                aiNotificationDigest.Status = "Không thể tóm tắt thông báo: " + ex.Message;
+            }
+            finally
+            {
+                aiNotificationDigest.SetBusy(false);
             }
         }
 
