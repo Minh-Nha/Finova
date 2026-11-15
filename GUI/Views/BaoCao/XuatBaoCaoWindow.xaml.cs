@@ -51,7 +51,7 @@ namespace GUI.Views
             gridCustomDates.Visibility = rbRangeCustom.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private void BtnExport_Click(object sender, RoutedEventArgs e)
+        private async void BtnExport_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -62,6 +62,12 @@ namespace GUI.Views
                     return;
                 }
                 string userName = UserSession.CurrentUser?.HoTen ?? "Người dùng Finova";
+                if (chkOverview.IsChecked != true && chkCategories.IsChecked != true &&
+                    chkBudget.IsChecked != true && chkTransactions.IsChecked != true)
+                {
+                    Controls.CustomMessageBox.ShowWarning("Vui lòng chọn ít nhất một nội dung cần xuất.", "Thiếu nội dung", this);
+                    return;
+                }
 
                 // 1. Xác định khoảng thời gian xuất
                 DateTime tuNgay;
@@ -155,7 +161,7 @@ namespace GUI.Views
                 };
 
                 Mouse.OverrideCursor = Cursors.Wait;
-                BaoCaoDataDTO data = _baoCaoBUS.GetBaoCaoData(userId, queryFilter);
+                BaoCaoDataDTO data = await System.Threading.Tasks.Task.Run(() => _baoCaoBUS.GetBaoCaoData(userId, queryFilter));
 
                 // 5. Cấu hình tùy chọn xuất
                 var options = new BaoCaoExportOptionsDTO
@@ -173,7 +179,7 @@ namespace GUI.Views
                 };
 
                 // 6. Thực thi xuất báo cáo
-                _baoCaoBUS.ExportReport(data, options, userName);
+                await System.Threading.Tasks.Task.Run(() => _baoCaoBUS.ExportReport(data, options, userName));
                 Mouse.OverrideCursor = null;
 
                 // 7. Thông báo thành công và đề xuất mở tệp

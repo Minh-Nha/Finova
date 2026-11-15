@@ -8,12 +8,14 @@
 USE [QuanLyTaiChinhAI]
 GO
 
--- 1. SP: sp_BaoCao_GetTongQuan
-IF OBJECT_ID('dbo.sp_BaoCao_GetTongQuan', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.sp_BaoCao_GetTongQuan;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.GiaoDich') AND name='IX_GiaoDich_ReportRange')
+    CREATE INDEX IX_GiaoDich_ReportRange
+    ON dbo.GiaoDich(MaNguoiDung,TrangThai,NgayGiaoDich,MaTaiKhoan,LoaiGiaoDich)
+    INCLUDE(MaDanhMuc,SoTien,NoiDung,Nguon);
 GO
 
-CREATE PROCEDURE dbo.sp_BaoCao_GetTongQuan
+-- 1. SP: sp_BaoCao_GetTongQuan
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCao_GetTongQuan
     @MaNguoiDung INT,
     @TuNgay DATETIME,
     @DenNgay DATETIME,
@@ -21,6 +23,13 @@ CREATE PROCEDURE dbo.sp_BaoCao_GetTongQuan
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    IF @MaNguoiDung<=0 OR NOT EXISTS (SELECT 1 FROM dbo.NguoiDung WHERE MaNguoiDung=@MaNguoiDung)
+        THROW 51101, N'Người dùng báo cáo không hợp lệ.', 1;
+    IF @TuNgay>@DenNgay THROW 51102, N'Khoảng thời gian báo cáo không hợp lệ.', 1;
+    IF @MaTaiKhoan IS NOT NULL AND @MaTaiKhoan<>0 AND NOT EXISTS
+       (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan=@MaTaiKhoan AND MaNguoiDung=@MaNguoiDung)
+        THROW 51103, N'Tài khoản báo cáo không thuộc người dùng.', 1;
 
     IF @TuNgay IS NULL SET @TuNgay = DATEADD(DAY, 1 - DAY(GETDATE()), CAST(GETDATE() AS DATE));
     IF @DenNgay IS NULL SET @DenNgay = GETDATE();
@@ -93,11 +102,7 @@ END;
 GO
 
 -- 2. SP: sp_BaoCao_GetChiTieuTheoDanhMuc
-IF OBJECT_ID('dbo.sp_BaoCao_GetChiTieuTheoDanhMuc', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoDanhMuc;
-GO
-
-CREATE PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoDanhMuc
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoDanhMuc
     @MaNguoiDung INT,
     @TuNgay DATETIME,
     @DenNgay DATETIME,
@@ -105,6 +110,10 @@ CREATE PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoDanhMuc
 AS
 BEGIN
     SET NOCOUNT ON;
+    IF @TuNgay>@DenNgay THROW 51112, N'Khoảng thời gian báo cáo không hợp lệ.', 1;
+    IF @MaTaiKhoan IS NOT NULL AND @MaTaiKhoan<>0 AND NOT EXISTS
+       (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan=@MaTaiKhoan AND MaNguoiDung=@MaNguoiDung)
+        THROW 51113, N'Tài khoản báo cáo không thuộc người dùng.', 1;
 
     DECLARE @TongChiToanKy DECIMAL(18, 2) = 0;
     SELECT @TongChiToanKy = ISNULL(SUM(SoTien), 0)
@@ -155,11 +164,7 @@ END;
 GO
 
 -- 3. SP: sp_BaoCao_GetThuChiTheoThoiGian
-IF OBJECT_ID('dbo.sp_BaoCao_GetThuChiTheoThoiGian', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.sp_BaoCao_GetThuChiTheoThoiGian;
-GO
-
-CREATE PROCEDURE dbo.sp_BaoCao_GetThuChiTheoThoiGian
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCao_GetThuChiTheoThoiGian
     @MaNguoiDung INT,
     @TuNgay DATETIME,
     @DenNgay DATETIME,
@@ -168,6 +173,12 @@ CREATE PROCEDURE dbo.sp_BaoCao_GetThuChiTheoThoiGian
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET @GroupBy=UPPER(ISNULL(@GroupBy,'AUTO'));
+    IF @TuNgay>@DenNgay THROW 51122, N'Khoảng thời gian báo cáo không hợp lệ.', 1;
+    IF @GroupBy NOT IN ('AUTO','NGAY','THANG') THROW 51124, N'Kiểu nhóm báo cáo không hợp lệ.', 1;
+    IF @MaTaiKhoan IS NOT NULL AND @MaTaiKhoan<>0 AND NOT EXISTS
+       (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan=@MaTaiKhoan AND MaNguoiDung=@MaNguoiDung)
+        THROW 51123, N'Tài khoản báo cáo không thuộc người dùng.', 1;
     SET DATEFIRST 7; -- Đảm bảo Chủ nhật = 1, Thứ 2 = 2 ... Thứ 7 = 7 không phụ thuộc ngôn ngữ Server
 
     DECLARE @SoNgay INT = DATEDIFF(DAY, @TuNgay, @DenNgay) + 1;
@@ -249,7 +260,8 @@ BEGIN
         )
         SELECT 
             CAST(m.ThangBatDau AS DATETIME) AS MocThoiGian,
-            'T' + CAST(MONTH(m.ThangBatDau) AS VARCHAR(2)) AS NhanThoiGian,
+            'T' + CAST(MONTH(m.ThangBatDau) AS VARCHAR(2)) +
+            CASE WHEN YEAR(@TuNgay)<>YEAR(@DenNgay) THEN '/' + CAST(YEAR(m.ThangBatDau) AS VARCHAR(4)) ELSE '' END AS NhanThoiGian,
             ISNULL(a.TongThu, 0) AS TongThu,
             ISNULL(a.TongChi, 0) AS TongChi,
             (ISNULL(a.TongThu, 0) - ISNULL(a.TongChi, 0)) AS TietKiem,
@@ -257,17 +269,13 @@ BEGIN
         FROM MonthRange m
         LEFT JOIN AggregatedData a ON m.ThangBatDau = a.ThangBatDau
         ORDER BY m.ThangBatDau ASC
-        OPTION (MAXRECURSION 120);
+        OPTION (MAXRECURSION 0);
     END
 END;
 GO
 
 -- 4. SP: sp_BaoCao_GetChiTieuTheoTuan
-IF OBJECT_ID('dbo.sp_BaoCao_GetChiTieuTheoTuan', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoTuan;
-GO
-
-CREATE PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoTuan
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCao_GetChiTieuTheoTuan
     @MaNguoiDung INT,
     @Thang INT = NULL,
     @Nam INT = NULL,
@@ -278,6 +286,11 @@ BEGIN
 
     IF @Thang IS NULL SET @Thang = MONTH(GETDATE());
     IF @Nam IS NULL SET @Nam = YEAR(GETDATE());
+    IF @Thang NOT BETWEEN 1 AND 12 OR @Nam NOT BETWEEN 1900 AND 9999
+        THROW 51131, N'Tháng hoặc năm báo cáo không hợp lệ.', 1;
+    IF @MaTaiKhoan IS NOT NULL AND @MaTaiKhoan<>0 AND NOT EXISTS
+       (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan=@MaTaiKhoan AND MaNguoiDung=@MaNguoiDung)
+        THROW 51133, N'Tài khoản báo cáo không thuộc người dùng.', 1;
 
     DECLARE @FirstDay DATE = DATEFROMPARTS(@Nam, @Thang, 1);
     DECLARE @LastDay DATE = EOMONTH(@FirstDay);
@@ -352,11 +365,7 @@ END;
 GO
 
 -- 5. SP: sp_BaoCao_GetChiTietGiaoDich
-IF OBJECT_ID('dbo.sp_BaoCao_GetChiTietGiaoDich', 'P') IS NOT NULL
-    DROP PROCEDURE dbo.sp_BaoCao_GetChiTietGiaoDich;
-GO
-
-CREATE PROCEDURE dbo.sp_BaoCao_GetChiTietGiaoDich
+CREATE OR ALTER PROCEDURE dbo.sp_BaoCao_GetChiTietGiaoDich
     @MaNguoiDung INT,
     @TuNgay DATETIME,
     @DenNgay DATETIME,
@@ -366,6 +375,10 @@ CREATE PROCEDURE dbo.sp_BaoCao_GetChiTietGiaoDich
 AS
 BEGIN
     SET NOCOUNT ON;
+    IF @TuNgay>@DenNgay THROW 51142, N'Khoảng thời gian báo cáo không hợp lệ.', 1;
+    IF @MaTaiKhoan IS NOT NULL AND @MaTaiKhoan<>0 AND NOT EXISTS
+       (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan=@MaTaiKhoan AND MaNguoiDung=@MaNguoiDung)
+        THROW 51143, N'Tài khoản báo cáo không thuộc người dùng.', 1;
 
     IF @LoaiGiaoDich = 'ALL' OR @LoaiGiaoDich = '' SET @LoaiGiaoDich = NULL;
     IF @Keyword IS NOT NULL SET @Keyword = RTRIM(LTRIM(@Keyword));

@@ -39,6 +39,9 @@ namespace DTO
         private string _title = "Cuộc trò chuyện mới";
 
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
+        public int MaNguoiDung { get; set; }
+        public string Provider { get; set; } = "GPT";
+        public string Model { get; set; } = "gpt-oss-120b";
         public string Title
         {
             get => _title;
@@ -54,6 +57,8 @@ namespace DTO
 
         public event PropertyChangedEventHandler? PropertyChanged;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime UpdatedAt { get; set; } = DateTime.Now;
+        public bool MessagesLoaded { get; set; }
         public List<ChatMessageDTO> Messages { get; set; } = new List<ChatMessageDTO>();
 
         public string FormattedDate => CreatedAt.ToString("dd/MM/yyyy");

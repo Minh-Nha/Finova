@@ -52,7 +52,17 @@ namespace GUI.Views
             mainWindow?.ShowOverlay();
             try
             {
-                var window = new XuatBaoCaoWindow(filterControl.CurrentFilter, filterControl.SelectedAccountName);
+                var source = filterControl.CurrentFilter;
+                var range = _baoCaoBUS.GetDateRangeForFilter(source.LoaiBoLoc, source.TuNgay, source.DenNgay);
+                var exportFilter = new BaoCaoFilterDTO
+                {
+                    MaNguoiDung = UserSession.CurrentUser?.MaNguoiDung ?? 0,
+                    LoaiBoLoc = source.LoaiBoLoc,
+                    TuNgay = range.TuNgay,
+                    DenNgay = range.DenNgay,
+                    MaTaiKhoan = source.MaTaiKhoan
+                };
+                var window = new XuatBaoCaoWindow(exportFilter, filterControl.SelectedAccountName);
                 window.Owner = mainWindow ?? Window.GetWindow(this);
                 window.ShowDialog();
             }
@@ -71,8 +81,15 @@ namespace GUI.Views
 
             int currentSeq = System.Threading.Interlocked.Increment(ref _loadSequence);
 
-            var filter = filterControl.CurrentFilter;
-            filter.MaNguoiDung = userId;
+            var sourceFilter = filterControl.CurrentFilter;
+            var filter = new BaoCaoFilterDTO
+            {
+                MaNguoiDung = userId,
+                LoaiBoLoc = sourceFilter.LoaiBoLoc,
+                TuNgay = sourceFilter.TuNgay,
+                DenNgay = sourceFilter.DenNgay,
+                MaTaiKhoan = sourceFilter.MaTaiKhoan
+            };
 
             try
             {
@@ -83,12 +100,13 @@ namespace GUI.Views
                 if (currentSeq != _loadSequence) return;
 
                 _currentData = data;
+                var range = _baoCaoBUS.GetDateRangeForFilter(filter.LoaiBoLoc, filter.TuNgay, filter.DenNgay);
 
                 // 1. Phân phối số liệu KPI cho SummaryControl
                 summaryControl.BindData(_currentData.TongQuan);
 
                 // 2. Phân phối chuỗi thời gian cho ThuChiChartControl
-                thuChiChartControl.BindData(_currentData.ThuChiTheoThoiGian, filter.TuNgay, filter.DenNgay);
+                thuChiChartControl.BindData(_currentData.ThuChiTheoThoiGian, range.TuNgay, range.DenNgay);
 
                 // 3. Phân phối danh mục cho DanhMucChartControl
                 danhMucChartControl.BindData(_currentData.DanhMucList);

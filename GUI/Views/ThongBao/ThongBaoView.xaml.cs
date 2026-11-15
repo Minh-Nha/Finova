@@ -15,6 +15,7 @@ namespace GUI.Views
         private string _currentCategory = "TAT_CA";
         private bool _onlyUnread = false;
         private bool _isLoaded = false;
+        private int _loadVersion;
 
         public ThongBaoView()
         {
@@ -44,6 +45,7 @@ namespace GUI.Views
 
         public async void LoadNotifications()
         {
+            int loadVersion = ++_loadVersion;
             int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             if (userId <= 0)
             {
@@ -58,6 +60,8 @@ namespace GUI.Views
                 // Tải danh sách thông báo và số lượng badge trên background thread
                 var (list, counts) = await System.Threading.Tasks.Task.Run(() => 
                     (_thongBaoBUS.GetList(userId, _currentCategory, _onlyUnread), _thongBaoBUS.GetCounts(userId)));
+
+                if (loadVersion != _loadVersion) return;
 
                 icNotifications.ItemsSource = list;
 
@@ -217,16 +221,18 @@ namespace GUI.Views
             // Đánh dấu đã đọc nếu chưa đọc
             if (!dto.DaDoc)
             {
-                _thongBaoBUS.MarkAsRead(dto.MaThongBao, userId);
-                dto.DaDoc = true;
-                LoadNotifications();
+                if (_thongBaoBUS.MarkAsRead(dto.MaThongBao, userId))
+                {
+                    dto.DaDoc = true;
+                    LoadNotifications();
+                }
             }
 
             // Điều hướng sang phân hệ liên quan nếu có
-            if (!string.IsNullOrEmpty(dto.LienKetLoai))
+            if (dto.NavigationTarget != null)
             {
                 var mainWindow = Window.GetWindow(this) as MainWindow;
-                mainWindow?.NavigateTo(dto.LienKetLoai);
+                mainWindow?.NavigateTo(dto.NavigationTarget);
             }
         }
 

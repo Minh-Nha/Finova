@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using BUS.Services;
+using BUS;
 using DTO;
 using GUI.Controls;
 using GUI.Helpers;
@@ -17,40 +18,78 @@ namespace GUI.Views
     public partial class AIChatView : UserControl
     {
         private readonly IGroqAIService _groqService = new GroqAIService();
-        private readonly OllamaGatewaySettings? _ollamaSettings;
-        private CancellationTokenSource? _ollamaRequest;
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private readonly AIChatBUS _chatHistoryBUS = new();
+        private CancellationTokenSource? _activeRequest;
         private readonly List<AIChatSessionDTO> _sessions = new List<AIChatSessionDTO>();
         private AIChatSessionDTO _currentSession = new AIChatSessionDTO();
         private bool _isSending = false;
+        private bool _hasLoaded;
+        private string _selectedProvider = "GPT";
+        private bool _suppressProviderChange;
+        private bool IsOllama => _selectedProvider == "OLLAMA";
+        private string ProviderDisplayName => IsOllama ? "Ollama" : "GPT";
 
-        public AIChatView() : this(null)
+        public AIChatView()
         {
-        }
-
-        internal AIChatView(OllamaGatewaySettings? ollamaSettings)
-        {
-            _ollamaSettings = ollamaSettings;
             InitializeComponent();
             Loaded += AIChatView_Loaded;
-            if (_ollamaSettings != null)
+            Unloaded += (_, _) => _activeRequest?.Cancel();
+            UpdateProviderDisplay();
+        }
+
+        private async void AIChatView_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_hasLoaded) return;
+            _hasLoaded = true;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            try
             {
-                ProviderName.Text = "Finova AI (Ollama)";
-                ProviderModel.Text = _ollamaSettings.DisplayModel;
-                Unloaded += (_, _) => _ollamaRequest?.Cancel();
+                var saved = await Task.Run(() => _chatHistoryBUS.GetSessions(userId));
+                _sessions.AddRange(saved.OrderBy(session => session.UpdatedAt));
+                if (_sessions.Count > 0)
+                    await SwitchSessionAsync(_sessions[^1]);
+                else
+                    await StartNewSessionAsync();
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.ShowError($"Không thể tải lịch sử chat: {ex.Message}", "Lỗi lịch sử", Window.GetWindow(this));
+                await StartNewSessionAsync(persist: false);
             }
         }
 
-        private void AIChatView_Loaded(object sender, RoutedEventArgs e)
+        private async void AIProvider_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (_sessions.Count == 0)
+            if (_suppressProviderChange) return;
+            if (cbAIProvider?.SelectedItem is not ComboBoxItem item || item.Tag is not string provider)
+                return;
+
+            string normalized = provider.Trim().ToUpperInvariant();
+            if (normalized is not ("GPT" or "OLLAMA") || normalized == _selectedProvider)
+                return;
+            if (_isSending)
             {
-                StartNewSession();
+                cbAIProvider.SelectedIndex = IsOllama ? 1 : 0;
+                return;
             }
+
+            _selectedProvider = normalized;
+            UpdateProviderDisplay();
+            if (_hasLoaded && _sessions.Count > 0)
+                await StartNewSessionAsync();
+        }
+
+        private void UpdateProviderDisplay()
+        {
+            if (ProviderName == null || ProviderModel == null) return;
+            ProviderName.Text = $"Finova AI ({ProviderDisplayName})";
+            ProviderModel.Text = IsOllama ? _ollamaSettings.DisplayModel : "gpt-oss-120b";
         }
 
         #region Session & History Management
 
-        private void StartNewSession()
+        private async Task StartNewSessionAsync(bool persist = true)
         {
             string? userName = UserSession.CurrentUser?.HoTen;
             if (string.IsNullOrWhiteSpace(userName))
@@ -58,13 +97,17 @@ namespace GUI.Views
 
             _currentSession = new AIChatSessionDTO
             {
-                Title = "Cuộc trò chuyện mới"
+                MaNguoiDung = UserSession.CurrentUser?.MaNguoiDung ?? 0,
+                Title = "Cuộc trò chuyện mới",
+                Provider = _selectedProvider,
+                Model = IsOllama ? _ollamaSettings.DisplayModel : "gpt-oss-120b",
+                MessagesLoaded = true
             };
 
             // Tin nhắn chào mừng ban đầu
             var welcomeMessage = new ChatMessageDTO(
                 "assistant",
-                $"Xin chào **{userName}**! Tôi là **Finova AI Assistant** - Trợ lý tài chính cá nhân thông minh của bạn (vận hành bởi {(_ollamaSettings == null ? "Groq" : "Ollama")}).\n\n" +
+                $"Xin chào **{userName}**! Tôi là **Finova AI Assistant** - Trợ lý tài chính cá nhân thông minh của bạn (mô hình **{ProviderDisplayName}**).\n\n" +
                 "Tôi có thể hỗ trợ bạn trực tiếp:\n" +
                 "- **Phân tích tài chính:** Thu nhập, chi tiêu, số dư và tỷ lệ tiết kiệm tháng này.\n" +
                 "- **Kiểm soát ngân sách:** Cảnh báo nguy cơ chi tiêu chạm trần hoặc vượt hạn mức.\n" +
@@ -73,6 +116,8 @@ namespace GUI.Views
                 "> *Bạn có thể chọn nhanh một câu hỏi gợi ý bên dưới hoặc nhập câu hỏi trực tiếp để bắt đầu!*");
 
             _currentSession.Messages.Add(welcomeMessage);
+            if (persist && !await Task.Run(() => _chatHistoryBUS.CreateSession(_currentSession, welcomeMessage.Content)))
+                throw new InvalidOperationException("Không thể tạo phiên chat trong cơ sở dữ liệu.");
             _sessions.Add(_currentSession);
 
             RefreshHistoryList();
@@ -107,6 +152,9 @@ namespace GUI.Views
                     Tag = session
                 };
 
+                var itemGrid = new Grid();
+                itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                itemGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 var sp = new StackPanel();
                 var tbTitle = new TextBlock
                 {
@@ -130,13 +178,35 @@ namespace GUI.Views
 
                 sp.Children.Add(tbTitle);
                 sp.Children.Add(tbDate);
-                btn.Content = sp;
+                Grid.SetColumn(sp, 0);
+                itemGrid.Children.Add(sp);
 
-                btn.Click += (s, e) =>
+                var deleteButton = new Button
+                {
+                    Content = "×",
+                    Tag = session,
+                    ToolTip = "Xóa cuộc trò chuyện",
+                    Background = Brushes.Transparent,
+                    BorderThickness = new Thickness(0),
+                    Foreground = (Brush)FindResource("TextSecondaryBrush"),
+                    FontSize = 18,
+                    Padding = new Thickness(8, 0, 2, 0),
+                    Cursor = Cursors.Hand
+                };
+                deleteButton.Click += async (_, args) =>
+                {
+                    args.Handled = true;
+                    await DeleteSessionAsync(session);
+                };
+                Grid.SetColumn(deleteButton, 1);
+                itemGrid.Children.Add(deleteButton);
+                btn.Content = itemGrid;
+
+                btn.Click += async (s, e) =>
                 {
                     if (btn.Tag is AIChatSessionDTO targetSession && targetSession.Id != _currentSession.Id)
                     {
-                        SwitchSession(targetSession);
+                        await SwitchSessionAsync(targetSession);
                     }
                 };
 
@@ -144,20 +214,49 @@ namespace GUI.Views
             }
         }
 
-        private void SwitchSession(AIChatSessionDTO session)
+        private async Task SwitchSessionAsync(AIChatSessionDTO session)
         {
-            if (_ollamaSettings != null && _isSending)
+            if (_isSending)
                 return;
 
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (!session.MessagesLoaded)
+            {
+                session.Messages = await Task.Run(() => _chatHistoryBUS.GetMessages(userId, session.Id));
+                session.MessagesLoaded = true;
+            }
+
             _currentSession = session;
+            _selectedProvider = session.Provider == "OLLAMA" ? "OLLAMA" : "GPT";
+            _suppressProviderChange = true;
+            cbAIProvider.SelectedIndex = IsOllama ? 1 : 0;
+            _suppressProviderChange = false;
+            UpdateProviderDisplay();
             RefreshHistoryList();
             RenderAllMessages();
         }
 
-        private void btnNewChat_Click(object sender, RoutedEventArgs e)
+        private async void btnNewChat_Click(object sender, RoutedEventArgs e)
         {
             if (_isSending) return;
-            StartNewSession();
+            await StartNewSessionAsync();
+        }
+
+        private async Task DeleteSessionAsync(AIChatSessionDTO session)
+        {
+            if (_isSending) return;
+            if (!CustomMessageBox.ShowConfirm(
+                    $"Bạn có chắc muốn xóa cuộc trò chuyện '{session.Title}' không?",
+                    "Xóa lịch sử chat", "Xóa", Window.GetWindow(this))) return;
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (!await Task.Run(() => _chatHistoryBUS.DeleteSession(userId, session.Id))) return;
+            _sessions.Remove(session);
+            if (_currentSession.Id == session.Id)
+            {
+                if (_sessions.Count > 0) await SwitchSessionAsync(_sessions[^1]);
+                else await StartNewSessionAsync();
+            }
+            else RefreshHistoryList();
         }
 
         #endregion
@@ -362,7 +461,7 @@ namespace GUI.Views
                 var bubbleStack = new StackPanel();
 
                 // Render Markdown trực quan (hỗ trợ bảng, callout, công thức, đề mục)
-                var visualContent = RichMarkdownRenderer.RenderMarkdownToVisual(msg.Content, msg.IsError, scrollWideTables: _ollamaSettings != null);
+                var visualContent = RichMarkdownRenderer.RenderMarkdownToVisual(msg.Content, msg.IsError, scrollWideTables: IsOllama);
                 bubbleStack.Children.Add(visualContent);
 
                 // Footer thao tác (Nút sao chép / Nút thử lại)
@@ -511,12 +610,13 @@ namespace GUI.Views
             if (_isSending) return;
             _isSending = true;
             btnSendMessage.IsEnabled = false;
-            using var cancellation = _ollamaSettings != null ? new CancellationTokenSource() : null;
-            _ollamaRequest = cancellation;
+            cbAIProvider.IsEnabled = false;
+            using var cancellation = new CancellationTokenSource();
+            _activeRequest = cancellation;
 
             try
             {
-                if (isRetry && _ollamaSettings != null)
+                if (isRetry)
                 {
                     var messages = _currentSession.Messages;
                     int lastUserIndex = messages.FindLastIndex(message => message.IsUser);
@@ -534,6 +634,9 @@ namespace GUI.Views
                     var userMsg = new ChatMessageDTO("user", messageText);
                     _currentSession.Messages.Add(userMsg);
                     AppendMessageToUI(userMsg);
+                    int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                    if (!await Task.Run(() => _chatHistoryBUS.AddMessage(userId, _currentSession.Id, userMsg)))
+                        throw new InvalidOperationException("Không thể lưu câu hỏi vào lịch sử chat.");
 
                     // Cập nhật tiêu đề phiên hội thoại nếu đây là câu hỏi đầu tiên
                     if (_currentSession.Title == "Cuộc trò chuyện mới")
@@ -542,6 +645,7 @@ namespace GUI.Views
                             ? messageText.Substring(0, 28) + "..."
                             : messageText;
                         _currentSession.Title = shortTitle;
+                        await Task.Run(() => _chatHistoryBUS.UpdateTitle(userId, _currentSession.Id, shortTitle));
                         RefreshHistoryList();
                     }
                 }
@@ -550,10 +654,14 @@ namespace GUI.Views
                 panelLoadingIndicator.Visibility = Visibility.Visible;
 
                 // Gọi Groq AI API thông qua service nghiệp vụ
-                var result = _ollamaSettings == null
-                    ? await _groqService.SendMessageAsync(_currentSession.Messages)
-                    : await _ollamaSettings.SendMessageAsync(_currentSession.Messages, cancellation!.Token);
-                if (cancellation?.IsCancellationRequested == true)
+                var contextMessages = _currentSession.Messages
+                    .Where(message => !message.IsError)
+                    .TakeLast(50)
+                    .ToList();
+                var result = IsOllama
+                    ? await _ollamaSettings.SendMessageAsync(contextMessages, cancellation.Token)
+                    : await _groqService.SendMessageAsync(contextMessages, cancellationToken: cancellation.Token);
+                if (cancellation.IsCancellationRequested)
                     return;
 
                 panelLoadingIndicator.Visibility = Visibility.Collapsed;
@@ -561,8 +669,15 @@ namespace GUI.Views
                 if (result.Success)
                 {
                     var aiMsg = new ChatMessageDTO("assistant", result.Content);
+                    int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                    if (!await Task.Run(() => _chatHistoryBUS.AddMessage(userId, _currentSession.Id, aiMsg)))
+                        throw new InvalidOperationException("AI đã trả lời nhưng không thể lưu vào lịch sử chat.");
                     _currentSession.Messages.Add(aiMsg);
                     AppendMessageToUI(aiMsg);
+                    _currentSession.UpdatedAt = DateTime.Now;
+                    _sessions.Remove(_currentSession);
+                    _sessions.Add(_currentSession);
+                    RefreshHistoryList();
                 }
                 else
                 {
@@ -574,7 +689,7 @@ namespace GUI.Views
                     AppendMessageToUI(errorMsg);
                 }
             }
-            catch (OperationCanceledException) when (cancellation?.IsCancellationRequested == true)
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {
             }
             catch (Exception ex)
@@ -590,9 +705,10 @@ namespace GUI.Views
             finally
             {
                 _isSending = false;
-                _ollamaRequest = null;
+                _activeRequest = null;
                 panelLoadingIndicator.Visibility = Visibility.Collapsed;
                 btnSendMessage.IsEnabled = true;
+                cbAIProvider.IsEnabled = true;
                 txtMessageInput.Focus();
                 ScrollChatToEnd();
             }

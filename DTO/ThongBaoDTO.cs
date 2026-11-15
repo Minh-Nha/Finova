@@ -125,7 +125,16 @@ namespace DTO
         }
 
         public bool ShowUnreadDot => !DaDoc;
-        public bool HasNavigation => !string.IsNullOrEmpty(LienKetLoai);
+        public string? NavigationTarget => LienKetLoai?.Trim().ToUpperInvariant() switch
+        {
+            "NGAN_SACH" or "NGANSACH" => "NganSach",
+            "MUC_TIEU" or "MUCTIEU" => "MucTieu",
+            "DINH_KY" or "DINHKY" => "DinhKy",
+            "GIAO_DICH" or "GIAODICH" => "GiaoDich",
+            "AICHAT" or "GOI_Y_AI" => "AIChat",
+            _ => null
+        };
+        public bool HasNavigation => NavigationTarget != null;
         public double CardOpacity => DaDoc ? 0.88 : 1.0;
     }
 

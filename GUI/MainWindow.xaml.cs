@@ -124,7 +124,6 @@ namespace GUI
             BtnDinhKy.Style = defaultStyle;
             BtnBaoCao.Style = defaultStyle;
             BtnAIChat.Style = defaultStyle;
-            BtnOllamaChat.Style = defaultStyle;
             BtnThongBao.Style = defaultStyle;
             BtnCaiDat.Style = defaultStyle;
 
@@ -200,12 +199,6 @@ namespace GUI
             MainContent.Content = new GUI.Views.AIChatView();
 
             SetActiveMenu(sender as Button);
-        }
-
-        private void OllamaChat_Click(object sender, RoutedEventArgs e)
-        {
-            MainContent.Content = new GUI.Views.AIChatView(new GUI.Views.OllamaGatewaySettings());
-            SetActiveMenu(BtnOllamaChat);
         }
 
         private void ThongBao_Click(object sender, RoutedEventArgs e)

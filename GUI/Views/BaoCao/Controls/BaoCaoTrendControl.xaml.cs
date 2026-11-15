@@ -90,9 +90,9 @@ namespace GUI.Views.BaoCao.Controls
             if (maxVal <= 0) maxVal = 5_000_000m;
 
             txtSavingsY4.Text = BaoCaoChartHelper.FormatShortMoney(maxVal);
-            txtSavingsY3.Text = BaoCaoChartHelper.FormatShortMoney(maxVal * 0.66m);
-            txtSavingsY2.Text = BaoCaoChartHelper.FormatShortMoney(maxVal * 0.33m);
-            txtSavingsY1.Text = "0 đ";
+            txtSavingsY3.Text = BaoCaoChartHelper.FormatShortMoney(maxVal * 0.33m);
+            txtSavingsY2.Text = BaoCaoChartHelper.FormatShortMoney(-maxVal * 0.33m);
+            txtSavingsY1.Text = BaoCaoChartHelper.FormatShortMoney(-maxVal);
 
             // Horizontal grid lines
             BaoCaoChartHelper.DrawHorizontalGridLines(canvasSavingsTrend, width, height, 4, "#F3EFE9");
@@ -104,8 +104,8 @@ namespace GUI.Views.BaoCao.Controls
             for (int i = 0; i < n; i++)
             {
                 double x = n > 1 ? i * stepX : width / 2.0;
-                double ratio = (double)(Math.Max(0, _timelineData[i].TietKiem) / maxVal);
-                double y = height - (ratio * (height - 15)) - 8;
+                double ratio = (double)(_timelineData[i].TietKiem / maxVal);
+                double y = (height / 2.0) - (ratio * (height / 2.0 - 8));
                 points.Add(new Point(x, Math.Max(5, Math.Min(height - 5, y))));
             }
 

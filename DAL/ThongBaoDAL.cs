@@ -13,7 +13,8 @@ namespace DAL
 
         public ThongBaoDAL()
         {
-            EnsureSchemaAndStoredProcedures();
+            // Schema được quản lý tập trung bởi DAL/Scripts/10_ThongBao.
+            // Không tự ý thay đổi bảng/SP khi người dùng chỉ mở màn hình thông báo.
         }
 
         /// <summary>
@@ -313,9 +314,9 @@ END;";
             {
                 Value = string.IsNullOrEmpty(dto.LienKetLoai) ? DBNull.Value : dto.LienKetLoai
             };
-            var pRefId = new SqlParameter("@LienKetId", SqlDbType.BigInt)
+            var pRefId = new SqlParameter("@LienKetId", SqlDbType.Int)
             {
-                Value = dto.LienKetId.HasValue ? dto.LienKetId.Value : DBNull.Value
+                Value = dto.LienKetId.HasValue ? checked((int)dto.LienKetId.Value) : DBNull.Value
             };
             var pEventKey = new SqlParameter("@MaSuKien", SqlDbType.VarChar, 150)
             {

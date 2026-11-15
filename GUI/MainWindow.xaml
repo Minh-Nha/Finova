@@ -169,18 +169,11 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <controls:LucideIcon Grid.Column="0" Kind="Bot" Size="18" Margin="0,0,14,0"/>
-                                <TextBlock Grid.Column="1" Text="AI Chat" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Finova AI" VerticalAlignment="Center"/>
                                 <Border Grid.Column="2" Background="{StaticResource FinovaPrimaryGradient}" CornerRadius="10" Padding="7,2" HorizontalAlignment="Right">
                                     <TextBlock Text="AI" Foreground="White" FontSize="10" FontWeight="Bold"/>
                                 </Border>
                             </Grid>
-                        </Button>
-
-                        <Button x:Name="BtnOllamaChat" Style="{StaticResource NavItemStyle}" Click="OllamaChat_Click">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <controls:LucideIcon Kind="Bot" Size="18" Margin="0,0,14,0"/>
-                                <TextBlock Text="Chat Ollama" VerticalAlignment="Center"/>
-                            </StackPanel>
                         </Button>
 
                         <!-- Thông báo -->

@@ -12,6 +12,16 @@ namespace BUS
         private readonly MucTieuDAL _mucTieuDAL;
         private readonly DinhKyDAL _dinhKyDAL;
         private readonly GiaoDichDAL _giaoDichDAL;
+        private readonly UserPreferencesBUS _preferencesBUS;
+
+        private static readonly HashSet<string> ValidTypes = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "NGAN_SACH", "MUC_TIEU", "DINH_KY", "GOI_Y_AI", "CANH_BAO", "GIAO_DICH", "HE_THONG"
+        };
+        private static readonly HashSet<string> ValidPriorities = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "THUONG", "CANH_BAO", "KHAN_CAP"
+        };
 
         public static event EventHandler? NotificationStateChanged;
 
@@ -22,6 +32,7 @@ namespace BUS
             _mucTieuDAL = new MucTieuDAL();
             _dinhKyDAL = new DinhKyDAL();
             _giaoDichDAL = new GiaoDichDAL();
+            _preferencesBUS = new UserPreferencesBUS();
         }
 
         public static void NotifyStateChanged()
@@ -85,6 +96,14 @@ namespace BUS
             if (dto == null || dto.MaNguoiDung <= 0) return 0;
             if (string.IsNullOrWhiteSpace(dto.TieuDe)) return 0;
             if (string.IsNullOrWhiteSpace(dto.NoiDung)) return 0;
+            dto.TieuDe = dto.TieuDe.Trim();
+            dto.NoiDung = dto.NoiDung.Trim();
+            dto.LoaiThongBao = dto.LoaiThongBao?.Trim().ToUpperInvariant() ?? "HE_THONG";
+            dto.MucDoUuTien = dto.MucDoUuTien?.Trim().ToUpperInvariant() ?? "THUONG";
+            dto.MaSuKien = string.IsNullOrWhiteSpace(dto.MaSuKien) ? null : dto.MaSuKien.Trim();
+            if (dto.TieuDe.Length > 200 || dto.NoiDung.Length > 500) return 0;
+            if (!ValidTypes.Contains(dto.LoaiThongBao) || !ValidPriorities.Contains(dto.MucDoUuTien)) return 0;
+            if (dto.MaSuKien?.Length > 150 || dto.LienKetId is < 1 or > int.MaxValue) return 0;
 
             // Kiểm tra chống trùng sự kiện nếu có mã sự kiện
             if (!string.IsNullOrWhiteSpace(dto.MaSuKien) && _dal.CheckEventKeyExists(dto.MaNguoiDung, dto.MaSuKien))
@@ -106,6 +125,7 @@ namespace BUS
         public int KiemTraVaTaoThongBaoTuDong(int maNguoiDung)
         {
             if (maNguoiDung <= 0) return 0;
+            if (!_preferencesBUS.GetPreferences(maNguoiDung).ThongBaoDay) return 0;
 
             int createdCount = 0;
             DateTime today = DateTime.Today;
@@ -187,6 +207,25 @@ namespace BUS
                             if (id > 0) createdCount++;
                         }
                     }
+                    else if (mt.SoNgayConLai < 0 && mt.CanNapTien)
+                    {
+                        string eventKey = $"MUC_TIEU_QUA_HAN_{mt.MaMucTieu}_{mt.HanHoanThanh:yyyyMMdd}";
+                        if (!_dal.CheckEventKeyExists(maNguoiDung, eventKey))
+                        {
+                            long id = TaoThongBao(new ThongBaoDTO
+                            {
+                                MaNguoiDung = maNguoiDung,
+                                TieuDe = $"Mục tiêu '{mt.TenMucTieu}' đã quá hạn",
+                                NoiDung = $"Mục tiêu đã quá hạn ngày {mt.HanHoanThanh:dd/MM/yyyy} và còn thiếu {mt.TienConThieuShort}. Hãy cập nhật kế hoạch hoặc thời hạn.",
+                                LoaiThongBao = "MUC_TIEU",
+                                LienKetLoai = "MucTieu",
+                                LienKetId = mt.MaMucTieu,
+                                MaSuKien = eventKey,
+                                MucDoUuTien = "CANH_BAO"
+                            });
+                            if (id > 0) createdCount++;
+                        }
+                    }
                     else if (mt.PhanTramHoanThanh >= 90 && mt.CanNapTien)
                     {
                         string eventKey = $"MUC_TIEU_GAN_HOAN_THANH_{mt.MaMucTieu}";
@@ -235,21 +274,26 @@ namespace BUS
                 var danhSachDinhKy = _dinhKyDAL.GetByUser(maNguoiDung);
                 foreach (var dk in danhSachDinhKy)
                 {
-                    if (dk.TrangThaiText == "HOAT_DONG" && dk.SoNgayConLai <= 3 && dk.SoNgayConLai >= 0)
+                    if (dk.TrangThaiText == "HOAT_DONG" && dk.SoNgayConLai <= 3)
                     {
-                        string eventKey = $"DINH_KY_SAP_DEN_HAN_{dk.MaDinhKy}_{dk.NgayTiepTheo:yyyyMMdd}";
+                        bool overdue = dk.SoNgayConLai < 0;
+                        string eventKey = $"DINH_KY_{(overdue ? "QUA_HAN" : "SAP_DEN_HAN")}_{dk.MaDinhKy}_{dk.NgayTiepTheo:yyyyMMdd}";
                         if (!_dal.CheckEventKeyExists(maNguoiDung, eventKey))
                         {
                             long id = TaoThongBao(new ThongBaoDTO
                             {
                                 MaNguoiDung = maNguoiDung,
-                                TieuDe = $"Khoản định kỳ '{dk.TenGiaoDich}' sắp đến hạn",
-                                NoiDung = $"Khoản {dk.SoTienFormatted} sẽ đến hạn vào ngày {dk.NgayTiepTheo:dd/MM/yyyy}. Hãy kiểm tra số dư tài khoản {dk.TenTaiKhoanNguon}.",
+                                TieuDe = overdue
+                                    ? $"Khoản định kỳ '{dk.TenGiaoDich}' đã quá hạn"
+                                    : $"Khoản định kỳ '{dk.TenGiaoDich}' sắp đến hạn",
+                                NoiDung = overdue
+                                    ? $"Khoản {dk.SoTienFormatted} đã quá hạn từ ngày {dk.NgayTiepTheo:dd/MM/yyyy}. Hãy kiểm tra và thực hiện lịch định kỳ."
+                                    : $"Khoản {dk.SoTienFormatted} sẽ đến hạn vào ngày {dk.NgayTiepTheo:dd/MM/yyyy}. Hãy kiểm tra số dư tài khoản {dk.TenTaiKhoanNguon}.",
                                 LoaiThongBao = "DINH_KY",
                                 LienKetLoai = "DinhKy",
                                 LienKetId = dk.MaDinhKy,
                                 MaSuKien = eventKey,
-                                MucDoUuTien = "THUONG"
+                                MucDoUuTien = overdue ? "CANH_BAO" : "THUONG"
                             });
                             if (id > 0) createdCount++;
                         }
@@ -261,12 +305,22 @@ namespace BUS
             // 4. GIAO DỊCH LỚN BẤT THƯỜNG (> 5,000,000 đ)
             try
             {
-                var pagingResult = _giaoDichDAL.GetByUser(maNguoiDung, new GiaoDichFilterDTO { Page = 1, PageSize = 20 });
-                if (pagingResult?.Items != null)
+                int page = 1;
+                GiaoDichPagingResultDTO pagingResult;
+                do
                 {
+                    pagingResult = _giaoDichDAL.GetByUser(maNguoiDung, new GiaoDichFilterDTO
+                    {
+                        LoaiGiaoDich = "CHI",
+                        TuNgay = today.AddDays(-7),
+                        DenNgay = today.AddDays(1).AddTicks(-1),
+                        Page = page,
+                        PageSize = 100
+                    });
                     foreach (var gd in pagingResult.Items)
                     {
-                        if (gd.LoaiGiaoDich == "CHI" && gd.SoTien >= 5_000_000m && (today - gd.NgayGiaoDich.Date).TotalDays <= 7)
+                        double ageInDays = (today - gd.NgayGiaoDich.Date).TotalDays;
+                        if (gd.LoaiGiaoDich == "CHI" && gd.SoTien >= 5_000_000m && ageInDays >= 0 && ageInDays <= 7)
                         {
                             string eventKey = $"GIAO_DICH_LON_{gd.MaGiaoDich}";
                             if (!_dal.CheckEventKeyExists(maNguoiDung, eventKey))
@@ -286,7 +340,8 @@ namespace BUS
                             }
                         }
                     }
-                }
+                    page++;
+                } while (page <= pagingResult.TotalPages);
             }
             catch { /* Skip error */ }
 

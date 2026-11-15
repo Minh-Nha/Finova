@@ -15,6 +15,9 @@ namespace BUS
     public class BaoCaoBUS
     {
         private readonly BaoCaoDAL _baoCaoDAL;
+        private readonly TaiKhoanDAL _taiKhoanDAL;
+        private static readonly HashSet<string> ValidFilters = new(StringComparer.OrdinalIgnoreCase)
+        { "HOM_NAY", "TUAN_NAY", "THANG_NAY", "THANG_TRUOC", "QUY_NAY", "NAM_NAY", "TUY_CHON" };
         private static readonly string[] PaletteColors = new[]
         {
             "#E8472A", // Finova Orange-Red
@@ -34,11 +37,13 @@ namespace BUS
         public BaoCaoBUS()
         {
             _baoCaoDAL = new BaoCaoDAL();
+            _taiKhoanDAL = new TaiKhoanDAL();
         }
 
         public BaoCaoBUS(BaoCaoDAL baoCaoDAL)
         {
             _baoCaoDAL = baoCaoDAL;
+            _taiKhoanDAL = new TaiKhoanDAL();
         }
 
         /// <summary>
@@ -51,21 +56,22 @@ namespace BUS
         {
             DateTime now = DateTime.Now;
             DateTime today = now.Date;
+            DateTime endOfToday = today.AddDays(1).AddMilliseconds(-3);
 
             switch (loaiBoLoc?.ToUpperInvariant())
             {
                 case "HOM_NAY":
-                    return (today, today.AddDays(1).AddMilliseconds(-3));
+                    return (today, endOfToday);
 
                 case "TUAN_NAY":
                     int diff = (7 + (today.DayOfWeek - DayOfWeek.Monday)) % 7;
                     DateTime startOfWeek = today.AddDays(-1 * diff);
-                    DateTime endOfWeek = startOfWeek.AddDays(6).AddDays(1).AddMilliseconds(-3);
+                    DateTime endOfWeek = endOfToday;
                     return (startOfWeek, endOfWeek);
 
                 case "THANG_NAY":
                     DateTime startOfMonth = new DateTime(today.Year, today.Month, 1);
-                    DateTime endOfMonth = startOfMonth.AddMonths(1).AddMilliseconds(-3);
+                    DateTime endOfMonth = endOfToday;
                     return (startOfMonth, endOfMonth);
 
                 case "THANG_TRUOC":
@@ -77,12 +83,12 @@ namespace BUS
                 case "QUY_NAY":
                     int quarter = (today.Month - 1) / 3 + 1;
                     DateTime startOfQuarter = new DateTime(today.Year, (quarter - 1) * 3 + 1, 1);
-                    DateTime endOfQuarter = startOfQuarter.AddMonths(3).AddMilliseconds(-3);
+                    DateTime endOfQuarter = endOfToday;
                     return (startOfQuarter, endOfQuarter);
 
                 case "NAM_NAY":
                     DateTime startOfYear = new DateTime(today.Year, 1, 1);
-                    DateTime endOfYear = startOfYear.AddYears(1).AddMilliseconds(-3);
+                    DateTime endOfYear = endOfToday;
                     return (startOfYear, endOfYear);
 
                 case "TUY_CHON":
@@ -106,13 +112,19 @@ namespace BUS
             {
                 throw new ArgumentException("Mã người dùng không hợp lệ.", nameof(maNguoiDung));
             }
+            if (filter == null) throw new ArgumentNullException(nameof(filter));
+            string filterType = string.IsNullOrWhiteSpace(filter.LoaiBoLoc) ? "THANG_NAY" : filter.LoaiBoLoc.Trim().ToUpperInvariant();
+            if (!ValidFilters.Contains(filterType))
+                throw new ArgumentException("Loại bộ lọc báo cáo không hợp lệ.", nameof(filter));
+            if (filter.MaTaiKhoan.HasValue && filter.MaTaiKhoan.Value > 0 &&
+                _taiKhoanDAL.GetById(maNguoiDung, filter.MaTaiKhoan.Value) == null)
+                throw new ArgumentException("Tài khoản lọc không tồn tại hoặc không thuộc người dùng.", nameof(filter));
 
-            var range = GetDateRangeForFilter(filter.LoaiBoLoc, filter.TuNgay, filter.DenNgay);
+            var range = GetDateRangeForFilter(filterType, filter.TuNgay, filter.DenNgay);
             DateTime tuNgay = range.TuNgay;
             DateTime denNgay = range.DenNgay;
-
-            filter.TuNgay = tuNgay;
-            filter.DenNgay = denNgay;
+            if (denNgay < tuNgay || denNgay - tuNgay > TimeSpan.FromDays(3660))
+                throw new ArgumentException("Khoảng thời gian báo cáo không hợp lệ hoặc vượt quá 10 năm.", nameof(filter));
 
             var result = new BaoCaoDataDTO();
 
@@ -132,8 +144,8 @@ namespace BUS
             result.ThuChiTheoThoiGian = _baoCaoDAL.GetThuChiTheoThoiGian(maNguoiDung, tuNgay, denNgay, filter.MaTaiKhoan, groupBy);
 
             // 4. Chi tiêu theo tuần (nếu xem tháng này hoặc tháng trước)
-            int targetMonth = tuNgay.Month;
-            int targetYear = tuNgay.Year;
+            int targetMonth = denNgay.Month;
+            int targetYear = denNgay.Year;
             var tuanList = _baoCaoDAL.GetChiTieuTheoTuan(maNguoiDung, targetMonth, targetYear, filter.MaTaiKhoan);
             if (tuanList.Count > 0)
             {
@@ -297,7 +309,7 @@ namespace BUS
                 }
 
                 // 2. Khối Phân bổ theo danh mục & Ngân sách
-                if (options.BaoGomDanhMuc && data.DanhMucList.Count > 0)
+                if ((options.BaoGomDanhMuc || options.BaoGomNganSach) && data.DanhMucList.Count > 0)
                 {
                     ws.Range($"A{currentRow}:F{currentRow}").Merge();
                     ws.Cell($"A{currentRow}").Value = "2. CHI TIÊU THEO DANH MỤC & NGÂN SÁCH";
@@ -310,10 +322,14 @@ namespace BUS
                     ws.Cell(currentRow, 2).Value = "Tổng chi (VNĐ)";
                     ws.Cell(currentRow, 3).Value = "% Chi tiêu";
                     ws.Cell(currentRow, 4).Value = "Số giao dịch";
-                    ws.Cell(currentRow, 5).Value = "Ngân sách";
-                    ws.Cell(currentRow, 6).Value = "Trạng thái";
+                    if (options.BaoGomNganSach)
+                    {
+                        ws.Cell(currentRow, 5).Value = "Ngân sách";
+                        ws.Cell(currentRow, 6).Value = "Trạng thái";
+                    }
 
-                    var catHeaderRange = ws.Range(currentRow, 1, currentRow, 6);
+                    int categoryColumnCount = options.BaoGomNganSach ? 6 : 4;
+                    var catHeaderRange = ws.Range(currentRow, 1, currentRow, categoryColumnCount);
                     catHeaderRange.Style.Font.Bold = true;
                     catHeaderRange.Style.Fill.BackgroundColor = XLColor.FromHtml("#FFF0ED");
                     catHeaderRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
@@ -327,14 +343,17 @@ namespace BUS
                         ws.Cell(currentRow, 2).Style.NumberFormat.Format = "#,##0 \"đ\"";
                         ws.Cell(currentRow, 3).Value = $"{cat.PhanTram:0.#}%";
                         ws.Cell(currentRow, 4).Value = cat.SoGiaoDich;
-                        ws.Cell(currentRow, 5).Value = cat.NganSach > 0 ? cat.NganSach : 0;
-                        ws.Cell(currentRow, 5).Style.NumberFormat.Format = "#,##0 \"đ\"";
-                        ws.Cell(currentRow, 6).Value = cat.TrangThaiText;
+                        if (options.BaoGomNganSach)
+                        {
+                            ws.Cell(currentRow, 5).Value = cat.NganSach > 0 ? cat.NganSach : 0;
+                            ws.Cell(currentRow, 5).Style.NumberFormat.Format = "#,##0 \"đ\"";
+                            ws.Cell(currentRow, 6).Value = cat.TrangThaiText;
+                        }
                         currentRow++;
                     }
 
-                    ws.Range(startCatRow, 1, currentRow - 1, 6).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-                    ws.Range(startCatRow, 1, currentRow - 1, 6).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    ws.Range(startCatRow, 1, currentRow - 1, categoryColumnCount).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                    ws.Range(startCatRow, 1, currentRow - 1, categoryColumnCount).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 
                     currentRow += 2;
                 }
@@ -432,13 +451,17 @@ namespace BUS
             }
 
             // Categories
-            if (options.BaoGomDanhMuc && data.DanhMucList.Count > 0)
+            if ((options.BaoGomDanhMuc || options.BaoGomNganSach) && data.DanhMucList.Count > 0)
             {
                 sb.AppendLine("--- 2. PHÂN BỔ CHI TIÊU THEO DANH MỤC ---");
-                sb.AppendLine("Danh mục,Tổng chi (VNĐ),Tỷ lệ (%),Số giao dịch,Ngân sách (VNĐ),Trạng thái");
+                sb.AppendLine(options.BaoGomNganSach
+                    ? "Danh mục,Tổng chi (VNĐ),Tỷ lệ (%),Số giao dịch,Ngân sách (VNĐ),Trạng thái"
+                    : "Danh mục,Tổng chi (VNĐ),Tỷ lệ (%),Số giao dịch");
                 foreach (var cat in data.DanhMucList)
                 {
-                    sb.AppendLine($"\"{EscapeCsv(cat.TenDanhMuc)}\",{cat.TongChi:0},{cat.PhanTram:0.#},{cat.SoGiaoDich},{cat.NganSach:0},\"{cat.TrangThaiText}\"");
+                    string row = $"\"{EscapeCsv(cat.TenDanhMuc)}\",{cat.TongChi:0},{cat.PhanTram:0.#},{cat.SoGiaoDich}";
+                    if (options.BaoGomNganSach) row += $",{cat.NganSach:0},\"{cat.TrangThaiText}\"";
+                    sb.AppendLine(row);
                 }
                 sb.AppendLine();
             }
@@ -469,6 +492,7 @@ namespace BUS
         private static string EscapeCsv(string val)
         {
             if (string.IsNullOrEmpty(val)) return "";
+            if (val[0] is '=' or '+' or '-' or '@') val = "'" + val;
             return val.Replace("\"", "\"\"");
         }
 
@@ -556,7 +580,7 @@ namespace BUS
             }
 
             // 2. Categories
-            if (options.BaoGomDanhMuc && data.DanhMucList.Count > 0)
+            if ((options.BaoGomDanhMuc || options.BaoGomNganSach) && data.DanhMucList.Count > 0)
             {
                 gfx.DrawString("2. CHI TIÊU THEO DANH MỤC", headerFont, brandBrush, margin, y);
                 y += 18;
@@ -567,11 +591,14 @@ namespace BUS
                 gfx.DrawString("Tổng chi", boldFont, darkBrush, margin + c1, y + 14);
                 gfx.DrawString("Tỷ lệ", boldFont, darkBrush, margin + c1 + c2, y + 14);
                 gfx.DrawString("Số GD", boldFont, darkBrush, margin + c1 + c2 + c3, y + 14);
-                gfx.DrawString("Ngân sách", boldFont, darkBrush, margin + c1 + c2 + c3 + c4, y + 14);
-                gfx.DrawString("Trạng thái", boldFont, darkBrush, margin + c1 + c2 + c3 + c4 + c5, y + 14);
+                if (options.BaoGomNganSach)
+                {
+                    gfx.DrawString("Ngân sách", boldFont, darkBrush, margin + c1 + c2 + c3 + c4, y + 14);
+                    gfx.DrawString("Trạng thái", boldFont, darkBrush, margin + c1 + c2 + c3 + c4 + c5, y + 14);
+                }
                 y += 24;
 
-                foreach (var cat in data.DanhMucList.Take(12))
+                foreach (var cat in data.DanhMucList)
                 {
                     if (y > page.Height.Point - 60)
                     {
@@ -585,13 +612,39 @@ namespace BUS
                     gfx.DrawString($"{cat.TongChi:N0} đ", boldFont, darkBrush, margin + c1, y + 12);
                     gfx.DrawString($"{cat.PhanTram:0.#}%", subFont, darkBrush, margin + c1 + c2, y + 12);
                     gfx.DrawString($"{cat.SoGiaoDich}", subFont, darkBrush, margin + c1 + c2 + c3, y + 12);
-                    gfx.DrawString(cat.NganSach > 0 ? $"{cat.NganSach:N0} đ" : "―", subFont, grayBrush, margin + c1 + c2 + c3 + c4, y + 12);
-                    gfx.DrawString(cat.TrangThaiText, smallFont, darkBrush, margin + c1 + c2 + c3 + c4 + c5, y + 12);
+                    if (options.BaoGomNganSach)
+                    {
+                        gfx.DrawString(cat.NganSach > 0 ? $"{cat.NganSach:N0} đ" : "―", subFont, grayBrush, margin + c1 + c2 + c3 + c4, y + 12);
+                        gfx.DrawString(cat.TrangThaiText, smallFont, darkBrush, margin + c1 + c2 + c3 + c4 + c5, y + 12);
+                    }
                     gfx.DrawLine(new XPen(XColor.FromArgb(240, 240, 240), 0.5), margin, y + 16, margin + contentWidth, y + 16);
                     y += 18;
                 }
 
                 y += 15;
+            }
+
+            if (options.BaoGomGiaoDich && data.GiaoDichChiTiet.Count > 0)
+            {
+                page = doc.AddPage();
+                page.Size = PdfSharpCore.PageSize.A4;
+                gfx = XGraphics.FromPdfPage(page);
+                y = 40;
+                gfx.DrawString("3. DANH SÁCH GIAO DỊCH CHI TIẾT", headerFont, brandBrush, margin, y);
+                y += 22;
+                foreach (var tx in data.GiaoDichChiTiet)
+                {
+                    if (y > page.Height.Point - 45)
+                    {
+                        page = doc.AddPage();
+                        page.Size = PdfSharpCore.PageSize.A4;
+                        gfx = XGraphics.FromPdfPage(page);
+                        y = 35;
+                    }
+                    string line = $"{tx.NgayGiaoDich:dd/MM/yyyy} | {(tx.LoaiGiaoDich == "THU" ? "Thu" : "Chi")} | {tx.TenDanhMuc} | {tx.SoTien:N0} đ";
+                    gfx.DrawString(line, smallFont, darkBrush, margin, y);
+                    y += 14;
+                }
             }
 
             // Footer
