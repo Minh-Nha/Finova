@@ -61,9 +61,6 @@
         <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
-        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
@@ -172,8 +169,6 @@
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
         <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Template">
@@ -214,8 +209,6 @@
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
         <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Template">

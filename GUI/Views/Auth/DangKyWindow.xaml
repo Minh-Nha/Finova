@@ -3,14 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
         Title="Finova – Đăng ký tài khoản"
-        Width="980" Height="785"
+        Width="980" Height="720"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True"
         SnapsToDevicePixels="False">
 
@@ -29,9 +30,8 @@
     </Window.Resources>
 
     <Border CornerRadius="20" Background="{StaticResource FinovaBackgroundGradient}"
-            RenderOptions.ClearTypeHint="Enabled"
-            TextOptions.TextFormattingMode="Display"
-            TextOptions.TextRenderingMode="ClearType"
+            TextOptions.TextFormattingMode="Ideal"
+            TextOptions.TextRenderingMode="Grayscale"
             UseLayoutRounding="True"
             SnapsToDevicePixels="False">
         <Grid>
@@ -128,7 +128,8 @@
                 </Grid>
 
                 <!-- RIGHT: Register Card -->
-                <Grid Grid.Column="1" Margin="0,20,30,20">
+                <ScrollViewer Grid.Column="1" Margin="0,20,30,20"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Border CornerRadius="24"
                             Effect="{StaticResource CardShadow}"
                             VerticalAlignment="Center"
@@ -293,7 +294,7 @@
                             </StackPanel>
                         </Border>
                     </Border>
-                </Grid>
+                </ScrollViewer>
             </Grid>
 
             <!-- Draggable top bar -->

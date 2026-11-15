@@ -5,8 +5,8 @@
         Title="Chuyển tiền thành công" Height="620" Width="440"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True" SnapsToDevicePixels="False">
 
     <Window.Resources>

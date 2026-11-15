@@ -5,8 +5,8 @@
         Title="Xác nhận xóa" Height="340" Width="420"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True" SnapsToDevicePixels="False">
 
     <!-- Near-Opaque Card Container (97%) -->

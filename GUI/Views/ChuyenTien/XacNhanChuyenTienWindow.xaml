@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
         Title="Xác nhận giao dịch" Height="680" Width="440"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True" SnapsToDevicePixels="False">
 
     <!-- Near-Opaque Card Container (97%) -->
@@ -64,7 +65,8 @@
                 </Grid>
 
                 <!-- BODY -->
-                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-4,0" Padding="4,0">
+                <StackPanel VerticalAlignment="Center">
                     <!-- Amount Banner -->
                     <Border Background="#E8472A" CornerRadius="12" Padding="0,20" Margin="0,0,0,16">
                         <StackPanel HorizontalAlignment="Center">
@@ -134,6 +136,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
+                </ScrollViewer>
 
                 <!-- ACTIONS -->
                 <Grid Grid.Row="2" Margin="0,18,0,0">
@@ -142,8 +145,8 @@
                         <ColumnDefinition Width="14"/>
                         <ColumnDefinition Width="1.5*"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="btnBack" Grid.Column="0" Content="Quay lại" Style="{StaticResource SecondaryButtonStyle}" Click="BtnBack_Click"/>
-                    <Button x:Name="btnConfirm" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnConfirm_Click">
+                    <Button x:Name="btnBack" Grid.Column="0" Content="Quay lại" Style="{StaticResource SecondaryButtonStyle}" Click="BtnBack_Click" IsCancel="True"/>
+                    <Button x:Name="btnConfirm" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnConfirm_Click" IsDefault="True">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="txtBtnConfirm" Text="Xác nhận chuyển" VerticalAlignment="Center"/>
                             <controls:LucideIcon x:Name="iconBtnConfirm" Kind="ArrowRight" Size="15" Margin="6,0,0,0" VerticalAlignment="Center"/>

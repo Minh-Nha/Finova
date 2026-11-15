@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
         Title="Chỉnh sửa mục tiêu" Height="640" Width="560"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <Window.Resources>
@@ -151,7 +152,8 @@
                 </Grid>
 
                 <!-- BODY -->
-                <Grid Grid.Row="1">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-4,0" Padding="4,0">
+                <Grid>
                     <Grid.RowDefinitions>
                         <!-- Row 0: Concise Summary Progress Banner -->
                         <RowDefinition Height="Auto"/>
@@ -304,6 +306,7 @@
                         <TextBox x:Name="txtMoTa" MaxLength="255" Style="{StaticResource ModernTextBoxStyle}" Height="34"/>
                     </StackPanel>
                 </Grid>
+                </ScrollViewer>
 
                 <!-- ACTIONS -->
                 <StackPanel Grid.Row="2" Margin="0,14,0,0">

@@ -4,13 +4,14 @@
         xmlns:controls="clr-namespace:GUI.Controls"
         Title="Chỉnh sửa tài khoản"
         Height="680" Width="470"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True"
         SnapsToDevicePixels="False">
 
@@ -87,7 +88,8 @@
                 </Grid>
 
                 <!-- FORM BODY -->
-                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-4,0" Padding="4,0">
+                <StackPanel VerticalAlignment="Center">
                     <!-- Tên tài khoản -->
                     <TextBlock Text="Tên tài khoản" Style="{StaticResource FieldLabelStyle}"/>
                     <TextBox x:Name="txtTenTaiKhoan"
@@ -148,6 +150,7 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
+                </ScrollViewer>
 
                 <!-- ACTIONS -->
                 <Grid Grid.Row="2" Margin="0,18,0,0">
@@ -160,12 +163,14 @@
                     <Button Grid.Column="0"
                             Content="Hủy"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            Click="btnClose_Click"/>
+                            Click="btnClose_Click"
+                            IsCancel="True"/>
 
                     <Button x:Name="btnSave"
                             Grid.Column="2"
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Click="btnSave_Click">
+                            Click="btnSave_Click"
+                            IsDefault="True">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <controls:LucideIcon Kind="Check" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Lưu thay đổi" VerticalAlignment="Center"/>

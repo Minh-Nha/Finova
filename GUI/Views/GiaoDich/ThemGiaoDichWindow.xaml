@@ -3,10 +3,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:GUI.Controls"
         Title="Thao tác giao dịch" Height="760" Width="500"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <Window.Resources>
@@ -219,8 +220,8 @@
                         <ColumnDefinition Width="14"/>
                         <ColumnDefinition Width="1.4*"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Height="44" Click="BtnClose_Click"/>
-                    <Button x:Name="btnSubmit" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Height="44" Click="BtnSubmit_Click">
+                    <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Height="44" Click="BtnClose_Click" IsCancel="True"/>
+                    <Button x:Name="btnSubmit" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Height="44" Click="BtnSubmit_Click" IsDefault="True">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <controls:LucideIcon x:Name="iconSubmit" Kind="Plus" Size="16" Margin="0,0,8,0" Foreground="White" VerticalAlignment="Center"/>
                             <TextBlock x:Name="txtSubmit" Text="Lưu giao dịch" VerticalAlignment="Center"/>

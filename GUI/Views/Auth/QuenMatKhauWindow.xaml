@@ -9,8 +9,8 @@
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True"
         SnapsToDevicePixels="False">
 
@@ -29,9 +29,8 @@
     </Window.Resources>
 
     <Border CornerRadius="20" Background="{StaticResource FinovaBackgroundGradient}"
-            RenderOptions.ClearTypeHint="Enabled"
-            TextOptions.TextFormattingMode="Display"
-            TextOptions.TextRenderingMode="ClearType"
+            TextOptions.TextFormattingMode="Ideal"
+            TextOptions.TextRenderingMode="Grayscale"
             UseLayoutRounding="True"
             SnapsToDevicePixels="False">
         <Grid>

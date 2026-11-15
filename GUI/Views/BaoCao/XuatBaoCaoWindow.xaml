@@ -5,8 +5,8 @@
         Title="Xuất báo cáo tài chính" Height="640" Width="480"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="Auto"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
         UseLayoutRounding="True" SnapsToDevicePixels="False">
     
     <Window.Resources>
@@ -177,8 +177,8 @@
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="1.5*"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click"/>
-                    <Button x:Name="btnExportAction" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnExport_Click">
+                    <Button Grid.Column="0" Content="Hủy" Style="{StaticResource SecondaryButtonStyle}" Click="BtnClose_Click" IsCancel="True"/>
+                    <Button x:Name="btnExportAction" Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Click="BtnExport_Click" IsDefault="True">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <controls:LucideIcon Kind="Download" Size="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Xuất dữ liệu" VerticalAlignment="Center" FontWeight="Bold"/>

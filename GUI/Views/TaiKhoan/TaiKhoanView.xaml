@@ -186,7 +186,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
-        <Grid Margin="32,24,32,40">
+        <Grid Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="24"/>
@@ -422,12 +422,12 @@
                 <ItemsControl x:Name="icTaiKhoanList">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Columns="2"/>
+                            <WrapPanel Orientation="Horizontal" ItemWidth="520"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="0,0,16,24">
+                            <StackPanel Margin="0,0,16,24" MaxWidth="520">
                                 <!-- THE REALISTIC MODERN BANK CARD -->
                                 <Border Style="{StaticResource RealisticBankCardStyle}"
                                         Tag="{Binding MaTaiKhoan}"

@@ -160,17 +160,11 @@
     <!-- Global High-Fidelity Text Smoothing Styles -->
     <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
-        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
     <Style TargetType="Label">
         <Setter Property="FontFamily" Value="{StaticResource FinovaFontFamily}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
-        <Setter Property="RenderOptions.ClearTypeHint" Value="Enabled"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
     </Style>
 
@@ -475,8 +469,6 @@
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
         <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Validation.ErrorTemplate">
@@ -561,8 +553,6 @@
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
-        <Setter Property="TextOptions.TextRenderingMode" Value="Auto"/>
         <Setter Property="SnapsToDevicePixels" Value="False"/>
         <Setter Property="UseLayoutRounding" Value="True"/>
         <Setter Property="Template">
@@ -929,6 +919,86 @@
 
     <Style x:Key="FinovaDialogOverlayStyle" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource FinovaOverlayBrush}"/><Setter Property="IsHitTestVisible" Value="True"/>
+    </Style>
+
+    <!-- Compact brand scrollbar shared by every ScrollViewer in the app. -->
+    <Style x:Key="FinovaScrollThumbStyle" TargetType="Thumb">
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Opacity" Value="0.58"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Grid Background="Transparent">
+                        <Border x:Name="VerticalThumbBody"
+                                Width="3"
+                                HorizontalAlignment="Right"
+                                Background="{StaticResource PrimaryAccentBrush}"
+                                CornerRadius="2"/>
+                        <Border x:Name="HorizontalThumbBody"
+                                Height="3"
+                                VerticalAlignment="Bottom"
+                                Background="{StaticResource PrimaryAccentBrush}"
+                                CornerRadius="2"
+                                Visibility="Collapsed"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Orientation, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="Horizontal">
+                            <Setter TargetName="VerticalThumbBody" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="HorizontalThumbBody" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Opacity" Value="0.88"/>
+                            <Setter TargetName="VerticalThumbBody" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+                            <Setter TargetName="HorizontalThumbBody" Property="Background" Value="{StaticResource PrimaryHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter Property="Opacity" Value="1"/>
+                            <Setter TargetName="VerticalThumbBody" Property="Background" Value="{StaticResource PrimaryPressedBrush}"/>
+                            <Setter TargetName="HorizontalThumbBody" Property="Background" Value="{StaticResource PrimaryPressedBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="5"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryAccentBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True" Focusable="False">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="DecreaseButton" Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb x:Name="ScrollThumb" Style="{StaticResource FinovaScrollThumbStyle}"/>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton x:Name="IncreaseButton" Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Orientation" Value="Horizontal">
+                            <Setter Property="Width" Value="Auto"/>
+                            <Setter Property="Height" Value="5"/>
+                            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+                            <Setter TargetName="ScrollThumb" Property="MinHeight" Value="0"/>
+                            <Setter TargetName="ScrollThumb" Property="MinWidth" Value="28"/>
+                            <Setter TargetName="DecreaseButton" Property="Command" Value="ScrollBar.PageLeftCommand"/>
+                            <Setter TargetName="IncreaseButton" Property="Command" Value="ScrollBar.PageRightCommand"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
 </ResourceDictionary>
