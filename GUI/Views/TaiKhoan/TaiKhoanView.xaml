@@ -14,21 +14,21 @@
     <UserControl.Resources>
         <!-- Total Balance Card Specific Glassmorphism Resources (Ngọc trai pha hồng sương & cam đào) -->
         <LinearGradientBrush x:Key="TotalBalanceCardUnderlayerBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#F8FFFCFD" Offset="0.0"/>
-            <GradientStop Color="#F0FFF2F7" Offset="0.5"/>
-            <GradientStop Color="#F2FFF3EB" Offset="1.0"/>
+            <GradientStop Color="#FCFFFFFF" Offset="0.0"/>
+            <GradientStop Color="#FAFFFBFA" Offset="0.55"/>
+            <GradientStop Color="#FAFFF8F4" Offset="1.0"/>
         </LinearGradientBrush>
 
         <LinearGradientBrush x:Key="TotalBalanceCardBgBrush" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#E6FFFCFD" Offset="0.0"/>
-            <GradientStop Color="#D4FFF0F6" Offset="0.55"/>
-            <GradientStop Color="#DAFFF3EB" Offset="1.0"/>
+            <GradientStop Color="#F4FFFFFF" Offset="0.0"/>
+            <GradientStop Color="#EEFFFCFB" Offset="0.58"/>
+            <GradientStop Color="#ECFFF7F2" Offset="1.0"/>
         </LinearGradientBrush>
 
         <LinearGradientBrush x:Key="TotalBalanceCardBorderBrush" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#B8FFFFFF" Offset="0.0"/>
-            <GradientStop Color="#55E8B8C8" Offset="0.5"/>
-            <GradientStop Color="#60FFD5CC" Offset="1.0"/>
+            <GradientStop Color="#48E8B8C8" Offset="0.5"/>
+            <GradientStop Color="#55FFD5CC" Offset="1.0"/>
         </LinearGradientBrush>
 
         <DropShadowEffect x:Key="TotalBalanceCardShadow"
@@ -138,13 +138,13 @@
 
         <!-- Bank Card Style with Realistic Gradients and Hover Lift -->
         <Style x:Key="RealisticBankCardStyle" TargetType="Border">
-            <Setter Property="CornerRadius" Value="22"/>
-            <Setter Property="Height" Value="215"/>
-            <Setter Property="Padding" Value="26,20"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="Height" Value="198"/>
+            <Setter Property="Padding" Value="24,18"/>
             <Setter Property="ClipToBounds" Value="True"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#35FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#55FFFFFF"/>
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="RenderTransform">
                 <Setter.Value>
@@ -152,23 +152,23 @@
                 </Setter.Value>
             </Setter>
             <!-- Default (Bank) -->
-            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Background" Value="#243047"/>
             <Style.Triggers>
                 <!-- Tiền mặt (Emerald Green) -->
                 <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Tiền mặt">
-                    <Setter Property="Background" Value="#065F46"/>
+                    <Setter Property="Background" Value="#08745A"/>
                     <Setter Property="BorderBrush" Value="#3534D399"/>
                 </DataTrigger>
 
                 <!-- Ví điện tử (Royal Indigo) -->
                 <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Ví điện tử">
-                    <Setter Property="Background" Value="#3730A3"/>
+                    <Setter Property="Background" Value="#4A3BC1"/>
                     <Setter Property="BorderBrush" Value="#35C084FC"/>
                 </DataTrigger>
 
                 <!-- Tiết kiệm (Warm Bronze Amber) -->
                 <DataTrigger Binding="{Binding LoaiTaiKhoanFormatted}" Value="Tiết kiệm">
-                    <Setter Property="Background" Value="#78350F"/>
+                    <Setter Property="Background" Value="#92511A"/>
                     <Setter Property="BorderBrush" Value="#35FBBF24"/>
                 </DataTrigger>
 
@@ -228,7 +228,7 @@
                             </Ellipse>
 
                             <!-- Top: Balance Header -->
-                            <Grid Grid.Row="0">
+                            <Grid Grid.Row="0" Margin="0,0,250,0">
                                 <StackPanel>
                                     <TextBlock x:Name="tbTongSoDuSub" Text="Tổng số dư — 0 tài khoản" Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" FontWeight="SemiBold"/>
                                     <TextBlock x:Name="tbTongSoDu" Text="0 đ" Foreground="#C2410C" FontSize="40" FontWeight="Bold" Margin="0,10,0,0"
@@ -247,6 +247,14 @@
                                 </StackPanel>
                             </Grid>
 
+                            <Image Grid.Row="0"
+                                   Source="/Assets/Illustrations/finova-account-cards.png"
+                                   Width="245" Height="160"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   IsHitTestVisible="False"/>
+
                             <!-- Bottom: 3 Small Translucent Asset Cards -->
                             <Grid Grid.Row="1" Margin="0,28,0,0">
                                 <Grid.ColumnDefinitions>
@@ -258,7 +266,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Tiền mặt -->
-                                <Border Grid.Column="0" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,14">
+                                <Border Grid.Column="0" Background="#A6FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="14" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <controls:LucideIcon Kind="Banknote" Size="16" Stroke="#10B981" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -270,7 +278,7 @@
                                 </Border>
 
                                 <!-- Ngân hàng -->
-                                <Border Grid.Column="2" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,14">
+                                <Border Grid.Column="2" Background="#A6FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="14" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <controls:LucideIcon Kind="Landmark" Size="16" Stroke="#0284C7" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -282,7 +290,7 @@
                                 </Border>
 
                                 <!-- Ví điện tử -->
-                                <Border Grid.Column="4" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="16,14">
+                                <Border Grid.Column="4" Background="#A6FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="14" Padding="16,14">
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <controls:LucideIcon Kind="Wallet" Size="16" Stroke="#7C3AED" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -299,8 +307,8 @@
 
                 <!-- 2. Asset Allocation Card (Translucent Glass) -->
                 <Grid Grid.Column="2">
-                    <Border CornerRadius="{StaticResource FinovaCardRadius}" Background="White" Effect="{StaticResource CardShadow}"/>
-                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Padding="24">
+                    <Border CornerRadius="{StaticResource FinovaCardRadius}" Background="{StaticResource TotalBalanceCardUnderlayerBrush}" Effect="{StaticResource CardShadow}"/>
+                    <Border Background="{StaticResource TotalBalanceCardBgBrush}" BorderBrush="{StaticResource TotalBalanceCardBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Padding="24">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -353,7 +361,14 @@
             </Grid>
 
             <!-- ROW 2: SEARCH & TABS & BUTTON -->
-            <Grid Grid.Row="2" Margin="0,16,0,0">
+            <Border Grid.Row="2"
+                    Margin="0,16,0,0"
+                    Padding="10"
+                    Background="#A8FFFFFF"
+                    BorderBrush="#70E2E8F0"
+                    BorderThickness="1"
+                    CornerRadius="18">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -361,7 +376,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Search Box -->
-                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Effect="{StaticResource FinovaSoftShadow}" Width="360" Height="42" Padding="14,0">
+                <Border Grid.Column="0" Background="#D9FFFFFF" BorderBrush="#80CBD5E1" BorderThickness="1" CornerRadius="12" Width="360" Height="42" Padding="14,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -373,7 +388,7 @@
                 </Border>
 
                 <!-- Tabs -->
-                <Border Grid.Column="1" HorizontalAlignment="Right" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="4" Margin="0,0,20,0">
+                <Border Grid.Column="1" HorizontalAlignment="Right" Background="#80FFFFFF" BorderBrush="#60CBD5E1" BorderThickness="1" CornerRadius="12" Padding="4" Margin="20,0">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="btnTabAll" Style="{StaticResource FilterTabActiveStyle}" Content="Tất cả" Tag="ALL" Click="btnTab_Click"/>
                         <Button x:Name="btnTabTienMat" Style="{StaticResource FilterTabStyle}" Content="Tiền mặt" Tag="TIEN_MAT" Click="btnTab_Click"/>
@@ -390,6 +405,7 @@
                     </StackPanel>
                 </Button>
             </Grid>
+            </Border>
 
             <!-- ROW 4: ACCOUNTS LIST (REALISTIC BANK CARDS) -->
             <Grid Grid.Row="4" Margin="0,8,0,0">
@@ -434,11 +450,14 @@
                                         MouseLeftButtonUp="Card_MouseLeftButtonUp"
                                         ToolTip="Nhấn để xem chi tiết tài khoản">
                                     <Grid>
+                                        <!-- Soft Bento lighting overlays -->
+                                        <Ellipse Width="300" Height="250" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-150,-95,0" Fill="#24FFFFFF" IsHitTestVisible="False"/>
+                                        <Ellipse Width="230" Height="210" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-120,0,0,-140" Fill="#12FFFFFF" IsHitTestVisible="False"/>
+
                                         <!-- Decorative Subtle Card Watermark / Waves -->
-                                        <Canvas HorizontalAlignment="Right" VerticalAlignment="Top" Width="220" Height="215" IsHitTestVisible="False">
-                                            <Ellipse Canvas.Left="20" Canvas.Top="-50" Width="200" Height="200" Fill="#09FFFFFF"/>
-                                            <Ellipse Canvas.Left="70" Canvas.Top="-20" Width="140" Height="140" Fill="#0BFFFFFF"/>
-                                            <Path Data="M -20,180 Q 90,80 220,120" Stroke="#0EFFFFFF" StrokeThickness="1.5"/>
+                                        <Canvas HorizontalAlignment="Right" VerticalAlignment="Top" Width="220" Height="198" IsHitTestVisible="False">
+                                            <Ellipse Canvas.Left="38" Canvas.Top="-62" Width="190" Height="190" Fill="#0CFFFFFF"/>
+                                            <Path Data="M -25,178 Q 85,72 225,118" Stroke="#16FFFFFF" StrokeThickness="1.5"/>
                                         </Canvas>
 
                                         <Grid>
@@ -480,16 +499,16 @@
                                                 <!-- Right: Bank Name & Card Type Pill -->
                                                 <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding CardBrandDisplay}" Foreground="White" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                                    <Border Background="#25FFFFFF" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding CardTypeName}" Foreground="#E2E8F0" FontSize="10.5" FontWeight="Bold"/>
+                                                    <Border Background="#D9FFFFFF" CornerRadius="9" Padding="9,4" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding CardTypeName}" Foreground="#334155" FontSize="10" FontWeight="SemiBold"/>
                                                     </Border>
                                                 </StackPanel>
                                             </Grid>
 
                                             <!-- MIDDLE: SỐ DƯ KHẢ DỤNG (PROMINENT BALANCE) -->
-                                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,10,0,10">
-                                                <TextBlock Text="SỐ DƯ KHẢ DỤNG" Foreground="#A0FFFFFF" FontSize="11" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding SoDuFormatted}" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,3,0,0"
+                                            <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,8,0,8">
+                                                <TextBlock Text="Số dư khả dụng" Foreground="#B8FFFFFF" FontSize="11.5"/>
+                                                <TextBlock Text="{Binding SoDuFormatted}" Foreground="White" FontSize="25" FontWeight="Bold" Margin="0,3,0,0"
                                                            TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"/>
                                             </StackPanel>
 
@@ -501,7 +520,7 @@
                                                 </Grid.RowDefinitions>
 
                                                 <!-- Masked Card Number -->
-                                                <TextBlock Grid.Row="0" Text="{Binding CardNumberDisplay}" Foreground="#F1F5F9" FontSize="16.5" FontFamily="{StaticResource AppFontFamily}" FontWeight="Bold" Margin="0,0,0,6"/>
+                                                <TextBlock Grid.Row="0" Text="{Binding CardNumberDisplay}" Foreground="#F1F5F9" FontSize="15" FontFamily="{StaticResource AppFontFamily}" FontWeight="SemiBold" Margin="0,0,0,7"/>
 
                                                 <!-- Holder Name & Status Badge -->
                                                 <Grid Grid.Row="1">
@@ -510,11 +529,11 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <TextBlock Grid.Column="0" Text="{Binding TenTaiKhoan}" Foreground="#CBD5E1" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="0" Text="{Binding TenTaiKhoan}" Foreground="#D7E0EA" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
 
                                                     <!-- Status Badge -->
-                                                    <Border Grid.Column="1" Background="{Binding TrangThaiBg}" CornerRadius="7" Padding="9,3.5" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiColor}" FontSize="11.5" FontWeight="Bold"/>
+                                                    <Border Grid.Column="1" Background="#E8FFFFFF" CornerRadius="9" Padding="10,4" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiColor}" FontSize="10.5" FontWeight="SemiBold"/>
                                                     </Border>
                                                 </Grid>
                                             </Grid>
@@ -523,7 +542,7 @@
                                 </Border>
 
                                 <!-- INTEGRATED ACTION DOCK (Flat Bar) -->
-                                <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,0,0">
+                                <Border Background="#EFFFFFFF" BorderBrush="#60E2E8F0" BorderThickness="1" CornerRadius="16" Padding="8,7" Margin="0,9,0,0" Effect="{StaticResource FinovaSoftShadow}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>

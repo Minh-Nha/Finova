@@ -268,9 +268,9 @@
                 <!-- 4. Empty State Card -->
                 <Border x:Name="borderEmptyState" Style="{StaticResource NotifCardStyle}" Background="Transparent" BorderThickness="1" BorderBrush="#E5E0D8" Padding="40,48" Margin="0,16,0,0" Visibility="Collapsed">
                     <StackPanel HorizontalAlignment="Center">
-                        <Border Width="64" Height="64" Background="#FFF5F2" CornerRadius="32" HorizontalAlignment="Center" Margin="0,0,0,16">
-                            <controls:LucideIcon Kind="BellOff" Size="28" Foreground="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Image Source="/Assets/Illustrations/finova-notification-bell.png"
+                               Width="170" Height="142" Stretch="Uniform" Margin="0,-22,0,8"
+                               IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock Text="Không có thông báo nào" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                         <TextBlock Text="Bạn đã đọc hết các thông báo hoặc chưa có cảnh báo mới nào phát sinh." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,18"/>
                         <Button Content="Kiểm tra sự kiện ngay" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Center" Padding="18,8" Click="BtnRefresh_Click"/>

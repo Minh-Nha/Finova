@@ -69,6 +69,7 @@ namespace DTO
         public string TongChiFormatted => TongChi.ToString("N0") + " đ";
         public string TongChiShort => DashboardMonthlySeriesDTO.FormatShortMoney(TongChi);
         public string PhanTramFormatted => PhanTram.ToString("0.#") + "%";
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc, "Tag");
     }
 
     public class DashboardRecentTransactionDTO
@@ -88,6 +89,7 @@ namespace DTO
         public string NgayTaiKhoanText => $"{NgayGiaoDich:dd/MM} · {TenTaiKhoan}";
         public string BackgroundIcon => IsThu ? "#E8F9F3" : "#FFF0ED";
         public string TextColor => IsThu ? "#00C48C" : "#FF4B6E";
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc, IsThu ? "TrendingUp" : "TrendingDown");
     }
 
     public class DashboardDailyExpenseDTO
@@ -117,6 +119,7 @@ namespace DTO
         public string TienConThieuShort => DashboardMonthlySeriesDTO.FormatShortMoney(TienConThieu);
         public string BieuTuong { get; set; } = "🎯";
         public string MauSac { get; set; } = "#E8472A";
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenMucTieu, "Target");
     }
 
     public class DashboardBudgetDTO
@@ -132,6 +135,7 @@ namespace DTO
         public string DaChiShort => DashboardMonthlySeriesDTO.FormatShortMoney(DaChi);
         public string HanMucShort => DashboardMonthlySeriesDTO.FormatShortMoney(HanMuc);
         public string MauSac => PhanTram >= 90 ? "#E8472A" : (PhanTram >= 70 ? "#FFB347" : "#00C48C");
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc, "PiggyBank");
     }
 
     public class DashboardRecurringBillDTO
@@ -149,6 +153,7 @@ namespace DTO
         public string DaysBadge => (SoNgayConLai >= 0 ? SoNgayConLai : 0) + "d";
         public string MauSac { get; set; } = "#E8472A";
         public string NenBadge { get; set; } = "#FFEAE4";
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc, "CalendarClock");
     }
 
     public class DashboardAIInsightDTO
@@ -157,6 +162,7 @@ namespace DTO
         public string NoiDung { get; set; } = string.Empty;
         public string MauNenHex { get; set; } = "#FFFBEC";
         public string MauChuHex { get; set; } = "#8B7A3A";
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(Icon, NoiDung, "Lightbulb");
     }
 
     public class DashboardDataDTO

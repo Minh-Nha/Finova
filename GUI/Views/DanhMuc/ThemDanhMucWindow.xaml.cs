@@ -32,6 +32,8 @@ namespace GUI.Views
         {
             InitializeComponent();
             _danhMucBUS = new DanhMucBUS();
+            cboBieuTuong.ItemsSource = DanhMucIconHelper.PickerOptions;
+            cboBieuTuong.SelectedIndex = 0;
 
             // Gắn realtime validation: chặn ký tự đặc biệt, cho phép chữ cái, số và khoảng trắng
             InputValidationHelper.AttachEntityName(txtTenDanhMuc, 100);
@@ -96,9 +98,8 @@ namespace GUI.Views
                 return;
             }
 
-            var icons = cboBieuTuong.Items.Cast<ComboBoxItem>()
-                .Where(x => x.Tag != null)
-                .Select(x => (Tag: x.Tag!.ToString()!, Label: x.Content?.ToString() ?? string.Empty))
+            var icons = DanhMucIconHelper.PickerOptions
+                .Select(x => (Tag: x.Value, Label: x.Label))
                 .ToList();
             var existingNames = _danhMucBUS.GetByUser(userId).Select(x => x.TenDanhMuc).ToList();
             string prompt = AICategoryDraftParser.BuildSystemPrompt(existingNames, icons);
@@ -158,9 +159,9 @@ namespace GUI.Views
             rbNhomKhac.IsChecked = draft.NhomDanhMuc != "CO_DINH";
             chkApDungNganSach.IsChecked = draft.ApDungNganSach;
 
-            foreach (ComboBoxItem item in cboBieuTuong.Items)
+            foreach (DanhMucIconOption item in cboBieuTuong.Items)
             {
-                if (string.Equals(item.Tag?.ToString(), draft.BieuTuong, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(item.Value, draft.BieuTuong, StringComparison.OrdinalIgnoreCase))
                 {
                     cboBieuTuong.SelectedItem = item;
                     break;
@@ -201,9 +202,9 @@ namespace GUI.Views
 
             // 3. Lấy Biểu tượng đã chọn
             string bieuTuong = "KHAC";
-            if (cboBieuTuong.SelectedItem is ComboBoxItem item && item.Tag != null)
+            if (cboBieuTuong.SelectedItem is DanhMucIconOption item)
             {
-                bieuTuong = item.Tag.ToString()!;
+                bieuTuong = item.Value;
             }
 
             var dto = new DanhMucDTO

@@ -175,14 +175,9 @@ namespace GUI.Views
                     Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(tx.BackgroundIcon)),
                     Margin = new Thickness(0, 0, 12, 0)
                 };
-                var iconTb = new TextBlock
-                {
-                    Text = tx.BieuTuong,
-                    FontSize = 17,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                };
-                iconBorder.Child = iconTb;
+                var icon = CreateDashboardIcon(tx.LucideIconKind, tx.TextColor, 17);
+                icon.HorizontalAlignment = HorizontalAlignment.Center;
+                iconBorder.Child = icon;
                 Grid.SetColumn(iconBorder, 0);
 
                 // Note & Date
@@ -243,13 +238,7 @@ namespace GUI.Views
                 };
 
                 var stack = new StackPanel { Orientation = Orientation.Horizontal };
-                stack.Children.Add(new TextBlock
-                {
-                    Text = item.Icon,
-                    FontSize = 15.5,
-                    Margin = new Thickness(0, 0, 8, 0),
-                    VerticalAlignment = VerticalAlignment.Top
-                });
+                stack.Children.Add(CreateDashboardIcon(item.LucideIconKind, item.MauChuHex, 16, new Thickness(0, 1, 8, 0)));
 
                 stack.Children.Add(new TextBlock
                 {

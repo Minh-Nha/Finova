@@ -185,7 +185,7 @@
                         <StackPanel Grid.Column="2">
                             <TextBlock x:Name="lblDanhMuc" Text="Danh mục" Style="{StaticResource FieldLabelStyle}"/>
                             <ComboBox x:Name="cboDanhMuc"
-                                      DisplayMemberPath="TenHienThi"
+                                      ItemTemplate="{StaticResource TransactionCategoryItemTemplate}"
                                       SelectedValuePath="MaDanhMuc"
                                       Style="{StaticResource ModernComboBoxStyle}"
                                       Height="44"/>

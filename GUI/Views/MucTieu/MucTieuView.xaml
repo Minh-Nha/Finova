@@ -10,8 +10,9 @@
     
     <UserControl.Resources>
         <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
-            <Setter Property="Padding" Value="20,16"/>
+            <Setter Property="Padding" Value="20,18"/>
             <Setter Property="Margin" Value="0,0,16,0"/>
+            <Setter Property="CornerRadius" Value="18"/>
         </Style>
 
         <Style x:Key="GoalFilterBtnStyle" TargetType="Button">
@@ -41,11 +42,11 @@
         </Style>
 
         <Style x:Key="GoalCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
-            <Setter Property="CornerRadius" Value="22"/>
-            <Setter Property="Padding" Value="22,20"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="22"/>
             <Setter Property="Margin" Value="0,0,16,20"/>
-            <Setter Property="Background" Value="{StaticResource FinovaGlassBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource FinovaGlassBorderBrush}"/>
+            <Setter Property="Background" Value="#EFFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#70E2E8F0"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
@@ -81,7 +82,29 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="28,20,28,32">
+        <StackPanel Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
+            <!-- PAGE HEADER -->
+            <Grid Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="52" Height="52" CornerRadius="16" Background="#FFF0ED" BorderBrush="#FFD5CC" BorderThickness="1" Margin="0,0,14,0">
+                    <controls:LucideIcon Kind="Target" Size="24" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Mục tiêu tài chính" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Theo dõi hành trình tiết kiệm và từng bước hoàn thành kế hoạch của bạn" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="2" Background="#ECF0FDF4" BorderBrush="#7010B981" BorderThickness="1" CornerRadius="12" Padding="12,8" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:LucideIcon Kind="TrendingUp" Size="14" Stroke="#10B981" Margin="0,0,7,0"/>
+                        <TextBlock Text="Tiến gần mục tiêu" Foreground="#047857" FontSize="12.5" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- 1. STAT CARDS (TOP 4 KPI INDICATORS) -->
             <Grid Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>
@@ -92,69 +115,70 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Đang thực hiện -->
-                <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
+                <Border Grid.Column="0" Style="{StaticResource StatCardStyle}" Background="#EFFFF9F6" BorderBrush="#70FFD5CC">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="42" Height="42" Background="#FFF0ED" CornerRadius="21" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="Target" Size="20" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Đang thực hiện" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="txtStatDangThucHien" Text="0" Foreground="#E8472A" FontSize="24" FontWeight="Heavy" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="txtStatDangThucHien" Text="0" Foreground="#E8472A" FontSize="23" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Đã hoàn thành -->
-                <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                <Border Grid.Column="1" Style="{StaticResource StatCardStyle}" Background="#ECF0FDF4" BorderBrush="#7010B981">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="42" Height="42" Background="#E6FBF2" CornerRadius="21" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="Trophy" Size="20" Stroke="#00C48C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Đã hoàn thành" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="txtStatDaHoanThanh" Text="0" Foreground="#00C48C" FontSize="24" FontWeight="Heavy" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="txtStatDaHoanThanh" Text="0" Foreground="#00C48C" FontSize="23" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Tổng tiết kiệm -->
-                <Border Grid.Column="2" Style="{StaticResource StatCardStyle}">
+                <Border Grid.Column="2" Style="{StaticResource StatCardStyle}" Background="#ECF5F9FF" BorderBrush="#7093C5FD">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="42" Height="42" Background="#EFF6FF" CornerRadius="21" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="PiggyBank" Size="20" Stroke="#3B82F6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Tổng tiết kiệm" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="txtStatTongTietKiem" Text="0 đ" Foreground="#3B82F6" FontSize="24" FontWeight="Heavy" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="txtStatTongTietKiem" Text="0 đ" Foreground="#3B82F6" FontSize="23" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Tiến độ tổng thể -->
-                <Border Grid.Column="3" Style="{StaticResource StatCardStyle}" Margin="0">
+                <Border Grid.Column="3" Style="{StaticResource StatCardStyle}" Margin="0" Background="#EEFFFBEB" BorderBrush="#70FCD34D">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="42" Height="42" Background="#FFF8E5" CornerRadius="21" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="TrendingUp" Size="20" Stroke="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Tiến độ tổng" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                            <TextBlock x:Name="txtStatTienDoTong" Text="0%" Foreground="#F59E0B" FontSize="24" FontWeight="Heavy" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="txtStatTienDoTong" Text="0%" Foreground="#F59E0B" FontSize="23" FontWeight="Bold" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
             </Grid>
 
             <!-- 2. OVERALL PROGRESS BOX -->
-            <Border Background="{StaticResource FinovaGlassBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24" Margin="0,0,0,22">
+            <Border Background="#EFFFF9F6" BorderBrush="#70FFD5CC" BorderThickness="1" CornerRadius="20" Effect="{StaticResource CardShadow}" Padding="24" Margin="0,0,0,22">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="210"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                        <TextBlock Text="Tiến độ tổng thể" FontWeight="Heavy" FontSize="18" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                        <TextBlock x:Name="txtTienDoChiTiet" Text="Chưa có dữ liệu mục tiêu" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                        <TextBlock Text="Tiến độ tổng thể" FontWeight="Bold" FontSize="18" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="txtTienDoChiTiet" Text="Chưa có dữ liệu mục tiêu" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13.5" Margin="0,0,0,14"/>
                         
                         <!-- Progress Bar -->
                         <ProgressBar x:Name="pbTienDoTongThe" Value="0" Maximum="100" Height="10" 
@@ -163,7 +187,11 @@
                                      Template="{StaticResource RoundedProgressBar}"/>
                     </StackPanel>
 
-                    <Button Grid.Column="1" 
+                    <Image Grid.Column="1" Source="/Assets/Illustrations/finova-goal-jar.png"
+                           Width="190" Height="118" Stretch="Uniform" Margin="8,-18,12,-18"
+                           IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    <Button Grid.Column="2" 
                             Style="{StaticResource PrimaryButtonStyle}" 
                             Padding="22,12" Height="46" VerticalAlignment="Center" 
                             Click="BtnAdd_Click">
@@ -176,16 +204,11 @@
             </Border>
 
             <!-- 3. TOOLBAR: FILTERS + SEARCH + SORT -->
-            <Grid Margin="0,0,0,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="180"/>
-                </Grid.ColumnDefinitions>
+            <Border Background="#A8FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="18" Padding="10" Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
 
                 <!-- Filter Tabs -->
-                <Border Grid.Column="0" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="4">
+                <Border Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource FinovaGlassBorderBrush}" BorderThickness="1" CornerRadius="18" Padding="4" Margin="0,0,12,8">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="btnFilterAll" Style="{StaticResource GoalFilterBtnActiveStyle}" Content="Tất cả (0)" Tag="ALL" Click="BtnFilter_Click"/>
                         <Button x:Name="btnFilterDangThucHien" Style="{StaticResource GoalFilterBtnStyle}" Content="Đang thực hiện (0)" Tag="DANG_THUC_HIEN" Click="BtnFilter_Click"/>
@@ -196,7 +219,7 @@
                 </Border>
 
                 <!-- Search Input -->
-                <Border Grid.Column="2" Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="14,0" Height="42" Margin="0,0,12,0" Width="240">
+                <Border Background="{StaticResource GlassInputBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="14,0" Height="42" Margin="0,0,12,8" Width="240">
                     <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -208,13 +231,14 @@
                 </Border>
 
                 <!-- Sort ComboBox -->
-                <ComboBox x:Name="cboSort" Grid.Column="3" Style="{StaticResource ModernComboBoxStyle}" Height="42" SelectionChanged="CboSort_SelectionChanged">
+                <ComboBox x:Name="cboSort" Width="180" Style="{StaticResource ModernComboBoxStyle}" Height="42" Margin="0,0,0,8" SelectionChanged="CboSort_SelectionChanged">
                     <ComboBoxItem Content="Hạn gần nhất" Tag="DEADLINE" IsSelected="True"/>
                     <ComboBoxItem Content="Tiến độ cao nhất" Tag="PROGRESS"/>
                     <ComboBoxItem Content="Tiền tích lũy nhiều" Tag="SAVED"/>
                     <ComboBoxItem Content="Tên A - Z" Tag="NAME"/>
                 </ComboBox>
-            </Grid>
+            </WrapPanel>
+            </Border>
 
             <!-- 4. GOAL CARDS LIST / STATES -->
             <Grid>
@@ -275,26 +299,29 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <!-- Title -->
-                                                <TextBlock Grid.Column="0" Text="{Binding TenMucTieu}" FontWeight="Heavy" FontSize="17" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="0" Text="{Binding TenMucTieu}" FontWeight="SemiBold" FontSize="17" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
                                                 
                                                 <!-- Priority Badge -->
-                                                <TextBlock Grid.Column="1" Text="{Binding MucDoUuTienText}" Foreground="{Binding MucDoUuTienColor}" FontSize="12" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding MucDoUuTienText}" Foreground="{Binding MucDoUuTienColor}" FontSize="11.5" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
                                             </Grid>
 
                                             <!-- Description -->
-                                            <TextBlock Text="{Binding MoTa}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,4"/>
+                                            <TextBlock Text="{Binding MoTa}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="0,3,0,5"/>
 
                                             <!-- Status Pill -->
                                             <Border Background="{Binding TrangThaiBadgeBg}" CornerRadius="8" Padding="8,3" HorizontalAlignment="Left">
-                                                <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiBadgeColor}" FontSize="11" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiBadgeColor}" FontSize="11" FontWeight="SemiBold"/>
                                             </Border>
                                         </StackPanel>
                                     </Grid>
 
                                     <!-- Main Amounts & Progress -->
                                     <Grid Margin="0,0,0,8">
-                                        <TextBlock Text="{Binding SoTienHienTaiFormatted}" FontWeight="Heavy" FontSize="22" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Bottom"/>
-                                        <TextBlock Text="{Binding PhanTramFormatted}" Foreground="{StaticResource FinovaPrimaryBrush}" FontSize="20" FontWeight="Heavy" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Đã tích lũy" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                                            <TextBlock Text="{Binding SoTienHienTaiFormatted}" FontWeight="Bold" FontSize="21" Foreground="#1E293B" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding PhanTramFormatted}" Foreground="{StaticResource FinovaPrimaryBrush}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                                     </Grid>
 
                                     <!-- Progress Bar -->
@@ -306,14 +333,14 @@
 
                                     <!-- Details Row -->
                                     <Grid Margin="0,0,0,4">
-                                        <TextBlock Text="{Binding SoTienMucTieuFormatted, StringFormat='Mục tiêu: {0}'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="Bold"/>
-                                        <TextBlock Text="{Binding SoTienConThieuFormatted, StringFormat='Còn thiếu: {0}'}" Foreground="{StaticResource FinovaPrimaryBrush}" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding SoTienMucTieuFormatted, StringFormat='Mục tiêu  ·  {0}'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                        <TextBlock Text="{Binding SoTienConThieuFormatted, StringFormat='Còn thiếu  ·  {0}'}" Foreground="#C2410C" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                     </Grid>
 
                                     <!-- Deadline & Days Left -->
                                     <Grid Margin="0,0,0,8">
-                                        <TextBlock Text="{Binding SoNgayConLaiText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding HanHoanThanhText}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding SoNgayConLaiText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                                        <TextBlock Text="{Binding HanHoanThanhText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" HorizontalAlignment="Right"/>
                                     </Grid>
 
                                     <!-- Daily Savings Requirement (Mỗi ngày cần đóng bao nhiêu) -->
@@ -325,8 +352,8 @@
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
                                             <controls:LucideIcon Grid.Column="0" Kind="Lightbulb" Size="13" Stroke="#E8472A" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="Mỗi ngày cần tích lũy:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding SoTienMoiNgayHighlightText}" FontSize="12" FontWeight="Bold" Foreground="#E8472A" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="Gợi ý mỗi ngày" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding SoTienMoiNgayHighlightText}" FontSize="12" FontWeight="SemiBold" Foreground="#E8472A" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
 

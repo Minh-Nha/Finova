@@ -24,6 +24,8 @@ namespace GUI.Views
         {
             InitializeComponent();
             _danhMucBUS = new DanhMucBUS();
+            cboBieuTuong.ItemsSource = DanhMucIconHelper.PickerOptions;
+            cboBieuTuong.SelectedIndex = 0;
             _danhMuc = danhMuc;
 
             // Gắn realtime validation: chặn ký tự đặc biệt, cho phép chữ cái, số và khoảng trắng
@@ -87,9 +89,9 @@ namespace GUI.Views
             // 2. Chọn Biểu tượng tương ứng trong ComboBox
             string tag = dto.BieuTuong ?? string.Empty;
             bool found = false;
-            foreach (ComboBoxItem item in cboBieuTuong.Items)
+            foreach (DanhMucIconOption item in cboBieuTuong.Items)
             {
-                if (item.Tag != null && string.Equals(item.Tag.ToString(), tag, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(item.Value, tag, StringComparison.OrdinalIgnoreCase))
                 {
                     cboBieuTuong.SelectedItem = item;
                     found = true;
@@ -221,9 +223,9 @@ namespace GUI.Views
             string nhom = (rbNhomCoDinh.IsChecked == true) ? "CO_DINH" : "KHAC";
 
             string bieuTuong = "KHAC";
-            if (cboBieuTuong.SelectedItem is ComboBoxItem item && item.Tag != null)
+            if (cboBieuTuong.SelectedItem is DanhMucIconOption item)
             {
-                bieuTuong = item.Tag.ToString()!;
+                bieuTuong = item.Value;
             }
 
             var updated = new DanhMucDTO

@@ -11,12 +11,64 @@
              UseLayoutRounding="True"
              SnapsToDevicePixels="False"
              Loaded="UserControl_Loaded">
+
+    <UserControl.Resources>
+        <!-- Soft Bento Fintech surface system, scoped to Dashboard only. -->
+        <DropShadowEffect x:Key="DashboardBentoShadow"
+                          Color="#6B6470"
+                          BlurRadius="24"
+                          ShadowDepth="5"
+                          Direction="270"
+                          Opacity="0.11"
+                          RenderingBias="Quality"/>
+        <DropShadowEffect x:Key="DashboardFloatingShadow"
+                          Color="#4B4550"
+                          BlurRadius="14"
+                          ShadowDepth="3"
+                          Direction="270"
+                          Opacity="0.14"
+                          RenderingBias="Quality"/>
+        <Style x:Key="StatCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#FAFFFFFF"/>
+            <Setter Property="BorderBrush" Value="#45FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="Padding" Value="20,18"/>
+            <Setter Property="Effect" Value="{StaticResource DashboardBentoShadow}"/>
+        </Style>
+        <Style x:Key="DashboardQuickActionStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Border x:Name="iconBg" Width="48" Height="48" Background="White" CornerRadius="16" HorizontalAlignment="Center" Effect="{StaticResource DashboardFloatingShadow}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="{TemplateBinding Tag}" FontSize="11.5" Foreground="#52525B" HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#FFF0ED"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="iconBg" Property="Background" Value="#FFE2DC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     
     <!-- MAIN CONTAINER -->
     <Grid Background="Transparent">
         <!-- DASHBOARD BODY SCROLLVIEWER -->
         <ScrollViewer x:Name="mainScrollViewer" VerticalScrollBarVisibility="Auto" Background="Transparent">
-            <Grid Margin="18,16,18,18">
+            <Grid Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="14"/>
@@ -32,18 +84,20 @@
                 <!-- ROW 0: Welcome banner + 4 stat cards -->
                 <StackPanel Grid.Row="0">
                     <!-- Welcome Banner (Full width) -->
-                    <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Margin="0,0,0,16">
+                    <Border Background="#FAFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" CornerRadius="26" Effect="{StaticResource DashboardBentoShadow}" Margin="0,0,0,18" ClipToBounds="True">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="65*"/>
-                                <ColumnDefinition Width="35*"/>
+                                <ColumnDefinition Width="58*"/>
+                                <ColumnDefinition Width="42*"/>
                             </Grid.ColumnDefinitions>
+
+                            <Ellipse Grid.Column="1" Width="440" Height="440" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-170,-120,-170" Fill="#22FF7A4D" IsHitTestVisible="False"/>
 
                             <!-- LEFT: Content -->
                             <StackPanel Grid.Column="0" Margin="28,24,24,24" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock x:Name="txtWelcomeUser" Text="Chào mừng trở lại, Người dùng " Foreground="{StaticResource TextSecondaryBrush}" FontSize="14.5"/>
-                                    <TextBlock Text="👋" FontSize="14.5"/>
+                                    <controls:LucideIcon Kind="Sparkles" Style="{StaticResource DashboardInlineIconStyle}" Size="15" Margin="5,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="Tài chính của bạn " Foreground="{StaticResource TextPrimaryBrush}" FontSize="28" FontWeight="Bold"/>
@@ -52,25 +106,30 @@
 
                                 <!-- Quick actions -->
                                 <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-                                    <Button x:Name="btnQuickChuyenTien" Style="{StaticResource QuickActionStyle}" Tag="Chuyển tiền" Margin="0,0,20,0" Width="72" Click="btnQuickChuyenTien_Click" ToolTip="Chuyển tiền">
+                                    <Button x:Name="btnQuickChuyenTien" Style="{StaticResource DashboardQuickActionStyle}" Tag="Chuyển tiền" Margin="0,0,20,0" Width="72" Click="btnQuickChuyenTien_Click" ToolTip="Chuyển tiền">
                                         <controls:LucideIcon Kind="ArrowLeftRight" Size="20" Stroke="#E8472A"/>
                                     </Button>
-                                    <Button x:Name="btnQuickTaiKhoan" Style="{StaticResource QuickActionStyle}" Tag="Tài khoản" Margin="0,0,20,0" Width="72" Click="btnQuickTaiKhoan_Click" ToolTip="Quản lý tài khoản">
+                                    <Button x:Name="btnQuickTaiKhoan" Style="{StaticResource DashboardQuickActionStyle}" Tag="Tài khoản" Margin="0,0,20,0" Width="72" Click="btnQuickTaiKhoan_Click" ToolTip="Quản lý tài khoản">
                                         <controls:LucideIcon Kind="CreditCard" Size="20" Stroke="#E8472A"/>
                                     </Button>
-                                    <Button x:Name="btnQuickMucTieu" Style="{StaticResource QuickActionStyle}" Tag="Mục tiêu" Margin="0,0,20,0" Width="72" Click="btnQuickMucTieu_Click" ToolTip="Mục tiêu tài chính">
+                                    <Button x:Name="btnQuickMucTieu" Style="{StaticResource DashboardQuickActionStyle}" Tag="Mục tiêu" Margin="0,0,20,0" Width="72" Click="btnQuickMucTieu_Click" ToolTip="Mục tiêu tài chính">
                                         <controls:LucideIcon Kind="Target" Size="20" Stroke="#E8472A"/>
                                     </Button>
-                                    <Button x:Name="btnQuickDinhKy" Style="{StaticResource QuickActionStyle}" Tag="Định kỳ" Width="72" Click="btnQuickDinhKy_Click" ToolTip="Giao dịch định kỳ">
+                                    <Button x:Name="btnQuickDinhKy" Style="{StaticResource DashboardQuickActionStyle}" Tag="Định kỳ" Width="72" Click="btnQuickDinhKy_Click" ToolTip="Giao dịch định kỳ">
                                         <controls:LucideIcon Kind="CalendarSync" Size="20" Stroke="#E8472A"/>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- RIGHT: Savings goal card -->
-                            <Grid Grid.Column="1">
+                            <!-- RIGHT: Original Finova 3D artwork + savings goal -->
+                            <Grid Grid.Column="1" Margin="0,8,18,8">
+                                <Image Source="/Assets/Illustrations/finova-growth-hero.png"
+                                       Width="285" Height="210"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+                                       Opacity="0.96"/>
                                 <!-- Savings goal card -->
-                                <Border x:Name="borderBannerGoal" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="16" Padding="18,14" Margin="0,24,24,24" VerticalAlignment="Center" Cursor="Hand" MouseLeftButtonUp="BannerGoal_Click">
+                                <Border x:Name="borderBannerGoal" Background="#F2FFFFFF" BorderBrush="#80FFFFFF" BorderThickness="1" CornerRadius="18" Padding="16,13" Margin="0,0,220,0" MaxWidth="285" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="Hand" Effect="{StaticResource DashboardFloatingShadow}" MouseLeftButtonUp="BannerGoal_Click">
                                     <StackPanel>
                                         <Grid>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -105,12 +164,12 @@
                                 BorderThickness="0"
                                 Padding="20,18">
                             <Border.Effect>
-                                <DropShadowEffect Color="#E8472A" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.16"/>
+                                <DropShadowEffect Color="#6B6470" BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.10"/>
                             </Border.Effect>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FFF8F5" Offset="0"/>
-                                    <GradientStop Color="#FFECE5" Offset="1"/>
+                                    <GradientStop Color="#FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#FFF8F5" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <StackPanel>
@@ -137,12 +196,12 @@
                                 BorderThickness="0"
                                 Padding="20,18">
                             <Border.Effect>
-                                <DropShadowEffect Color="#10B981" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.18"/>
+                                <DropShadowEffect Color="#6B6470" BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.10"/>
                             </Border.Effect>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#F0FDF5" Offset="0"/>
-                                    <GradientStop Color="#E1F9EB" Offset="1"/>
+                                    <GradientStop Color="#FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#F3FCF7" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <StackPanel>
@@ -169,12 +228,12 @@
                                 BorderThickness="0"
                                 Padding="20,18">
                             <Border.Effect>
-                                <DropShadowEffect Color="#FF4B6E" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.16"/>
+                                <DropShadowEffect Color="#6B6470" BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.10"/>
                             </Border.Effect>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FFF5F5" Offset="0"/>
-                                    <GradientStop Color="#FFEAEA" Offset="1"/>
+                                    <GradientStop Color="#FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#FFF6F6" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <StackPanel>
@@ -201,12 +260,12 @@
                                 BorderThickness="0"
                                 Padding="20,18">
                             <Border.Effect>
-                                <DropShadowEffect Color="#7C6AF7" BlurRadius="22" ShadowDepth="4" Direction="270" Opacity="0.18"/>
+                                <DropShadowEffect Color="#6B6470" BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.10"/>
                             </Border.Effect>
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#F6F4FE" Offset="0"/>
-                                    <GradientStop Color="#ECE7FD" Offset="1"/>
+                                    <GradientStop Color="#FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#F7F5FE" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <StackPanel>

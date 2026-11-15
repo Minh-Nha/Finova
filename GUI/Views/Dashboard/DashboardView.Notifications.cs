@@ -59,13 +59,9 @@ namespace GUI.Views
                     Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FFF0ED")),
                     HorizontalAlignment = HorizontalAlignment.Left
                 };
-                iconBd.Child = new TextBlock
-                {
-                    Text = b.BieuTuong,
-                    FontSize = 17.5,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                };
+                var billIcon = CreateDashboardIcon(b.LucideIconKind, b.MauSac, 17);
+                billIcon.HorizontalAlignment = HorizontalAlignment.Center;
+                iconBd.Child = billIcon;
                 Grid.SetColumn(iconBd, 0);
 
                 var badgeBd = new Border

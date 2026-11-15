@@ -139,30 +139,29 @@
             <Setter Property="IsReadOnly" Value="True"/>
         </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Background" Value="#72FFF7F4"/>
             <Setter Property="Foreground" Value="#71717A"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Padding" Value="12,0,12,16"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="Padding" Value="12,12"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
         </Style>
         <Style TargetType="DataGridRow">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0,3"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="DataGridRow">
-                        <Border x:Name="DGR_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <Border x:Name="DGR_Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
                             <SelectiveScrollingGrid>
                                 <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                             </SelectiveScrollingGrid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="DGR_Border" Property="Background" Value="#66FFFFFF"/>
+                                <Setter TargetName="DGR_Border" Property="Background" Value="#B8FFF7F4"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -170,7 +169,7 @@
             </Setter>
         </Style>
         <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="12,16"/>
+            <Setter Property="Padding" Value="12,13"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -188,7 +187,7 @@
 
     <!-- Main Background: Transparent to let MainWindow's gradient show through -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
-        <Grid Margin="40">
+        <Grid Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="24"/>
@@ -203,6 +202,32 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
+            <!-- ROW 0: PAGE INTRO -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="175"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="52" Height="52" CornerRadius="16" Background="#FFF0ED" BorderBrush="#FFD5CC" BorderThickness="1" Margin="0,0,14,0">
+                    <controls:LucideIcon Kind="ReceiptText" Size="24" Stroke="{StaticResource FinovaPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Giao dịch" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Theo dõi dòng tiền và quản lý mọi khoản thu chi của bạn" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Image Grid.Column="2" Source="/Assets/Illustrations/finova-cashflow-coins.png"
+                       Width="165" Height="92" Stretch="Uniform" Margin="0,-18,12,-18"
+                       IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <Border Grid.Column="3" VerticalAlignment="Center" Background="#A6FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="12" Padding="12,8">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:LucideIcon Kind="Sparkles" Size="14" Stroke="#E8472A" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Tổng quan dòng tiền" Foreground="#C2410C" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- ROW 2: The 3 KPI Cards -->
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
@@ -214,34 +239,34 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Card 1: Chênh lệch -->
-                <Border Grid.Column="0" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
+                <Border Grid.Column="0" Background="#EFFFF9F6" BorderBrush="#80FFD5CC" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <StackPanel>
                         <Border Background="#FFF1F0" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,16">
                             <TextBlock Text="Chênh lệch" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="12" FontWeight="SemiBold"/>
                         </Border>
-                        <TextBlock x:Name="txtChenhLech" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="txtChenhLech" Text="0 đ" Foreground="#C2410C" FontSize="24" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtChenhLechSub" Text="Đang cập nhật..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Card 2: Tổng thu -->
-                <Border Grid.Column="2" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
+                <Border Grid.Column="2" Background="#EAF7FFF9" BorderBrush="#7010B981" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <StackPanel>
                         <Border Background="#F0FDF4" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,16">
                             <TextBlock Text="Tổng thu" Foreground="#16A34A" FontSize="12" FontWeight="SemiBold"/>
                         </Border>
-                        <TextBlock x:Name="txtTongThu" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="txtTongThu" Text="0 đ" Foreground="#047857" FontSize="24" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtTongThuSub" Text="0 giao dịch thu nhập" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Card 3: Tổng chi -->
-                <Border Grid.Column="4" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
+                <Border Grid.Column="4" Background="#EAFFF8F8" BorderBrush="#70FCA5A5" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="24">
                     <StackPanel>
                         <Border Background="#FEF2F2" CornerRadius="8" Padding="10,4" HorizontalAlignment="Left" Margin="0,0,0,16">
                             <TextBlock Text="Tổng chi" Foreground="#DC2626" FontSize="12" FontWeight="SemiBold"/>
                         </Border>
-                        <TextBlock x:Name="txtTongChi" Text="0 đ" Foreground="{StaticResource TextPrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="txtTongChi" Text="0 đ" Foreground="#DC2626" FontSize="24" FontWeight="Bold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtTongChiSub" Text="0 giao dịch chi tiêu" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
                     </StackPanel>
                 </Border>
@@ -269,7 +294,8 @@
             </Grid>
 
             <!-- ROW 6: Filters & Actions -->
-            <Grid Grid.Row="6">
+            <Border Grid.Row="6" Background="#A8FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="18" Padding="10">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="16"/>
@@ -322,6 +348,7 @@
                     </StackPanel>
                 </Button>
             </Grid>
+            </Border>
 
             <!-- ROW 8: Advanced Filter Panel (Collapsible) -->
             <Border x:Name="pnlFilterBox" Grid.Row="8" Visibility="Collapsed" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="20" Effect="{StaticResource CardShadow}" Padding="20,16">
@@ -350,7 +377,7 @@
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Danh mục" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                         <ComboBox x:Name="cboFilterDanhMuc"
-                                  DisplayMemberPath="TenHienThi"
+                                  ItemTemplate="{StaticResource TransactionCategoryItemTemplate}"
                                   SelectedValuePath="MaDanhMuc"
                                   Style="{StaticResource ModernComboBoxStyle}"
                                   Height="38"/>
@@ -394,7 +421,8 @@
                                             <StackPanel Orientation="Horizontal">
                                                 <!-- Avatar / Icon -->
                                                 <Border Width="38" Height="38" CornerRadius="19" Margin="0,0,16,0" Background="#FFF5EB">
-                                                    <TextBlock Text="{Binding BieuTuongDanhMuc}" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="16"/>
+                                                    <controls:LucideIcon Kind="{Binding LucideIconKind}"
+                                                                         Style="{StaticResource TransactionCategoryIconStyle}"/>
                                                 </Border>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding NoiDung}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" Margin="0,0,0,2"/>

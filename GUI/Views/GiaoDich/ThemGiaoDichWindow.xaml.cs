@@ -262,7 +262,6 @@ namespace GUI.Views
                     }
                 }
 
-                cboDanhMuc.DisplayMemberPath = "TenHienThi";
                 cboDanhMuc.SelectedValuePath = "MaDanhMuc";
                 cboDanhMuc.ItemsSource = categories;
 

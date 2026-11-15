@@ -1,10 +1,29 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using GUI.Controls;
 
 namespace GUI.Views
 {
     public partial class DashboardView
     {
+        private LucideIcon CreateDashboardIcon(string kind, string color, double size = 16, Thickness? margin = null)
+        {
+            var icon = new LucideIcon
+            {
+                Kind = kind,
+                Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),
+                Size = size,
+                Margin = margin ?? new Thickness(0),
+                VerticalAlignment = System.Windows.VerticalAlignment.Center
+            };
+
+            if (TryFindResource("DashboardInlineIconStyle") is System.Windows.Style style)
+                icon.Style = style;
+
+            return icon;
+        }
+
         private void SetBadgeStyle(Border border, TextBlock textBlock, bool isPositive)
         {
             if (textBlock.Text == "—")

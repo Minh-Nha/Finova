@@ -33,7 +33,7 @@ namespace GUI.Views
                 gridHeader.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                 var leftStack = new StackPanel { Orientation = Orientation.Horizontal };
-                leftStack.Children.Add(new TextBlock { Text = b.BieuTuong, FontSize = 15.5, Margin = new Thickness(0, 0, 6, 0) });
+                leftStack.Children.Add(CreateDashboardIcon(b.LucideIconKind, b.MauSac, 16, new Thickness(0, 0, 7, 0)));
                 leftStack.Children.Add(new TextBlock
                 {
                     Text = b.TenDanhMuc,

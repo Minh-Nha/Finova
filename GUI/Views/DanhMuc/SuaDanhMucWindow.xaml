@@ -183,7 +183,10 @@
 
                     <!-- 3. Biểu tượng đại diện -->
                     <TextBlock Text="3. Biểu tượng đại diện" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="cboBieuTuong" Style="{StaticResource ModernComboBoxStyle}" Height="38" Margin="0,0,0,10">
+                    <ComboBox x:Name="cboBieuTuong" Style="{StaticResource ModernComboBoxStyle}" Height="38" Margin="0,0,0,10"
+                              ItemTemplate="{StaticResource CategoryIconPickerTemplate}" SelectedValuePath="Value">
+                        <!-- Legacy static items are hidden; ItemsSource is supplied from the shared Lucide icon catalog. -->
+                        <!--
                         <ComboBoxItem Content="🏠 Tiền nhà / Thuê trọ" Tag="house"/>
                         <ComboBoxItem Content="⚡ Tiền điện sinh hoạt" Tag="zap"/>
                         <ComboBoxItem Content="💧 Tiền nước sinh hoạt" Tag="droplets"/>
@@ -213,6 +216,7 @@
                         <ComboBoxItem Content="💰 Thu nhập phụ / Freelance" Tag="PHU"/>
                         <ComboBoxItem Content="📈 Lợi nhuận đầu tư" Tag="DAU_TU"/>
                         <ComboBoxItem Content="🏷️ Danh mục khác" Tag="ellipsis"/>
+                        -->
                     </ComboBox>
 
                     <!-- 4. Phạm vi sử dụng -->

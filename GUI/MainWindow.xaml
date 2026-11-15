@@ -34,31 +34,58 @@
             <ColumnDefinition Width="89*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Decorative blobs (matching login background ambiance) -->
-        <Ellipse Width="550" Height="550"
-                 HorizontalAlignment="Left" VerticalAlignment="Top"
-                 Margin="15,-140,0,0"
-                 Opacity="0.12" IsHitTestVisible="False"
-                 RenderOptions.EdgeMode="Unspecified" Grid.Column="3">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#E8472A" Offset="0"/>
-                    <GradientStop Color="Transparent" Offset="1"/>
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
-        <Ellipse Width="450" Height="450"
-                 HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                 Margin="0,0,-100,-100"
-                 Opacity="0.10" IsHitTestVisible="False"
-                 RenderOptions.EdgeMode="Unspecified" Grid.Column="3">
-            <Ellipse.Fill>
-                <RadialGradientBrush>
-                    <GradientStop Color="#FF7A4D" Offset="0"/>
-                    <GradientStop Color="Transparent" Offset="1"/>
-                </RadialGradientBrush>
-            </Ellipse.Fill>
-        </Ellipse>
+        <!-- Responsive Aurora Mesh background: subtle, code-native and distortion-free. -->
+        <Grid Grid.Column="2" Grid.ColumnSpan="2" ClipToBounds="True" IsHitTestVisible="False">
+            <!-- Soft glows intentionally sit mostly outside the viewport. -->
+            <Ellipse Width="720" Height="720" HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,-360,-300,0" Opacity="0.10">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FFFF8A68" Offset="0"/>
+                        <GradientStop Color="#55F9A8C4" Offset="0.48"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="620" Height="620" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                     Margin="-310,0,0,-330" Opacity="0.08">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FF9B8AFB" Offset="0"/>
+                        <GradientStop Color="#5599D9FF" Offset="0.5"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="430" Height="430" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-230,-205" Opacity="0.07">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FFFFB16F" Offset="0"/>
+                        <GradientStop Color="#00FFFFFF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Hairline orbital accents create depth without competing with content. -->
+            <Ellipse Width="510" Height="270" HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,54,-170,0" Stroke="#35E8472A" StrokeThickness="1"/>
+            <Ellipse Width="600" Height="330" HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,20,-225,0" Stroke="#249B8AFB" StrokeThickness="1"/>
+            <Ellipse Width="430" Height="230" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                     Margin="-210,0,0,44" Stroke="#249B8AFB" StrokeThickness="1"/>
+            <Ellipse Width="510" Height="280" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                     Margin="-260,0,0,10" Stroke="#20E8472A" StrokeThickness="1"/>
+
+            <!-- Sparse light points; kept at the edges so content stays readable. -->
+            <Canvas Opacity="0.34">
+                <Ellipse Canvas.Right="72" Canvas.Top="112" Width="6" Height="6" Fill="#E8472A"/>
+                <Ellipse Canvas.Right="128" Canvas.Top="156" Width="3" Height="3" Fill="#9B8AFB"/>
+                <Ellipse Canvas.Left="42" Canvas.Bottom="136" Width="5" Height="5" Fill="#8BCBFF"/>
+                <Ellipse Canvas.Left="106" Canvas.Bottom="82" Width="3" Height="3" Fill="#E8472A"/>
+                <Ellipse Canvas.Right="42" Canvas.Bottom="74" Width="4" Height="4" Fill="#FF9D7D"/>
+            </Canvas>
+        </Grid>
 
         <!-- ==================== SIDEBAR ==================== -->
         <Border Grid.Column="0"

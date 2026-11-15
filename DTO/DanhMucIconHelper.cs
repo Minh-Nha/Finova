@@ -9,6 +9,25 @@ namespace DTO
     /// </summary>
     public static class DanhMucIconHelper
     {
+        public static IReadOnlyList<DanhMucIconOption> PickerOptions { get; } = new List<DanhMucIconOption>
+        {
+            new("house", "Tiền nhà / Thuê trọ"), new("zap", "Tiền điện sinh hoạt"),
+            new("droplets", "Tiền nước sinh hoạt"), new("wifi", "Internet / Cáp quang"),
+            new("smartphone", "Điện thoại / Viễn thông"), new("graduation-cap", "Học phí / Đào tạo"),
+            new("shield-check", "Bảo hiểm"), new("calendar-clock", "Trả góp / Định kỳ"),
+            new("parking-circle", "Gửi xe"), new("receipt", "Phí dịch vụ"),
+            new("utensils", "Ăn uống / Nhà hàng"), new("coffee", "Cà phê / Thức uống"),
+            new("shopping-basket", "Đi chợ / Thực phẩm"), new("shopping-bag", "Mua sắm / Tiêu dùng"),
+            new("car", "Đi lại / Phương tiện"), new("fuel", "Xăng xe"),
+            new("heart-pulse", "Sức khỏe"), new("pill", "Thuốc men / Khám bệnh"),
+            new("gamepad-2", "Giải trí / Xem phim"), new("plane", "Du lịch / Nghỉ dưỡng"),
+            new("sparkles", "Làm đẹp / Chăm sóc"), new("shirt", "Quần áo / Thời trang"),
+            new("gift", "Hiếu hỉ / Quà biếu"), new("paw-print", "Thú cưng"),
+            new("LUONG", "Tiền lương hàng tháng"), new("THUONG", "Tiền thưởng / Quà biếu"),
+            new("PHU", "Thu nhập phụ / Freelance"), new("DAU_TU", "Lợi nhuận đầu tư"),
+            new("ellipsis", "Danh mục khác")
+        };
+
         private static readonly Dictionary<string, string> IconMap = new(StringComparer.OrdinalIgnoreCase)
         {
             // 1. Nhóm CỐ ĐỊNH (CO_DINH)
@@ -161,6 +180,46 @@ namespace DTO
             { "package", "📦" }
         };
 
+        private static readonly Dictionary<string, string> EmojiToLucideMap = new(StringComparer.Ordinal)
+        {
+            { "🏠", "House" }, { "⚡", "Zap" }, { "💧", "Droplets" }, { "🌐", "Wifi" },
+            { "📱", "Smartphone" }, { "🎓", "GraduationCap" }, { "🛡️", "ShieldCheck" },
+            { "📆", "CalendarClock" }, { "🅿️", "ParkingCircle" }, { "🧾", "Receipt" },
+            { "🍜", "Utensils" }, { "☕", "Coffee" }, { "🧺", "ShoppingBasket" },
+            { "🛍️", "ShoppingBag" }, { "🚗", "Car" }, { "⛽", "Fuel" },
+            { "❤️‍🩹", "HeartPulse" }, { "💊", "Pill" }, { "🎮", "Gamepad2" },
+            { "✈️", "Plane" }, { "✨", "Sparkles" }, { "👕", "Shirt" },
+            { "🎁", "Gift" }, { "🐾", "PawPrint" }, { "🏷️", "Tag" },
+            { "💼", "Banknote" }, { "💰", "Coins" }, { "💸", "BanknoteArrowDown" },
+            { "📈", "TrendingUp" }, { "🎯", "Target" }, { "📦", "ReceiptText" },
+            { "📅", "Calendar" }, { "💡", "Lightbulb" }, { "⚠", "TriangleAlert" },
+            { "⚠️", "TriangleAlert" }, { "🛡", "ShieldCheck" }
+        };
+
+        /// <summary>
+        /// Chuẩn hóa dữ liệu icon cũ (tên Lucide, alias hoặc emoji) thành Kind của LucideIcon.
+        /// </summary>
+        public static string ResolveLucideKind(string? bieuTuong, string? tenDanhMuc = null, string defaultFallback = "Tag")
+        {
+            string raw = (bieuTuong ?? string.Empty).Trim();
+
+            if (!string.IsNullOrEmpty(raw) && IconMap.TryGetValue(raw, out string? mappedEmoji) &&
+                EmojiToLucideMap.TryGetValue(mappedEmoji, out string? mappedKind))
+            {
+                return mappedKind;
+            }
+
+            if (EmojiToLucideMap.TryGetValue(raw, out string? directKind))
+            {
+                return directKind;
+            }
+
+            string inferredEmoji = ResolveIcon(raw, tenDanhMuc, "🏷️");
+            return EmojiToLucideMap.TryGetValue(inferredEmoji, out string? inferredKind)
+                ? inferredKind
+                : defaultFallback;
+        }
+
         /// <summary>
         /// Phân giải tên icon (vd: utensils, shopping-bag, house) hoặc tên danh mục sang Unicode Emoji hiển thị trên giao diện
         /// </summary>
@@ -262,5 +321,19 @@ namespace DTO
 
             return hasSurrogateOrSymbol && !hasAsciiWordOnly;
         }
+    }
+
+    public sealed class DanhMucIconOption
+    {
+        public DanhMucIconOption(string value, string label)
+        {
+            Value = value;
+            Label = label;
+        }
+
+        public string Value { get; }
+        public string Label { get; }
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(Value, Label);
+        public override string ToString() => Label;
     }
 }

@@ -25,6 +25,11 @@ namespace DTO
 
         public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuongDanhMuc, TenDanhMuc, LoaiGiaoDich == "THU" ? "💰" : "💸");
 
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(
+            BieuTuongDanhMuc,
+            TenDanhMuc,
+            LoaiGiaoDich == "THU" ? "TrendingUp" : "TrendingDown");
+
         // Presentation helpers for DataGrid
         public string NgayFormatted => NgayGiaoDich.ToString("dd/MM/yyyy");
         

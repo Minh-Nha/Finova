@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using BUS.Services;
 using BUS;
 using DTO;
@@ -493,6 +494,24 @@ namespace GUI.Views
                 };
 
                 var bubbleStack = new StackPanel();
+
+                // Chỉ lời chào đầu tiên mới dùng visual AI để giữ các câu trả lời sau gọn và dễ đọc.
+                bool isWelcomeMessage = !msg.IsError &&
+                    _currentSession.Messages.Count > 0 &&
+                    ReferenceEquals(_currentSession.Messages[0], msg);
+                if (isWelcomeMessage)
+                {
+                    bubbleStack.Children.Add(new Image
+                    {
+                        Source = new BitmapImage(new Uri("pack://application:,,,/Assets/Illustrations/finova-ai-orb.png", UriKind.Absolute)),
+                        Width = 210,
+                        Height = 142,
+                        Stretch = Stretch.Uniform,
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Margin = new Thickness(0, -10, 0, 10),
+                        IsHitTestVisible = false
+                    });
+                }
 
                 // Render Markdown trực quan (hỗ trợ bảng, callout, công thức, đề mục)
                 var visualContent = RichMarkdownRenderer.RenderMarkdownToVisual(msg.Content, msg.IsError, scrollWideTables: IsOllama);

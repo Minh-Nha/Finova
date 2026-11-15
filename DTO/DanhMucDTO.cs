@@ -22,6 +22,8 @@ namespace DTO
 
         public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🏷️");
 
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc);
+
         public string TenHienThi => $"{BieuTuongIcon} {TenDanhMuc}".Trim();
 
         public string SoGiaoDichText => $"{SoGiaoDich:N0} giao dịch";
@@ -91,7 +93,7 @@ namespace DTO
 
         public string StatusText
         {
-            get => TrangThai ? "✓ Bật" : "✕ Tắt";
+            get => TrangThai ? "Bật" : "Tắt";
             set { }
         }
 

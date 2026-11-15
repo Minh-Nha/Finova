@@ -9,8 +9,9 @@
     
     <UserControl.Resources>
         <Style x:Key="StatCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
-            <Setter Property="Padding" Value="20,16" />
+            <Setter Property="Padding" Value="20,18" />
             <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="CornerRadius" Value="18" />
         </Style>
 
         <Style x:Key="AlertBoxStyle" TargetType="Border">
@@ -70,9 +71,11 @@
         </Style>
 
         <Style x:Key="BudgetCardStyle" TargetType="Border" BasedOn="{StaticResource BaseCardStyle}">
-            <Setter Property="CornerRadius" Value="{StaticResource FinovaCardRadius}" />
+            <Setter Property="CornerRadius" Value="20" />
             <Setter Property="Padding" Value="22" />
-            <Setter Property="Margin" Value="0,0,0,16" />
+            <Setter Property="Margin" Value="0,0,16,18" />
+            <Setter Property="Background" Value="#EFFFFFFF" />
+            <Setter Property="BorderBrush" Value="#70E2E8F0" />
         </Style>
 
         <Style x:Key="ActionBtnStyle" TargetType="Button">
@@ -100,7 +103,29 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24,24,24,32">
+        <StackPanel Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
+            <!-- PAGE HEADER -->
+            <Grid Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Width="52" Height="52" CornerRadius="16" Background="#FFF0ED" BorderBrush="#FFD5CC" BorderThickness="1" Margin="0,0,14,0">
+                    <controls:LucideIcon Kind="Wallet" Size="24" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Ngân sách" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Đặt hạn mức, theo dõi tiến độ và giữ chi tiêu luôn trong kế hoạch" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="2" Background="#A6FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="12" Padding="12,8" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <controls:LucideIcon Kind="ShieldCheck" Size="14" Stroke="#10B981" Margin="0,0,7,0"/>
+                        <TextBlock Text="Kiểm soát chi tiêu" Foreground="#047857" FontSize="12.5" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- 1. STATS ROW -->
             <Grid Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
@@ -111,7 +136,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Tổng ngân sách -->
-                <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
+                <Border Grid.Column="0" Style="{StaticResource StatCardStyle}" Background="#EFFFF9F6" BorderBrush="#70FFD5CC">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#FFEAEA" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="Wallet" Size="20" Stroke="#E8472A" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -124,7 +149,7 @@
                 </Border>
 
                 <!-- Đã sử dụng -->
-                <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                <Border Grid.Column="1" Style="{StaticResource StatCardStyle}" Background="#EEFFFBEB" BorderBrush="#70FCD34D">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#FFF8E1" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="TrendingUp" Size="20" Stroke="#F59E0B" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -137,7 +162,7 @@
                 </Border>
 
                 <!-- Còn lại -->
-                <Border Grid.Column="2" Style="{StaticResource StatCardStyle}">
+                <Border Grid.Column="2" Style="{StaticResource StatCardStyle}" Background="#ECF0FDF4" BorderBrush="#7010B981">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#E2F2E9" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="Hourglass" Size="20" Stroke="#10B981" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -150,7 +175,7 @@
                 </Border>
 
                 <!-- Vượt ngân sách -->
-                <Border Grid.Column="3" Style="{StaticResource StatCardStyle}" Margin="0">
+                <Border Grid.Column="3" Style="{StaticResource StatCardStyle}" Margin="0" Background="#EEFFF7F7" BorderBrush="#70FCA5A5">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Width="44" Height="44" Background="#FFEAEA" BorderThickness="0" CornerRadius="22" Margin="0,0,14,0">
                             <controls:LucideIcon Kind="TriangleAlert" Size="20" Stroke="#E8472A" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -191,16 +216,11 @@
             </Border>
 
             <!-- 3. FILTERS & SEARCH & ADD BUTTON -->
-            <Grid Margin="0,0,0,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="220" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <Border Background="#A8FFFFFF" BorderBrush="#70E2E8F0" BorderThickness="1" CornerRadius="18" Padding="10" Margin="0,0,0,20">
+            <WrapPanel VerticalAlignment="Center">
 
                 <!-- Lọc Trạng thái -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,16,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,8" VerticalAlignment="Center">
                     <RadioButton x:Name="rbStatusAll" GroupName="StatusFilterGroup" Content="Tất cả" Style="{StaticResource SegmentBtnStyle}" IsChecked="True" Checked="Filter_Checked" />
                     <RadioButton x:Name="rbStatusNormal" GroupName="StatusFilterGroup" Content="Bình thường" Style="{StaticResource SegmentBtnStyle}" Checked="Filter_Checked" />
                     <RadioButton x:Name="rbStatusWarning" GroupName="StatusFilterGroup" Content="Sắp vượt" Style="{StaticResource SegmentBtnStyle}" Checked="Filter_Checked" />
@@ -209,7 +229,7 @@
                 </StackPanel>
 
                 <!-- Lọc Chu kỳ -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,16,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Margin="0,0,16,8" VerticalAlignment="Center">
                     <RadioButton x:Name="rbCycleAll" GroupName="CycleFilterGroup" Content="Tất cả kỳ" Style="{StaticResource SegmentBtnDarkStyle}" IsChecked="True" Checked="Filter_Checked" />
                     <RadioButton x:Name="rbCycleMonth" GroupName="CycleFilterGroup" Content="Tháng" Style="{StaticResource SegmentBtnDarkStyle}" Checked="Filter_Checked" />
                     <RadioButton x:Name="rbCycleQuarter" GroupName="CycleFilterGroup" Content="Quý" Style="{StaticResource SegmentBtnDarkStyle}" Checked="Filter_Checked" />
@@ -217,7 +237,7 @@
                 </StackPanel>
 
                 <!-- Ô tìm kiếm -->
-                <Grid Grid.Column="2" VerticalAlignment="Center">
+                <Grid Width="220" VerticalAlignment="Center" Margin="0,0,12,8">
                     <TextBox x:Name="txtSearch" Style="{StaticResource ModernTextBoxStyle}" Height="36" Padding="32,0,12,0" TextChanged="TxtSearch_TextChanged"/>
                     <controls:LucideIcon Kind="Search" Size="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" IsHitTestVisible="False"/>
                     <TextBlock x:Name="tbSearchPlaceholder" Text="Tìm ngân sách..." 
@@ -226,18 +246,24 @@
                 </Grid>
 
                 <!-- Nút Tạo ngân sách -->
-                <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" 
-                        Height="40" Padding="18,0" HorizontalAlignment="Right" Click="BtnAdd_Click">
+                <Button Style="{StaticResource PrimaryButtonStyle}" 
+                        Height="40" Padding="18,0" Margin="0,0,0,8" Click="BtnAdd_Click">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <controls:LucideIcon Kind="Plus" Size="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Tạo ngân sách" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-            </Grid>
+            </WrapPanel>
+            </Border>
 
             <!-- 4. OVERVIEW BOX (TỔNG QUAN KỲ CHI TIÊU) -->
-            <Border Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource FinovaCardRadius}" Effect="{StaticResource CardShadow}" Padding="22" Margin="0,0,0,24">
-                <StackPanel>
+            <Border Background="#EFFFF9F6" BorderBrush="#70FFD5CC" BorderThickness="1" CornerRadius="20" Effect="{StaticResource CardShadow}" Padding="22" Margin="0,0,0,24">
+                <Grid>
+                    <Image Source="/Assets/Illustrations/finova-budget-wallet.png" Width="190" Height="132"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-12,4,-10"
+                           Stretch="Uniform" Opacity="0.92" IsHitTestVisible="False"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="0,0,205,0">
                     <Grid Margin="0,0,0,14">
                         <StackPanel>
                             <TextBlock x:Name="tbOverviewTitle" Text="Tổng quan kỳ ngân sách hiện tại" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,3" />
@@ -258,11 +284,17 @@
                     <WrapPanel x:Name="pnlBreakdownWrap">
                         <!-- Sẽ được nạp động từ database -->
                     </WrapPanel>
-                </StackPanel>
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- 5. DANH SÁCH NGÂN SÁCH (ITEMSCONTROL) -->
             <ItemsControl x:Name="icNganSachList">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel ItemWidth="650"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource BudgetCardStyle}"

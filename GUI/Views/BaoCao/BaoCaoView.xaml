@@ -11,6 +11,21 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="24,24,24,24">
+            <Border Background="#EFFFF9F6" BorderBrush="#70FFD5CC" BorderThickness="1"
+                    CornerRadius="20" Padding="24,14" Margin="0,0,0,18">
+                <Grid Height="116">
+                    <StackPanel VerticalAlignment="Center" Margin="4,0,230,0">
+                        <TextBlock Text="Bức tranh tài chính của bạn" FontSize="22" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Theo dõi xu hướng, cơ cấu chi tiêu và biến động dòng tiền trong một góc nhìn."
+                                   FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <Image Source="/Assets/Illustrations/finova-report-chart.png" Width="215" Height="138"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" Stretch="Uniform"
+                           IsHitTestVisible="False" RenderOptions.BitmapScalingMode="HighQuality"/>
+                </Grid>
+            </Border>
+
             <!-- 1. Top Filters & Actions Control -->
             <bc:BaoCaoFilterControl x:Name="filterControl"
                                      FilterChanged="FilterControl_FilterChanged"

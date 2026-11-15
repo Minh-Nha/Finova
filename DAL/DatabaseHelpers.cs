@@ -10,10 +10,21 @@ namespace DAL
 {
     public class DatabaseHelpers
     {
-        public static string ConnectionString { get; set; } =
-     //"Server=pyrex.myvnc.com,1433;Database=QuanLyTaiChinhAI;User ID=user;Password=123;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
+        private const string DefaultConnectionString =
+            "Server=lpc:.\\SQLEXPRESS;Database=QuanLyTaiChinhAI;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
 
-     "Server=PCMINHNHA1511\\SQLEXPRESS;Database=QuanLyTaiChinhAI;User ID=sa;Password=151103;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
+        // Giữ lại cấu hình máy chủ dùng khi demo/triển khai từ xa.
+        public const string PyrexRemoteConnectionString =
+            "Server=pyrex.myvnc.com,1433;Database=QuanLyTaiChinhAI;User ID=user;Password=123;Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
+
+        /// <summary>
+        /// Ưu tiên cấu hình riêng qua FINOVA_DB_CONNECTION khi triển khai.
+        /// Máy phát triển dùng Windows Authentication, không lưu mật khẩu SQL trong source code.
+        /// </summary>
+        public static string ConnectionString { get; set; } =
+            Environment.GetEnvironmentVariable("FINOVA_DB_CONNECTION") is { Length: > 0 } configured
+                ? configured
+                : DefaultConnectionString;
 
         public static DataTable GetData(string storeProcedureName, params SqlParameter[] parameters)
         {
