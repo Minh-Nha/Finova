@@ -44,4 +44,33 @@ internal sealed class OllamaGatewaySettings
 
         return _service.SendMessageAsync(ChatEndpoint, apiKey, Model, messages, _userId, cancellationToken);
     }
+
+    public Task<GroqChatResult> SendStructuredMessageAsync(
+        string systemPrompt, string userMessage, CancellationToken cancellationToken)
+    {
+        if (_userId <= 0 || UserSession.CurrentUser?.MaNguoiDung != _userId)
+            return Task.FromResult(GroqChatResult.Fail("Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.", "SessionEnded"));
+
+        string apiKey;
+        try
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            using var file = File.OpenRead(path);
+            using var config = JsonDocument.Parse(file);
+            apiKey = config.RootElement.ValueKind == JsonValueKind.Object &&
+                config.RootElement.TryGetProperty("Ollama", out var ollama) && ollama.ValueKind == JsonValueKind.Object &&
+                ollama.TryGetProperty("ApiKey", out var key) && key.ValueKind == JsonValueKind.String
+                ? key.GetString()!.Trim() : string.Empty;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return Task.FromResult(GroqChatResult.Fail("Không đọc được cấu hình Ollama trong appsettings.json.", "InvalidGatewaySettings"));
+        }
+
+        if (!OllamaChatService.IsValidApiKey(apiKey))
+            return Task.FromResult(GroqChatResult.Fail("Hãy cấu hình Ollama.ApiKey trong appsettings.json.", "MissingGatewaySettings"));
+
+        return _service.SendStructuredMessageAsync(
+            ChatEndpoint, apiKey, Model, systemPrompt, userMessage, _userId, cancellationToken);
+    }
 }

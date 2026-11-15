@@ -1,8 +1,14 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
+using GUI.Helpers;
 
 namespace GUI.Views
 {
@@ -14,6 +20,9 @@ namespace GUI.Views
         private readonly BaoCaoBUS _baoCaoBUS;
         private BaoCaoDataDTO _currentData;
         private bool _isLoaded = false;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
 
         public BaoCaoView()
         {
@@ -38,12 +47,92 @@ namespace GUI.Views
 
         private void FilterControl_FilterChanged(object? sender, BaoCaoFilterDTO filter)
         {
+            ResetAIAnalysis();
             LoadBaoCaoData();
         }
 
         private void FilterControl_RefreshRequested(object? sender, EventArgs e)
         {
+            ResetAIAnalysis();
             LoadBaoCaoData();
+        }
+
+        private async void BtnAnalyzeReport_Click(object sender, RoutedEventArgs e)
+        {
+            await AnalyzeCurrentReportAsync();
+        }
+
+        private async void TxtAIQuestion_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            await AnalyzeCurrentReportAsync();
+        }
+
+        private async Task AnalyzeCurrentReportAsync()
+        {
+            if (_currentData.TongQuan.TongSoGiaoDich == 0 &&
+                _currentData.TongQuan.TongThu == 0 && _currentData.TongQuan.TongChi == 0)
+            {
+                txtAIStatus.Text = "Kỳ báo cáo này chưa có dữ liệu để AI phân tích.";
+                panelAIResult.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            string question = txtAIQuestion.Text?.Trim() ?? string.Empty;
+            if (question.Length == 0)
+                question = "Hãy phân tích tổng quan báo cáo này và ưu tiên những điểm người dùng cần chú ý nhất.";
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
+            btnAnalyzeReport.IsEnabled = false;
+            cboAIProvider.IsEnabled = false;
+            txtAIStatus.Text = "AI đang phân tích số liệu của kỳ báo cáo...";
+            panelAIResult.Visibility = Visibility.Collapsed;
+
+            try
+            {
+                string prompt = AIReportPromptBuilder.BuildSystemPrompt(
+                    _currentData, filterControl.SelectedAccountName);
+                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(prompt, question, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", question) }, prompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+
+                aiResultContent.Content = RichMarkdownRenderer.RenderMarkdownToVisual(
+                    result.Content, isError: false, scrollWideTables: provider == "OLLAMA");
+                panelAIResult.Visibility = Visibility.Visible;
+                txtAIStatus.Text = $"Phân tích bởi {(provider == "OLLAMA" ? "Ollama" : "GPT")} từ dữ liệu tổng hợp của kỳ hiện tại.";
+            }
+            catch (OperationCanceledException)
+            {
+                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                txtAIStatus.Text = "Không thể phân tích báo cáo: " + ex.Message;
+            }
+            finally
+            {
+                btnAnalyzeReport.IsEnabled = true;
+                cboAIProvider.IsEnabled = true;
+            }
+        }
+
+        private void ResetAIAnalysis()
+        {
+            _aiRequest?.Cancel();
+            panelAIResult.Visibility = Visibility.Collapsed;
+            aiResultContent.Content = null;
+            txtAIStatus.Text = "Bộ lọc đã thay đổi. Hãy phân tích lại báo cáo mới.";
         }
 
         private void FilterControl_ExportRequested(object? sender, EventArgs e)

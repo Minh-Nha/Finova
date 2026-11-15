@@ -177,6 +177,40 @@ public class OllamaChatService
         }
     }
 
+    public async Task<GroqChatResult> SendStructuredMessageAsync(
+        Uri endpoint, string apiKey, string model, string systemPrompt, string userMessage,
+        int userId, CancellationToken cancellationToken)
+    {
+        if (!IsCurrentUser(userId))
+            return GroqChatResult.Fail("Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.", "SessionEnded");
+
+        try
+        {
+            var messages = new List<object>
+            {
+                new { role = "system", content = systemPrompt },
+                new { role = "user", content = userMessage }
+            };
+            var result = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken)
+                .ConfigureAwait(false);
+            return IsCurrentUser(userId)
+                ? GroqChatResult.Ok(result.Text)
+                : GroqChatResult.Fail("Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.", "SessionEnded");
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return GroqChatResult.Fail("Hết thời gian chờ phản hồi từ gateway Ollama.", "Timeout");
+        }
+        catch (HttpRequestException)
+        {
+            return GroqChatResult.Fail("Không kết nối được tới gateway Ollama.", "NetworkError");
+        }
+        catch (JsonException)
+        {
+            return GroqChatResult.Fail("Gateway Ollama không trả về dữ liệu hợp lệ.", "InvalidResponse");
+        }
+    }
+
     private static bool IsCurrentUser(int userId) => userId > 0 && UserSession.CurrentUser?.MaNguoiDung == userId;
 
     private static List<(string Name, JsonElement Arguments)> ParseToolCalls(string plan)

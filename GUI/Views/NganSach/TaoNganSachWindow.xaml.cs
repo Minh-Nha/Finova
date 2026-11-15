@@ -1,9 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 using GUI.Helpers;
 
@@ -13,6 +18,10 @@ namespace GUI.Views
     {
         private readonly NganSachBUS _nganSachBUS;
         private readonly DanhMucBUS _danhMucBUS;
+        private readonly BaoCaoBUS _baoCaoBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
         private bool _isUserCustomName = false;
         private bool _isUpdatingDates = false;
 
@@ -23,6 +32,7 @@ namespace GUI.Views
             InitializeComponent();
             _nganSachBUS = new NganSachBUS();
             _danhMucBUS = new DanhMucBUS();
+            _baoCaoBUS = new BaoCaoBUS();
 
             CurrencyInputHelper.Attach(txtHanMuc);
 
@@ -167,8 +177,104 @@ namespace GUI.Views
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
+            _aiRequest?.Cancel();
             this.DialogResult = false;
             this.Close();
+        }
+
+        private async void BtnAISuggest_Click(object sender, RoutedEventArgs e)
+        {
+            await SuggestBudgetAsync();
+        }
+
+        private async void TxtAIGoal_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            await SuggestBudgetAsync();
+        }
+
+        private async Task SuggestBudgetAsync()
+        {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0 || cboDanhMuc.SelectedItem is not DanhMucDTO category)
+            {
+                txtAIStatus.Text = "Vui lòng chọn danh mục trước khi yêu cầu AI gợi ý.";
+                return;
+            }
+            if (!dpNgayBatDau.SelectedDate.HasValue || !dpNgayKetThuc.SelectedDate.HasValue ||
+                dpNgayBatDau.SelectedDate.Value.Date > dpNgayKetThuc.SelectedDate.Value.Date)
+            {
+                txtAIStatus.Text = "Vui lòng chọn khoảng thời gian ngân sách hợp lệ.";
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
+            btnAISuggest.IsEnabled = false;
+            cboAIProvider.IsEnabled = false;
+            txtAIStatus.Text = "Đang tổng hợp lịch sử chi tiêu và xin gợi ý từ AI...";
+
+            try
+            {
+                DateTime historyEnd = DateTime.Today;
+                DateTime historyStart = historyEnd.AddDays(-89);
+                var historyFilter = new BaoCaoFilterDTO
+                {
+                    MaNguoiDung = userId,
+                    LoaiBoLoc = "TUY_CHON",
+                    TuNgay = historyStart,
+                    DenNgay = historyEnd
+                };
+                BaoCaoDataDTO history = await Task.Run(
+                    () => _baoCaoBUS.GetBaoCaoData(userId, historyFilter), _aiRequest.Token);
+                var categoryHistory = history.DanhMucList.FirstOrDefault(x => x.MaDanhMuc == category.MaDanhMuc);
+                decimal spent = categoryHistory?.TongChi ?? 0;
+                int transactionCount = categoryHistory?.SoGiaoDich ?? 0;
+
+                string prompt = AIBudgetDraftParser.BuildSystemPrompt(
+                    category.TenDanhMuc,
+                    dpNgayBatDau.SelectedDate.Value.Date,
+                    dpNgayKetThuc.SelectedDate.Value.Date,
+                    spent, transactionCount, 90);
+                string goal = txtAIGoal.Text?.Trim() ?? string.Empty;
+                string request = goal.Length == 0
+                    ? "Hãy đề xuất hạn mức phù hợp từ dữ liệu đã cung cấp."
+                    : "Mục tiêu bổ sung của người dùng: " + goal;
+                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(prompt, request, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", request) }, prompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+                if (!AIBudgetDraftParser.TryParse(result.Content, out var draft, out string error))
+                {
+                    txtAIStatus.Text = error;
+                    return;
+                }
+
+                CurrencyInputHelper.SetAmount(txtHanMuc, draft.HanMuc);
+                txtAIStatus.Text = $"Gợi ý {(provider == "OLLAMA" ? "Ollama" : "GPT")}: {draft.LyDo} Hãy kiểm tra trước khi tạo.";
+            }
+            catch (OperationCanceledException)
+            {
+                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                txtAIStatus.Text = "Không thể gợi ý ngân sách: " + ex.Message;
+            }
+            finally
+            {
+                btnAISuggest.IsEnabled = true;
+                cboAIProvider.IsEnabled = true;
+            }
         }
 
         private bool _isSaving = false;

@@ -1,10 +1,14 @@
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 using GUI.Helpers;
 
@@ -24,6 +28,9 @@ namespace GUI.Views
         private readonly TaiKhoanBUS _taiKhoanBUS;
         private readonly DanhMucBUS _danhMucBUS;
         private readonly GiaoDichBUS _giaoDichBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
 
         public ThemGiaoDichWindow(GiaoDichDTO? item = null)
         {
@@ -75,6 +82,7 @@ namespace GUI.Views
                 txtSubHeader.Text = "Cập nhật chi tiết giao dịch (số tiền và danh mục được cố định)";
                 txtSubmit.Text = "Cập nhật";
                 iconSubmit.Kind = "Check";
+                panelAIEntry.Visibility = Visibility.Collapsed;
 
                 _currentLoai = _editingItem.LoaiGiaoDich == "THU" ? "THU" : "CHI";
                 UpdateTabUi(_currentLoai);
@@ -341,8 +349,117 @@ namespace GUI.Views
             }
         }
 
+        private async void BtnAIAnalyze_Click(object sender, RoutedEventArgs e)
+        {
+            await AnalyzeAIInputAsync();
+        }
+
+        private async void TxtAIPrompt_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            await AnalyzeAIInputAsync();
+        }
+
+        private async Task AnalyzeAIInputAsync()
+        {
+            string input = txtAIPrompt.Text?.Trim() ?? string.Empty;
+            if (input.Length < 3)
+            {
+                txtAIStatus.Text = "Hãy mô tả giao dịch, ví dụ: Mua cà phê 35k sáng nay.";
+                txtAIPrompt.Focus();
+                return;
+            }
+
+            var accounts = cboTaiKhoan.ItemsSource?.Cast<TaiKhoanDTO>().ToList() ?? new();
+            var categories = cboDanhMuc.ItemsSource?.Cast<DanhMucDTO>().ToList() ?? new();
+            if (accounts.Count == 0 || categories.Count == 0)
+            {
+                txtAIStatus.Text = "Cần có ít nhất một tài khoản và một danh mục để tạo bản nháp.";
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
+            btnAIAnalyze.IsEnabled = false;
+            cboAIProvider.IsEnabled = false;
+            txtAIStatus.Text = "AI đang đọc mô tả giao dịch...";
+
+            try
+            {
+                string prompt = AITransactionDraftParser.BuildSystemPrompt(
+                    accounts.Select(x => x.TenTaiKhoan), categories.Select(x => x.TenHienThi));
+                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(prompt, input, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", input) }, prompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+
+                if (!AITransactionDraftParser.TryParse(result.Content, out var draft, out string error))
+                {
+                    txtAIStatus.Text = error;
+                    return;
+                }
+
+                ApplyAIDraft(draft, accounts);
+                txtAIStatus.Text = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
+            }
+            catch (OperationCanceledException)
+            {
+                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                txtAIStatus.Text = "Không thể tạo bản nháp: " + ex.Message;
+            }
+            finally
+            {
+                btnAIAnalyze.IsEnabled = true;
+                cboAIProvider.IsEnabled = true;
+            }
+        }
+
+        private void ApplyAIDraft(AITransactionDraftDTO draft, IReadOnlyCollection<TaiKhoanDTO> accounts)
+        {
+            _currentLoai = draft.LoaiGiaoDich;
+            UpdateTabUi(_currentLoai);
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            LoadCategories(userId);
+
+            txtNoiDung.Text = draft.NoiDung;
+            CurrencyInputHelper.SetAmount(txtSoTien, draft.SoTien);
+            txtGhiChu.Text = draft.GhiChu;
+            dpNgayGiaoDich.SelectedDate = draft.NgayGiaoDich > DateTime.Today
+                ? DateTime.Today : draft.NgayGiaoDich;
+
+            TaiKhoanDTO? account = FindBestMatch(accounts, draft.TenTaiKhoan, x => x.TenTaiKhoan);
+            if (account != null) cboTaiKhoan.SelectedValue = account.MaTaiKhoan;
+
+            var categories = cboDanhMuc.ItemsSource?.Cast<DanhMucDTO>().ToList() ?? new();
+            DanhMucDTO? category = FindBestMatch(categories, draft.TenDanhMuc, x => x.TenHienThi);
+            if (category != null) cboDanhMuc.SelectedValue = category.MaDanhMuc;
+        }
+
+        private static T? FindBestMatch<T>(IEnumerable<T> items, string suggested, Func<T, string> getName)
+            where T : class
+        {
+            string value = suggested.Trim();
+            return items.FirstOrDefault(x => string.Equals(getName(x), value, StringComparison.CurrentCultureIgnoreCase))
+                ?? items.FirstOrDefault(x => getName(x).Contains(value, StringComparison.CurrentCultureIgnoreCase)
+                    || value.Contains(getName(x), StringComparison.CurrentCultureIgnoreCase))
+                ?? items.FirstOrDefault();
+        }
+
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
+            _aiRequest?.Cancel();
             this.DialogResult = false;
             this.Close();
         }

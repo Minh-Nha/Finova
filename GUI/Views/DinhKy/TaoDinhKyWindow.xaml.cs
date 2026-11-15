@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 
 namespace GUI.Views
@@ -16,6 +20,9 @@ namespace GUI.Views
         private readonly DanhMucBUS _danhMucBUS;
         private List<TaiKhoanDTO> _taiKhoanList = new();
         private List<DanhMucDTO> _danhMucList = new();
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
 
         public TaoDinhKyWindow()
         {
@@ -102,8 +109,134 @@ namespace GUI.Views
             }
         }
 
+        private async void BtnAIAnalyze_Click(object sender, RoutedEventArgs e)
+        {
+            await AnalyzeRecurringInputAsync();
+        }
+
+        private async void TxtAIPrompt_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            await AnalyzeRecurringInputAsync();
+        }
+
+        private async Task AnalyzeRecurringInputAsync()
+        {
+            string input = txtAIPrompt.Text?.Trim() ?? string.Empty;
+            if (input.Length < 3)
+            {
+                txtAIStatus.Text = "Hãy mô tả giao dịch và lịch lặp lại.";
+                txtAIPrompt.Focus();
+                return;
+            }
+            if (_taiKhoanList.Count == 0)
+            {
+                txtAIStatus.Text = "Cần có ít nhất một tài khoản để tạo lịch định kỳ.";
+                return;
+            }
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
+            btnAIAnalyze.IsEnabled = false;
+            cboAIProvider.IsEnabled = false;
+            txtAIStatus.Text = "AI đang đọc mô tả lịch định kỳ...";
+
+            try
+            {
+                string prompt = AIRecurringDraftParser.BuildSystemPrompt(
+                    _taiKhoanList.Select(x => x.TenTaiKhoan), _danhMucList.Select(x => x.TenDanhMuc));
+                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(prompt, input, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", input) }, prompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+                if (!AIRecurringDraftParser.TryParse(result.Content, out var draft, out string error))
+                {
+                    txtAIStatus.Text = error;
+                    return;
+                }
+
+                ApplyAIRecurringDraft(draft);
+                txtAIStatus.Text = $"Đã điền bản nháp bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
+            }
+            catch (OperationCanceledException)
+            {
+                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                txtAIStatus.Text = "Không thể tạo lịch bằng AI: " + ex.Message;
+            }
+            finally
+            {
+                btnAIAnalyze.IsEnabled = true;
+                cboAIProvider.IsEnabled = true;
+            }
+        }
+
+        private void ApplyAIRecurringDraft(AIRecurringDraftDTO draft)
+        {
+            rbChiTieu.IsChecked = draft.Loai == "CHI";
+            rbThuNhap.IsChecked = draft.Loai == "THU";
+            rbChuyenTien.IsChecked = draft.Loai == "CHUYEN_TIEN";
+            txtTenGiaoDich.Text = draft.TenGiaoDich;
+            Helpers.CurrencyInputHelper.SetAmount(txtSoTien, draft.SoTien);
+            SelectComboByTag(cbTanSuat, draft.TanSuat);
+            dpNgayBatDau.SelectedDate = draft.NgayBatDau;
+            dpNgayKetThuc.SelectedDate = draft.NgayKetThuc;
+            txtTongSoLanLap.Text = draft.TongSoLanLap?.ToString() ?? string.Empty;
+            txtGhiChu.Text = draft.GhiChu;
+
+            TaiKhoanDTO? source = FindBestMatch(_taiKhoanList, draft.TaiKhoanNguon, x => x.TenTaiKhoan);
+            if (source != null) cbTaiKhoanNguon.SelectedValue = source.MaTaiKhoan;
+
+            if (draft.Loai == "CHUYEN_TIEN")
+            {
+                TaiKhoanDTO? destination = FindBestMatch(
+                    _taiKhoanList.Where(x => source == null || x.MaTaiKhoan != source.MaTaiKhoan),
+                    draft.TaiKhoanDich, x => x.TenTaiKhoan);
+                if (destination != null) cbTaiKhoanDich.SelectedValue = destination.MaTaiKhoan;
+            }
+            else
+            {
+                DanhMucDTO? category = FindBestMatch(_danhMucList, draft.DanhMuc, x => x.TenDanhMuc);
+                if (category != null) cbDanhMuc.SelectedValue = category.MaDanhMuc;
+            }
+        }
+
+        private static void SelectComboByTag(ComboBox comboBox, string tag)
+        {
+            foreach (ComboBoxItem item in comboBox.Items)
+            {
+                if (string.Equals(item.Tag?.ToString(), tag, StringComparison.OrdinalIgnoreCase))
+                {
+                    comboBox.SelectedItem = item;
+                    return;
+                }
+            }
+        }
+
+        private static T? FindBestMatch<T>(IEnumerable<T> items, string suggested, Func<T, string> getName)
+            where T : class
+        {
+            string value = suggested.Trim();
+            return items.FirstOrDefault(x => string.Equals(getName(x), value, StringComparison.CurrentCultureIgnoreCase))
+                ?? items.FirstOrDefault(x => getName(x).Contains(value, StringComparison.CurrentCultureIgnoreCase)
+                    || value.Contains(getName(x), StringComparison.CurrentCultureIgnoreCase))
+                ?? items.FirstOrDefault();
+        }
+
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
+            _aiRequest?.Cancel();
             this.DialogResult = false;
             this.Close();
         }

@@ -1,7 +1,11 @@
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BUS;
+using BUS.Services;
+using BUS.Services.AI;
 using DTO;
 using GUI.Helpers;
 
@@ -15,6 +19,9 @@ namespace GUI.Views
     public partial class ThemDanhMucWindow : Window
     {
         private readonly DanhMucBUS _danhMucBUS;
+        private readonly IGroqAIService _groqService = new GroqAIService();
+        private readonly OllamaGatewaySettings _ollamaSettings = new();
+        private CancellationTokenSource? _aiRequest;
 
         /// <summary>
         /// Đánh dấu danh mục đã được thêm thành công để View cha biết và nạp lại dữ liệu.
@@ -62,8 +69,112 @@ namespace GUI.Views
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
+            _aiRequest?.Cancel();
             this.DialogResult = false;
             this.Close();
+        }
+
+        private async void BtnAISuggest_Click(object sender, RoutedEventArgs e)
+        {
+            await SuggestCategoryAsync();
+        }
+
+        private async void TxtAIPrompt_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            await SuggestCategoryAsync();
+        }
+
+        private async Task SuggestCategoryAsync()
+        {
+            string input = txtAIPrompt.Text?.Trim() ?? string.Empty;
+            if (input.Length < 3)
+            {
+                txtAIStatus.Text = "Hãy mô tả khoản tiền bạn muốn phân loại.";
+                txtAIPrompt.Focus();
+                return;
+            }
+
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId <= 0)
+            {
+                txtAIStatus.Text = "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
+                return;
+            }
+
+            var icons = cboBieuTuong.Items.Cast<ComboBoxItem>()
+                .Where(x => x.Tag != null)
+                .Select(x => (Tag: x.Tag!.ToString()!, Label: x.Content?.ToString() ?? string.Empty))
+                .ToList();
+            var existingNames = _danhMucBUS.GetByUser(userId).Select(x => x.TenDanhMuc).ToList();
+            string prompt = AICategoryDraftParser.BuildSystemPrompt(existingNames, icons);
+
+            _aiRequest?.Cancel();
+            _aiRequest?.Dispose();
+            _aiRequest = new CancellationTokenSource(TimeSpan.FromSeconds(65));
+            btnAISuggest.IsEnabled = false;
+            cboAIProvider.IsEnabled = false;
+            txtAIStatus.Text = "AI đang đề xuất danh mục phù hợp...";
+
+            try
+            {
+                string provider = (cboAIProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "GPT";
+                GroqChatResult result = provider == "OLLAMA"
+                    ? await _ollamaSettings.SendStructuredMessageAsync(prompt, input, _aiRequest.Token)
+                    : await _groqService.SendMessageAsync(
+                        new[] { new ChatMessageDTO("user", input) }, prompt, _aiRequest.Token);
+
+                if (!result.Success)
+                {
+                    txtAIStatus.Text = result.ErrorMessage ?? "Không thể kết nối tới AI. Hãy thử lại.";
+                    return;
+                }
+
+                var allowedIcons = icons.Select(x => x.Tag).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                if (!AICategoryDraftParser.TryParse(result.Content, allowedIcons, out var draft, out string error))
+                {
+                    txtAIStatus.Text = error;
+                    return;
+                }
+
+                ApplyAICategoryDraft(draft);
+                bool duplicate = existingNames.Any(x =>
+                    string.Equals(x.Trim(), draft.TenDanhMuc, StringComparison.CurrentCultureIgnoreCase));
+                txtAIStatus.Text = duplicate
+                    ? "Tên này đã có trong danh mục. Bạn có thể đổi tên trước khi lưu."
+                    : $"Đã điền gợi ý bằng {(provider == "OLLAMA" ? "Ollama" : "GPT")}. Hãy kiểm tra trước khi lưu.";
+            }
+            catch (OperationCanceledException)
+            {
+                txtAIStatus.Text = "Yêu cầu AI đã hết thời gian chờ. Hãy thử lại.";
+            }
+            catch (Exception ex)
+            {
+                txtAIStatus.Text = "Không thể tạo gợi ý: " + ex.Message;
+            }
+            finally
+            {
+                btnAISuggest.IsEnabled = true;
+                cboAIProvider.IsEnabled = true;
+            }
+        }
+
+        private void ApplyAICategoryDraft(AICategoryDraftDTO draft)
+        {
+            txtTenDanhMuc.Text = draft.TenDanhMuc;
+            rbNhomCoDinh.IsChecked = draft.NhomDanhMuc == "CO_DINH";
+            rbNhomKhac.IsChecked = draft.NhomDanhMuc != "CO_DINH";
+            chkApDungNganSach.IsChecked = draft.ApDungNganSach;
+
+            foreach (ComboBoxItem item in cboBieuTuong.Items)
+            {
+                if (string.Equals(item.Tag?.ToString(), draft.BieuTuong, StringComparison.OrdinalIgnoreCase))
+                {
+                    cboBieuTuong.SelectedItem = item;
+                    break;
+                }
+            }
         }
 
         /// <summary>

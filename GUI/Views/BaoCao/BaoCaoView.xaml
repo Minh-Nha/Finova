@@ -20,6 +20,54 @@
             <!-- 2. KPI Summary Cards Control -->
             <bc:BaoCaoSummaryControl x:Name="summaryControl"/>
 
+            <!-- AI phân tích dữ liệu tổng hợp của kỳ báo cáo hiện tại -->
+            <Border Background="{StaticResource FinovaSurfaceBrush}" BorderBrush="{StaticResource FinovaBorderBrush}"
+                    BorderThickness="1" CornerRadius="16" Padding="18" Margin="0,0,0,16">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="135"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="170"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="36" Height="36" CornerRadius="10" Background="#FFF0ED" Margin="0,0,11,0">
+                                <controls:LucideIcon xmlns:controls="clr-namespace:GUI.Controls" Kind="Sparkles"
+                                                     Size="18" Stroke="#E8472A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="AI phân tích báo cáo" FontSize="16" FontWeight="Bold"
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Giải thích biến động từ số liệu tổng hợp đang hiển thị"
+                                           FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <ComboBox x:Name="cboAIProvider" Grid.Column="1" Height="38" SelectedIndex="0"
+                                  Style="{StaticResource ModernComboBoxStyle}">
+                            <ComboBoxItem Content="GPT (Groq)" Tag="GPT"/>
+                            <ComboBoxItem Content="Ollama" Tag="OLLAMA"/>
+                        </ComboBox>
+                        <Button x:Name="btnAnalyzeReport" Grid.Column="3" Height="38"
+                                Content="Phân tích báo cáo" Style="{StaticResource PrimaryButtonStyle}"
+                                Click="BtnAnalyzeReport_Click"/>
+                    </Grid>
+
+                    <TextBox x:Name="txtAIQuestion" Height="40" Margin="0,12,0,0" MaxLength="300"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             ToolTip="Tùy chọn: Bạn muốn AI tập trung phân tích điều gì?"
+                             KeyDown="TxtAIQuestion_KeyDown"/>
+                    <TextBlock x:Name="txtAIStatus" Text="Có thể nhập câu hỏi riêng hoặc để trống để nhận phân tích tổng quan."
+                               Margin="2,6,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+
+                    <Border x:Name="panelAIResult" Visibility="Collapsed" Background="#F8FAFC"
+                            BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="16" Margin="0,12,0,0">
+                        <ContentControl x:Name="aiResultContent"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <!-- 3. Main Charts (Thu & Chi Curves, Donut Category) -->
             <Grid Margin="0,0,0,0">
                 <Grid.ColumnDefinitions>
