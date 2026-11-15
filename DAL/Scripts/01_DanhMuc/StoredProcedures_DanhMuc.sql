@@ -8,6 +8,54 @@
 USE [QuanLyTaiChinhAI];
 GO
 
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+-- Trạng thái của danh mục hệ thống phải thuộc từng người dùng, không lưu trên
+-- bản ghi DanhMuc dùng chung.
+IF OBJECT_ID(N'dbo.NguoiDungDanhMuc', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.NguoiDungDanhMuc
+    (
+        MaNguoiDung INT NOT NULL,
+        MaDanhMuc INT NOT NULL,
+        TrangThai BIT NOT NULL,
+        NgayCapNhat DATETIME2 NOT NULL
+            CONSTRAINT DF_NguoiDungDanhMuc_NgayCapNhat DEFAULT SYSDATETIME(),
+        CONSTRAINT PK_NguoiDungDanhMuc PRIMARY KEY (MaNguoiDung, MaDanhMuc),
+        CONSTRAINT FK_NguoiDungDanhMuc_NguoiDung FOREIGN KEY (MaNguoiDung)
+            REFERENCES dbo.NguoiDung(MaNguoiDung),
+        CONSTRAINT FK_NguoiDungDanhMuc_DanhMuc FOREIGN KEY (MaDanhMuc)
+            REFERENCES dbo.DanhMuc(MaDanhMuc) ON DELETE CASCADE
+    );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_DanhMuc_NhomDanhMuc')
+    ALTER TABLE dbo.DanhMuc WITH CHECK ADD CONSTRAINT CK_DanhMuc_NhomDanhMuc
+        CHECK (NhomDanhMuc IN ('CO_DINH', 'KHAC'));
+GO
+
+-- Collation hiện tại không phân biệt hoa/thường và bỏ qua khoảng trắng cuối,
+-- vì vậy index này đóng luôn lỗ hổng chèn trùng do hai request đồng thời.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.DanhMuc') AND name = N'UX_DanhMuc_Owner_Name')
+    CREATE UNIQUE INDEX UX_DanhMuc_Owner_Name ON dbo.DanhMuc (MaNguoiDung, TenDanhMuc);
+GO
+
+-- Sửa dữ liệu mojibake từ các bản seed cũ.
+UPDATE d
+SET TenDanhMuc = N'Nạp tiền'
+FROM dbo.DanhMuc d
+WHERE d.TenDanhMuc = N'Náº¡p tiá»n'
+  AND NOT EXISTS
+  (
+      SELECT 1 FROM dbo.DanhMuc x
+      WHERE ISNULL(x.MaNguoiDung, -1) = ISNULL(d.MaNguoiDung, -1)
+        AND x.TenDanhMuc = N'Nạp tiền'
+  );
+GO
+
 -- 1. LẤY DANH SÁCH DANH MỤC THEO USER VÀ BỘ LỌC TÍCH HỢP
 CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_GetByUser
     @MaNguoiDung INT,
@@ -27,7 +75,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
-        d.TrangThai,
+        h.TrangThai,
         ISNULL(COUNT(g.MaGiaoDich), 0) AS SoGiaoDich,
         ISNULL(SUM(g.SoTien), 0) AS TongTien
     FROM dbo.DanhMuc d
@@ -35,9 +83,19 @@ BEGIN
         ON d.MaDanhMuc = g.MaDanhMuc 
        AND (g.TrangThai = 1 OR g.TrangThai IS NULL) 
        AND g.MaNguoiDung = @MaNguoiDung
+    LEFT JOIN dbo.NguoiDungDanhMuc ndm
+        ON ndm.MaNguoiDung = @MaNguoiDung
+       AND ndm.MaDanhMuc = d.MaDanhMuc
+    CROSS APPLY (VALUES (CONVERT(BIT, CASE WHEN d.MaNguoiDung IS NULL THEN ISNULL(ndm.TrangThai, d.TrangThai) ELSE d.TrangThai END))) h(TrangThai)
     WHERE (d.MaNguoiDung = @MaNguoiDung OR d.MaNguoiDung IS NULL)
+      AND NOT (d.MaNguoiDung IS NULL AND EXISTS
+      (
+          SELECT 1 FROM dbo.DanhMuc caNhan
+          WHERE caNhan.MaNguoiDung = @MaNguoiDung
+            AND LOWER(LTRIM(RTRIM(caNhan.TenDanhMuc))) = LOWER(LTRIM(RTRIM(d.TenDanhMuc)))
+      ))
       AND (@NhomDanhMuc IS NULL OR d.NhomDanhMuc = @NhomDanhMuc)
-      AND (@TrangThai IS NULL OR d.TrangThai = @TrangThai)
+      AND (@TrangThai IS NULL OR h.TrangThai = @TrangThai)
       AND (@Keyword IS NULL OR LTRIM(RTRIM(@Keyword)) = '' OR d.TenDanhMuc LIKE N'%' + LTRIM(RTRIM(@Keyword)) + N'%')
     GROUP BY 
         d.MaDanhMuc,
@@ -45,7 +103,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
-        d.TrangThai
+        h.TrangThai
     ORDER BY
         CASE WHEN @SortBy = 'A_Z' THEN d.TenDanhMuc END ASC,
         CASE WHEN @SortBy = 'NHOM' THEN d.NhomDanhMuc END ASC,
@@ -70,7 +128,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
-        d.TrangThai,
+        h.TrangThai,
         ISNULL(COUNT(g.MaGiaoDich), 0) AS SoGiaoDich,
         ISNULL(SUM(g.SoTien), 0) AS TongTien
     FROM dbo.DanhMuc d
@@ -78,6 +136,10 @@ BEGIN
         ON d.MaDanhMuc = g.MaDanhMuc 
        AND (g.TrangThai = 1 OR g.TrangThai IS NULL) 
        AND g.MaNguoiDung = @MaNguoiDung
+    LEFT JOIN dbo.NguoiDungDanhMuc ndm
+        ON ndm.MaNguoiDung = @MaNguoiDung
+       AND ndm.MaDanhMuc = d.MaDanhMuc
+    CROSS APPLY (VALUES (CONVERT(BIT, CASE WHEN d.MaNguoiDung IS NULL THEN ISNULL(ndm.TrangThai, d.TrangThai) ELSE d.TrangThai END))) h(TrangThai)
     WHERE d.MaDanhMuc = @MaDanhMuc 
       AND (d.MaNguoiDung = @MaNguoiDung OR d.MaNguoiDung IS NULL)
     GROUP BY 
@@ -86,7 +148,7 @@ BEGIN
         d.TenDanhMuc,
         d.NhomDanhMuc,
         d.BieuTuong,
-        d.TrangThai;
+        h.TrangThai;
 END;
 GO
 
@@ -131,7 +193,7 @@ BEGIN
     IF EXISTS (
         SELECT 1 
         FROM dbo.DanhMuc 
-        WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
+        WHERE MaNguoiDung = @MaNguoiDung
           AND LOWER(LTRIM(RTRIM(TenDanhMuc))) = LOWER(@TenDanhMuc)
     )
     BEGIN
@@ -139,22 +201,18 @@ BEGIN
         RETURN;
     END
 
-    INSERT INTO dbo.DanhMuc (
-        MaNguoiDung,
-        TenDanhMuc,
-        NhomDanhMuc,
-        BieuTuong,
-        TrangThai
-    )
-    VALUES (
-        @MaNguoiDung,
-        @TenDanhMuc,
-        @NhomDanhMuc,
-        @BieuTuong,
-        ISNULL(@TrangThai, 1)
-    );
+    BEGIN TRY
+        INSERT INTO dbo.DanhMuc (MaNguoiDung, TenDanhMuc, NhomDanhMuc, BieuTuong, TrangThai)
+        VALUES (@MaNguoiDung, @TenDanhMuc, @NhomDanhMuc, @BieuTuong, ISNULL(@TrangThai, 1));
 
-    SET @NewMaDanhMuc = SCOPE_IDENTITY();
+        SET @NewMaDanhMuc = SCOPE_IDENTITY();
+    END TRY
+    BEGIN CATCH
+        IF ERROR_NUMBER() IN (2601, 2627)
+            RAISERROR(N'Danh mục này đã tồn tại.', 16, 1);
+        ELSE
+            THROW;
+    END CATCH
 END;
 GO
 
@@ -216,7 +274,7 @@ BEGIN
     IF EXISTS (
         SELECT 1 
         FROM dbo.DanhMuc 
-        WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)
+        WHERE MaNguoiDung = @MaNguoiDung
           AND LOWER(LTRIM(RTRIM(TenDanhMuc))) = LOWER(@TenDanhMuc)
           AND MaDanhMuc <> @MaDanhMuc
     )
@@ -299,7 +357,7 @@ CREATE OR ALTER PROCEDURE dbo.sp_DanhMuc_ToggleStatus
     @TrangThai BIT
 AS
 BEGIN
-    SET NOCOUNT ON;
+    SET NOCOUNT OFF;
 
     DECLARE @OwnerId INT;
     SELECT @OwnerId = MaNguoiDung
@@ -318,11 +376,30 @@ BEGIN
         RETURN;
     END
 
-    SET NOCOUNT OFF;
+    IF @OwnerId IS NULL
+    BEGIN
+        BEGIN TRANSACTION;
+        BEGIN TRY
+            UPDATE dbo.NguoiDungDanhMuc WITH (UPDLOCK, SERIALIZABLE)
+            SET TrangThai = @TrangThai, NgayCapNhat = SYSDATETIME()
+            WHERE MaNguoiDung = @MaNguoiDung AND MaDanhMuc = @MaDanhMuc;
+
+            IF @@ROWCOUNT = 0
+                INSERT dbo.NguoiDungDanhMuc (MaNguoiDung, MaDanhMuc, TrangThai)
+                VALUES (@MaNguoiDung, @MaDanhMuc, @TrangThai);
+
+            COMMIT TRANSACTION;
+        END TRY
+        BEGIN CATCH
+            IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+            THROW;
+        END CATCH
+        RETURN;
+    END
 
     UPDATE dbo.DanhMuc
     SET TrangThai = @TrangThai
-    WHERE MaDanhMuc = @MaDanhMuc;
+    WHERE MaDanhMuc = @MaDanhMuc AND MaNguoiDung = @MaNguoiDung;
 END;
 GO
 
@@ -333,12 +410,26 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT 
+    ;WITH DanhMucHieuLuc AS
+    (
+        SELECT d.NhomDanhMuc,
+               CONVERT(BIT, CASE WHEN d.MaNguoiDung IS NULL THEN ISNULL(ndm.TrangThai, d.TrangThai) ELSE d.TrangThai END) AS TrangThai
+        FROM dbo.DanhMuc d
+        LEFT JOIN dbo.NguoiDungDanhMuc ndm
+          ON ndm.MaNguoiDung = @MaNguoiDung AND ndm.MaDanhMuc = d.MaDanhMuc
+        WHERE (d.MaNguoiDung = @MaNguoiDung OR d.MaNguoiDung IS NULL)
+          AND NOT (d.MaNguoiDung IS NULL AND EXISTS
+          (
+              SELECT 1 FROM dbo.DanhMuc caNhan
+              WHERE caNhan.MaNguoiDung = @MaNguoiDung
+                AND LOWER(LTRIM(RTRIM(caNhan.TenDanhMuc))) = LOWER(LTRIM(RTRIM(d.TenDanhMuc)))
+          ))
+    )
+    SELECT
         COUNT(*) AS TongDanhMuc,
         COUNT(CASE WHEN TrangThai = 1 THEN 1 END) AS DangHoatDong,
         COUNT(CASE WHEN NhomDanhMuc = 'CO_DINH' THEN 1 END) AS DanhMucCoDinh,
         COUNT(CASE WHEN NhomDanhMuc = 'KHAC' THEN 1 END) AS DanhMucKhac
-    FROM dbo.DanhMuc
-    WHERE (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL);
+    FROM DanhMucHieuLuc;
 END;
 GO

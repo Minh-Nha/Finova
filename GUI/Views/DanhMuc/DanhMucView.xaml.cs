@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using BUS;
@@ -18,6 +19,9 @@ namespace GUI.Views
     {
         private readonly DanhMucBUS _danhMucBUS;
         private string _currentSortBy = "NHIEU_DUNG_NHAT";
+        private bool? _currentStatus;
+        private CancellationTokenSource? _searchDebounce;
+        private int _loadVersion;
 
         public DanhMucView()
         {
@@ -37,6 +41,7 @@ namespace GUI.Views
         /// </summary>
         public async void LoadData()
         {
+            int loadVersion = Interlocked.Increment(ref _loadVersion);
             try
             {
                 int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
@@ -51,8 +56,11 @@ namespace GUI.Views
 
                 // 2. Truy vấn dữ liệu danh mục và thống kê bất đồng bộ
                 var (list, stats) = await Task.Run(() => 
-                    (_danhMucBUS.GetList(userId, nhom, null, keyword, _currentSortBy),
+                    (_danhMucBUS.GetList(userId, nhom, _currentStatus, keyword, _currentSortBy),
                      _danhMucBUS.GetStatistics(userId)));
+
+                if (loadVersion != _loadVersion)
+                    return;
 
                 // 3. Cập nhật thẻ thống kê
                 UpdateStatCards(stats);
@@ -62,6 +70,9 @@ namespace GUI.Views
             }
             catch (Exception ex)
             {
+                if (loadVersion != _loadVersion)
+                    return;
+
                 var mainWindow = Window.GetWindow(this) as MainWindow;
                 Controls.CustomMessageBox.ShowError("Lỗi khi tải dữ liệu danh mục: " + ex.Message, "Lỗi", mainWindow);
             }
@@ -153,17 +164,44 @@ namespace GUI.Views
             }
         }
 
-        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        private async void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (tbSearchPlaceholder != null)
             {
                 tbSearchPlaceholder.Visibility = string.IsNullOrEmpty(txtSearch.Text) ? Visibility.Visible : Visibility.Collapsed;
             }
 
-            if (IsLoaded)
+            if (!IsLoaded) return;
+
+            _searchDebounce?.Cancel();
+            _searchDebounce?.Dispose();
+            _searchDebounce = new CancellationTokenSource();
+
+            try
             {
+                await Task.Delay(300, _searchDebounce.Token);
                 LoadData();
             }
+            catch (TaskCanceledException)
+            {
+                // Người dùng tiếp tục nhập; bỏ truy vấn cũ.
+            }
+        }
+
+        private void StatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is not ComboBox combo || combo.SelectedItem is not ComboBoxItem item)
+                return;
+
+            _currentStatus = item.Tag?.ToString() switch
+            {
+                "ACTIVE" => true,
+                "INACTIVE" => false,
+                _ => null
+            };
+
+            if (IsLoaded)
+                LoadData();
         }
 
         private void BtnSortItem_Click(object sender, RoutedEventArgs e)

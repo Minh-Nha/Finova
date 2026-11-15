@@ -27,7 +27,7 @@ namespace GUI.Views
             _danhMuc = danhMuc;
 
             // Gắn realtime validation: chặn ký tự đặc biệt, cho phép chữ cái, số và khoảng trắng
-            InputValidationHelper.AttachAlphaNumericWithSpace(txtTenDanhMuc, 100);
+            InputValidationHelper.AttachEntityName(txtTenDanhMuc, 100);
 
             Loaded += SuaDanhMucWindow_Loaded;
 
@@ -206,8 +206,9 @@ namespace GUI.Views
         {
             // Validate Tên danh mục (bắt buộc, không được chứa ký tự đặc biệt, 2-100 ký tự)
             string tenDanhMuc = txtTenDanhMuc.Text?.Trim() ?? string.Empty;
-            if (!InputValidationHelper.ValidateAlphaNumericText(tenDanhMuc, out string err, "Tên danh mục", minLength: 2, maxLength: 100))
+            if (!InputValidationHelper.ValidateEntityName(tenDanhMuc, out string err, "Tên danh mục") || tenDanhMuc.Length < 2)
             {
+                if (tenDanhMuc.Length < 2) err = "Tên danh mục phải có ít nhất 2 ký tự.";
                 lblError.Text = err;
                 lblError.Visibility = Visibility.Visible;
                 txtTenDanhMuc.Focus();
@@ -222,13 +223,17 @@ namespace GUI.Views
                 bieuTuong = item.Tag.ToString()!;
             }
 
-            _danhMuc!.TenDanhMuc = tenDanhMuc;
-            _danhMuc.NhomDanhMuc = nhom;
-            _danhMuc.BieuTuong = bieuTuong;
-            _danhMuc.TrangThai = chkTrangThai.IsChecked == true;
-            _danhMuc.MaNguoiDung = userId;
+            var updated = new DanhMucDTO
+            {
+                MaDanhMuc = _danhMuc!.MaDanhMuc,
+                MaNguoiDung = userId,
+                TenDanhMuc = tenDanhMuc,
+                NhomDanhMuc = nhom,
+                BieuTuong = bieuTuong,
+                TrangThai = chkTrangThai.IsChecked == true
+            };
 
-            bool success = _danhMucBUS.Update(_danhMuc, out string busError);
+            bool success = _danhMucBUS.Update(updated, out string busError);
             if (!success)
             {
                 lblError.Text = busError;
@@ -236,6 +241,11 @@ namespace GUI.Views
                 Controls.CustomMessageBox.ShowWarning(busError, "Cảnh báo", this);
                 return;
             }
+
+            _danhMuc.TenDanhMuc = updated.TenDanhMuc;
+            _danhMuc.NhomDanhMuc = updated.NhomDanhMuc;
+            _danhMuc.BieuTuong = updated.BieuTuong;
+            _danhMuc.TrangThai = updated.TrangThai;
 
             IsUpdated = true;
             Controls.CustomMessageBox.ShowSuccess("Cập nhật danh mục thành công!", "Thông báo", this);

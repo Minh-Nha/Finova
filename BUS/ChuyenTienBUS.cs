@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using DAL;
 using DTO;
 
@@ -52,7 +53,7 @@ namespace BUS
             if (maNguoiDung <= 0)
                 return new List<ChuyenTienDTO>();
 
-            return _dal.GetHistoryByUser(maNguoiDung, top);
+            return _dal.GetHistoryByUser(maNguoiDung, Math.Clamp(top, 1, 200));
         }
 
         /// <summary>
@@ -117,9 +118,39 @@ namespace BUS
         }
 
         /// <summary>
+        /// Phiên bản bất đồng bộ dùng cho giao diện, tránh khóa UI trong lúc chờ SQL Server.
+        /// </summary>
+        public async Task<long> ExecuteTransferAsync(ChuyenTienDTO dto)
+        {
+            await ValidateTransferRequestAsync(dto);
+
+            long transferId = await _dal.ExecuteTransferAsync(dto);
+            if (transferId <= 0)
+                throw new Exception("Thực hiện chuyển tiền không thành công trong cơ sở dữ liệu.");
+
+            return transferId;
+        }
+
+        private async Task ValidateTransferRequestAsync(ChuyenTienDTO dto)
+        {
+            ValidateBasicTransferRequest(dto);
+
+            var accounts = await _dal.GetAccountsByUserAsync(dto.MaNguoiDung);
+            ValidateAccountsAndBalance(dto, accounts);
+        }
+
+        /// <summary>
         /// Kiểm tra toàn bộ điều kiện nghiệp vụ của yêu cầu chuyển tiền trước khi gửi xuống database.
         /// </summary>
         private void ValidateTransferRequest(ChuyenTienDTO dto)
+        {
+            ValidateBasicTransferRequest(dto);
+
+            var accounts = _dal.GetAccountsByUser(dto.MaNguoiDung);
+            ValidateAccountsAndBalance(dto, accounts);
+        }
+
+        private static void ValidateBasicTransferRequest(ChuyenTienDTO dto)
         {
             if (dto == null)
                 throw new ArgumentNullException(nameof(dto), "Dữ liệu chuyển tiền không được để trống.");
@@ -140,9 +171,12 @@ namespace BUS
             if (dto.SoTien <= 0)
                 throw new ArgumentException("Số tiền chuyển phải lớn hơn 0.");
 
-            // Kiểm tra quyền sở hữu, trạng thái hoạt động và loại trừ Tiền mặt
-            var accounts = _dal.GetAccountsByUser(dto.MaNguoiDung);
+            if (dto.NoiDung?.Length > 255)
+                throw new ArgumentException("Nội dung chuyển tiền không được vượt quá 255 ký tự.");
+        }
 
+        private static void ValidateAccountsAndBalance(ChuyenTienDTO dto, List<TaiKhoanDTO> accounts)
+        {
             var src = accounts.FirstOrDefault(a => a.MaTaiKhoan == dto.TaiKhoanNguon);
             if (src == null)
                 throw new InvalidOperationException("Tài khoản nguồn không tồn tại hoặc bạn không có quyền thực hiện.");

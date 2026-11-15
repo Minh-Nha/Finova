@@ -14,6 +14,7 @@ namespace GUI.Views
     {
         public ChuyenTienDTO? TransferData { get; set; }
         public long CreatedTransferId { get; private set; }
+        private bool _isProcessing;
 
         public XacNhanChuyenTienWindow()
         {
@@ -77,28 +78,36 @@ namespace GUI.Views
         /// Thực thi giao dịch chuyển tiền: khóa nút bấm trong khi xử lý để chống click đúp,
         /// gọi tầng BUS và đóng modal với DialogResult = true khi thành công.
         /// </summary>
-        private void BtnConfirm_Click(object sender, RoutedEventArgs e)
+        private async void BtnConfirm_Click(object sender, RoutedEventArgs e)
         {
+            if (_isProcessing)
+                return;
+
             if (TransferData == null)
             {
-                this.DialogResult = true;
+                Controls.CustomMessageBox.ShowError(
+                    "Không có dữ liệu chuyển tiền để xử lý. Vui lòng đóng cửa sổ và thử lại.",
+                    "Thiếu dữ liệu",
+                    this);
                 return;
             }
 
             try
             {
+                _isProcessing = true;
                 btnConfirm.IsEnabled = false;
                 btnBack.IsEnabled = false;
                 txtBtnConfirm.Text = "Đang xử lý...";
                 iconBtnConfirm.Visibility = Visibility.Collapsed;
 
                 var bus = new BUS.ChuyenTienBUS();
-                CreatedTransferId = bus.ExecuteTransfer(TransferData);
+                CreatedTransferId = await bus.ExecuteTransferAsync(TransferData);
 
                 this.DialogResult = true;
             }
             catch (Exception ex)
             {
+                _isProcessing = false;
                 btnConfirm.IsEnabled = true;
                 btnBack.IsEnabled = true;
                 txtBtnConfirm.Text = "Xác nhận chuyển";

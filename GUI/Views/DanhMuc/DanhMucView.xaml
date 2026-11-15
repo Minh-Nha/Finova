@@ -303,6 +303,15 @@
 
                     <!-- Actions: Sort & Add -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <ComboBox Width="132" Height="38" Margin="0,0,12,0"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  SelectionChanged="StatusFilter_SelectionChanged"
+                                  SelectedIndex="0">
+                            <ComboBoxItem Content="Mọi trạng thái" Tag="ALL" />
+                            <ComboBoxItem Content="Đang hoạt động" Tag="ACTIVE" />
+                            <ComboBoxItem Content="Đã tắt" Tag="INACTIVE" />
+                        </ComboBox>
+
                         <!-- Sort Button with Dropdown Popup -->
                         <ToggleButton x:Name="btnSort" Background="{StaticResource GlassBgSubtleBrush}" BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="1" Cursor="Hand" Margin="0,0,12,0" Padding="16,0">
                             <ToggleButton.Template>

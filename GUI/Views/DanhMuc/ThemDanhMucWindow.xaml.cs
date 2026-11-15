@@ -27,7 +27,7 @@ namespace GUI.Views
             _danhMucBUS = new DanhMucBUS();
 
             // Gắn realtime validation: chặn ký tự đặc biệt, cho phép chữ cái, số và khoảng trắng
-            InputValidationHelper.AttachAlphaNumericWithSpace(txtTenDanhMuc, 100);
+            InputValidationHelper.AttachEntityName(txtTenDanhMuc, 100);
 
             Loaded += (s, e) =>
             {
@@ -85,8 +85,9 @@ namespace GUI.Views
 
             // 1. Validate Tên danh mục (bắt buộc, không được chứa ký tự đặc biệt, 2-100 ký tự)
             string tenDanhMuc = txtTenDanhMuc.Text?.Trim() ?? string.Empty;
-            if (!InputValidationHelper.ValidateAlphaNumericText(tenDanhMuc, out string err, "Tên danh mục", minLength: 2, maxLength: 100))
+            if (!InputValidationHelper.ValidateEntityName(tenDanhMuc, out string err, "Tên danh mục") || tenDanhMuc.Length < 2)
             {
+                if (tenDanhMuc.Length < 2) err = "Tên danh mục phải có ít nhất 2 ký tự.";
                 lblError.Text = err;
                 lblError.Visibility = Visibility.Visible;
                 txtTenDanhMuc.Focus();

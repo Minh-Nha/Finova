@@ -136,55 +136,14 @@ namespace DAL
         /// </summary>
         public bool ToggleStatus(int maDanhMuc, int maNguoiDung, bool trangThai)
         {
-            try
-            {
-                SqlParameter[] parameters = {
-                    new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
-                    new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung },
-                    new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai }
-                };
+            SqlParameter[] parameters = {
+                new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
+                new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung },
+                new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai }
+            };
 
-                int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", parameters);
-                return rows > 0 || rows == -1;
-            }
-            catch (SqlException ex) when (ex.Message.Contains("too many arguments", StringComparison.OrdinalIgnoreCase))
-            {
-                try
-                {
-                    // Fallback tương thích nếu SP trong database hiện tại chỉ có 2 tham số (@MaDanhMuc, @MaNguoiDung)
-                    SqlParameter[] legacyParameters = {
-                        new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
-                        new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung }
-                    };
-
-                    int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", legacyParameters);
-                    return rows > 0 || rows == -1;
-                }
-                catch
-                {
-                    // Nếu vẫn thất bại, cập nhật trực tiếp qua câu lệnh SQL
-                    string sql = "UPDATE dbo.DanhMuc SET TrangThai = @TrangThai WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)";
-                    SqlParameter[] fallbackParams = {
-                        new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai },
-                        new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
-                        new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung }
-                    };
-                    int rows = DatabaseHelpers.ExecuteNonQueryRaw(sql, fallbackParams);
-                    return rows > 0 || rows == -1;
-                }
-            }
-            catch
-            {
-                // Fallback trực tiếp bằng câu lệnh SQL nếu SP gặp sự cố bất ngờ
-                string sql = "UPDATE dbo.DanhMuc SET TrangThai = @TrangThai WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL)";
-                SqlParameter[] fallbackParams = {
-                    new SqlParameter("@TrangThai", SqlDbType.Bit) { Value = trangThai },
-                    new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = maDanhMuc },
-                    new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung }
-                };
-                int rows = DatabaseHelpers.ExecuteNonQueryRaw(sql, fallbackParams);
-                return rows > 0 || rows == -1;
-            }
+            int rows = DatabaseHelpers.ExecuteNonQuery("dbo.sp_DanhMuc_ToggleStatus", parameters);
+            return rows > 0 || rows == -1;
         }
 
         /// <summary>
@@ -204,6 +163,7 @@ namespace DAL
                 {
                     TongDanhMuc = r["TongDanhMuc"] != DBNull.Value ? Convert.ToInt32(r["TongDanhMuc"]) : 0,
                     DangHoatDong = r["DangHoatDong"] != DBNull.Value ? Convert.ToInt32(r["DangHoatDong"]) : 0,
+                    DanhMucCoDinh = r["DanhMucCoDinh"] != DBNull.Value ? Convert.ToInt32(r["DanhMucCoDinh"]) : 0,
                     DanhMucKhac = r["DanhMucKhac"] != DBNull.Value ? Convert.ToInt32(r["DanhMucKhac"]) : 0
                 };
             }

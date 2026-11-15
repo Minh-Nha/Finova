@@ -1097,6 +1097,7 @@ BEGIN
     SET NOCOUNT ON;
 
     IF @Top IS NULL OR @Top <= 0 SET @Top = 20;
+    IF @Top > 200 SET @Top = 200;
 
     SELECT TOP (@Top)
         c.MaChuyenTien,
@@ -1116,6 +1117,18 @@ BEGIN
     INNER JOIN dbo.TaiKhoanTaiChinh tDich ON c.TaiKhoanDich = tDich.MaTaiKhoan
     WHERE c.MaNguoiDung = @MaNguoiDung
     ORDER BY c.NgayChuyen DESC, c.MaChuyenTien DESC;
+END
+GO
+IF NOT EXISTS
+(
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'dbo.ChuyenTien')
+      AND name = N'IX_ChuyenTien_MaNguoiDung_NgayChuyen'
+)
+BEGIN
+    CREATE INDEX IX_ChuyenTien_MaNguoiDung_NgayChuyen
+        ON dbo.ChuyenTien (MaNguoiDung, NgayChuyen DESC, MaChuyenTien DESC)
+        INCLUDE (TaiKhoanNguon, TaiKhoanDich, SoTien, NoiDung, NgayTao);
 END
 GO
 /****** Object:  StoredProcedure [dbo].[sp_ChuyenTien_ThucHien]    Script Date: 10/26/2026 07:32:30 ******/
@@ -1181,42 +1194,40 @@ BEGIN
         DECLARE @TrangThaiNguon BIT;
         DECLARE @LoaiNguon NVARCHAR(50);
 
-        SELECT 
-            @SoDuNguonHienTai = SoDu,
-            @TrangThaiNguon = TrangThai,
-            @LoaiNguon = LoaiTaiKhoan
-        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
-        WHERE MaTaiKhoan = @TaiKhoanNguon
-          AND MaNguoiDung = @MaNguoiDung;
-
-        IF @SoDuNguonHienTai IS NULL
-        BEGIN
-            RAISERROR(N'Tài khoản nguồn không tồn tại hoặc bạn không có quyền thao tác.', 16, 1);
-        END
-
-        IF @TrangThaiNguon = 0
-        BEGIN
-            RAISERROR(N'Tài khoản nguồn hiện đang bị khóa.', 16, 1);
-        END
-
-        -- Kiểm tra nguồn không phải Tiền mặt
-        IF LOWER(@LoaiNguon) LIKE '%tien mat%' OR LOWER(@LoaiNguon) LIKE N'%tiền mặt%'
-        BEGIN
-            RAISERROR(N'Tài khoản Tiền mặt không hỗ trợ chuyển tiền nội bộ.', 16, 1);
-        END
-
-        -- 3. Kiểm tra tài khoản đích thuộc người dùng và đang hoạt động (kèm khóa UPDLOCK, ROWLOCK)
         DECLARE @SoDuDichHienTai DECIMAL(18, 2);
         DECLARE @TrangThaiDich BIT;
         DECLARE @LoaiDich NVARCHAR(50);
 
-        SELECT 
-            @SoDuDichHienTai = SoDu,
-            @TrangThaiDich = TrangThai,
-            @LoaiDich = LoaiTaiKhoan
-        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
-        WHERE MaTaiKhoan = @TaiKhoanDich
-          AND MaNguoiDung = @MaNguoiDung;
+        -- Khóa theo thứ tự ID cố định để tránh deadlock khi chuyển ngược chiều.
+        IF @TaiKhoanNguon < @TaiKhoanDich
+        BEGIN
+            SELECT @SoDuNguonHienTai = SoDu, @TrangThaiNguon = TrangThai, @LoaiNguon = LoaiTaiKhoan
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @TaiKhoanNguon AND MaNguoiDung = @MaNguoiDung;
+
+            SELECT @SoDuDichHienTai = SoDu, @TrangThaiDich = TrangThai, @LoaiDich = LoaiTaiKhoan
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @TaiKhoanDich AND MaNguoiDung = @MaNguoiDung;
+        END
+        ELSE
+        BEGIN
+            SELECT @SoDuDichHienTai = SoDu, @TrangThaiDich = TrangThai, @LoaiDich = LoaiTaiKhoan
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @TaiKhoanDich AND MaNguoiDung = @MaNguoiDung;
+
+            SELECT @SoDuNguonHienTai = SoDu, @TrangThaiNguon = TrangThai, @LoaiNguon = LoaiTaiKhoan
+            FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK, ROWLOCK)
+            WHERE MaTaiKhoan = @TaiKhoanNguon AND MaNguoiDung = @MaNguoiDung;
+        END
+
+        IF @SoDuNguonHienTai IS NULL
+            RAISERROR(N'Tài khoản nguồn không tồn tại hoặc bạn không có quyền thao tác.', 16, 1);
+
+        IF @TrangThaiNguon = 0
+            RAISERROR(N'Tài khoản nguồn hiện đang bị khóa.', 16, 1);
+
+        IF LOWER(@LoaiNguon) LIKE '%tien mat%' OR LOWER(@LoaiNguon) LIKE N'%tiền mặt%'
+            RAISERROR(N'Tài khoản Tiền mặt không hỗ trợ chuyển tiền nội bộ.', 16, 1);
 
         IF @SoDuDichHienTai IS NULL
         BEGIN
