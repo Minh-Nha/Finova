@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
 using BUS;
+using BUS.Services;
 using DTO;
 using GUI.Helpers;
 
@@ -44,6 +45,7 @@ namespace GUI.Views
             _hasLoaded = true;
             LoadUserData();
             LoadUserPreferences();
+            LoadGroqApiKeyStatus();
         }
 
         /// <summary>
@@ -117,6 +119,16 @@ namespace GUI.Views
             chkCanhBaoNganSach.IsChecked = pref.CanhBaoNganSach;
             chkGoiYAI.IsChecked = pref.GoiYTuAI;
 
+        }
+
+        private void LoadGroqApiKeyStatus()
+        {
+            bool hasApiKey = !string.IsNullOrWhiteSpace(GroqAIService.GetApiKey());
+            txtGroqKeyStatus.Text = hasApiKey
+                ? "Đã có API key. Nhập key mới bên dưới nếu bạn muốn thay thế."
+                : "Chưa có API key. Hãy nhập key để sử dụng các tính năng AI.";
+            txtGroqKeyStatus.Foreground = (System.Windows.Media.Brush)FindResource(
+                hasApiKey ? "TextSecondaryBrush" : "PrimaryAccentBrush");
         }
 
         private void BtnSaveHoSo_Click(object sender, RoutedEventArgs e)
@@ -250,6 +262,35 @@ namespace GUI.Views
             {
                 Controls.CustomMessageBox.ShowError(errorMessage, "Lỗi lưu tuỳ chọn", Window.GetWindow(this));
                 return;
+            }
+
+            string groqApiKey = txtGroqApiKey.Password.Trim();
+            if (!string.IsNullOrWhiteSpace(groqApiKey))
+            {
+                if (!groqApiKey.StartsWith("gsk_", StringComparison.Ordinal))
+                {
+                    Controls.CustomMessageBox.ShowWarning(
+                        "Groq API key thường bắt đầu bằng 'gsk_'. Vui lòng kiểm tra lại key.",
+                        "API key chưa hợp lệ",
+                        Window.GetWindow(this));
+                    txtGroqApiKey.Focus();
+                    return;
+                }
+
+                try
+                {
+                    GroqAIService.SaveApiKey(userId, groqApiKey);
+                    txtGroqApiKey.Clear();
+                    LoadGroqApiKeyStatus();
+                }
+                catch (Exception ex)
+                {
+                    Controls.CustomMessageBox.ShowError(
+                        "Không thể lưu Groq API key: " + ex.Message,
+                        "Lỗi lưu API key",
+                        Window.GetWindow(this));
+                    return;
+                }
             }
 
             Controls.CustomMessageBox.ShowSuccess("Lưu cấu hình tuỳ chọn thành công!", "Thông báo", Window.GetWindow(this));

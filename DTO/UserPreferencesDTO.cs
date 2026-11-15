@@ -29,5 +29,10 @@ namespace DTO
         /// </summary>
         public string DonViTienTe { get; set; } = "VND";
 
+        /// <summary>
+        /// Groq API key đã được mã hoá trước khi lưu; không chứa key dạng rõ.
+        /// </summary>
+        public string? GroqApiKeyEncrypted { get; set; }
+
     }
 }

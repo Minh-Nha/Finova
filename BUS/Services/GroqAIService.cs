@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using BUS.Services.AI;
@@ -34,15 +35,86 @@ namespace BUS.Services
         /// </summary>
         public static string? GetApiKey()
         {
-            // 1. Kiểm tra trong file cấu hình JSON (tiện lợi khi phát triển trong Solution)
+            // 1. Ưu tiên khóa đã mã hoá trong cấu hình database của tài khoản Finova.
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            if (userId > 0)
+            {
+                try
+                {
+                    var preferences = new UserPreferencesBUS().GetPreferences(userId);
+                    string? databaseKey = DecryptApiKey(preferences.GroqApiKeyEncrypted, userId);
+                    if (!string.IsNullOrWhiteSpace(databaseKey)) return databaseKey;
+                }
+                catch
+                {
+                    // Tiếp tục dùng các nguồn cấu hình cũ nếu database tạm thời không truy cập được.
+                }
+            }
+
+            // 2. Hỗ trợ cấu hình cũ qua biến môi trường.
+            string? environmentKey = Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.Process)
+                ?? Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.User)
+                ?? Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.Machine);
+            if (!string.IsNullOrWhiteSpace(environmentKey))
+                return environmentKey.Trim();
+
+            // 3. Dùng file cấu hình làm phương án dự phòng khi phát triển.
             string? fileKey = TryReadApiKeyFromConfigFiles();
             if (!string.IsNullOrWhiteSpace(fileKey))
                 return fileKey;
 
-            // 2. Kiểm tra trong biến môi trường Windows
-            return Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.Process)
-                ?? Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.User)
-                ?? Environment.GetEnvironmentVariable("GROQ_API_KEY", EnvironmentVariableTarget.Machine);
+            return null;
+        }
+
+        /// <summary>
+        /// Lưu khóa Groq cho tài khoản Windows hiện tại và áp dụng ngay cho tiến trình đang chạy.
+        /// </summary>
+        public static void SaveApiKey(int userId, string apiKey)
+        {
+            string normalizedKey = apiKey?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(normalizedKey))
+                throw new ArgumentException("Khóa API Groq không được để trống.", nameof(apiKey));
+            if (userId <= 0)
+                throw new ArgumentException("Không xác định được tài khoản Finova.", nameof(userId));
+
+            var preferencesBus = new UserPreferencesBUS();
+            var preferences = preferencesBus.GetPreferences(userId);
+            preferences.MaNguoiDung = userId;
+            preferences.GroqApiKeyEncrypted = EncryptApiKey(normalizedKey, userId);
+            if (!preferencesBus.SavePreferences(preferences, out string errorMessage))
+                throw new InvalidOperationException(errorMessage);
+
+            // Xóa cấu hình kiểu cũ để key của tài khoản này không bị dùng nhầm cho tài khoản khác.
+            Environment.SetEnvironmentVariable("GROQ_API_KEY", null, EnvironmentVariableTarget.User);
+            Environment.SetEnvironmentVariable("GROQ_API_KEY", null, EnvironmentVariableTarget.Process);
+        }
+
+        private static string EncryptApiKey(string apiKey, int userId)
+        {
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("Mã hoá Groq API key chỉ được hỗ trợ trên Windows.");
+
+            byte[] plainBytes = Encoding.UTF8.GetBytes(apiKey);
+            byte[] entropy = Encoding.UTF8.GetBytes($"Finova.Groq.{userId}");
+            byte[] encryptedBytes = ProtectedData.Protect(plainBytes, entropy, DataProtectionScope.CurrentUser);
+            return Convert.ToBase64String(encryptedBytes);
+        }
+
+        private static string? DecryptApiKey(string? encryptedApiKey, int userId)
+        {
+            if (string.IsNullOrWhiteSpace(encryptedApiKey)) return null;
+            if (!OperatingSystem.IsWindows()) return null;
+            try
+            {
+                byte[] encryptedBytes = Convert.FromBase64String(encryptedApiKey);
+                byte[] entropy = Encoding.UTF8.GetBytes($"Finova.Groq.{userId}");
+                byte[] plainBytes = ProtectedData.Unprotect(encryptedBytes, entropy, DataProtectionScope.CurrentUser);
+                return Encoding.UTF8.GetString(plainBytes);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static string? TryReadApiKeyFromConfigFiles()
@@ -122,15 +194,7 @@ namespace BUS.Services
             {
                 return GroqChatResult.Fail(
                     "Chưa tìm thấy Groq API Key trên hệ thống.\n\n" +
-                    "Bạn có thể cấu hình bằng 1 trong 2 cách:\n" +
-                    "👉 Cách 1 (Dễ nhất): Mở file 'GUI/appsettings.json' trong solution và dán key vào:\n" +
-                    "   {\n" +
-                    "     \"Groq\": {\n" +
-                    "       \"ApiKey\": \"gsk_your_key_here\"\n" +
-                    "     }\n" +
-                    "   }\n\n" +
-                    "👉 Cách 2: Chạy lệnh PowerShell để lưu vào biến môi trường:\n" +
-                    "   [System.Environment]::SetEnvironmentVariable('GROQ_API_KEY', 'gsk_your_key_here', 'User')",
+                    "Vào Cài đặt → Tuỳ chọn ứng dụng → Groq AI, nhập key rồi chọn Lưu tất cả thay đổi.",
                     "MissingApiKey");
             }
 

@@ -445,6 +445,20 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Groq AI Settings -->
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                    <controls:LucideIcon Kind="KeyRound" Size="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Groq AI" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                                <TextBlock x:Name="txtGroqKeyStatus" Text="Đang kiểm tra API key..." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                <TextBlock Text="GROQ API KEY" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                                <PasswordBox x:Name="txtGroqApiKey" MaxLength="200" Style="{StaticResource PasswordInputStyle}" />
+                                <TextBlock Text="Key được mã hoá và lưu theo tài khoản Finova hiện tại. Để trống nếu bạn không muốn thay đổi key đang dùng." Foreground="{StaticResource TextSecondaryBrush}" FontSize="10" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Border>
+
                         <!-- Data Settings -->
                         <Border Style="{StaticResource CardStyle}">
                             <StackPanel>

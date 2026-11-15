@@ -31,6 +31,11 @@ BEGIN
             REFERENCES dbo.NguoiDung(MaNguoiDung)
     );
 END;");
+                DatabaseHelpers.ExecuteNonQueryRaw(@"
+IF COL_LENGTH('dbo.CaiDatNguoiDung', 'GroqApiKeyEncrypted') IS NULL
+BEGIN
+    ALTER TABLE dbo.CaiDatNguoiDung ADD GroqApiKeyEncrypted NVARCHAR(1000) NULL;
+END;");
                 _schemaReady = true;
             }
         }
@@ -39,7 +44,7 @@ END;");
         {
             EnsureSchema();
             DataTable table = DatabaseHelpers.ExecuteQuery(@"
-SELECT MaNguoiDung, ThongBaoDay, CanhBaoNganSach, GoiYTuAI, DonViTienTe
+SELECT MaNguoiDung, ThongBaoDay, CanhBaoNganSach, GoiYTuAI, DonViTienTe, GroqApiKeyEncrypted
 FROM dbo.CaiDatNguoiDung
 WHERE MaNguoiDung = @MaNguoiDung;",
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = maNguoiDung });
@@ -52,7 +57,10 @@ WHERE MaNguoiDung = @MaNguoiDung;",
                 ThongBaoDay = Convert.ToBoolean(row["ThongBaoDay"]),
                 CanhBaoNganSach = Convert.ToBoolean(row["CanhBaoNganSach"]),
                 GoiYTuAI = Convert.ToBoolean(row["GoiYTuAI"]),
-                DonViTienTe = row["DonViTienTe"]?.ToString() ?? "VND"
+                DonViTienTe = row["DonViTienTe"]?.ToString() ?? "VND",
+                GroqApiKeyEncrypted = row["GroqApiKeyEncrypted"] == DBNull.Value
+                    ? null
+                    : row["GroqApiKeyEncrypted"]?.ToString()
             };
         }
 
@@ -65,21 +73,26 @@ SET ThongBaoDay = @ThongBaoDay,
     CanhBaoNganSach = @CanhBaoNganSach,
     GoiYTuAI = @GoiYTuAI,
     DonViTienTe = @DonViTienTe,
+    GroqApiKeyEncrypted = @GroqApiKeyEncrypted,
     NgayCapNhat = SYSDATETIME()
 WHERE MaNguoiDung = @MaNguoiDung;
 
 IF @@ROWCOUNT = 0
 BEGIN
     INSERT dbo.CaiDatNguoiDung
-        (MaNguoiDung, ThongBaoDay, CanhBaoNganSach, GoiYTuAI, DonViTienTe)
+        (MaNguoiDung, ThongBaoDay, CanhBaoNganSach, GoiYTuAI, DonViTienTe, GroqApiKeyEncrypted)
     VALUES
-        (@MaNguoiDung, @ThongBaoDay, @CanhBaoNganSach, @GoiYTuAI, @DonViTienTe);
+        (@MaNguoiDung, @ThongBaoDay, @CanhBaoNganSach, @GoiYTuAI, @DonViTienTe, @GroqApiKeyEncrypted);
 END;",
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = preferences.MaNguoiDung },
                 new SqlParameter("@ThongBaoDay", SqlDbType.Bit) { Value = preferences.ThongBaoDay },
                 new SqlParameter("@CanhBaoNganSach", SqlDbType.Bit) { Value = preferences.CanhBaoNganSach },
                 new SqlParameter("@GoiYTuAI", SqlDbType.Bit) { Value = preferences.GoiYTuAI },
-                new SqlParameter("@DonViTienTe", SqlDbType.VarChar, 10) { Value = preferences.DonViTienTe });
+                new SqlParameter("@DonViTienTe", SqlDbType.VarChar, 10) { Value = preferences.DonViTienTe },
+                new SqlParameter("@GroqApiKeyEncrypted", SqlDbType.NVarChar, 1000)
+                {
+                    Value = (object?)preferences.GroqApiKeyEncrypted ?? DBNull.Value
+                });
         }
     }
 }
