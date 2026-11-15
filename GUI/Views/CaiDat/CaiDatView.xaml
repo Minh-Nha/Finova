@@ -433,17 +433,6 @@
                                     <CheckBox Style="{StaticResource ModernToggleSwitch}" IsEnabled="False" IsChecked="False" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                 </Grid>
                                 <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
-                                <Grid Margin="0,0,0,16">
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Ngôn ngữ hiển thị" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
-                                        <TextBlock Text="Ngôn ngữ giao diện ứng dụng Finova" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                    <ComboBox x:Name="cbNgonNgu" Style="{StaticResource ComboBoxStyle}" SelectedIndex="0" Width="160" HorizontalAlignment="Right">
-                                        <ComboBoxItem Content="Tiếng Việt (VN)" Tag="VN"/>
-                                        <ComboBoxItem Content="English (EN)" Tag="EN"/>
-                                    </ComboBox>
-                                </Grid>
-                                <Rectangle Height="1" Fill="#F5F3F1" Margin="0,0,0,16" />
                                 <Grid>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="Đơn vị tiền tệ" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />

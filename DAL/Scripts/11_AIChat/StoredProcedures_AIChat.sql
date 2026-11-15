@@ -110,6 +110,21 @@ BEGIN
 END
 GO
 
+CREATE OR ALTER PROCEDURE dbo.sp_AIChat_UpdateProvider
+    @MaNguoiDung INT,@MaPhien VARCHAR(32),@Provider VARCHAR(10),@Model VARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET @Provider=UPPER(LTRIM(RTRIM(@Provider)));
+    IF @Provider NOT IN ('GPT','OLLAMA') THROW 51221,N'Nhà cung cấp AI không hợp lệ.',1;
+    IF NULLIF(LTRIM(RTRIM(@Model)),'') IS NULL THROW 51222,N'Model AI không hợp lệ.',1;
+    UPDATE dbo.AIChatSession
+    SET Provider=@Provider,Model=LEFT(LTRIM(RTRIM(@Model)),100),NgayCapNhat=SYSDATETIME()
+    WHERE MaPhien=@MaPhien AND MaNguoiDung=@MaNguoiDung AND DaXoa=0;
+    SELECT CASE WHEN @@ROWCOUNT>0 THEN 1 ELSE 0 END KetQua;
+END
+GO
+
 CREATE OR ALTER PROCEDURE dbo.sp_AIChat_DeleteSession @MaNguoiDung INT,@MaPhien VARCHAR(32) AS
 BEGIN
     SET NOCOUNT ON;

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 using DTO;
+using DAL;
 
 namespace BUS
 {
@@ -13,9 +14,12 @@ namespace BUS
     {
         private static readonly object _fileLock = new();
         private readonly string _baseStorageDir;
+        private readonly UserPreferencesDAL _dal = new();
+        private readonly bool _useDatabase;
 
         public UserPreferencesBUS(string? customStorageDir = null)
         {
+            _useDatabase = string.IsNullOrWhiteSpace(customStorageDir);
             if (!string.IsNullOrWhiteSpace(customStorageDir))
             {
                 _baseStorageDir = customStorageDir;
@@ -59,6 +63,16 @@ namespace BUS
                 return new UserPreferencesDTO { MaNguoiDung = maNguoiDung };
             }
 
+            try
+            {
+                var databasePreferences = _useDatabase ? _dal.Get(maNguoiDung) : null;
+                if (databasePreferences != null) return databasePreferences;
+            }
+            catch
+            {
+                // Giữ khả năng dùng ứng dụng khi SQL tạm thời mất kết nối.
+            }
+
             string filePath = GetFilePath(maNguoiDung);
 
             lock (_fileLock)
@@ -73,6 +87,8 @@ namespace BUS
                         if (pref != null)
                         {
                             pref.MaNguoiDung = maNguoiDung;
+                            // Tự động chuyển cấu hình cũ trên máy lên SQL khi có thể.
+                            if (_useDatabase) try { _dal.Upsert(pref); } catch { }
                             return pref;
                         }
                     }
@@ -111,21 +127,20 @@ namespace BUS
                 preferences.DonViTienTe = "VND";
             }
 
-            // Ngôn ngữ mặc định VN
-            if (string.IsNullOrWhiteSpace(preferences.NgonNgu))
-            {
-                preferences.NgonNgu = "VN";
-            }
-
             string filePath = GetFilePath(preferences.MaNguoiDung);
 
             lock (_fileLock)
             {
                 try
                 {
+                    if (_useDatabase) _dal.Upsert(preferences);
+
+                    // Cache cục bộ để ứng dụng vẫn đọc được khi SQL tạm mất kết nối.
                     var options = new JsonSerializerOptions { WriteIndented = true };
                     string json = JsonSerializer.Serialize(preferences, options);
-                    File.WriteAllText(filePath, json);
+                    string tempPath = filePath + ".tmp";
+                    File.WriteAllText(tempPath, json);
+                    File.Move(tempPath, filePath, true);
                     return true;
                 }
                 catch (Exception ex)

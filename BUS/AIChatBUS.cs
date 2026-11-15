@@ -30,6 +30,15 @@ public sealed class AIChatBUS
     public bool UpdateTitle(int userId, string sessionId, string title) =>
         userId > 0 && IsValidId(sessionId) && _dal.UpdateTitle(userId, sessionId, NormalizeTitle(title));
 
+    public bool UpdateProvider(int userId, string sessionId, string provider, string model)
+    {
+        if (userId <= 0 || !IsValidId(sessionId) || string.IsNullOrWhiteSpace(model)) return false;
+        string normalized = NormalizeProvider(provider);
+        string normalizedModel = model.Trim();
+        if (normalizedModel.Length > 100) normalizedModel = normalizedModel[..100];
+        return _dal.UpdateProvider(userId, sessionId, normalized, normalizedModel);
+    }
+
     public bool DeleteSession(int userId, string sessionId) =>
         userId > 0 && IsValidId(sessionId) && _dal.DeleteSession(userId, sessionId);
 

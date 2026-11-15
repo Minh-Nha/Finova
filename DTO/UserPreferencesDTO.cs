@@ -25,17 +25,9 @@ namespace DTO
         public bool GoiYTuAI { get; set; } = true;
 
         /// <summary>
-        /// Ngôn ngữ hiển thị (VN: Tiếng Việt, EN: English)
-        /// </summary>
-        public string NgonNgu { get; set; } = "VN";
-
-        /// <summary>
         /// Đơn vị tiền tệ (VND: Đồng Việt Nam)
         /// </summary>
         public string DonViTienTe { get; set; } = "VND";
 
-        public string OllamaGatewayUrl { get; set; } = string.Empty;
-        public string OllamaModel { get; set; } = string.Empty;
-        public string OllamaProtectedApiKey { get; set; } = string.Empty;
     }
 }

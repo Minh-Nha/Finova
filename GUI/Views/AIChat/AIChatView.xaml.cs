@@ -20,6 +20,7 @@ namespace GUI.Views
         private readonly IGroqAIService _groqService = new GroqAIService();
         private readonly OllamaGatewaySettings _ollamaSettings = new();
         private readonly AIChatBUS _chatHistoryBUS = new();
+        private readonly UserPreferencesBUS _preferencesBUS = new();
         private CancellationTokenSource? _activeRequest;
         private readonly List<AIChatSessionDTO> _sessions = new List<AIChatSessionDTO>();
         private AIChatSessionDTO _currentSession = new AIChatSessionDTO();
@@ -40,9 +41,12 @@ namespace GUI.Views
 
         private async void AIChatView_Loaded(object sender, RoutedEventArgs e)
         {
+            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+            SuggestionsPanel.Visibility = _preferencesBUS.GetPreferences(userId).GoiYTuAI
+                ? Visibility.Visible
+                : Visibility.Collapsed;
             if (_hasLoaded) return;
             _hasLoaded = true;
-            int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
             try
             {
                 var saved = await Task.Run(() => _chatHistoryBUS.GetSessions(userId));
@@ -74,10 +78,40 @@ namespace GUI.Views
                 return;
             }
 
+            string previousProvider = _selectedProvider;
             _selectedProvider = normalized;
+            string model = IsOllama ? _ollamaSettings.DisplayModel : "gpt-oss-120b";
+
+            if (_hasLoaded && _sessions.Contains(_currentSession))
+            {
+                int userId = UserSession.CurrentUser?.MaNguoiDung ?? 0;
+                bool updated;
+                try
+                {
+                    updated = await Task.Run(() =>
+                        _chatHistoryBUS.UpdateProvider(userId, _currentSession.Id, normalized, model));
+                }
+                catch
+                {
+                    updated = false;
+                }
+
+                if (!updated)
+                {
+                    _selectedProvider = previousProvider;
+                    _suppressProviderChange = true;
+                    cbAIProvider.SelectedIndex = IsOllama ? 1 : 0;
+                    _suppressProviderChange = false;
+                    UpdateProviderDisplay();
+                    CustomMessageBox.ShowError("Không thể cập nhật model cho cuộc trò chuyện này.", "Lỗi đổi model", Window.GetWindow(this));
+                    return;
+                }
+
+                _currentSession.Provider = normalized;
+                _currentSession.Model = model;
+                _currentSession.UpdatedAt = DateTime.Now;
+            }
             UpdateProviderDisplay();
-            if (_hasLoaded && _sessions.Count > 0)
-                await StartNewSessionAsync();
         }
 
         private void UpdateProviderDisplay()
@@ -107,7 +141,7 @@ namespace GUI.Views
             // Tin nhắn chào mừng ban đầu
             var welcomeMessage = new ChatMessageDTO(
                 "assistant",
-                $"Xin chào **{userName}**! Tôi là **Finova AI Assistant** - Trợ lý tài chính cá nhân thông minh của bạn (mô hình **{ProviderDisplayName}**).\n\n" +
+                $"Xin chào **{userName}**! Tôi là **Finova AI Assistant** - Trợ lý tài chính cá nhân thông minh của bạn.\n\n" +
                 "Tôi có thể hỗ trợ bạn trực tiếp:\n" +
                 "- **Phân tích tài chính:** Thu nhập, chi tiêu, số dư và tỷ lệ tiết kiệm tháng này.\n" +
                 "- **Kiểm soát ngân sách:** Cảnh báo nguy cơ chi tiêu chạm trần hoặc vượt hạn mức.\n" +

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -14,6 +15,7 @@ namespace GUI.Views
         private readonly NguoiDungBUS _nguoiDungBus = new NguoiDungBUS();
         private readonly UserPreferencesBUS _preferencesBus = new UserPreferencesBUS();
         private readonly BaoCaoBUS _baoCaoBus = new BaoCaoBUS();
+        private bool _hasLoaded;
 
         public CaiDatView()
         {
@@ -38,6 +40,8 @@ namespace GUI.Views
 
         private void CaiDatView_Loaded(object sender, RoutedEventArgs e)
         {
+            if (_hasLoaded) return;
+            _hasLoaded = true;
             LoadUserData();
             LoadUserPreferences();
         }
@@ -83,8 +87,8 @@ namespace GUI.Views
                 txtProfileAvatar.Text = "FN";
                 txtSidebarName.Text = "Tài khoản Finova";
                 txtProfileDisplayName.Text = "Tài khoản Finova";
-                txtSidebarEmail.Text = "demo@finova.vn";
-                txtProfileJoinDate.Text = $"Tài khoản Finova · Tham gia {DateTime.Now:MM/yyyy}";
+                txtSidebarEmail.Text = "Chưa đăng nhập";
+                txtProfileJoinDate.Text = "Không có thông tin tài khoản";
 
                 txtHoTen.Text = string.Empty;
                 txtEmail.Text = string.Empty;
@@ -113,11 +117,6 @@ namespace GUI.Views
             chkCanhBaoNganSach.IsChecked = pref.CanhBaoNganSach;
             chkGoiYAI.IsChecked = pref.GoiYTuAI;
 
-            // Ngôn ngữ
-            if (cbNgonNgu != null)
-            {
-                cbNgonNgu.SelectedIndex = pref.NgonNgu == "EN" ? 1 : 0;
-            }
         }
 
         private void BtnSaveHoSo_Click(object sender, RoutedEventArgs e)
@@ -244,7 +243,6 @@ namespace GUI.Views
             pref.ThongBaoDay = chkThongBaoDay.IsChecked == true;
             pref.CanhBaoNganSach = chkCanhBaoNganSach.IsChecked == true;
             pref.GoiYTuAI = chkGoiYAI.IsChecked == true;
-            pref.NgonNgu = (cbNgonNgu.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "VN";
             pref.DonViTienTe = "VND";
 
             bool success = _preferencesBus.SavePreferences(pref, out string errorMessage);
@@ -257,7 +255,7 @@ namespace GUI.Views
             Controls.CustomMessageBox.ShowSuccess("Lưu cấu hình tuỳ chọn thành công!", "Thông báo", Window.GetWindow(this));
         }
 
-        private void BtnExportCsv_Click(object sender, RoutedEventArgs e)
+        private async void BtnExportCsv_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -277,8 +275,6 @@ namespace GUI.Views
                     LoaiBoLoc = "THANG_NAY"
                 };
 
-                var data = _baoCaoBus.GetBaoCaoData(userId, filter);
-
                 var saveDlg = new SaveFileDialog
                 {
                     Title = "Xuất dữ liệu giao dịch (.CSV)",
@@ -288,6 +284,7 @@ namespace GUI.Views
 
                 if (saveDlg.ShowDialog() == true)
                 {
+                    btnExportCsv.IsEnabled = false;
                     var options = new BaoCaoExportOptionsDTO
                     {
                         FilePath = saveDlg.FileName,
@@ -300,7 +297,11 @@ namespace GUI.Views
                         BaoGomGiaoDich = true
                     };
 
-                    _baoCaoBus.ExportToCsv(data, options, fullName);
+                    await Task.Run(() =>
+                    {
+                        var data = _baoCaoBus.GetBaoCaoData(userId, filter);
+                        _baoCaoBus.ExportToCsv(data, options, fullName);
+                    });
                     Controls.CustomMessageBox.ShowSuccess($"Xuất dữ liệu CSV thành công!\nĐường dẫn: {saveDlg.FileName}", "Thông báo", Window.GetWindow(this));
                 }
             }
@@ -308,9 +309,10 @@ namespace GUI.Views
             {
                 Controls.CustomMessageBox.ShowError("Lỗi khi xuất dữ liệu CSV: " + ex.Message, "Lỗi xuất file", Window.GetWindow(this));
             }
+            finally { btnExportCsv.IsEnabled = true; }
         }
 
-        private void BtnExportPdf_Click(object sender, RoutedEventArgs e)
+        private async void BtnExportPdf_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -330,8 +332,6 @@ namespace GUI.Views
                     LoaiBoLoc = "THANG_NAY"
                 };
 
-                var data = _baoCaoBus.GetBaoCaoData(userId, filter);
-
                 var saveDlg = new SaveFileDialog
                 {
                     Title = "Xuất báo cáo tài chính (.PDF)",
@@ -341,6 +341,7 @@ namespace GUI.Views
 
                 if (saveDlg.ShowDialog() == true)
                 {
+                    btnExportPdf.IsEnabled = false;
                     var options = new BaoCaoExportOptionsDTO
                     {
                         FilePath = saveDlg.FileName,
@@ -353,7 +354,11 @@ namespace GUI.Views
                         BaoGomGiaoDich = true
                     };
 
-                    _baoCaoBus.ExportToPdf(data, options, fullName);
+                    await Task.Run(() =>
+                    {
+                        var data = _baoCaoBus.GetBaoCaoData(userId, filter);
+                        _baoCaoBus.ExportToPdf(data, options, fullName);
+                    });
                     Controls.CustomMessageBox.ShowSuccess($"Xuất báo cáo PDF thành công!\nĐường dẫn: {saveDlg.FileName}", "Thông báo", Window.GetWindow(this));
                 }
             }
@@ -361,6 +366,7 @@ namespace GUI.Views
             {
                 Controls.CustomMessageBox.ShowError("Lỗi khi xuất báo cáo PDF: " + ex.Message, "Lỗi xuất file", Window.GetWindow(this));
             }
+            finally { btnExportPdf.IsEnabled = true; }
         }
 
         private void BtnDoiAvatar_Click(object sender, RoutedEventArgs e)

@@ -125,13 +125,14 @@ namespace BUS
         public int KiemTraVaTaoThongBaoTuDong(int maNguoiDung)
         {
             if (maNguoiDung <= 0) return 0;
-            if (!_preferencesBUS.GetPreferences(maNguoiDung).ThongBaoDay) return 0;
+            var preferences = _preferencesBUS.GetPreferences(maNguoiDung);
+            if (!preferences.ThongBaoDay) return 0;
 
             int createdCount = 0;
             DateTime today = DateTime.Today;
 
             // 1. NGÂN SÁCH: Cảnh báo sắp vượt (>= 80%) và đã vượt (> 100%)
-            try
+            if (preferences.CanhBaoNganSach) try
             {
                 var danhSachNganSach = _nganSachDAL.GetList(maNguoiDung);
                 foreach (var ns in danhSachNganSach)

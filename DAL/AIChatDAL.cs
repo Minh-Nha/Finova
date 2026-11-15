@@ -68,6 +68,16 @@ public sealed class AIChatDAL
         return table.Rows.Count > 0 && Convert.ToInt32(table.Rows[0]["KetQua"]) == 1;
     }
 
+    public bool UpdateProvider(int userId, string sessionId, string provider, string model)
+    {
+        var table = DatabaseHelpers.GetData("dbo.sp_AIChat_UpdateProvider",
+            new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = userId },
+            new SqlParameter("@MaPhien", SqlDbType.VarChar, 32) { Value = sessionId },
+            new SqlParameter("@Provider", SqlDbType.VarChar, 10) { Value = provider },
+            new SqlParameter("@Model", SqlDbType.VarChar, 100) { Value = model });
+        return table.Rows.Count > 0 && Convert.ToInt32(table.Rows[0]["KetQua"]) == 1;
+    }
+
     public bool DeleteSession(int userId, string sessionId)
     {
         var table = DatabaseHelpers.GetData("dbo.sp_AIChat_DeleteSession",
