@@ -13,6 +13,7 @@ namespace BUS.Services;
 public class OllamaChatService
 {
     private const int MaxToolCalls = 10;
+    private const int PreferredTokensPerPart = 32768;
 
     private static readonly JsonElement ToolSchema = JsonSerializer.SerializeToElement(AIToolDefinitions.GetGroqToolsSchema());
     private static readonly HashSet<string> ToolNames = ToolSchema.EnumerateArray()
@@ -126,9 +127,10 @@ public class OllamaChatService
                 role = "system",
                 content = systemPrompt + "\n\nTrả lời đầy đủ câu hỏi cuối bằng Markdown, theo độ chi tiết người dùng yêu cầu. " + answerContext
             };
-            var part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken).ConfigureAwait(false);
+            var part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken, unlimitedOutput: true).ConfigureAwait(false);
             var answer = new StringBuilder(part.Text);
-            if (part.ReachedLengthLimit && IsCurrentUser(userId))
+            var receivedParts = new HashSet<string>(StringComparer.Ordinal) { part.Text.Trim() };
+            while (part.ReachedLengthLimit && IsCurrentUser(userId))
             {
                 messages.Add(new { role = "assistant", content = part.Text });
                 messages.Add(new
@@ -139,17 +141,22 @@ public class OllamaChatService
 
                 try
                 {
-                    part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken).ConfigureAwait(false);
+                    part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken, unlimitedOutput: true).ConfigureAwait(false);
+                    string nextText = part.Text.Trim();
+                    if (nextText.Length == 0 || !receivedParts.Add(nextText))
+                    {
+                        answer.Append("\n\n> Model đã lặp lại nội dung nên Finova dừng nối tiếp để tránh vòng lặp.");
+                        break;
+                    }
+                    answer.Append("\n");
                     answer.Append(part.Text);
                 }
                 catch (Exception ex) when (!cancellationToken.IsCancellationRequested &&
                     ex is HttpRequestException or JsonException or OperationCanceledException)
                 {
-                    // Keep the text already received if the continuation request fails.
+                    answer.Append("\n\n> Mất kết nối trong lúc nhận phần còn lại. Nội dung đã nhận vẫn được giữ lại; bạn có thể gửi **Tiếp tục** sau khi mạng ổn định.");
+                    break;
                 }
-
-                if (part.ReachedLengthLimit)
-                    answer.Append("\n\n> Gateway đã dừng giữa câu trả lời. Gửi **Tiếp tục** để đọc phần còn lại.");
             }
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -245,11 +252,24 @@ public class OllamaChatService
     }
 
     private static async Task<(string Text, bool ReachedLengthLimit)> RequestTextAsync(
-        Uri endpoint, string apiKey, string model, List<object> messages, CancellationToken cancellationToken)
+        Uri endpoint, string apiKey, string model, List<object> messages, CancellationToken cancellationToken,
+        bool unlimitedOutput = false)
     {
+        var payload = new Dictionary<string, object>
+        {
+            ["model"] = model,
+            ["messages"] = messages,
+            ["stream"] = false
+        };
+        if (unlimitedOutput)
+        {
+            // Yêu cầu một phần trả lời lớn; nếu gateway/proxy vẫn áp trần riêng thì vòng lặp
+            // phía trên tự nối tiếp, vì vậy tổng câu trả lời không bị giới hạn theo số phần.
+            payload["max_tokens"] = PreferredTokensPerPart;
+        }
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
-            Content = JsonContent.Create(new { model, messages, stream = false })
+            Content = JsonContent.Create(payload)
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
 
