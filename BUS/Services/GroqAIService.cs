@@ -18,13 +18,13 @@ namespace BUS.Services
     {
         private const string GroqEndpoint = "https://api.groq.com/openai/v1/chat/completions";
         private const string ModelId = "openai/gpt-oss-120b";
-        private const int MaxTokens = 1024;
+        private const int MaxTokens = 4096;
         private const int MaxHistoryMessages = 10;
 
         // Tái sử dụng HttpClient để tối ưu kết nối và tránh cạn kiệt socket
         private static readonly HttpClient _httpClient = new HttpClient
         {
-            Timeout = TimeSpan.FromSeconds(60)
+            Timeout = TimeSpan.FromMinutes(3)
         };
 
         private readonly AIFinancialContextService _contextService = new AIFinancialContextService();
@@ -240,11 +240,8 @@ namespace BUS.Services
                         return followUpResult.Result!;
                     }
 
-                    using var followUpDoc = JsonDocument.Parse(followUpResult.ResponseBody!);
-                    var finalChoice = followUpDoc.RootElement.GetProperty("choices")[0];
-                    string finalContent = finalChoice.GetProperty("message").GetProperty("content").GetString() ?? "";
-
-                    return GroqChatResult.Ok(finalContent);
+                    return await CompleteTextResponseAsync(
+                        mutableMessages, followUpResult.ResponseBody!, apiKey, cancellationToken).ConfigureAwait(false);
                 }
 
                 // Nếu model trả lời trực tiếp bằng text không gọi tool
@@ -253,7 +250,8 @@ namespace BUS.Services
                     string content = contentElem.GetString() ?? "";
                     if (!string.IsNullOrWhiteSpace(content))
                     {
-                        return GroqChatResult.Ok(content);
+                        return await CompleteTextResponseAsync(
+                            messagesPayload, initialResult.ResponseBody!, apiKey, cancellationToken).ConfigureAwait(false);
                     }
                 }
 
@@ -270,6 +268,66 @@ namespace BUS.Services
             catch (Exception ex)
             {
                 return GroqChatResult.Fail($"Đã xảy ra lỗi khi gửi tin nhắn: {ex.Message}", "Unknown");
+            }
+        }
+
+        private async Task<GroqChatResult> CompleteTextResponseAsync(
+            List<object> messages, string firstResponseBody, string apiKey, CancellationToken cancellationToken)
+        {
+            var answer = new StringBuilder();
+            var receivedParts = new HashSet<string>(StringComparer.Ordinal);
+            string responseBody = firstResponseBody;
+
+            while (true)
+            {
+                using var document = JsonDocument.Parse(responseBody);
+                if (!document.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
+                    return GroqChatResult.Fail("Groq trả về phản hồi rỗng hoặc sai định dạng.", "InvalidResponse");
+
+                JsonElement choice = choices[0];
+                string part = choice.TryGetProperty("message", out var message) &&
+                              message.TryGetProperty("content", out var content) &&
+                              content.ValueKind == JsonValueKind.String
+                    ? content.GetString() ?? string.Empty : string.Empty;
+                if (string.IsNullOrWhiteSpace(part))
+                    return answer.Length > 0
+                        ? GroqChatResult.Ok(answer.ToString())
+                        : GroqChatResult.Fail("Groq không trả về nội dung văn bản.", "InvalidResponse");
+
+                string normalized = part.Trim();
+                if (!receivedParts.Add(normalized))
+                {
+                    answer.Append("\n\n> Model đã lặp lại nội dung nên Finova dừng nối tiếp để tránh vòng lặp.");
+                    return GroqChatResult.Ok(answer.ToString());
+                }
+                if (answer.Length > 0) answer.Append('\n');
+                answer.Append(part);
+
+                bool reachedLengthLimit = choice.TryGetProperty("finish_reason", out var reason) &&
+                    reason.ValueKind == JsonValueKind.String && reason.GetString() == "length";
+                if (!reachedLengthLimit) return GroqChatResult.Ok(answer.ToString());
+
+                messages.Add(new { role = "assistant", content = part });
+                messages.Add(new
+                {
+                    role = "user",
+                    content = "Tiếp tục chính xác từ chỗ bị ngắt. Chỉ viết phần còn thiếu, không lặp lại phần đã trả lời."
+                });
+                var continuationBody = new Dictionary<string, object>
+                {
+                    { "model", ModelId },
+                    { "messages", messages },
+                    { "max_tokens", MaxTokens },
+                    { "temperature", 0.6 },
+                    { "stream", false }
+                };
+                var next = await ExecuteGroqRequestAsync(continuationBody, apiKey, cancellationToken).ConfigureAwait(false);
+                if (!next.IsSuccess)
+                {
+                    answer.Append("\n\n> Groq không trả được phần nối tiếp. Nội dung đã nhận vẫn được giữ lại.");
+                    return GroqChatResult.Ok(answer.ToString());
+                }
+                responseBody = next.ResponseBody!;
             }
         }
 

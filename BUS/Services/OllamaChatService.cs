@@ -125,7 +125,7 @@ public class OllamaChatService
             messages[0] = new
             {
                 role = "system",
-                content = systemPrompt + "\n\nTrả lời đầy đủ câu hỏi cuối bằng Markdown, theo độ chi tiết người dùng yêu cầu. " + answerContext
+                content = systemPrompt + "\n\nTrả lời đầy đủ câu hỏi cuối. Mặc định dùng đoạn văn ngắn và bullet; không tạo bảng hoặc HTML nếu người dùng không yêu cầu. " + answerContext
             };
             var part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken).ConfigureAwait(false);
             var answer = new StringBuilder(part.Text);

@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using BUS.Services.AI;
@@ -36,14 +35,7 @@ public partial class AIReviewCenterView : UserControl
     private void Preview_Click(object sender, RoutedEventArgs e)
     {
         if ((sender as Button)?.Tag is not AIReviewDraftDTO item) return;
-        string details;
-        try
-        {
-            using JsonDocument document = JsonDocument.Parse(item.PayloadJson);
-            details = JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true });
-        }
-        catch { details = item.TomTat; }
-        Controls.CustomMessageBox.ShowInfo(details, "Xem trước: " + item.TieuDe, Window.GetWindow(this));
+        new AIReviewPreviewWindow(item) { Owner = Window.GetWindow(this) }.ShowDialog();
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e) => OpenDraft(sender, false);

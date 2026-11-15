@@ -54,6 +54,10 @@ namespace GUI.Helpers
             // Tiền xử lý: chuẩn hóa xuống dòng
             string normalized = markdownText.Replace("\r\n", "\n").Replace("\r", "\n");
 
+            // Model đôi khi dùng thẻ HTML xuống dòng bên trong ô bảng. Không tách dòng thật
+            // vì sẽ làm hỏng cấu trúc Markdown table; hiển thị bằng dấu phân cách dễ đọc hơn.
+            normalized = Regex.Replace(normalized, @"<br\s*/?>", " • ", RegexOptions.IgnoreCase);
+
             // Làm sạch công thức LaTeX dạng \[ \text{...} \] thành văn bản dễ đọc
             normalized = CleanLatexFormulas(normalized);
 
