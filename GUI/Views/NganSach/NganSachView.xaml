@@ -289,13 +289,14 @@
             </Border>
 
             <!-- 5. DANH SÁCH NGÂN SÁCH (ITEMSCONTROL) -->
-            <ItemsControl x:Name="icNganSachList">
-                <ItemsControl.ItemsPanel>
+            <controls:StableItemsControl x:Name="icNganSachList"
+                                         AutomationProperties.Name="Danh sách ngân sách">
+                <controls:StableItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel ItemWidth="650"/>
                     </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
+                </controls:StableItemsControl.ItemsPanel>
+                <controls:StableItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource BudgetCardStyle}"
                                 BorderBrush="{Binding BorderAccentColor}"
@@ -312,13 +313,16 @@
                                     <!-- Left: Category Icon + Title + Status Badge -->
                                     <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
                                         <Border Width="40" Height="40" Background="#FFF0ED" CornerRadius="20" Margin="0,0,12,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding BieuTuongIcon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <controls:LucideIcon Kind="{Binding LucideIconKind}" Style="{StaticResource TransactionCategoryIconStyle}" Size="18"/>
                                         </Border>
                                         <StackPanel VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
                                                 <TextBlock Text="{Binding TenNganSach}" FontWeight="Heavy" FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,8,0" />
                                                 <Border Background="{Binding TrangThaiBadgeBg}" CornerRadius="10" Padding="8,3">
-                                                    <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiBadgeColor}" FontSize="10.5" FontWeight="Bold" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <controls:LucideIcon Kind="CircleCheck" Size="11" Stroke="{Binding TrangThaiBadgeColor}" Margin="0,0,4,0"/>
+                                                        <TextBlock Text="{Binding TrangThaiText}" Foreground="{Binding TrangThaiBadgeColor}" FontSize="10.5" FontWeight="Bold" />
+                                                    </StackPanel>
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold">
@@ -336,7 +340,10 @@
                                     <!-- Right: Tag CHI + Buttons Sửa / Xóa -->
                                     <StackPanel Orientation="Horizontal" Grid.Column="1" VerticalAlignment="Center">
                                         <Border Background="{StaticResource GlassBorderBrush}" CornerRadius="12" Padding="10,5" Margin="0,0,6,0">
-                                            <TextBlock Text="↓ CHI TIÊU" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10.5" FontWeight="Bold" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <controls:LucideIcon Kind="TrendingDown" Size="11" Stroke="{StaticResource PrimaryAccentBrush}" Margin="0,0,4,0"/>
+                                                <TextBlock Text="CHI TIÊU" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="10.5" FontWeight="Bold" />
+                                            </StackPanel>
                                         </Border>
                                         <Button Style="{StaticResource ActionBtnStyle}" Click="BtnEdit_Click" Tag="{Binding}" ToolTip="Chỉnh sửa ngân sách">
                                             <controls:LucideIcon Kind="Pencil" Size="13" Stroke="#E8472A" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -402,8 +409,8 @@
                             </StackPanel>
                         </Border>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </controls:StableItemsControl.ItemTemplate>
+            </controls:StableItemsControl>
 
             <!-- 6. EMPTY STATE -->
             <Border x:Name="pnlEmptyState" Background="{StaticResource GlassBgBrush}" BorderBrush="{StaticResource GlassBorderBrush}" 

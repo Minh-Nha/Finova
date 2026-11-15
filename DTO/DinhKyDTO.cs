@@ -22,6 +22,9 @@ namespace DTO
         public int? MaDanhMuc { get; set; }
         public string TenDanhMuc { get; set; } = string.Empty;
         public string BieuTuongDanhMuc { get; set; } = "📅";
+        public string LucideIconKind => Loai == "CHUYEN_TIEN"
+            ? "ArrowLeftRight"
+            : DanhMucIconHelper.ResolveLucideKind(BieuTuongDanhMuc, TenDanhMuc, Loai == "THU" ? "TrendingUp" : "CalendarSync");
 
         // Cấu hình giao dịch
         public string TenGiaoDich { get; set; } = string.Empty;

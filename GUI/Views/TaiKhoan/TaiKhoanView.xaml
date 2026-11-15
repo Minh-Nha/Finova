@@ -435,13 +435,14 @@
                 </Border>
 
                 <!-- Dynamic ItemsControl List with REALISTIC BANK CARDS -->
-                <ItemsControl x:Name="icTaiKhoanList">
-                    <ItemsControl.ItemsPanel>
+                <controls:StableItemsControl x:Name="icTaiKhoanList"
+                                             AutomationProperties.Name="Danh sách tài khoản">
+                    <controls:StableItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal" ItemWidth="520"/>
                         </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
+                    </controls:StableItemsControl.ItemsPanel>
+                    <controls:StableItemsControl.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Margin="0,0,16,24" MaxWidth="520">
                                 <!-- THE REALISTIC MODERN BANK CARD -->
@@ -601,8 +602,8 @@
                                 </Border>
                             </StackPanel>
                         </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    </controls:StableItemsControl.ItemTemplate>
+                </controls:StableItemsControl>
             </Grid>
         </Grid>
     </ScrollViewer>

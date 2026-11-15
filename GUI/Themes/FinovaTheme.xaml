@@ -44,38 +44,6 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <DataTemplate x:Key="TransactionCategoryItemTemplate">
-        <Grid Margin="1,3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="30"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource PrimaryTintBrush}">
-                <controls:LucideIcon Kind="{Binding LucideIconKind}"
-                                     Style="{StaticResource TransactionCategoryIconStyle}"
-                                     Size="14"/>
-            </Border>
-            <TextBlock Grid.Column="1" Text="{Binding TenDanhMuc}"
-                       Foreground="{StaticResource TextPrimaryBrush}"
-                       VerticalAlignment="Center" Margin="7,0,4,0"/>
-        </Grid>
-    </DataTemplate>
-
-    <DataTemplate x:Key="CategoryIconPickerTemplate">
-        <Grid Margin="1,3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="30"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource PrimaryTintBrush}">
-                <controls:LucideIcon Kind="{Binding LucideIconKind}"
-                                     Style="{StaticResource TransactionCategoryIconStyle}" Size="14"/>
-            </Border>
-            <TextBlock Grid.Column="1" Text="{Binding Label}" Foreground="{StaticResource TextPrimaryBrush}"
-                       VerticalAlignment="Center" Margin="7,0,4,0"/>
-        </Grid>
-    </DataTemplate>
-
     <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="1,0" options:Freeze="True">
         <GradientStop Color="#E8472A" Offset="0"/>
         <GradientStop Color="#FF7A4D" Offset="1"/>
@@ -146,6 +114,40 @@
     <SolidColorBrush x:Key="FinovaTextSecondaryBrush" Color="#64748B" options:Freeze="True"/>
     <SolidColorBrush x:Key="TextMutedBrush" Color="#8A94A6" options:Freeze="True"/>
     <SolidColorBrush x:Key="FinovaTextOnPrimaryBrush" Color="#FFFFFF" options:Freeze="True"/>
+
+    <!-- Templates are declared after every brush they reference. WPF resolves StaticResource
+         in declaration order when a dialog is loaded at runtime. -->
+    <DataTemplate x:Key="TransactionCategoryItemTemplate">
+        <Grid Margin="1,3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="30"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource PrimaryTintBrush}">
+                <controls:LucideIcon Kind="{Binding LucideIconKind}"
+                                     Style="{StaticResource TransactionCategoryIconStyle}"
+                                     Size="14"/>
+            </Border>
+            <TextBlock Grid.Column="1" Text="{Binding TenDanhMuc}"
+                       Foreground="{StaticResource TextPrimaryBrush}"
+                       VerticalAlignment="Center" Margin="7,0,4,0"/>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CategoryIconPickerTemplate">
+        <Grid Margin="1,3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="30"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Width="26" Height="26" CornerRadius="8" Background="{StaticResource PrimaryTintBrush}">
+                <controls:LucideIcon Kind="{Binding LucideIconKind}"
+                                     Style="{StaticResource TransactionCategoryIconStyle}" Size="14"/>
+            </Border>
+            <TextBlock Grid.Column="1" Text="{Binding Label}" Foreground="{StaticResource TextPrimaryBrush}"
+                       VerticalAlignment="Center" Margin="7,0,4,0"/>
+        </Grid>
+    </DataTemplate>
 
     <!-- Unified Finova Input Palette -->
     <!-- Backgrounds -->

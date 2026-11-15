@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using GUI.Controls;
 using System.Windows.Shapes;
 using DTO;
 using GUI.Views.BaoCao.Helpers;
@@ -107,6 +108,15 @@ namespace GUI.Views.BaoCao.Controls
                 };
                 Grid.SetColumn(dot, 0);
 
+                var icon = new LucideIcon
+                {
+                    Kind = cat.LucideIconKind,
+                    Size = 12,
+                    Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(cat.MauSacHex)),
+                    Margin = new Thickness(0, 0, 5, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+
                 var nameTb = new TextBlock
                 {
                     Text = cat.TenDanhMuc,
@@ -116,7 +126,10 @@ namespace GUI.Views.BaoCao.Controls
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     VerticalAlignment = VerticalAlignment.Center
                 };
-                Grid.SetColumn(nameTb, 1);
+                var namePanel = new StackPanel { Orientation = Orientation.Horizontal };
+                namePanel.Children.Add(icon);
+                namePanel.Children.Add(nameTb);
+                Grid.SetColumn(namePanel, 1);
 
                 var amountTb = new TextBlock
                 {
@@ -141,7 +154,7 @@ namespace GUI.Views.BaoCao.Controls
                 Grid.SetColumn(pctTb, 3);
 
                 grid.Children.Add(dot);
-                grid.Children.Add(nameTb);
+                grid.Children.Add(namePanel);
                 grid.Children.Add(amountTb);
                 grid.Children.Add(pctTb);
 

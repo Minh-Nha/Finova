@@ -240,7 +240,7 @@
 
                                     <!-- 1. Icon -->
                                     <Border Grid.Column="0" Width="48" Height="48" Background="#FFF0ED" BorderBrush="#FFD5CC" BorderThickness="1" CornerRadius="15" Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding BieuTuongDanhMuc}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <controls:LucideIcon Kind="{Binding LucideIconKind}" Style="{StaticResource TransactionCategoryIconStyle}" Size="20"/>
                                     </Border>
 
                                     <!-- 2. Name & Route & Due Date -->

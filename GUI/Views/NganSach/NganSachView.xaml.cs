@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using GUI.Controls;
 using System.Windows.Shapes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -194,9 +195,18 @@ namespace GUI.Views
                         VerticalAlignment = VerticalAlignment.Center
                     };
 
+                    var icon = new LucideIcon
+                    {
+                        Kind = item.LucideIconKind,
+                        Size = 12,
+                        Stroke = new SolidColorBrush(dotColor),
+                        Margin = new Thickness(0, 0, 5, 0),
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+
                     var text = new TextBlock
                     {
-                        Text = $"{item.BieuTuongIcon} {item.TenDanhMuc} {item.PhanTram:0.#}%",
+                        Text = $"{item.TenDanhMuc} {item.PhanTram:0.#}%",
                         FontSize = 11.5,
                         FontWeight = FontWeights.SemiBold,
                         Foreground = (Brush)FindResource("TextSecondaryBrush"),
@@ -204,6 +214,7 @@ namespace GUI.Views
                     };
 
                     pill.Children.Add(dot);
+                    pill.Children.Add(icon);
                     pill.Children.Add(text);
                     pnlBreakdownWrap.Children.Add(pill);
                 }

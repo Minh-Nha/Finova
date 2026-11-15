@@ -42,7 +42,8 @@ namespace GUI.Views
 
             // Bind Header
             txtTitle.Text = _dinhKy.TenGiaoDich;
-            txtEmoji.Text = _dinhKy.BieuTuongDanhMuc;
+            iconCategory.Kind = _dinhKy.LucideIconKind;
+            iconCategory.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_dinhKy.SoTienColor));
             txtType.Text = _dinhKy.LoaiText;
             txtStatus.Text = _dinhKy.TrangThaiDisplay;
             badgeStatus.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_dinhKy.TrangThaiBg));

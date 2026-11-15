@@ -43,7 +43,7 @@
                         <!-- Icon + Title + Status Badges -->
                         <StackPanel Orientation="Horizontal" Grid.Column="0" VerticalAlignment="Center">
                             <Border x:Name="borderIcon" Width="44" Height="44" Background="#FFF0ED" CornerRadius="14" Margin="0,0,14,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="txtEmoji" Text="🔄" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <controls:LucideIcon x:Name="iconCategory" Kind="CalendarSync" Style="{StaticResource TransactionCategoryIconStyle}" Size="20"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="txtTitle" Text="Tên lịch định kỳ" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="380"/>

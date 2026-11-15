@@ -122,9 +122,13 @@
                     </StackPanel>
                 </Border>
 
-                <ComboBox x:Name="cbTaiKhoan" Style="{StaticResource FilterComboBoxStyle}" Width="165" Margin="0,0,6,6" SelectionChanged="CbTaiKhoan_SelectionChanged">
-                    <ComboBoxItem Content="Tất cả tài khoản" IsSelected="True"/>
-                </ComboBox>
+                <ComboBox x:Name="cbTaiKhoan"
+                          Style="{StaticResource FilterComboBoxStyle}"
+                          Width="165" Margin="0,0,6,6"
+                          DisplayMemberPath="Name"
+                          SelectedValuePath="Id"
+                          VirtualizingPanel.IsVirtualizing="False"
+                          SelectionChanged="CbTaiKhoan_SelectionChanged"/>
             </WrapPanel>
 
             <!-- Right: Refresh & Export Buttons -->

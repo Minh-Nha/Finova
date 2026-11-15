@@ -412,13 +412,15 @@
                     </StackPanel>
                 </Grid>
                 
-                <ItemsControl x:Name="icDanhMucCoDinh" ItemTemplate="{StaticResource CategoryItemTemplate}">
-                    <ItemsControl.ItemsPanel>
+                <controls:StableItemsControl x:Name="icDanhMucCoDinh"
+                                             ItemTemplate="{StaticResource CategoryItemTemplate}"
+                                             AutomationProperties.Name="Danh mục cố định">
+                    <controls:StableItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal" />
                         </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                    </controls:StableItemsControl.ItemsPanel>
+                </controls:StableItemsControl>
             </StackPanel>
 
             <!-- GROUP 2: DANH MỤC KHÁC -->
@@ -432,13 +434,15 @@
                     </StackPanel>
                 </Grid>
 
-                <ItemsControl x:Name="icDanhMucKhac" ItemTemplate="{StaticResource CategoryItemTemplate}">
-                    <ItemsControl.ItemsPanel>
+                <controls:StableItemsControl x:Name="icDanhMucKhac"
+                                             ItemTemplate="{StaticResource CategoryItemTemplate}"
+                                             AutomationProperties.Name="Danh mục khác">
+                    <controls:StableItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel Orientation="Horizontal" />
                         </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                    </controls:StableItemsControl.ItemsPanel>
+                </controls:StableItemsControl>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

@@ -12,6 +12,7 @@ namespace DTO
         public string TenDanhMuc { get; set; } = string.Empty;
         public string BieuTuong { get; set; } = "🎯";
         public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🎯");
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc, "Wallet");
         public DateTime NgayBatDau { get; set; } = DateTime.Today;
         public DateTime NgayKetThuc { get; set; } = DateTime.Today.AddMonths(1);
         public string ChuKy { get; set; } = "TUY_CHON";
@@ -49,10 +50,10 @@ namespace DTO
             {
                 if (DaKetThuc) return "Đã kết thúc";
                 if (ChuaBatDau) return "Sắp diễn ra";
-                if (DaChiTieu > TongNganSach) return "! Đã vượt";
-                if (TyLeSuDung >= 80) return "⚠️ Sắp vượt";
+                if (DaChiTieu > TongNganSach) return "Đã vượt";
+                if (TyLeSuDung >= 80) return "Sắp vượt";
                 if (DaChiTieu == 0) return "Chưa chi tiêu";
-                return "✓ Bình thường";
+                return "Bình thường";
             }
         }
 
@@ -153,6 +154,7 @@ namespace DTO
         public string TenDanhMuc { get; set; } = string.Empty;
         public string BieuTuong { get; set; } = "🎯";
         public string BieuTuongIcon => DanhMucIconHelper.ResolveIcon(BieuTuong, TenDanhMuc, "🎯");
+        public string LucideIconKind => DanhMucIconHelper.ResolveLucideKind(BieuTuong, TenDanhMuc, "Wallet");
         public decimal HanMuc { get; set; } = 0;
         public decimal DaChi { get; set; } = 0;
         public double PhanTram { get; set; } = 0;

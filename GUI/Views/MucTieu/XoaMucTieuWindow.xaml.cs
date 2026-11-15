@@ -32,7 +32,8 @@ namespace GUI.Views
 
             txtGoalName.Text = _goal.TenMucTieu;
             txtGoalAmounts.Text = $"Đã tích lũy: {_goal.SoTienHienTaiFormatted} / {_goal.SoTienMucTieuFormatted} ({_goal.PhanTramFormatted})";
-            txtGoalEmoji.Text = _goal.BieuTuong;
+            iconGoal.Kind = _goal.LucideIconKind;
+            iconGoal.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_goal.MauSac));
 
             try
             {

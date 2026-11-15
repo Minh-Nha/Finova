@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using BUS;
@@ -22,11 +23,7 @@ namespace GUI.Views.BaoCao.Controls
         {
             get
             {
-                if (cbTaiKhoan.SelectedItem is ComboBoxItem item && item.Content != null)
-                {
-                    return item.Content.ToString() ?? "Tất cả tài khoản";
-                }
-                return "Tất cả tài khoản";
+                return (cbTaiKhoan.SelectedItem as AccountFilterOption)?.Name ?? "Tất cả tài khoản";
             }
         }
 
@@ -51,33 +48,27 @@ namespace GUI.Views.BaoCao.Controls
 
         private void LoadAccounts(int userId)
         {
-            cbTaiKhoan.Items.Clear();
-
-            var allItem = new ComboBoxItem
+            var options = new List<AccountFilterOption>
             {
-                Content = "Tất cả tài khoản",
-                Tag = null,
-                IsSelected = true
+                new(null, "Tất cả tài khoản")
             };
-            cbTaiKhoan.Items.Add(allItem);
 
             try
             {
                 var accounts = _taiKhoanBUS.GetByUser(userId);
                 foreach (var tk in accounts)
                 {
-                    var item = new ComboBoxItem
-                    {
-                        Content = tk.TenTaiKhoan,
-                        Tag = tk.MaTaiKhoan
-                    };
-                    cbTaiKhoan.Items.Add(item);
+                    if (tk != null)
+                        options.Add(new AccountFilterOption(tk.MaTaiKhoan, tk.TenTaiKhoan));
                 }
             }
             catch
             {
                 // Fallback nếu chưa kết nối được
             }
+
+            cbTaiKhoan.ItemsSource = options;
+            cbTaiKhoan.SelectedIndex = 0;
         }
 
         private void Filter_Changed(object sender, RoutedEventArgs e)
@@ -131,9 +122,9 @@ namespace GUI.Views.BaoCao.Controls
         {
             if (!_isInitialized) return;
 
-            if (cbTaiKhoan.SelectedItem is ComboBoxItem selectedItem)
+            if (cbTaiKhoan.SelectedItem is AccountFilterOption selectedItem)
             {
-                _currentFilter.MaTaiKhoan = selectedItem.Tag as int?;
+                _currentFilter.MaTaiKhoan = selectedItem.Id;
                 NotifyFilterChanged();
             }
         }
@@ -152,5 +143,7 @@ namespace GUI.Views.BaoCao.Controls
         {
             FilterChanged?.Invoke(this, _currentFilter);
         }
+
+        private sealed record AccountFilterOption(int? Id, string Name);
     }
 }

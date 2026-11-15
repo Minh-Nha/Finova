@@ -78,7 +78,7 @@ namespace GUI.Views
             if (_editingItem != null)
             {
                 // Chế độ SỬA GIAO DỊCH
-                txtHeader.Text = "✦ Sửa giao dịch";
+                txtHeader.Text = "Sửa giao dịch";
                 txtSubHeader.Text = "Cập nhật chi tiết giao dịch (số tiền và danh mục được cố định)";
                 txtSubmit.Text = "Cập nhật";
                 iconSubmit.Kind = "Check";

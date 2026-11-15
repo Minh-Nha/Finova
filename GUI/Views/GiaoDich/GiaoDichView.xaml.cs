@@ -68,22 +68,29 @@ namespace GUI.Views
                 cboFilterTaiKhoan.SelectedValuePath = "MaTaiKhoan";
                 cboFilterTaiKhoan.ItemsSource = filterAccountList;
                 cboFilterTaiKhoan.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Không thể nạp bộ lọc tài khoản: " + ex.Message);
+            }
 
-                // Nạp danh mục cho bộ lọc
+            try
+            {
+                // Dropdown dùng TransactionCategoryItemTemplate trong XAML, không gán
+                // DisplayMemberPath vì hai cơ chế hiển thị này loại trừ lẫn nhau.
                 var categories = _danhMucBUS.GetByUser(currentUserId);
                 var filterCategoryList = new List<DanhMucDTO>
                 {
-                    new DanhMucDTO { MaDanhMuc = 0, TenDanhMuc = "-- Tất cả danh mục --", BieuTuong = "" }
+                    new DanhMucDTO { MaDanhMuc = 0, TenDanhMuc = "Tất cả danh mục", BieuTuong = "tags" }
                 };
-                filterCategoryList.AddRange(categories);
-                cboFilterDanhMuc.DisplayMemberPath = "TenHienThi";
+                filterCategoryList.AddRange(categories.FindAll(category => category != null));
                 cboFilterDanhMuc.SelectedValuePath = "MaDanhMuc";
                 cboFilterDanhMuc.ItemsSource = filterCategoryList;
                 cboFilterDanhMuc.SelectedIndex = 0;
             }
-            catch
+            catch (Exception ex)
             {
-                // Bỏ qua lỗi nạp bộ lọc ban đầu nếu database chưa phản hồi
+                System.Diagnostics.Debug.WriteLine("Không thể nạp bộ lọc danh mục: " + ex.Message);
             }
         }
 
@@ -465,6 +472,13 @@ namespace GUI.Views
                     {
                         LoadData();
                     }
+                }
+                catch (Exception ex)
+                {
+                    Controls.CustomMessageBox.ShowError(
+                        "Không thể mở giao dịch để chỉnh sửa: " + ex.Message,
+                        "Lỗi chỉnh sửa giao dịch",
+                        mainWindow);
                 }
                 finally
                 {

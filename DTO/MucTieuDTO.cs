@@ -72,9 +72,9 @@ namespace DTO
 
         public string MucDoUuTienText => MucDoUuTien switch
         {
-            "Cao" => "⚡ Cao",
-            "Trung bình" => "⚑ Trung bình",
-            "Thấp" => "☕ Thấp",
+            "Cao" => "Cao",
+            "Trung bình" => "Trung bình",
+            "Thấp" => "Thấp",
             _ => MucDoUuTien
         };
 
@@ -97,11 +97,28 @@ namespace DTO
             _ => "🎯"
         };
 
-        public string HanHoanThanhText => $"⚐ Hạn hoàn thành: {HanHoanThanh:dd/MM/yyyy}";
+        public string LucideIconKind => MauSac switch
+        {
+            "#00C48C" => "Coins",
+            "#3B82F6" => "Laptop",
+            "#F1C40F" => "House",
+            "#7C6AF7" => "Plane",
+            "#E84393" => "Gift",
+            _ => "Target"
+        };
+
+        public string PriorityIconKind => MucDoUuTien switch
+        {
+            "Cao" => "Zap",
+            "Thấp" => "Coffee",
+            _ => "Pin"
+        };
+
+        public string HanHoanThanhText => $"Hạn hoàn thành: {HanHoanThanh:dd/MM/yyyy}";
         public string SoNgayConLaiText => IsHoanThanh
-            ? "🏆 Đã đạt mục tiêu" 
-            : (HanHoanThanh.Date == DateTime.Today ? "⏱ Đến hạn hôm nay"
-            : (HanHoanThanh.Date > DateTime.Today ? $"⏱ Còn {SoNgayConLai} ngày" : "⚠️ Đã quá hạn"));
+            ? "Đã đạt mục tiêu" 
+            : (HanHoanThanh.Date == DateTime.Today ? "Đến hạn hôm nay"
+            : (HanHoanThanh.Date > DateTime.Today ? $"Còn {SoNgayConLai} ngày" : "Đã quá hạn"));
 
         // Tính số tiền cần tích lũy mỗi ngày để về đích đúng hạn
         public decimal SoTienMoiNgay

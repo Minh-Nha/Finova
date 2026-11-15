@@ -43,7 +43,8 @@ namespace GUI.Views
         private void RenderGoalData()
         {
             txtGoalTitle.Text = _goal.TenMucTieu;
-            txtGoalEmoji.Text = _goal.BieuTuong;
+            iconGoal.Kind = _goal.LucideIconKind;
+            iconGoal.Stroke = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_goal.MauSac));
 
             try
             {
@@ -65,6 +66,8 @@ namespace GUI.Views
             // Priority Badge
             txtPriority.Text = _goal.MucDoUuTienText;
             txtPriority.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(_goal.MucDoUuTienColor));
+            iconPriority.Kind = _goal.PriorityIconKind;
+            iconPriority.Stroke = txtPriority.Foreground;
 
             // Hero Amounts & Progress
             txtSavedAmount.Text = _goal.SoTienHienTaiFormatted;

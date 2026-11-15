@@ -95,19 +95,38 @@
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="MinWidth" Value="58"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="10,0"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="False">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Opacity" Value="0.85"/>
+                                <Setter TargetName="border" Property="Opacity" Value="0.86"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.72"/>
+                                <Setter TargetName="border" Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value>
+                                </Setter>
+                                <Setter TargetName="border" Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -379,6 +398,8 @@
                         <ComboBox x:Name="cboFilterDanhMuc"
                                   ItemTemplate="{StaticResource TransactionCategoryItemTemplate}"
                                   SelectedValuePath="MaDanhMuc"
+                                  IsTextSearchEnabled="False"
+                                  VirtualizingPanel.IsVirtualizing="False"
                                   Style="{StaticResource ModernComboBoxStyle}"
                                   Height="38"/>
                     </StackPanel>
@@ -467,9 +488,9 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click" Tag="{Binding}" Margin="0,0,6,0" ToolTip="Chỉnh sửa giao dịch">
+                                                <Button Style="{StaticResource GridActionBtnStyle}" Click="BtnSuaGiaoDich_Click" Tag="{Binding}" Margin="0,0,8,0" ToolTip="Chỉnh sửa giao dịch">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <controls:LucideIcon Kind="Pencil" Size="12" Margin="0,0,4,0" Foreground="White" VerticalAlignment="Center"/>
+                                                        <controls:LucideIcon Kind="Pencil" Size="12" Margin="0,0,5,0" Stroke="White" VerticalAlignment="Center"/>
                                                         <TextBlock Text="Sửa" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Button>
