@@ -24,7 +24,7 @@ namespace DAL
         public static string ConnectionString { get; set; } =
             Environment.GetEnvironmentVariable("FINOVA_DB_CONNECTION") is { Length: > 0 } configured
                 ? configured
-                : DefaultConnectionString;
+                : PyrexRemoteConnectionString;
 
         public static DataTable GetData(string storeProcedureName, params SqlParameter[] parameters)
         {
