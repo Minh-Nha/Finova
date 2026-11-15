@@ -157,7 +157,8 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="32,24,32,40" MaxWidth="1480" HorizontalAlignment="Center">
+        <!-- Fluid page shell shared with the other primary screens. -->
+        <Grid Margin="24,24,24,40" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <!-- Header -->
                 <RowDefinition Height="Auto"/>

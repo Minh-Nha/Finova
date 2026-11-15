@@ -68,7 +68,9 @@
     <Grid Background="Transparent">
         <!-- DASHBOARD BODY SCROLLVIEWER -->
         <ScrollViewer x:Name="mainScrollViewer" VerticalScrollBarVisibility="Auto" Background="Transparent">
-            <Grid Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
+            <!-- Keep the dashboard fluid like DanhMucView: use the full viewport
+                 instead of centering it inside a fixed maximum-width canvas. -->
+            <Grid Margin="24,24,24,40" HorizontalAlignment="Stretch">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="14"/>

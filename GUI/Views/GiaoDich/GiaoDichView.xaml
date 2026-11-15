@@ -206,7 +206,8 @@
 
     <!-- Main Background: Transparent to let MainWindow's gradient show through -->
     <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
-        <Grid Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
+        <!-- Fluid page shell shared with Dashboard, TaiKhoan and DanhMuc. -->
+        <Grid Margin="24,24,24,40" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="24"/>

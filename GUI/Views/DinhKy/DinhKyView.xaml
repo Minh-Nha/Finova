@@ -51,7 +51,8 @@
 
     <Grid>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
+            <!-- Fluid page shell shared with the other primary screens. -->
+            <StackPanel Margin="24,24,24,40" HorizontalAlignment="Stretch">
                 <!-- TOP HEADER -->
                 <Grid Margin="0,0,0,24">
                     <Grid.ColumnDefinitions>

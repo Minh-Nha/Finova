@@ -186,7 +186,9 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
-        <Grid Margin="32,24,32,40" MaxWidth="1680" HorizontalAlignment="Center">
+        <!-- Fluid page shell shared with Dashboard and DanhMuc: fill the
+             available viewport instead of narrowing the page at the center. -->
+        <Grid Margin="24,24,24,40" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="24"/>
