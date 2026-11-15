@@ -13,7 +13,6 @@ namespace BUS.Services;
 public class OllamaChatService
 {
     private const int MaxToolCalls = 10;
-    private const int PreferredTokensPerPart = 32768;
 
     private static readonly JsonElement ToolSchema = JsonSerializer.SerializeToElement(AIToolDefinitions.GetGroqToolsSchema());
     private static readonly HashSet<string> ToolNames = ToolSchema.EnumerateArray()
@@ -70,6 +69,7 @@ public class OllamaChatService
                               (message.IsUser || message.IsAssistant))
             .Select(message => (object)new { role = message.IsUser ? "user" : "assistant", content = message.Content })
             .ToList();
+        string originalUserRequest = conversation.LastOrDefault(message => message.IsUser)?.Content ?? string.Empty;
 
         try
         {
@@ -127,21 +127,29 @@ public class OllamaChatService
                 role = "system",
                 content = systemPrompt + "\n\nTrả lời đầy đủ câu hỏi cuối bằng Markdown, theo độ chi tiết người dùng yêu cầu. " + answerContext
             };
-            var part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken, unlimitedOutput: true).ConfigureAwait(false);
+            var part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken).ConfigureAwait(false);
             var answer = new StringBuilder(part.Text);
             var receivedParts = new HashSet<string>(StringComparer.Ordinal) { part.Text.Trim() };
             while (part.ReachedLengthLimit && IsCurrentUser(userId))
             {
-                messages.Add(new { role = "assistant", content = part.Text });
-                messages.Add(new
+                string answerTail = answer.Length <= 12000
+                    ? answer.ToString()
+                    : answer.ToString(answer.Length - 12000, 12000);
+                var continuationMessages = new List<object>
                 {
-                    role = "user",
-                    content = "Tiếp tục câu trả lời ngay từ chỗ bị ngắt. Chỉ viết phần còn thiếu, không lặp lại nội dung trước đó."
-                });
+                    messages[0],
+                    new { role = "user", content = "Câu hỏi ban đầu: " + originalUserRequest },
+                    new { role = "assistant", content = answerTail },
+                    new
+                    {
+                        role = "user",
+                        content = "Tiếp tục chính xác từ chỗ bị ngắt. Chỉ viết phần còn thiếu, không lặp lại nội dung đã có."
+                    }
+                };
 
                 try
                 {
-                    part = await RequestTextAsync(endpoint, apiKey, model, messages, cancellationToken, unlimitedOutput: true).ConfigureAwait(false);
+                    part = await RequestTextAsync(endpoint, apiKey, model, continuationMessages, cancellationToken).ConfigureAwait(false);
                     string nextText = part.Text.Trim();
                     if (nextText.Length == 0 || !receivedParts.Add(nextText))
                     {
@@ -154,7 +162,7 @@ public class OllamaChatService
                 catch (Exception ex) when (!cancellationToken.IsCancellationRequested &&
                     ex is HttpRequestException or JsonException or OperationCanceledException)
                 {
-                    answer.Append("\n\n> Mất kết nối trong lúc nhận phần còn lại. Nội dung đã nhận vẫn được giữ lại; bạn có thể gửi **Tiếp tục** sau khi mạng ổn định.");
+                    answer.Append("\n\n> Gateway không trả được phần nối tiếp hợp lệ. Nội dung đã nhận vẫn được giữ lại; bạn có thể gửi **Tiếp tục** để thử lại.");
                     break;
                 }
             }
@@ -252,8 +260,7 @@ public class OllamaChatService
     }
 
     private static async Task<(string Text, bool ReachedLengthLimit)> RequestTextAsync(
-        Uri endpoint, string apiKey, string model, List<object> messages, CancellationToken cancellationToken,
-        bool unlimitedOutput = false)
+        Uri endpoint, string apiKey, string model, List<object> messages, CancellationToken cancellationToken)
     {
         var payload = new Dictionary<string, object>
         {
@@ -261,12 +268,6 @@ public class OllamaChatService
             ["messages"] = messages,
             ["stream"] = false
         };
-        if (unlimitedOutput)
-        {
-            // Yêu cầu một phần trả lời lớn; nếu gateway/proxy vẫn áp trần riêng thì vòng lặp
-            // phía trên tự nối tiếp, vì vậy tổng câu trả lời không bị giới hạn theo số phần.
-            payload["max_tokens"] = PreferredTokensPerPart;
-        }
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint)
         {
             Content = JsonContent.Create(payload)
