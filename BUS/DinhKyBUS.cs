@@ -125,6 +125,7 @@ namespace BUS
         public bool TamDungDinhKy(int maNguoiDung, int maDinhKy, out string errorMessage)
         {
             errorMessage = string.Empty;
+            if (!ValidateIdentity(maNguoiDung, maDinhKy, out errorMessage)) return false;
             try
             {
                 return _dinhKyDAL.CapNhatTrangThai(maNguoiDung, maDinhKy, "TAM_DUNG");
@@ -139,6 +140,7 @@ namespace BUS
         public bool TiepTucDinhKy(int maNguoiDung, int maDinhKy, out string errorMessage)
         {
             errorMessage = string.Empty;
+            if (!ValidateIdentity(maNguoiDung, maDinhKy, out errorMessage)) return false;
             try
             {
                 return _dinhKyDAL.CapNhatTrangThai(maNguoiDung, maDinhKy, "HOAT_DONG");
@@ -153,6 +155,7 @@ namespace BUS
         public bool KetThucDinhKy(int maNguoiDung, int maDinhKy, out string errorMessage)
         {
             errorMessage = string.Empty;
+            if (!ValidateIdentity(maNguoiDung, maDinhKy, out errorMessage)) return false;
             try
             {
                 return _dinhKyDAL.CapNhatTrangThai(maNguoiDung, maDinhKy, "DA_KET_THUC");
@@ -177,6 +180,15 @@ namespace BUS
                 };
             }
 
+            if (!schedule.IsActive)
+            {
+                return new ThucThiDinhKyResultDTO { MaDinhKy = maDinhKy, TrangThai = "THAT_BAI", ThongBao = "Lịch định kỳ không ở trạng thái hoạt động." };
+            }
+            if (schedule.NgayTiepTheo.Date > DateTime.Today)
+            {
+                return new ThucThiDinhKyResultDTO { MaDinhKy = maDinhKy, TrangThai = "CHUA_DEN_HAN", ThongBao = $"Lịch chưa đến hạn ({schedule.NgayTiepTheo:dd/MM/yyyy})." };
+            }
+
             return _dinhKyDAL.ThucThiLich(maNguoiDung, maDinhKy, schedule.NgayTiepTheo);
         }
 
@@ -196,12 +208,19 @@ namespace BUS
                 var dueList = _dinhKyDAL.GetDanhSachDenHan(maNguoiDung);
                 foreach (var item in dueList)
                 {
-                    // Chỉ xử lý những lịch có ngày tiếp theo <= ngày hôm nay
-                    if (item.NgayTiepTheo.Date <= DateTime.Today)
+                    var current = item;
+                    // Chạy bù từng kỳ đã bỏ lỡ. Giới hạn để một lịch lỗi không giữ UI vô hạn.
+                    int catchUpCount = 0;
+                    while (current.NgayTiepTheo.Date <= DateTime.Today && current.IsActive && catchUpCount++ < 366)
                     {
-                        var res = _dinhKyDAL.ThucThiLich(maNguoiDung, item.MaDinhKy, item.NgayTiepTheo);
-                        res.TenGiaoDich = item.TenGiaoDich;
+                        var res = _dinhKyDAL.ThucThiLich(maNguoiDung, current.MaDinhKy, current.NgayTiepTheo);
+                        res.TenGiaoDich = current.TenGiaoDich;
                         results.Add(res);
+                        if (!res.IsSuccess && res.TrangThai != "DA_THUC_HIEN") break;
+
+                        var refreshed = _dinhKyDAL.GetById(maNguoiDung, current.MaDinhKy);
+                        if (refreshed == null) break;
+                        current = refreshed;
                     }
                 }
             }
@@ -311,10 +330,33 @@ namespace BUS
                     return false;
                 }
             }
+            else if (!dto.MaDanhMuc.HasValue || dto.MaDanhMuc.Value <= 0)
+            {
+                errorMessage = "Vui lòng chọn danh mục cho giao dịch thu/chi định kỳ.";
+                return false;
+            }
 
             if (dto.NgayKetThuc.HasValue && dto.NgayKetThuc.Value.Date < dto.NgayBatDau.Date)
             {
                 errorMessage = "Ngày kết thúc không được sớm hơn ngày bắt đầu.";
+                return false;
+            }
+
+            if (dto.NgayTiepTheo.Date < dto.NgayBatDau.Date)
+            {
+                errorMessage = "Ngày thực hiện tiếp theo không được trước ngày bắt đầu.";
+                return false;
+            }
+
+            if (dto.NgayKetThuc.HasValue && dto.NgayTiepTheo.Date > dto.NgayKetThuc.Value.Date)
+            {
+                errorMessage = "Ngày thực hiện tiếp theo không được sau ngày kết thúc.";
+                return false;
+            }
+
+            if (dto.TongSoLanLap.HasValue && dto.TongSoLanLap.Value < dto.SoLanDaThucHien)
+            {
+                errorMessage = "Tổng số lần lặp không được nhỏ hơn số lần đã thực hiện.";
                 return false;
             }
 
@@ -331,6 +373,14 @@ namespace BUS
             }
 
             return true;
+        }
+
+        private static bool ValidateIdentity(int maNguoiDung, int maDinhKy, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+            if (maNguoiDung > 0 && maDinhKy > 0) return true;
+            errorMessage = "Thông tin xác thực lịch định kỳ không hợp lệ.";
+            return false;
         }
     }
 }

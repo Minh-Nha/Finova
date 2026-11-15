@@ -77,7 +77,7 @@ namespace DAL
                 new SqlParameter("@MaNguoiDung", SqlDbType.Int) { Value = dto.MaNguoiDung },
                 new SqlParameter("@TenGiaoDich", SqlDbType.NVarChar, 100) { Value = dto.TenGiaoDich },
                 new SqlParameter("@Loai", SqlDbType.VarChar, 20) { Value = dto.Loai },
-                new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = dto.SoTien },
+                DecimalParameter("@SoTien", dto.SoTien),
                 new SqlParameter("@MaTaiKhoan", SqlDbType.Int) { Value = dto.TaiKhoanNguon },
                 new SqlParameter("@TaiKhoanDich", SqlDbType.Int) { Value = (object?)dto.TaiKhoanDich ?? DBNull.Value },
                 new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = (object?)dto.MaDanhMuc ?? DBNull.Value },
@@ -106,7 +106,7 @@ namespace DAL
                 new SqlParameter("@MaDinhKy", SqlDbType.Int) { Value = dto.MaDinhKy },
                 new SqlParameter("@TenGiaoDich", SqlDbType.NVarChar, 100) { Value = dto.TenGiaoDich },
                 new SqlParameter("@Loai", SqlDbType.VarChar, 20) { Value = dto.Loai },
-                new SqlParameter("@SoTien", SqlDbType.Decimal) { Value = dto.SoTien },
+                DecimalParameter("@SoTien", dto.SoTien),
                 new SqlParameter("@MaTaiKhoan", SqlDbType.Int) { Value = dto.TaiKhoanNguon },
                 new SqlParameter("@TaiKhoanDich", SqlDbType.Int) { Value = (object?)dto.TaiKhoanDich ?? DBNull.Value },
                 new SqlParameter("@MaDanhMuc", SqlDbType.Int) { Value = (object?)dto.MaDanhMuc ?? DBNull.Value },
@@ -135,8 +135,8 @@ namespace DAL
                 new SqlParameter("@MaDinhKy", SqlDbType.Int) { Value = maDinhKy }
             };
 
-            DatabaseHelpers.GetData("dbo.sp_DinhKy_Delete", parameters);
-            return true;
+            DataTable dt = DatabaseHelpers.GetData("dbo.sp_DinhKy_Delete", parameters);
+            return dt.Rows.Count > 0 && Convert.ToInt32(dt.Rows[0]["KetQua"]) == 1;
         }
 
         public bool CapNhatTrangThai(int maNguoiDung, int maDinhKy, string trangThaiText)
@@ -148,8 +148,8 @@ namespace DAL
                 new SqlParameter("@TrangThaiText", SqlDbType.VarChar, 20) { Value = trangThaiText }
             };
 
-            DatabaseHelpers.GetData("dbo.sp_DinhKy_CapNhatTrangThai", parameters);
-            return true;
+            DataTable dt = DatabaseHelpers.GetData("dbo.sp_DinhKy_CapNhatTrangThai", parameters);
+            return dt.Rows.Count > 0 && Convert.ToInt32(dt.Rows[0]["KetQua"]) == 1;
         }
 
         public List<LichSuThucHienDinhKyDTO> GetLichSuThucHien(int maNguoiDung, int maDinhKy, int top = 50)
@@ -284,5 +284,12 @@ namespace DAL
                 SoLanThatBai = row["SoLanThatBai"] != DBNull.Value ? Convert.ToInt32(row["SoLanThatBai"]) : 0
             };
         }
+
+        private static SqlParameter DecimalParameter(string name, decimal value) => new(name, SqlDbType.Decimal)
+        {
+            Precision = 18,
+            Scale = 2,
+            Value = value
+        };
     }
 }

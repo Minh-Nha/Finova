@@ -181,10 +181,13 @@ namespace GUI.Views
             }
             else
             {
-                if (cbDanhMuc.SelectedValue != null)
+                if (cbDanhMuc.SelectedValue == null)
                 {
-                    maDanhMuc = Convert.ToInt32(cbDanhMuc.SelectedValue);
+                    ShowError("Vui lòng chọn danh mục cho giao dịch định kỳ.");
+                    cbDanhMuc.Focus();
+                    return;
                 }
+                maDanhMuc = Convert.ToInt32(cbDanhMuc.SelectedValue);
             }
 
             string tanSuat = "HANG_THANG";

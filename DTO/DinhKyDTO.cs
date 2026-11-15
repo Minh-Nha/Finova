@@ -192,7 +192,7 @@ namespace DTO
         public bool IsActive => TrangThaiText == "HOAT_DONG";
         public bool IsPaused => TrangThaiText == "TAM_DUNG";
         public bool IsFinished => TrangThaiText == "DA_KET_THUC";
-        public bool CanExecuteNow => IsActive;
+        public bool CanExecuteNow => IsActive && NgayTiepTheo.Date <= DateTime.Today;
 
         public string TienDoLapText
         {
@@ -256,6 +256,6 @@ namespace DTO
         public string TrangThai { get; set; } = string.Empty; // "THANH_CONG", "THAT_BAI", "DA_THUC_HIEN"
         public string ThongBao { get; set; } = string.Empty;
         public long MaLichSu { get; set; }
-        public bool IsSuccess => TrangThai == "THANH_CONG";
+        public bool IsSuccess => TrangThai == "THANH_CONG" || TrangThai == "DA_THUC_HIEN";
     }
 }

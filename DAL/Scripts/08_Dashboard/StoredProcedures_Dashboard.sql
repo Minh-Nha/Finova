@@ -353,8 +353,7 @@ BEGIN
     FROM dbo.GiaoDichDinhKy g
     LEFT JOIN dbo.DanhMuc d ON g.MaDanhMuc = d.MaDanhMuc
     WHERE g.MaNguoiDung = @MaNguoiDung
-      AND g.TrangThai = 1
-      AND g.NgayTiepTheo >= CAST(GETDATE() AS DATE)
+      AND g.TrangThaiText = 'HOAT_DONG'
     ORDER BY g.NgayTiepTheo ASC, g.MaDinhKy ASC;
 END
 GO

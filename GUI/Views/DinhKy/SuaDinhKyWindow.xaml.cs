@@ -227,10 +227,13 @@ namespace GUI.Views
             }
             else
             {
-                if (cbDanhMuc.SelectedValue != null)
+                if (cbDanhMuc.SelectedValue == null)
                 {
-                    maDanhMuc = Convert.ToInt32(cbDanhMuc.SelectedValue);
+                    ShowError("Vui lòng chọn danh mục cho giao dịch định kỳ.");
+                    cbDanhMuc.Focus();
+                    return;
                 }
+                maDanhMuc = Convert.ToInt32(cbDanhMuc.SelectedValue);
             }
 
             string tanSuat = "HANG_THANG";
@@ -273,28 +276,49 @@ namespace GUI.Views
                 return;
             }
 
-            _currentDinhKy.TenGiaoDich = ten;
-            _currentDinhKy.Loai = loai;
-            _currentDinhKy.SoTien = soTien;
-            _currentDinhKy.TaiKhoanNguon = maTaiKhoanNguon;
-            _currentDinhKy.TaiKhoanDich = maTaiKhoanDich;
-            _currentDinhKy.MaDanhMuc = maDanhMuc;
-            _currentDinhKy.TanSuat = tanSuat;
-            _currentDinhKy.NgayBatDau = ngayBatDau;
-            _currentDinhKy.NgayTiepTheo = ngayTiepTheo;
-            _currentDinhKy.NgayKetThuc = ngayKetThuc;
-            _currentDinhKy.TongSoLanLap = tongSoLan;
-            _currentDinhKy.GhiChu = ghiChu;
+            var updated = new DinhKyDTO
+            {
+                MaDinhKy = _currentDinhKy.MaDinhKy,
+                MaNguoiDung = _currentDinhKy.MaNguoiDung,
+                TenGiaoDich = ten,
+                Loai = loai,
+                SoTien = soTien,
+                TaiKhoanNguon = maTaiKhoanNguon,
+                TaiKhoanDich = maTaiKhoanDich,
+                MaDanhMuc = maDanhMuc,
+                TanSuat = tanSuat,
+                NgayBatDau = ngayBatDau,
+                NgayTiepTheo = ngayTiepTheo,
+                NgayKetThuc = ngayKetThuc,
+                SoLanDaThucHien = _currentDinhKy.SoLanDaThucHien,
+                TongSoLanLap = tongSoLan,
+                GhiChu = ghiChu,
+                TrangThaiText = _currentDinhKy.TrangThaiText,
+                TrangThai = _currentDinhKy.TrangThai
+            };
 
             btnSave.IsEnabled = false;
             try
             {
-                bool success = _dinhKyBUS.CapNhatDinhKy(_currentDinhKy, out string error);
+                bool success = _dinhKyBUS.CapNhatDinhKy(updated, out string error);
                 if (!success)
                 {
                     ShowError(error);
                     return;
                 }
+
+                _currentDinhKy.TenGiaoDich = updated.TenGiaoDich;
+                _currentDinhKy.Loai = updated.Loai;
+                _currentDinhKy.SoTien = updated.SoTien;
+                _currentDinhKy.TaiKhoanNguon = updated.TaiKhoanNguon;
+                _currentDinhKy.TaiKhoanDich = updated.TaiKhoanDich;
+                _currentDinhKy.MaDanhMuc = updated.MaDanhMuc;
+                _currentDinhKy.TanSuat = updated.TanSuat;
+                _currentDinhKy.NgayBatDau = updated.NgayBatDau;
+                _currentDinhKy.NgayTiepTheo = updated.NgayTiepTheo;
+                _currentDinhKy.NgayKetThuc = updated.NgayKetThuc;
+                _currentDinhKy.TongSoLanLap = updated.TongSoLanLap;
+                _currentDinhKy.GhiChu = updated.GhiChu;
 
                 this.DialogResult = true;
                 this.Close();

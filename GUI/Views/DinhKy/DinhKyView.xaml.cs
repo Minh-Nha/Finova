@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using BUS;
@@ -14,6 +15,8 @@ namespace GUI.Views
         private readonly DinhKyBUS _dinhKyBUS;
         private List<DinhKyDTO> _currentList = new();
         private bool _isLoaded = false;
+        private int _loadVersion;
+        private CancellationTokenSource? _searchDebounce;
 
         public DinhKyView()
         {
@@ -41,6 +44,7 @@ namespace GUI.Views
 
         public async void LoadData()
         {
+            int loadVersion = ++_loadVersion;
             try
             {
                 loadingOverlay.Visibility = Visibility.Visible;
@@ -63,6 +67,8 @@ namespace GUI.Views
                 var (thongKe, list) = await System.Threading.Tasks.Task.Run(() => 
                     (_dinhKyBUS.GetThongKe(userId), _dinhKyBUS.GetByUser(userId, filter)));
 
+                if (loadVersion != _loadVersion) return;
+
                 _currentList = list;
 
                 txtTongChi.Text = thongKe.TongChiThangFormatted;
@@ -83,7 +89,8 @@ namespace GUI.Views
             }
             finally
             {
-                loadingOverlay.Visibility = Visibility.Collapsed;
+                if (loadVersion == _loadVersion)
+                    loadingOverlay.Visibility = Visibility.Collapsed;
             }
         }
 
@@ -116,8 +123,18 @@ namespace GUI.Views
             return filter;
         }
 
-        private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
+        private async void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
+            _searchDebounce?.Cancel();
+            _searchDebounce = new CancellationTokenSource();
+            try
+            {
+                await Task.Delay(300, _searchDebounce.Token);
+            }
+            catch (TaskCanceledException)
+            {
+                return;
+            }
             LoadData();
         }
 

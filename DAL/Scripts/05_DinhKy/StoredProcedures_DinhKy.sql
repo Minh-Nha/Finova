@@ -76,6 +76,55 @@ BEGIN
 END
 GO
 
+-- Bảng có thể đã tồn tại từ bản cũ, vì vậy index phải được tạo độc lập.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.LichSuThucHienDinhKy') AND name = N'UX_LichSuDinhKy_ThanhCong')
+    CREATE UNIQUE NONCLUSTERED INDEX UX_LichSuDinhKy_ThanhCong
+        ON dbo.LichSuThucHienDinhKy(MaDinhKy, KyThucHien)
+        WHERE TrangThai = 'THANH_CONG';
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name = N'IX_DinhKy_User_Status_Next')
+    CREATE INDEX IX_DinhKy_User_Status_Next
+        ON dbo.GiaoDichDinhKy(MaNguoiDung, TrangThaiText, NgayTiepTheo)
+        INCLUDE (Loai, SoTien, TanSuat, NgayKetThuc, SoLanDaThucHien, TongSoLanLap);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.LichSuThucHienDinhKy') AND name = N'IX_LichSuDinhKy_Goal_Date')
+    CREATE INDEX IX_LichSuDinhKy_Goal_Date
+        ON dbo.LichSuThucHienDinhKy(MaDinhKy, NgayThucHien DESC)
+        INCLUDE (KyThucHien, SoTien, TrangThai, MaGiaoDich, MaChuyenTien);
+GO
+
+-- Một bản ghi cũ được đánh dấu thành công nhưng không liên kết giao dịch nào;
+-- chuẩn hóa thành thất bại trước khi thêm ràng buộc toàn vẹn.
+UPDATE dbo.LichSuThucHienDinhKy
+SET TrangThai='THAT_BAI', GhiChuLoi=COALESCE(GhiChuLoi,N'Dữ liệu cũ không có giao dịch liên kết.')
+WHERE TrangThai='THANH_CONG' AND MaGiaoDich IS NULL AND MaChuyenTien IS NULL;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.LichSuThucHienDinhKy') AND name=N'CK_LichSuDinhKy_TrangThaiLienKet')
+    ALTER TABLE dbo.LichSuThucHienDinhKy WITH CHECK ADD CONSTRAINT CK_LichSuDinhKy_TrangThaiLienKet CHECK
+    (
+        (TrangThai='THANH_CONG' AND ((MaGiaoDich IS NOT NULL AND MaChuyenTien IS NULL) OR (MaGiaoDich IS NULL AND MaChuyenTien IS NOT NULL)))
+        OR (TrangThai='THAT_BAI' AND MaGiaoDich IS NULL AND MaChuyenTien IS NULL)
+    );
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name=N'CK_DinhKy_TrangThaiText')
+    ALTER TABLE dbo.GiaoDichDinhKy WITH CHECK ADD CONSTRAINT CK_DinhKy_TrangThaiText
+        CHECK (TrangThaiText IN ('HOAT_DONG','TAM_DUNG','DA_KET_THUC'));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name=N'CK_DinhKy_Ngay')
+    ALTER TABLE dbo.GiaoDichDinhKy WITH CHECK ADD CONSTRAINT CK_DinhKy_Ngay
+        CHECK (NgayTiepTheo >= NgayBatDau AND (NgayKetThuc IS NULL OR NgayKetThuc >= NgayBatDau));
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id=OBJECT_ID(N'dbo.GiaoDichDinhKy') AND name=N'CK_DinhKy_SoLan')
+    ALTER TABLE dbo.GiaoDichDinhKy WITH CHECK ADD CONSTRAINT CK_DinhKy_SoLan
+        CHECK (SoLanDaThucHien >= 0 AND (TongSoLanLap IS NULL OR TongSoLanLap > 0));
+GO
+
 -- 2. STORED PROCEDURE: sp_DinhKy_GetByUser
 CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_GetByUser
     @MaNguoiDung INT,
@@ -334,15 +383,31 @@ BEGIN
     END
     ELSE
     BEGIN
-        IF @MaDanhMuc IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.DanhMuc WHERE MaDanhMuc = @MaDanhMuc AND (MaNguoiDung = @MaNguoiDung OR MaNguoiDung IS NULL))
+        IF @MaDanhMuc IS NULL OR @MaDanhMuc <= 0
+            THROW 50115, N'Vui lòng chọn danh mục cho giao dịch thu/chi định kỳ.', 1;
+        IF @MaDanhMuc IS NOT NULL AND NOT EXISTS
+        (
+            SELECT 1 FROM dbo.DanhMuc d
+            LEFT JOIN dbo.NguoiDungDanhMuc nd ON nd.MaDanhMuc=d.MaDanhMuc AND nd.MaNguoiDung=@MaNguoiDung
+            WHERE d.MaDanhMuc=@MaDanhMuc
+              AND (d.MaNguoiDung=@MaNguoiDung OR d.MaNguoiDung IS NULL)
+              AND CASE WHEN d.MaNguoiDung IS NULL THEN ISNULL(nd.TrangThai,d.TrangThai) ELSE d.TrangThai END=1
+        )
         BEGIN
-            THROW 50110, N'Danh mục được chọn không hợp lệ.', 1;
+            THROW 50110, N'Danh mục được chọn không hợp lệ hoặc đã bị tắt.', 1;
             RETURN;
         END
     END
 
     IF @NgayBatDau IS NULL SET @NgayBatDau = CAST(GETDATE() AS DATE);
     IF @NgayTiepTheo IS NULL SET @NgayTiepTheo = @NgayBatDau;
+
+    IF @NgayTiepTheo < @NgayBatDau
+        THROW 50112, N'Ngày thực hiện tiếp theo không được trước ngày bắt đầu.', 1;
+    IF @NgayKetThuc IS NOT NULL AND @NgayTiepTheo > @NgayKetThuc
+        THROW 50113, N'Ngày thực hiện tiếp theo không được sau ngày kết thúc.', 1;
+    IF @TongSoLanLap IS NOT NULL AND @TongSoLanLap <= 0
+        THROW 50114, N'Tổng số lần lặp phải lớn hơn 0.', 1;
 
     IF @NgayKetThuc IS NOT NULL AND @NgayKetThuc < @NgayBatDau
     BEGIN
@@ -438,7 +503,10 @@ BEGIN
         RETURN;
     END
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung)
+    IF @TanSuat NOT IN ('HANG_NGAY', 'HANG_TUAN', 'HANG_THANG', 'HANG_NAM')
+        THROW 50105, N'Tần suất lặp lại không hợp lệ.', 1;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
     BEGIN
         THROW 50106, N'Tài khoản nguồn không hợp lệ.', 1;
         RETURN;
@@ -452,12 +520,32 @@ BEGIN
             RETURN;
         END
 
-        IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @TaiKhoanDich AND MaNguoiDung = @MaNguoiDung)
+        IF NOT EXISTS (SELECT 1 FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @TaiKhoanDich AND MaNguoiDung = @MaNguoiDung AND TrangThai = 1)
         BEGIN
             THROW 50109, N'Tài khoản nhận tiền không hợp lệ.', 1;
             RETURN;
         END
     END
+    ELSE IF @MaDanhMuc IS NULL OR @MaDanhMuc <= 0
+        THROW 50115, N'Vui lòng chọn danh mục cho giao dịch thu/chi định kỳ.', 1;
+    ELSE IF NOT EXISTS
+    (
+        SELECT 1 FROM dbo.DanhMuc d
+        LEFT JOIN dbo.NguoiDungDanhMuc nd ON nd.MaDanhMuc=d.MaDanhMuc AND nd.MaNguoiDung=@MaNguoiDung
+        WHERE d.MaDanhMuc=@MaDanhMuc
+          AND (d.MaNguoiDung=@MaNguoiDung OR d.MaNguoiDung IS NULL)
+          AND CASE WHEN d.MaNguoiDung IS NULL THEN ISNULL(nd.TrangThai,d.TrangThai) ELSE d.TrangThai END=1
+    )
+        THROW 50110, N'Danh mục được chọn không hợp lệ hoặc đã bị tắt.', 1;
+
+    DECLARE @CurrentRuns INT;
+    SELECT @CurrentRuns=SoLanDaThucHien FROM dbo.GiaoDichDinhKy WHERE MaDinhKy=@MaDinhKy AND MaNguoiDung=@MaNguoiDung;
+    IF @NgayTiepTheo < @NgayBatDau
+        THROW 50121, N'Ngày thực hiện tiếp theo không được trước ngày bắt đầu.', 1;
+    IF @NgayKetThuc IS NOT NULL AND @NgayTiepTheo > @NgayKetThuc
+        THROW 50122, N'Ngày thực hiện tiếp theo không được sau ngày kết thúc.', 1;
+    IF @TongSoLanLap IS NOT NULL AND @TongSoLanLap < @CurrentRuns
+        THROW 50123, N'Tổng số lần lặp không được nhỏ hơn số lần đã thực hiện.', 1;
 
     IF @NgayKetThuc IS NOT NULL AND @NgayKetThuc < @NgayBatDau
     BEGIN
@@ -507,15 +595,37 @@ BEGIN
 
     DECLARE @BitTrangThai BIT = CASE WHEN @TrangThaiText = 'HOAT_DONG' THEN 1 ELSE 0 END;
 
+    IF @TrangThaiText = 'HOAT_DONG' AND EXISTS
+       (SELECT 1 FROM dbo.GiaoDichDinhKy WHERE MaDinhKy=@MaDinhKy AND MaNguoiDung=@MaNguoiDung AND TrangThaiText='DA_KET_THUC')
+        THROW 50132, N'Lịch đã kết thúc không thể kích hoạt lại.', 1;
+
     IF @TrangThaiText = 'HOAT_DONG'
     BEGIN
+        DECLARE @ResumeNext DATE, @ResumeStart DATE, @ResumeFrequency VARCHAR(30), @ResumeAnchorDay INT, @ResumeBase DATE;
+        SELECT @ResumeNext=NgayTiepTheo,@ResumeStart=NgayBatDau,@ResumeFrequency=TanSuat
+        FROM dbo.GiaoDichDinhKy WHERE MaDinhKy=@MaDinhKy AND MaNguoiDung=@MaNguoiDung;
+        SET @ResumeAnchorDay=DAY(@ResumeStart);
+
+        WHILE @ResumeNext < CAST(GETDATE() AS DATE)
+        BEGIN
+            IF @ResumeFrequency='HANG_NGAY' SET @ResumeNext=DATEADD(DAY,1,@ResumeNext);
+            ELSE IF @ResumeFrequency='HANG_TUAN' SET @ResumeNext=DATEADD(DAY,7,@ResumeNext);
+            ELSE IF @ResumeFrequency='HANG_THANG'
+            BEGIN
+                SET @ResumeBase=DATEADD(MONTH,1,DATEFROMPARTS(YEAR(@ResumeNext),MONTH(@ResumeNext),1));
+                SET @ResumeNext=DATEFROMPARTS(YEAR(@ResumeBase),MONTH(@ResumeBase),CASE WHEN @ResumeAnchorDay>DAY(EOMONTH(@ResumeBase)) THEN DAY(EOMONTH(@ResumeBase)) ELSE @ResumeAnchorDay END);
+            END
+            ELSE
+            BEGIN
+                SET @ResumeBase=DATEFROMPARTS(YEAR(@ResumeNext)+1,MONTH(@ResumeStart),1);
+                SET @ResumeNext=DATEFROMPARTS(YEAR(@ResumeBase),MONTH(@ResumeBase),CASE WHEN @ResumeAnchorDay>DAY(EOMONTH(@ResumeBase)) THEN DAY(EOMONTH(@ResumeBase)) ELSE @ResumeAnchorDay END);
+            END
+        END
+
         UPDATE dbo.GiaoDichDinhKy
         SET TrangThaiText = 'HOAT_DONG',
             TrangThai = 1,
-            NgayTiepTheo = CASE 
-                WHEN NgayTiepTheo < CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE)
-                ELSE NgayTiepTheo
-            END
+            NgayTiepTheo = @ResumeNext
         WHERE MaDinhKy = @MaDinhKy AND MaNguoiDung = @MaNguoiDung;
     END
     ELSE
@@ -544,8 +654,12 @@ BEGIN
         RETURN;
     END
 
-    DELETE FROM dbo.GiaoDichDinhKy
-    WHERE MaDinhKy = @MaDinhKy AND MaNguoiDung = @MaNguoiDung;
+    IF EXISTS (SELECT 1 FROM dbo.LichSuThucHienDinhKy WHERE MaDinhKy=@MaDinhKy)
+        UPDATE dbo.GiaoDichDinhKy SET TrangThaiText='DA_KET_THUC', TrangThai=0
+        WHERE MaDinhKy=@MaDinhKy AND MaNguoiDung=@MaNguoiDung;
+    ELSE
+        DELETE FROM dbo.GiaoDichDinhKy
+        WHERE MaDinhKy = @MaDinhKy AND MaNguoiDung = @MaNguoiDung;
 
     SELECT 1 AS KetQua;
 END;
@@ -622,72 +736,74 @@ CREATE OR ALTER PROCEDURE dbo.sp_DinhKy_ThucThiLich
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET XACT_ABORT ON;
+    SET XACT_ABORT OFF;
 
     DECLARE @Loai VARCHAR(20), @SoTien DECIMAL(18,2), @MaTaiKhoan INT, @TaiKhoanDich INT, @MaDanhMuc INT;
-    DECLARE @TenGiaoDich NVARCHAR(100), @TanSuat VARCHAR(30), @NgayTiepTheo DATE, @NgayKetThuc DATE;
+    DECLARE @TenGiaoDich NVARCHAR(100), @TanSuat VARCHAR(30), @NgayBatDau DATE, @NgayTiepTheo DATE, @NgayKetThuc DATE;
     DECLARE @SoLanDaThucHien INT, @TongSoLanLap INT, @TrangThaiText VARCHAR(20);
-
-    SELECT 
-        @Loai = g.Loai,
-        @SoTien = g.SoTien,
-        @MaTaiKhoan = g.MaTaiKhoan,
-        @TaiKhoanDich = g.TaiKhoanDich,
-        @MaDanhMuc = g.MaDanhMuc,
-        @TenGiaoDich = g.TenGiaoDich,
-        @TanSuat = g.TanSuat,
-        @NgayTiepTheo = g.NgayTiepTheo,
-        @NgayKetThuc = g.NgayKetThuc,
-        @SoLanDaThucHien = g.SoLanDaThucHien,
-        @TongSoLanLap = g.TongSoLanLap,
-        @TrangThaiText = g.TrangThaiText
-    FROM dbo.GiaoDichDinhKy g
-    WHERE g.MaDinhKy = @MaDinhKy AND g.MaNguoiDung = @MaNguoiDung;
-
-    IF @Loai IS NULL
-    BEGIN
-        SET @TrangThaiKetQua = 'THAT_BAI';
-        SET @ThongBaoKetQua = N'Lịch định kỳ không tồn tại hoặc không thuộc người dùng.';
-        RETURN;
-    END
-
-    IF @TrangThaiText <> 'HOAT_DONG'
-    BEGIN
-        SET @TrangThaiKetQua = 'THAT_BAI';
-        SET @ThongBaoKetQua = N'Lịch định kỳ đang ở trạng thái ' + @TrangThaiText + N', không thể thực thi.';
-        RETURN;
-    END
-
-    IF @KyThucHien IS NULL
-        SET @KyThucHien = @NgayTiepTheo;
-
-    IF EXISTS (
-        SELECT 1 FROM dbo.LichSuThucHienDinhKy 
-        WHERE MaDinhKy = @MaDinhKy AND KyThucHien = @KyThucHien AND TrangThai = 'THANH_CONG'
-    )
-    BEGIN
-        SET @TrangThaiKetQua = 'DA_THUC_HIEN';
-        SET @ThongBaoKetQua = N'Kỳ ' + CONVERT(VARCHAR(10), @KyThucHien, 103) + N' của lịch này đã được thực thi thành công trước đó.';
-        RETURN;
-    END
-
-    DECLARE @SoDuHienTai DECIMAL(18,2) = 0;
-    SELECT @SoDuHienTai = SoDu FROM dbo.TaiKhoanTaiChinh WHERE MaTaiKhoan = @MaTaiKhoan;
-
-    IF (@Loai = 'CHI' OR @Loai = 'CHUYEN_TIEN') AND (@SoDuHienTai < @SoTien)
-    BEGIN
-        INSERT INTO dbo.LichSuThucHienDinhKy (MaDinhKy, NgayThucHien, KyThucHien, SoTien, TrangThai, GhiChuLoi)
-        VALUES (@MaDinhKy, GETDATE(), @KyThucHien, @SoTien, 'THAT_BAI', 
-                N'Số dư không đủ. Cần: ' + FORMAT(@SoTien, 'N0') + N' đ, Hiện có: ' + FORMAT(@SoDuHienTai, 'N0') + N' đ');
-
-        SET @MaLichSuOutput = SCOPE_IDENTITY();
-        SET @TrangThaiKetQua = 'THAT_BAI';
-        SET @ThongBaoKetQua = N'Tài khoản nguồn không đủ số dư để thực hiện giao dịch (Thiếu ' + FORMAT(@SoTien - @SoDuHienTai, 'N0') + N' đ).';
-        RETURN;
-    END
-
+    DECLARE @SoDuHienTai DECIMAL(18,2), @SourceActive BIT, @DestActive BIT;
+    DECLARE @InitialTranCount INT = @@TRANCOUNT;
     BEGIN TRY
-        BEGIN TRANSACTION;
+        IF @InitialTranCount = 0 BEGIN TRANSACTION;
+        ELSE SAVE TRANSACTION DinhKyExecuteSave;
+
+        -- Khóa lịch xuyên suốt lần chạy để nhiều máy không thể cùng xử lý một kỳ.
+        SELECT @Loai=g.Loai, @SoTien=g.SoTien, @MaTaiKhoan=g.MaTaiKhoan,
+               @TaiKhoanDich=g.TaiKhoanDich, @MaDanhMuc=g.MaDanhMuc,
+               @TenGiaoDich=g.TenGiaoDich, @TanSuat=g.TanSuat,
+               @NgayBatDau=g.NgayBatDau, @NgayTiepTheo=g.NgayTiepTheo,
+               @NgayKetThuc=g.NgayKetThuc, @SoLanDaThucHien=g.SoLanDaThucHien,
+               @TongSoLanLap=g.TongSoLanLap, @TrangThaiText=g.TrangThaiText
+        FROM dbo.GiaoDichDinhKy g WITH (UPDLOCK, HOLDLOCK)
+        WHERE g.MaDinhKy=@MaDinhKy AND g.MaNguoiDung=@MaNguoiDung;
+
+        IF @Loai IS NULL THROW 50201, N'Lịch định kỳ không tồn tại hoặc không thuộc người dùng.', 1;
+        IF @TrangThaiText <> 'HOAT_DONG' THROW 50202, N'Lịch định kỳ không ở trạng thái hoạt động.', 1;
+        IF @KyThucHien IS NULL SET @KyThucHien=@NgayTiepTheo;
+        IF @KyThucHien <> @NgayTiepTheo THROW 50203, N'Kỳ yêu cầu không khớp kỳ tiếp theo của lịch.', 1;
+        IF @KyThucHien > CAST(GETDATE() AS DATE) THROW 50204, N'Kỳ định kỳ chưa đến hạn thực thi.', 1;
+        IF @KyThucHien < @NgayBatDau THROW 50205, N'Kỳ thực hiện nằm trước ngày bắt đầu.', 1;
+        IF @NgayKetThuc IS NOT NULL AND @KyThucHien > @NgayKetThuc THROW 50206, N'Lịch đã vượt ngày kết thúc.', 1;
+        IF @TongSoLanLap IS NOT NULL AND @SoLanDaThucHien >= @TongSoLanLap THROW 50207, N'Lịch đã đủ tổng số lần thực hiện.', 1;
+
+        IF EXISTS (SELECT 1 FROM dbo.LichSuThucHienDinhKy WITH (UPDLOCK,HOLDLOCK)
+                   WHERE MaDinhKy=@MaDinhKy AND KyThucHien=@KyThucHien AND TrangThai='THANH_CONG')
+        BEGIN
+            IF @InitialTranCount=0 COMMIT TRANSACTION;
+            SET @TrangThaiKetQua='DA_THUC_HIEN';
+            SET @ThongBaoKetQua=N'Kỳ này đã được thực thi thành công trước đó.';
+            RETURN;
+        END
+
+        -- Khóa các tài khoản theo thứ tự ID cố định để tránh ghi đè số dư/deadlock.
+        DECLARE @LockedAccountId INT;
+        SELECT @LockedAccountId=MaTaiKhoan
+        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK,HOLDLOCK)
+        WHERE MaTaiKhoan IN (@MaTaiKhoan,ISNULL(@TaiKhoanDich,@MaTaiKhoan))
+        ORDER BY MaTaiKhoan;
+
+        SELECT @SoDuHienTai=SoDu, @SourceActive=TrangThai
+        FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK,HOLDLOCK)
+        WHERE MaTaiKhoan=@MaTaiKhoan AND MaNguoiDung=@MaNguoiDung;
+        IF @SourceActive IS NULL OR @SourceActive=0 THROW 50208, N'Tài khoản nguồn không tồn tại hoặc đã bị khóa.', 1;
+
+        IF @Loai='CHUYEN_TIEN'
+        BEGIN
+            SELECT @DestActive=TrangThai FROM dbo.TaiKhoanTaiChinh WITH (UPDLOCK,HOLDLOCK)
+            WHERE MaTaiKhoan=@TaiKhoanDich AND MaNguoiDung=@MaNguoiDung;
+            IF @DestActive IS NULL OR @DestActive=0 THROW 50209, N'Tài khoản đích không tồn tại hoặc đã bị khóa.', 1;
+        END
+
+        IF @Loai IN ('CHI','CHUYEN_TIEN') AND @SoDuHienTai < @SoTien
+        BEGIN
+            INSERT dbo.LichSuThucHienDinhKy(MaDinhKy,NgayThucHien,KyThucHien,SoTien,TrangThai,GhiChuLoi)
+            VALUES(@MaDinhKy,GETDATE(),@KyThucHien,@SoTien,'THAT_BAI',N'Số dư tài khoản nguồn không đủ.');
+            SET @MaLichSuOutput=SCOPE_IDENTITY();
+            IF @InitialTranCount=0 COMMIT TRANSACTION;
+            SET @TrangThaiKetQua='THAT_BAI';
+            SET @ThongBaoKetQua=N'Tài khoản nguồn không đủ số dư để thực hiện giao dịch.';
+            RETURN;
+        END
 
         DECLARE @MaGiaoDichMoi BIGINT = NULL;
         DECLARE @MaChuyenTienMoi BIGINT = NULL;
@@ -702,7 +818,7 @@ BEGIN
             VALUES
             (
                 @MaNguoiDung, @MaTaiKhoan, @MaDanhMuc, @SoTien, @Loai,
-                N'[Định kỳ] ' + @TenGiaoDich, GETDATE(), 'API', GETDATE(), 1
+                N'[Định kỳ] ' + @TenGiaoDich, @KyThucHien, 'API', GETDATE(), 1
             );
             SET @MaGiaoDichMoi = SCOPE_IDENTITY();
 
@@ -721,7 +837,7 @@ BEGIN
             VALUES
             (
                 @MaNguoiDung, @MaTaiKhoan, @TaiKhoanDich, @SoTien,
-                GETDATE(), N'[Định kỳ] ' + @TenGiaoDich, GETDATE()
+                @KyThucHien, N'[Định kỳ] ' + @TenGiaoDich, GETDATE()
             );
             SET @MaChuyenTienMoi = SCOPE_IDENTITY();
 
@@ -739,15 +855,23 @@ BEGIN
         );
         SET @MaLichSuOutput = SCOPE_IDENTITY();
 
-        DECLARE @NgayKeTiep DATE;
+        DECLARE @NgayKeTiep DATE, @BaseNext DATE, @AnchorDay INT=DAY(@NgayBatDau);
         IF @TanSuat = 'HANG_NGAY'
             SET @NgayKeTiep = DATEADD(DAY, 1, @KyThucHien);
         ELSE IF @TanSuat = 'HANG_TUAN'
             SET @NgayKeTiep = DATEADD(DAY, 7, @KyThucHien);
         ELSE IF @TanSuat = 'HANG_THANG'
-            SET @NgayKeTiep = DATEADD(MONTH, 1, @KyThucHien);
+        BEGIN
+            SET @BaseNext=DATEADD(MONTH,1,DATEFROMPARTS(YEAR(@KyThucHien),MONTH(@KyThucHien),1));
+            SET @NgayKeTiep=DATEFROMPARTS(YEAR(@BaseNext),MONTH(@BaseNext),
+                CASE WHEN @AnchorDay>DAY(EOMONTH(@BaseNext)) THEN DAY(EOMONTH(@BaseNext)) ELSE @AnchorDay END);
+        END
         ELSE IF @TanSuat = 'HANG_NAM'
-            SET @NgayKeTiep = DATEADD(YEAR, 1, @KyThucHien);
+        BEGIN
+            SET @BaseNext=DATEFROMPARTS(YEAR(@KyThucHien)+1,MONTH(@NgayBatDau),1);
+            SET @NgayKeTiep=DATEFROMPARTS(YEAR(@BaseNext),MONTH(@BaseNext),
+                CASE WHEN @AnchorDay>DAY(EOMONTH(@BaseNext)) THEN DAY(EOMONTH(@BaseNext)) ELSE @AnchorDay END);
+        END
         ELSE
             SET @NgayKeTiep = DATEADD(MONTH, 1, @KyThucHien);
 
@@ -767,21 +891,27 @@ BEGIN
             SoLanDaThucHien = @SoLanMoi,
             TrangThaiText = @NewTrangThaiText,
             TrangThai = @NewTrangThaiBit
-        WHERE MaDinhKy = @MaDinhKy;
+        WHERE MaDinhKy = @MaDinhKy AND MaNguoiDung=@MaNguoiDung;
 
-        COMMIT TRANSACTION;
+        IF @InitialTranCount=0 COMMIT TRANSACTION;
 
         SET @TrangThaiKetQua = 'THANH_CONG';
         SET @ThongBaoKetQua = N'Thực thi lịch định kỳ thành công. Kỳ tiếp theo: ' + CONVERT(VARCHAR(10), @NgayKeTiep, 103);
     END TRY
     BEGIN CATCH
-        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        DECLARE @ErrorMessage NVARCHAR(500)=ERROR_MESSAGE();
+        IF XACT_STATE()<>0
+        BEGIN
+            IF @InitialTranCount=0 ROLLBACK TRANSACTION;
+            ELSE IF XACT_STATE()=1 ROLLBACK TRANSACTION DinhKyExecuteSave;
+        END
         SET @TrangThaiKetQua = 'THAT_BAI';
-        SET @ThongBaoKetQua = ERROR_MESSAGE();
+        SET @ThongBaoKetQua = @ErrorMessage;
 
+        IF @InitialTranCount=0 AND @Loai IS NOT NULL AND @KyThucHien IS NOT NULL
         BEGIN TRY
             INSERT INTO dbo.LichSuThucHienDinhKy (MaDinhKy, NgayThucHien, KyThucHien, SoTien, TrangThai, GhiChuLoi)
-            VALUES (@MaDinhKy, GETDATE(), @KyThucHien, @SoTien, 'THAT_BAI', ERROR_MESSAGE());
+            VALUES (@MaDinhKy, GETDATE(), @KyThucHien, @SoTien, 'THAT_BAI', @ErrorMessage);
         END TRY
         BEGIN CATCH
         END CATCH
